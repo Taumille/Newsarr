@@ -237,6 +237,7 @@ async def auto_search_publication(
             publication,
             cfg,
             recent_days=settings_service.as_int(cfg, "auto_search_recent_days", 30),
+            future_days=settings_service.as_int(cfg, "issue_date_future_days", 1),
             max_grabs=settings_service.as_int(cfg, "auto_search_max_grabs", 3),
         )
     except ProwlarrError as exc:

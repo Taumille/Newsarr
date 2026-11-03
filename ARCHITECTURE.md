@@ -532,13 +532,18 @@ Import (`import_download`):
 2. pick a file: document extensions first (or all files if none match), prefer
    the publication's `preferred_format`, otherwise the largest file,
 3. compute the target directory: `<library_root>/<folder or slug>`,
-4. compute the date string from `publish_date`, else `completed_at`, else now,
+4. compute the **issue date** with `catalog_issue_date()`: the date printed in
+   the release title if present, else `publish_date`, else `completed_at`, else
+   now. The title date wins so a re-uploaded old issue is filed under its real
+   date, not the day it was uploaded. A month-only title (monthly issues omit
+   the day, e.g. `…Octobre.2026…`) anchors to the first of the month and is
+   snapped to the publication's scheduled day-of-month for monthly/quarterly
+   schedules,
 5. apply `naming_template` (`{title}`, `{date}`), sanitize it, and add `(1)`,
    `(2)`, … if the target exists,
 6. move the file, falling back to copy+unlink for cross-device moves,
 7. set `imported_path`, status `imported`, progress 100, `completed_at`,
-8. determine the issue date from `publish_date`, else the final filename, else
-   the import date string,
+8. reuse the same issue date for the catalog,
 9. call `record_owned()`, which creates the issue if it is not in the calendar
    and sets status `owned` + `file_path` + `download_id`.
 
@@ -552,21 +557,28 @@ windows:
 - RSS: `recent_hours=72`, max grabs from settings.
 - Auto: `recent_days=30`, max grabs from settings.
 
+Both also use `issue_date_future_days` (default 1) as a forward tolerance.
+
 For each monitored publication, `process_publication()`:
 
 1. returns immediately if not monitored,
 2. syncs the issue calendar,
 3. performs one Prowlarr search,
-4. computes a **cutoff**:
-   - newest `DownloadRecord.publish_date` for that publication, if any,
-   - otherwise `now - recent_hours/days`.
+4. computes an **issue-date window**:
+   - start = `now - recent_hours/days`,
+   - end = `now + issue_date_future_days` (next-day papers are often put online
+     the day before).
 5. selects candidate releases (`select_new_releases`):
    - exclusion: reject titles containing any configured exclusion term,
    - relevance: at least one publication title token of length ≥ 4 appears in
      the normalized release title (if the publication title has no such token,
      everything is relevant),
    - de-duplicate against known GUIDs and normalized titles,
-   - require `publish_date >= cutoff` when a publish date exists,
+   - compute the **issue date** with `release_issue_date()` (title date when
+     present, otherwise the upload date) and require it to fall inside the
+     window — so a recently re-uploaded old issue is rejected by its printed
+     date, not accepted on its fresh upload date. Month-only titles carry no
+     day, so they are compared at month granularity,
    - de-duplicate within the batch,
    - if a preferred format is set, keep only titles containing it when at least
      one such release exists,

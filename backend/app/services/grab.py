@@ -18,6 +18,7 @@ from ..models import (
 from ..schemas import Release
 from . import settings as settings_service
 from .clients import qbittorrent_from_settings
+from .dates import catalog_issue_date
 from .qbittorrent import QBittorrentError
 
 logger = logging.getLogger(__name__)
@@ -41,8 +42,12 @@ def _link_issue(
         if issue is not None and issue.publication_id != publication_id:
             issue = None
     if issue is None and publication_id:
-        published = release.publish_date
-        day = published.date() if published is not None else None
+        # Use the issue date printed in the title; the upload date can differ
+        # wildly (re-uploads, next-day papers put online early). Month-only
+        # titles are snapped onto the publication's monthly schedule so they
+        # line up with the generated calendar.
+        publication = db.get(Publication, publication_id)
+        day = catalog_issue_date(publication, release.title, release.publish_date)
         if day is None:
             return
         issue = db.execute(

@@ -204,6 +204,9 @@ class SettingsModel(BaseModel):
     auto_search_interval_minutes: int = 360
     auto_search_recent_days: int = 30
     auto_search_max_grabs: int = 3
+    # How many days ahead an issue date may be. Next-day papers are sometimes
+    # put online the day before, so a small forward window avoids missing them.
+    issue_date_future_days: int = 1
 
     # Strip secrets when returning settings to the UI.
     prowlarr_api_key_set: bool = False
@@ -228,6 +231,7 @@ class SettingsUpdate(BaseModel):
     auto_search_interval_minutes: int | None = None
     auto_search_recent_days: int | None = None
     auto_search_max_grabs: int | None = None
+    issue_date_future_days: int | None = None
 
 
 # --------------------------------------------------------------------------- #

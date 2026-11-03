@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import calendar
 import logging
-import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -28,6 +27,12 @@ from ..models import DownloadRecord, Issue, IssueStatus, Publication
 from ..schemas import IssueSummary, Release
 from . import settings as settings_service
 from .clients import prowlarr_from_settings
+from .dates import (
+    catalog_issue_date,
+    extract_date_from_filename,
+    is_month_only,
+    release_issue_date,
+)
 from .grab import GrabError, grab_release
 from .naming import slugify
 from .search import build_query, filter_releases, parse_categories
@@ -51,48 +56,6 @@ SCAN_EXTENSIONS = {
     ".zip",
     ".rar",
 }
-
-# Date spellings commonly found in release/file names.
-_DATE_PATTERNS = (
-    re.compile(r"(?<!\d)(\d{4})[-_.](\d{1,2})[-_.](\d{1,2})(?!\d)"),
-    re.compile(r"(?<!\d)(\d{1,2})[-_.](\d{1,2})[-_.](\d{4})(?!\d)"),
-    re.compile(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?!\d)"),
-)
-
-_MONTHS = {
-    "january": 1,
-    "february": 2,
-    "march": 3,
-    "april": 4,
-    "may": 5,
-    "june": 6,
-    "july": 7,
-    "august": 8,
-    "september": 9,
-    "october": 10,
-    "november": 11,
-    "december": 12,
-    "janvier": 1,
-    "fevrier": 2,
-    "février": 2,
-    "mars": 3,
-    "avril": 4,
-    "mai": 5,
-    "juin": 6,
-    "juillet": 7,
-    "aout": 8,
-    "août": 8,
-    "septembre": 9,
-    "octobre": 10,
-    "novembre": 11,
-    "decembre": 12,
-    "décembre": 12,
-}
-
-_MONTH_DATE_RE = re.compile(
-    r"(?<!\d)(\d{1,2})(?:st|nd|rd|th|er)?\s+([a-zéûôà]+)\.?\s+(\d{4})(?!\d)", re.IGNORECASE
-)
-
 
 # --------------------------------------------------------------------------- #
 # Date / schedule helpers
@@ -333,62 +296,13 @@ def record_owned(
     return issue
 
 
-def release_issue_date(release: Release) -> date | None:
-    """Best-effort issue date for a release.
-
-    Prefer a date written in the title (that is the issue date); fall back to
-    the indexer's publish date, which may instead be an upload date.
-    """
-    from_title = extract_date_from_filename(release.title)
-    if from_title is not None:
-        return from_title
-    if release.publish_date is not None:
-        published = release.publish_date
-        if published.tzinfo is None:
-            published = published.replace(tzinfo=timezone.utc)
-        return published.astimezone(timezone.utc).date()
-    return None
-
-
-def extract_date_from_filename(value: str) -> date | None:
-    """Extract a plausible issue date from a title or file name."""
-    text = value or ""
-
-    for pattern in _DATE_PATTERNS[:2]:
-        for match in pattern.finditer(text):
-            groups = match.groups()
-            try:
-                if len(groups[0]) == 4:  # YYYY-MM-DD
-                    year, month, day = (int(g) for g in groups)
-                else:  # DD-MM-YYYY
-                    day, month, year = (int(g) for g in groups)
-                return date(year, month, day)
-            except ValueError:
-                continue
-
-    match = _DATE_PATTERNS[2].search(text)
-    if match:
-        try:
-            year, month, day = (int(g) for g in match.groups())
-            return date(year, month, day)
-        except ValueError:
-            pass
-
-    match = _MONTH_DATE_RE.search(text)
-    if match:
-        month = _MONTHS.get(match.group(2).lower().rstrip("."))
-        if month:
-            try:
-                return date(int(match.group(3)), month, int(match.group(1)))
-            except ValueError:
-                pass
-    return None
-
-
 def release_matches_issue(release: Release, issue_date: date, tolerance: int = 1) -> bool:
     release_date = release_issue_date(release)
     if release_date is None:
         return False
+    if is_month_only(release.title):
+        # Monthly issues carry no day, so match them at month granularity.
+        return (release_date.year, release_date.month) == (issue_date.year, issue_date.month)
     return abs((release_date - issue_date).days) <= tolerance
 
 
@@ -421,7 +335,8 @@ def scan_library(db: Session, publication: Publication) -> dict[str, int]:
     ]
     matched = 0
     for path in files:
-        day = extract_date_from_filename(path.name)
+        # Full dates, or month-only names snapped to the monthly schedule.
+        day = catalog_issue_date(publication, path.name, None)
         if day is None:
             continue
         issue = find_issue(db, publication.id, day)

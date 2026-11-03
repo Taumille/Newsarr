@@ -161,6 +161,7 @@ export interface Settings {
   auto_search_interval_minutes: number;
   auto_search_recent_days: number;
   auto_search_max_grabs: number;
+  issue_date_future_days: number;
   prowlarr_api_key_set: boolean;
   qbittorrent_password_set: boolean;
 }

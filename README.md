@@ -274,6 +274,7 @@ Everything else is stored in the SQLite `settings` table and edited on the
 | `auto_search_interval_minutes` | `360` | Minimum 60 seconds. |
 | `auto_search_recent_days` | `30` | Look-back window when a publication has no history. |
 | `auto_search_max_grabs` | `3` | Maximum grabs per publication per run. |
+| `issue_date_future_days` | `1` | How many days ahead an issue date may be (next-day papers are sometimes published early). |
 
 Both integration sections have a **Test connection** button. Prowlarr
 credentials are sent as `X-Api-Key`; qBittorrent is logged into first and then

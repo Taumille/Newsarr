@@ -256,6 +256,20 @@ export default function SettingsPage() {
             />
             <span className="hint">Caps how many issues a single run will grab.</span>
           </div>
+          <div className="field">
+            <label htmlFor="issue_future_days">Look ahead (days)</label>
+            <input
+              id="issue_future_days"
+              type="number"
+              min={0}
+              value={values.issue_date_future_days}
+              onChange={(e) => set('issue_date_future_days', Number(e.target.value) || 0)}
+            />
+            <span className="hint">
+              Accept issues dated up to this many days ahead (e.g. next-day papers
+              published early).
+            </span>
+          </div>
         </section>
 
         <section className="card">

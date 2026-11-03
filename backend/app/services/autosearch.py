@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -25,6 +25,7 @@ from ..models import DownloadRecord, Publication, utcnow
 from ..schemas import Release
 from . import settings as settings_service
 from .clients import prowlarr_from_settings
+from .dates import is_month_only, release_issue_date
 from .grab import GrabError, grab_release
 from .issues import sync_calendar
 from .prowlarr import ProwlarrClient, ProwlarrError
@@ -37,12 +38,6 @@ logger = logging.getLogger(__name__)
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
-def _aware(value: datetime | None) -> datetime | None:
-    if value is None:
-        return None
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
-
-
 def _title_tokens(title: str) -> list[str]:
     return [t for t in re.split(r"[^a-z0-9]+", (title or "").lower()) if len(t) >= 4]
 
@@ -71,29 +66,20 @@ def _known_ids(db: Session, publication_id: int) -> tuple[set[str], set[str]]:
     return guids, titles
 
 
-def _cutoff(db: Session, publication_id: int, fallback: datetime) -> datetime:
-    rows = (
-        db.execute(
-            select(DownloadRecord.publish_date).where(
-                DownloadRecord.publication_id == publication_id,
-                DownloadRecord.publish_date.is_not(None),
-            )
-        )
-        .scalars()
-        .all()
-    )
-    dates = [_aware(r) for r in rows if r]
-    return max(dates) if dates else fallback
-
-
 def select_new_releases(
     db: Session,
     publication: Publication,
     releases: list[Release],
-    cutoff: datetime,
+    start_date: date,
+    end_date: date,
     max_grabs: int,
 ) -> list[Release]:
-    """Pick the not-yet-grabbed, relevant, in-window releases (oldest first)."""
+    """Pick the not-yet-grabbed, relevant releases whose issue date is in range.
+
+    The issue date comes from the title when it has one (see
+    :func:`release_issue_date`), so a re-uploaded old issue is filtered out by
+    its printed date rather than sneaking in on a fresh upload date.
+    """
     known_guids, known_titles = _known_ids(db, publication.id)
     preferred = (publication.preferred_format or "any").lower()
 
@@ -107,8 +93,18 @@ def select_new_releases(
         norm = normalize_name(release.title)
         if norm and norm in known_titles:
             continue
-        published = _aware(release.publish_date)
-        if published is not None and published < cutoff:
+        day = release_issue_date(release)
+        if day is None:
+            continue
+        if is_month_only(release.title):
+            # Monthly issues name only a month; the whole month is in scope.
+            in_window = (start_date.year, start_date.month) <= (
+                day.year,
+                day.month,
+            ) <= (end_date.year, end_date.month)
+        else:
+            in_window = start_date <= day <= end_date
+        if not in_window:
             continue
         key = (release.guid or norm).lower()
         if key in seen:
@@ -121,7 +117,7 @@ def select_new_releases(
         if matching:
             chosen = matching
 
-    chosen.sort(key=lambda r: _aware(r.publish_date) or datetime.min.replace(tzinfo=timezone.utc))
+    chosen.sort(key=lambda r: release_issue_date(r) or date.min)
     return chosen[:max_grabs]
 
 
@@ -135,6 +131,7 @@ async def process_publication(
     *,
     recent_hours: int | None = None,
     recent_days: int | None = None,
+    future_days: int = 1,
     max_grabs: int = 3,
     client: ProwlarrClient | None = None,
 ) -> list[DownloadRecord]:
@@ -151,12 +148,16 @@ async def process_publication(
 
     now = datetime.now(timezone.utc)
     if recent_hours is not None:
-        fallback = now - timedelta(hours=recent_hours)
+        start_date = (now - timedelta(hours=recent_hours)).date()
     else:
-        fallback = now - timedelta(days=recent_days or 30)
-    cutoff = _cutoff(db, publication.id, fallback)
+        start_date = (now - timedelta(days=recent_days or 30)).date()
+    # Tomorrow's paper is often put online the day before, and an issue can be
+    # re-uploaded days late -- so allow a small forward tolerance too.
+    end_date = now.date() + timedelta(days=max(future_days, 0))
 
-    picks = select_new_releases(db, publication, releases, cutoff, max_grabs)
+    picks = select_new_releases(
+        db, publication, releases, start_date, end_date, max_grabs
+    )
     grabbed: list[DownloadRecord] = []
     for release in picks:
         try:
@@ -178,6 +179,7 @@ async def run_for_all(
     *,
     recent_hours: int | None = None,
     recent_days: int | None = None,
+    future_days: int = 1,
     max_grabs: int = 3,
 ) -> dict[str, int]:
     publications = (
@@ -204,6 +206,7 @@ async def run_for_all(
                     cfg,
                     recent_hours=recent_hours,
                     recent_days=recent_days,
+                    future_days=future_days,
                     max_grabs=max_grabs,
                     client=client,
                 )
@@ -224,6 +227,7 @@ async def run_rss_sync(db: Session) -> dict[str, int]:
         db,
         cfg,
         recent_hours=settings_service.as_int(cfg, "rss_recent_hours", 72),
+        future_days=settings_service.as_int(cfg, "issue_date_future_days", 1),
         max_grabs=settings_service.as_int(cfg, "auto_search_max_grabs", 3),
     )
 
@@ -234,6 +238,7 @@ async def run_auto_search(db: Session) -> dict[str, int]:
         db,
         cfg,
         recent_days=settings_service.as_int(cfg, "auto_search_recent_days", 30),
+        future_days=settings_service.as_int(cfg, "issue_date_future_days", 1),
         max_grabs=settings_service.as_int(cfg, "auto_search_max_grabs", 3),
     )
 

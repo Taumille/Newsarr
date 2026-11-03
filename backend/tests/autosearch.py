@@ -15,7 +15,7 @@ import json
 import os
 import tempfile
 import threading
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -42,6 +42,27 @@ def rel(days: float = 0, hours: float = 0) -> str:
     return (datetime.now(timezone.utc) - timedelta(days=days, hours=hours)).strftime(
         "%Y-%m-%dT%H:%M:%SZ"
     )
+
+
+_MONTH_NAMES = (
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
+
+
+def title_day(offset: int) -> str:
+    """A spelled-out date in a release title, ``offset`` days from today."""
+    d = (datetime.now(timezone.utc) + timedelta(days=offset)).date()
+    return f"{d.day:02d} {_MONTH_NAMES[d.month - 1]} {d.year}"
+
+
+def title_month(offset: int) -> str:
+    """A spelled-out month + year, ``offset`` months from this month."""
+    today = date.today()
+    index = today.month - 1 + offset
+    year = today.year + index // 12
+    month = index % 12 + 1
+    return f"{_MONTH_NAMES[month - 1]} {year}"
 
 
 def set_releases(items: list[tuple[str, str, str]]) -> None:
@@ -223,6 +244,69 @@ def main() -> None:
         client.post("/api/v1/publications/%d/auto-search" % pub["id"])  # baseline grab
         r = client.post("/api/v1/tasks/auto-search").json()
         check("no older issue re-grabbed", r["grabbed"] == 0, r)
+
+        # -- The printed issue date decides, not the upload date -------------
+        # An old issue re-uploaded today must not be grabbed (this is the
+        # "Le.Monde.Du.17.Septembre.2026... uploaded in November" bug).
+        print("Re-uploaded old issue is ignored...")
+        reupload = (
+            f"The Guardian {title_day(-100)} PDF",
+            "guid-reupload",
+            rel(hours=1),  # uploaded just now
+        )
+        clear_records()
+        set_releases([reupload])
+        r = client.post("/api/v1/tasks/rss-sync").json()
+        check("old issue re-uploaded is ignored (RSS)", r["grabbed"] == 0, r)
+        r = client.post("/api/v1/tasks/auto-search").json()
+        check("old issue re-uploaded is ignored (auto)", r["grabbed"] == 0, r)
+
+        print("Previous/next day issues are still caught...")
+        previous = (
+            f"The Guardian {title_day(-1)} PDF",
+            "guid-previous",
+            rel(hours=2),
+        )
+        next_day = (
+            f"The Guardian {title_day(1)} PDF",
+            "guid-next",
+            rel(hours=1),
+        )
+        clear_records()
+        set_releases([previous])
+        r = client.post("/api/v1/tasks/rss-sync").json()
+        check("previous-day issue uploaded late is grabbed", r["grabbed"] == 1, r)
+
+        clear_records()
+        set_releases([next_day])
+        r = client.post("/api/v1/tasks/rss-sync").json()
+        check("next-day issue published early is grabbed", r["grabbed"] == 1, r)
+
+        # -- Month-only monthly issues ---------------------------------------
+        # Monthly titles omit the day ("Le Monde Diplomatique Octobre 2026"),
+        # so they must match by month and an old month re-upload stays ignored.
+        print("Month-only monthly issues...")
+        old_month = (
+            f"The Guardian {title_month(-2)} PDF",
+            "guid-old-month",
+            rel(hours=1),
+        )
+        current_month = (
+            f"The Guardian {title_month(0)} PDF",
+            "guid-current-month",
+            rel(hours=1),
+        )
+        clear_records()
+        set_releases([old_month])
+        r = client.post("/api/v1/tasks/rss-sync").json()
+        check("old month re-uploaded is ignored (RSS)", r["grabbed"] == 0, r)
+        r = client.post("/api/v1/tasks/auto-search").json()
+        check("old month re-uploaded is ignored (auto)", r["grabbed"] == 0, r)
+
+        clear_records()
+        set_releases([current_month])
+        r = client.post("/api/v1/tasks/auto-search").json()
+        check("current month-only issue is grabbed", r["grabbed"] == 1, r)
 
     prowlarr_server.shutdown()
     qbit_server.shutdown()

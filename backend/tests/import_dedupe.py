@@ -199,6 +199,47 @@ async def run() -> None:
     check("concurrent sync imported the issue once", len(oct24) == 1, [p.name for p in oct24])
     check("no duplicate-suffixed files at all", not list(library.rglob("*(1)*")), list(library.rglob("*(1)*")))
 
+    # -- 4. Filename uses the printed issue date, not the upload date --------
+    # A September issue re-uploaded in November must be filed under September.
+    print("Re-uploaded old issue is named with its printed date...")
+    src_d = downloads / "d.pdf"
+    src_d.write_bytes(b"issue-d")
+    r4 = DownloadRecord(
+        publication_id=publication.id,
+        title="Le Canard Du 17 Septembre 2026 FR [PDF]-Kalyst",
+        client_hash="hash-d",
+        publish_date=datetime(2026, 11, 3, 8, 0),  # uploaded "today"
+        content_path=str(src_d),
+        status=TrackedStatus.completed,
+    )
+    db.add(r4)
+    db.commit()
+    import_download(db, r4)
+    named = list(folder.glob("*2026-09-17*"))
+    check("file named with the printed issue date", len(named) == 1, [p.name for p in folder.glob("*")])
+    check("not named with the upload date", not list(folder.glob("*2026-11-03*")), [p.name for p in folder.glob("*")])
+
+    # -- 5. Month-only (monthly) titles are dated by their month -------------
+    print("Month-only title is dated by its month...")
+    src_e = downloads / "e.pdf"
+    src_e.write_bytes(b"issue-e")
+    r5 = DownloadRecord(
+        publication_id=publication.id,
+        title="Le Canard Du Octobre 2026 FR [PDF]-Kalyst",
+        client_hash="hash-e",
+        publish_date=datetime(2026, 12, 1, 8, 0),  # re-uploaded in December
+        content_path=str(src_e),
+        status=TrackedStatus.completed,
+    )
+    db.add(r5)
+    db.commit()
+    import_download(db, r5)
+    check(
+        "month-only named first of month",
+        len(list(folder.glob("*2026-10-01*"))) == 1,
+        [p.name for p in folder.glob("*")],
+    )
+
     db.close()
     server.shutdown()
 

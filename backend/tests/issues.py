@@ -73,6 +73,15 @@ def main() -> None:
     check("title date beats upload date", release_matches_issue(release, date(2020, 1, 8)))
     check("wrong date does not match", not release_matches_issue(release, date(2020, 1, 15)))
 
+    monthly = Release(
+        title="Le Monde Diplomatique Octobre 2026 [PDF]-Kalyst",
+        publish_date=datetime(2026, 12, 1, tzinfo=timezone.utc),
+    )
+    check("month-only title has no full date", extract_date_from_filename(monthly.title) is None)
+    check("month-only matches its scheduled day", release_matches_issue(monthly, date(2026, 10, 1)))
+    check("month-only matches any day of its month", release_matches_issue(monthly, date(2026, 10, 15)))
+    check("month-only rejects another month", not release_matches_issue(monthly, date(2026, 11, 1)))
+
     with TestClient(app) as client:
         r = client.put("/api/v1/settings", json={"library_root": str(LIBRARY)})
         check("library root saved", r.status_code == 200, r.text)
