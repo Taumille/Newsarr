@@ -371,9 +371,10 @@ extensions are PDF, EPUB, MOBI, AZW3, CBZ, CBR, DJVU, ZIP, and RAR.
 - **Per issue: Auto-download** — does the same date-matched search, then
   automatically grabs the usable release with the **highest seeder count**
   (newest wins ties). The button is only enabled for missing/upcoming issues.
-- **⤓ Search all missing** — searches once for the publication, matches releases
-  to missing dates (newest first), and grabs up to the requested limit (10 from
-  the UI). Release choice prefers the publication's preferred format, then
+- **⤓ Search all missing** — searches for the publication, matches releases to
+  missing dates (newest first), and works through the whole backlog. The UI
+  grabs in batches of 10 (repeating until a batch finds nothing) so each request
+  stays short. Release choice prefers the publication's preferred format, then
   seeders, then newest publish date.
 
 Release date matching prefers a date embedded in the release title, because an
@@ -499,6 +500,7 @@ This runs, in order:
 |---|---|
 | `tests/e2e_smoke.py` | Mock Prowlarr + qBittorrent: search → grab → sync → import. |
 | `tests/qbit_error_paths.py` | qBittorrent login failure messages (403, 401, bad credentials). |
+| `tests/network_resilience.py` | qBittorrent `409 Conflict` treated as already-added; `httpx` timeouts become domain errors. |
 | `tests/torrent_hash.py` | Bencode decoder and info-hash maths. |
 | `tests/background_loop.py` | Background queue poll updates progress without a manual sync. |
 | `tests/autosearch.py` | Relevance, exclusions, de-duplication, cutoff, and grab selection. |

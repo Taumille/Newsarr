@@ -248,10 +248,14 @@ A bare `/api/v1/health` endpoint is registered in `main.py`.
 
 - **`prowlarr`** wraps Prowlarr's aggregate `/api/v1/search` endpoint and maps
   each result into the internal `Release` schema. It does not talk to indexers
-  directly.
+  directly. Transport-level `httpx` failures (timeouts, resets) are translated
+  into `ProwlarrError` so callers' existing guards handle them instead of the
+  exception escaping a whole scheduler run.
 - **`qbittorrent`** logs in, adds magnets or `.torrent` files, lists torrents,
   deletes them, and computes an info hash when possible. It also contains the
-  qBittorrent-specific error messages for 401/403 and CSRF/Host-header problems.
+  qBittorrent-specific error messages for 401/403 and CSRF/Host-header problems,
+  translates transport `httpx` failures into `QBittorrentError`, and treats a
+  `409 Conflict` on add (torrent already present) as a successful add.
 - **`torrent`** contains a minimal bencode decoder/encoder and SHA-1 info-hash
   calculation. This is what makes queue matching reliable instead of name-based.
 - **`grab`** is the single grab path used by all search modes. It calls the
@@ -630,7 +634,9 @@ Bulk (`search_missing`):
 6. grabs with the explicit issue ID,
 7. stops after `max_grabs` successful grabs or 3 grab failures.
 
-The UI requests a maximum of 10; the API accepts 1–100.
+The API accepts 1–100 grabs per call. The **Search all missing** button
+requests 10 at a time and repeats until a batch grabs nothing (bounded), so the
+whole backlog is worked through without one very long request.
 
 ### 9.7 Library scan
 
@@ -705,8 +711,9 @@ browser.
 | Invalid cover type / empty file | `400` |
 | Cover > 10 MB | `413` |
 | Generate calendar without start date | `400` |
-| Prowlarr unreachable or returns ≥ 400 | `502` with upstream detail |
+| Prowlarr unreachable, times out or returns ≥ 400 | `502` with upstream detail; during a scheduled run, logged and the next publication continues |
 | qBittorrent add/login failure | `502` via `GrabError` |
+| Torrent already in qBittorrent (`409 Conflict`) | Treated as a successful add; issue marked grabbed |
 | Queue sync qBittorrent failure | Logged; sync skipped, records remain unchanged |
 | Import error | Record marked `failed`, error message stored |
 | Scheduler exception | Logged; loop continues next tick |
@@ -766,6 +773,7 @@ directory:
 |---|---|
 | `e2e_smoke.py` | Mock Prowlarr + qBittorrent; full search → grab → sync → import; info hash; library naming/placement; SPA serving; legacy hash self-healing. |
 | `qbit_error_paths.py` | 403 ban message, 401 CSRF/Host message, bad credentials. |
+| `network_resilience.py` | qBittorrent `409 Conflict` treated as already-added; `httpx` timeouts translated to `ProwlarrError`/`QBittorrentError`. |
 | `torrent_hash.py` | Bencode decoding, magnet `btih` extraction, info-hash computation. |
 | `background_loop.py` | Background queue poll updates progress without a manual sync (poll forced to 1 s). |
 | `autosearch.py` | Relevance, exclusions, de-duplication, cutoff, preferred format, grab cap. |

@@ -128,11 +128,21 @@ export default function IssueLibrary({ publicationId, refreshKey = 0, onChanged 
     setError('');
     setNotice('');
     try {
-      const result = await api.issues.searchMissing(publicationId, 10);
+      // The API grabs in small batches (10 per call) to keep each request
+      // short. The button promises to search *all* missing issues, so keep
+      // calling until a batch grabs nothing, with a generous safety bound.
+      let missing = 0;
+      let grabbed = 0;
+      for (let batch = 0; batch < 100; batch += 1) {
+        const result = await api.issues.searchMissing(publicationId, 10);
+        if (batch === 0) missing = result.missing;
+        grabbed += result.grabbed;
+        if (result.grabbed === 0) break;
+      }
       setNotice(
-        result.missing === 0
+        missing === 0
           ? 'No missing issues to search for.'
-          : `Checked ${result.searched} missing issue(s); grabbed ${result.grabbed}.`,
+          : `Checked ${missing} missing issue(s); grabbed ${grabbed}.`,
       );
       refresh();
     } catch (err) {

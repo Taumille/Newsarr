@@ -32,6 +32,7 @@ build:
 test:
 	cd backend && PYTHONPATH=. .venv/bin/python tests/e2e_smoke.py
 	cd backend && PYTHONPATH=. .venv/bin/python tests/qbit_error_paths.py
+	cd backend && PYTHONPATH=. .venv/bin/python tests/network_resilience.py
 	cd backend && PYTHONPATH=. .venv/bin/python tests/torrent_hash.py
 	cd backend && PYTHONPATH=. .venv/bin/python tests/background_loop.py
 	cd backend && PYTHONPATH=. .venv/bin/python tests/autosearch.py

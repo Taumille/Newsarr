@@ -8,6 +8,7 @@ fans a query out across every indexer the user has configured there.
 
 from __future__ import annotations
 
+import functools
 import logging
 from datetime import datetime, timezone
 
@@ -21,6 +22,27 @@ logger = logging.getLogger(__name__)
 
 class ProwlarrError(RuntimeError):
     pass
+
+
+def _translate_http_errors(func):
+    """Turn low-level httpx failures into a domain ``ProwlarrError``.
+
+    Without this a ``httpx.ReadTimeout`` from one slow indexer escaped the
+    per-publication ``except ProwlarrError`` in the scheduler, aborting the
+    whole run (every remaining publication was skipped) and logging a full
+    traceback.
+    """
+
+    @functools.wraps(func)
+    async def wrapper(self: "ProwlarrClient", *args, **kwargs):
+        try:
+            return await func(self, *args, **kwargs)
+        except httpx.HTTPError as exc:
+            raise ProwlarrError(
+                f"Could not reach Prowlarr at {self.base_url}: {exc}"
+            ) from exc
+
+    return wrapper
 
 
 def _parse_date(value: str | None) -> datetime | None:
@@ -54,6 +76,7 @@ class ProwlarrClient:
         return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     # -- API --------------------------------------------------------------- #
+    @_translate_http_errors
     async def test(self) -> dict:
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             resp = await client.get(
@@ -62,6 +85,7 @@ class ProwlarrClient:
             resp.raise_for_status()
             return resp.json()
 
+    @_translate_http_errors
     async def indexers(self) -> list[dict]:
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             resp = await client.get(
@@ -70,6 +94,7 @@ class ProwlarrClient:
             resp.raise_for_status()
             return resp.json()
 
+    @_translate_http_errors
     async def search(
         self,
         query: str,

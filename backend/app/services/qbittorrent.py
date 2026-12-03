@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import logging
 import re
 
@@ -15,6 +16,27 @@ logger = logging.getLogger(__name__)
 
 class QBittorrentError(RuntimeError):
     pass
+
+
+def _translate_http_errors(func):
+    """Turn low-level httpx failures into a domain ``QBittorrentError``.
+
+    A timed-out or unreachable download client is an expected condition in a
+    home lab, and callers already know how to report ``QBittorrentError`` (the
+    queue sync skips and retries, the grab paths surface the message). Letting
+    ``httpx.ReadTimeout`` escape instead aborted whole scheduler runs.
+    """
+
+    @functools.wraps(func)
+    async def wrapper(self: "QBittorrentClient", *args, **kwargs):
+        try:
+            return await func(self, *args, **kwargs)
+        except httpx.HTTPError as exc:
+            raise QBittorrentError(
+                f"Could not reach qBittorrent at {self.base_url}: {exc}"
+            ) from exc
+
+    return wrapper
 
 
 def normalize_name(name: str) -> str:
@@ -92,6 +114,7 @@ class QBittorrentClient:
         return httpx.AsyncClient(timeout=self.timeout, follow_redirects=True, headers=headers)
 
     # -- API --------------------------------------------------------------- #
+    @_translate_http_errors
     async def test(self) -> dict:
         async with self._client() as client:
             # Every endpoint except /auth/login requires authentication, so we
@@ -106,6 +129,7 @@ class QBittorrentClient:
                 )
             return {"version": version.text.strip()}
 
+    @_translate_http_errors
     async def add(
         self,
         release: Release,
@@ -142,6 +166,20 @@ class QBittorrentClient:
                 resp = await client.post(
                     f"{self.base_url}/api/v2/torrents/add", data=data, files=files
                 )
+
+            if resp.status_code == 409:
+                # qBittorrent answers 409 "Conflict" when the torrent is already
+                # present. That is not a failure -- the content is already
+                # queued -- so treat it as a successful add. Otherwise the issue
+                # would stay "missing" and be re-grabbed on every run forever.
+                logger.info(
+                    "qBittorrent already has %r (hash %s); treating as added",
+                    release.title,
+                    info_hash or "unknown",
+                )
+                if info_hash:
+                    return info_hash
+                return await self._resolve_hash(client, release, category)
 
             if resp.status_code >= 400:
                 raise QBittorrentError(f"qBittorrent rejected the torrent: {resp.text[:300]}")
@@ -188,6 +226,7 @@ class QBittorrentClient:
         # Never guess: an unmatched name means we don't know the hash.
         return ""
 
+    @_translate_http_errors
     async def torrents(self, hashes: list[str] | None = None) -> list[dict]:
         async with self._client() as client:
             await self._login(client)
@@ -196,6 +235,7 @@ class QBittorrentClient:
             resp.raise_for_status()
             return resp.json()
 
+    @_translate_http_errors
     async def delete(self, info_hash: str, delete_files: bool = False) -> None:
         async with self._client() as client:
             await self._login(client)

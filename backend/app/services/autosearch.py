@@ -213,6 +213,11 @@ async def run_for_all(
             )
         except ProwlarrError as exc:
             logger.warning("Search failed for %r: %s", publication.title, exc)
+            db.rollback()
+        except Exception:  # noqa: BLE001 - one bad publication must not stop the run
+            logger.exception("Unexpected error searching %r", publication.title)
+            # Leave the session usable for the remaining publications.
+            db.rollback()
 
     logger.info("Automatic search: %d publication(s), %d grabbed", len(publications), total)
     return {"publications": len(publications), "grabbed": total}
