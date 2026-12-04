@@ -16,6 +16,7 @@ import httpx
 
 from ..models import DownloadProtocol
 from ..schemas import Release, ReleaseCategory
+from .http_errors import describe_http_error
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +40,7 @@ def _translate_http_errors(func):
             return await func(self, *args, **kwargs)
         except httpx.HTTPError as exc:
             raise ProwlarrError(
-                f"Could not reach Prowlarr at {self.base_url}: {exc}"
+                f"Could not reach Prowlarr at {self.base_url}: {describe_http_error(exc)}"
             ) from exc
 
     return wrapper

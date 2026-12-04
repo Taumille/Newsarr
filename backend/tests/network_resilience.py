@@ -120,8 +120,9 @@ def main() -> None:
     try:
         asyncio.run(qbit_add())
         check("qBittorrent timeout -> QBittorrentError", False, "no error raised")
-    except QBittorrentError:
+    except QBittorrentError as exc:
         check("qBittorrent timeout -> QBittorrentError", True)
+        check("qBittorrent timeout message names the cause", "timeout" in str(exc).lower(), str(exc))
     except Exception as exc:  # noqa: BLE001
         check("qBittorrent timeout -> QBittorrentError", False, repr(exc))
 
@@ -131,8 +132,9 @@ def main() -> None:
     try:
         asyncio.run(prowlarr_search())
         check("Prowlarr timeout -> ProwlarrError", False, "no error raised")
-    except ProwlarrError:
+    except ProwlarrError as exc:
         check("Prowlarr timeout -> ProwlarrError", True)
+        check("Prowlarr timeout message names the cause", "timeout" in str(exc).lower(), str(exc))
     except Exception as exc:  # noqa: BLE001
         check("Prowlarr timeout -> ProwlarrError", False, repr(exc))
 

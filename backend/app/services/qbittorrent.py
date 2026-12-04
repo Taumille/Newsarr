@@ -9,6 +9,7 @@ import re
 import httpx
 
 from ..schemas import Release
+from .http_errors import describe_http_error
 from .torrent import magnet_info_hash, torrent_info_hash
 
 logger = logging.getLogger(__name__)
@@ -33,7 +34,7 @@ def _translate_http_errors(func):
             return await func(self, *args, **kwargs)
         except httpx.HTTPError as exc:
             raise QBittorrentError(
-                f"Could not reach qBittorrent at {self.base_url}: {exc}"
+                f"Could not reach qBittorrent at {self.base_url}: {describe_http_error(exc)}"
             ) from exc
 
     return wrapper
