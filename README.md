@@ -261,8 +261,10 @@ Everything else is stored in the SQLite `settings` table and edited on the
 | Setting | Default | Meaning |
 |---|---|---|
 | `prowlarr_url` / `prowlarr_api_key` | empty | Prowlarr base URL and API key. |
+| `prowlarr_timeout` | `120` | Seconds to wait for an aggregate Prowlarr search before giving up. |
 | `qbittorrent_url` | empty | qBittorrent WebUI URL. |
 | `qbittorrent_username` / `qbittorrent_password` | empty | qBittorrent credentials. |
+| `qbittorrent_timeout` | `30` | Seconds to wait for a qBittorrent request. |
 | `qbittorrent_category` | `newsarr` | Category assigned to grabbed torrents. |
 | `qbittorrent_save_path` | empty | Optional save path passed to qBittorrent. |
 | `library_root` | `<data_dir>/library` | Root of the imported library. |

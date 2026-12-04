@@ -147,9 +147,11 @@ export interface DownloadRecord {
 export interface Settings {
   prowlarr_url: string;
   prowlarr_api_key: string;
+  prowlarr_timeout: number;
   qbittorrent_url: string;
   qbittorrent_username: string;
   qbittorrent_password: string;
+  qbittorrent_timeout: number;
   qbittorrent_category: string;
   qbittorrent_save_path: string;
   library_root: string;

@@ -186,9 +186,14 @@ class QueueResponse(BaseModel):
 class SettingsModel(BaseModel):
     prowlarr_url: str = ""
     prowlarr_api_key: str = ""
+    # Aggregate Prowlarr searches fan out across every indexer and can be slow;
+    # give them a generous default so a single lagging tracker does not fail
+    # the whole search.
+    prowlarr_timeout: int = 120
     qbittorrent_url: str = ""
     qbittorrent_username: str = ""
     qbittorrent_password: str = ""
+    qbittorrent_timeout: int = 30
     qbittorrent_category: str = "newsarr"
     qbittorrent_save_path: str = ""
     library_root: str = ""
@@ -216,9 +221,11 @@ class SettingsModel(BaseModel):
 class SettingsUpdate(BaseModel):
     prowlarr_url: str | None = None
     prowlarr_api_key: str | None = None
+    prowlarr_timeout: int | None = None
     qbittorrent_url: str | None = None
     qbittorrent_username: str | None = None
     qbittorrent_password: str | None = None
+    qbittorrent_timeout: int | None = None
     qbittorrent_category: str | None = None
     qbittorrent_save_path: str | None = None
     library_root: str | None = None

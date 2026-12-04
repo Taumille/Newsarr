@@ -104,6 +104,20 @@ export default function SettingsPage() {
               Leave blank to keep the stored key. Found under Prowlarr’s General settings.
             </span>
           </div>
+          <div className="field">
+            <label htmlFor="prowlarr_timeout">Search timeout (seconds)</label>
+            <input
+              id="prowlarr_timeout"
+              type="number"
+              min={1}
+              value={values.prowlarr_timeout}
+              onChange={(e) => set('prowlarr_timeout', Number(e.target.value) || 0)}
+            />
+            <span className="hint">
+              How long an aggregate search may take before it is abandoned. Raise
+              this if slow indexers cause timeouts.
+            </span>
+          </div>
           <button onClick={() => runTest('prowlarr')} disabled={testing === 'prowlarr'}>
             {testing === 'prowlarr' ? 'Testing…' : 'Test connection'}
           </button>
@@ -161,6 +175,16 @@ export default function SettingsPage() {
                 placeholder="qBittorrent default"
               />
             </div>
+          </div>
+          <div className="field">
+            <label htmlFor="qbit_timeout">Request timeout (seconds)</label>
+            <input
+              id="qbit_timeout"
+              type="number"
+              min={1}
+              value={values.qbittorrent_timeout}
+              onChange={(e) => set('qbittorrent_timeout', Number(e.target.value) || 0)}
+            />
           </div>
           <button onClick={() => runTest('qbittorrent')} disabled={testing === 'qbittorrent'}>
             {testing === 'qbittorrent' ? 'Testing…' : 'Test connection'}

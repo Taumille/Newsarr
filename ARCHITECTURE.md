@@ -684,8 +684,8 @@ Two layers:
 
 1. **Bootstrap settings** (`config.py`) from `NEWSARR_*` environment variables:
    data dir, host, port, frontend dir, queue poll interval.
-2. **User settings** in the SQLite `settings` table: integrations, library root,
-   naming template, automation windows.
+2. **User settings** in the SQLite `settings` table: integrations, connection
+   timeouts, library root, naming template, automation windows.
 
 `services/settings.py`:
 

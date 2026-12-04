@@ -179,14 +179,16 @@ def main() -> None:
             failures += 1
 
     with TestClient(app) as client:
-        client.put(
+        r = client.put(
             "/api/v1/settings",
             json={
                 "prowlarr_url": prowlarr_url,
                 "prowlarr_api_key": "k",
+                "prowlarr_timeout": 90,
                 "qbittorrent_url": qbit_url,
                 "qbittorrent_username": "admin",
                 "qbittorrent_password": "pw",
+                "qbittorrent_timeout": 45,
                 "library_root": str(TMP / "library"),
                 "rss_sync_enabled": True,
                 "rss_recent_hours": 72,
@@ -194,6 +196,12 @@ def main() -> None:
                 "auto_search_recent_days": 30,
                 "auto_search_max_grabs": 3,
             },
+        )
+        check("prowlarr timeout persisted", r.json().get("prowlarr_timeout") == 90, r.json().get("prowlarr_timeout"))
+        check(
+            "qbittorrent timeout persisted",
+            r.json().get("qbittorrent_timeout") == 45,
+            r.json().get("qbittorrent_timeout"),
         )
         pub = client.post(
             "/api/v1/publications",

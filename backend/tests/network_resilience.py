@@ -20,6 +20,12 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from app.schemas import Release
+from app.services.clients import (
+    DEFAULT_PROWLARR_TIMEOUT,
+    DEFAULT_QBITTORRENT_TIMEOUT,
+    prowlarr_from_settings,
+    qbittorrent_from_settings,
+)
 from app.services.prowlarr import ProwlarrClient, ProwlarrError
 from app.services.qbittorrent import QBittorrentClient, QBittorrentError
 from app.services.torrent import _bencode, torrent_info_hash
@@ -139,6 +145,24 @@ def main() -> None:
         check("Prowlarr timeout -> ProwlarrError", False, repr(exc))
 
     slow_server.shutdown()
+
+    print("Timeouts come from settings...")
+    prowlarr = prowlarr_from_settings(
+        {"prowlarr_url": "http://x", "prowlarr_api_key": "k", "prowlarr_timeout": "45"}
+    )
+    check("prowlarr timeout read from settings", prowlarr.timeout == 45.0, prowlarr.timeout)
+    prowlarr = prowlarr_from_settings({"prowlarr_url": "http://x", "prowlarr_api_key": "k"})
+    check(
+        "prowlarr timeout falls back to the default",
+        prowlarr.timeout == DEFAULT_PROWLARR_TIMEOUT,
+        prowlarr.timeout,
+    )
+    qbit = qbittorrent_from_settings({"qbittorrent_url": "http://x", "qbittorrent_timeout": "0"})
+    check(
+        "non-positive timeout falls back to the default",
+        qbit.timeout == DEFAULT_QBITTORRENT_TIMEOUT,
+        qbit.timeout,
+    )
 
     print()
     if failures:
