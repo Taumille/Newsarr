@@ -44,10 +44,6 @@ namespace NzbDrone.Core.Configuration
         IssueTitleRequiredType IssueTitleRequired { get; set; }
         string UserRejectedExtensions { get; set; }
 
-        // Season Pack Upgrade (Media Management)
-        SeasonPackUpgradeType SeasonPackUpgrade { get; set; }
-        double SeasonPackUpgradeThreshold { get; set; }
-
         // Permissions (Media Management)
         bool SetPermissionsLinux { get; set; }
         string ChmodFolder { get; set; }

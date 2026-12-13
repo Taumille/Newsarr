@@ -17,7 +17,6 @@ namespace NzbDrone.Core.ImportLists
         public int QualityProfileId { get; set; }
         public NewspaperTypes NewspaperType { get; set; }
         public Language Language { get; set; }
-        public bool SeasonFolder { get; set; }
         public string RootFolderPath { get; set; }
         public TagExistingType TagExisting { get; set; }
 

@@ -7,7 +7,6 @@ using NUnit.Framework;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
@@ -437,103 +436,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenNewCustomFormats(new List<CustomFormat> { customFormat });
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_reject_season_pack_when_mode_is_all_and_not_all_are_upgradable()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.Bluray1080p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.SeasonPackUpgrade)
-                  .Returns(SeasonPackUpgradeType.All);
-
-            _parseResultMulti.ParsedIssueInfo.FullSeason = true;
-            _parseResultMulti.Issues = new List<Issue>
-                                         {
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 1 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.Bluray1080p) }, IssueFileId = 2 }
-                                         };
-
-            _parseResultMulti.ParsedIssueInfo.Quality = new QualityModel(Quality.Bluray1080p);
-
-            var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
-
-            result.Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_reject_for_season_pack_not_meeting_threshold()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.Bluray1080p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.SeasonPackUpgrade)
-                .Returns(SeasonPackUpgradeType.Threshold);
-
-            Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.SeasonPackUpgradeThreshold)
-                .Returns(90);
-
-            _parseResultMulti.ParsedIssueInfo.FullSeason = true;
-            _parseResultMulti.Issues = new List<Issue>
-                                         {
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 1 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 2 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 3 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 4 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 5 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 6 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 7 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.Bluray1080p) }, IssueFileId = 8 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.Bluray1080p) }, IssueFileId = 9 },
-                                             new Issue { IssueFile = null, IssueFileId = 0 }
-                                         };
-
-            _parseResultMulti.ParsedIssueInfo.Quality = new QualityModel(Quality.Bluray1080p);
-
-            var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
-
-            result.Accepted.Should().BeFalse();
-            result.Reason.Should().Be(DownloadRejectionReason.DiskNotUpgrade);
-        }
-
-        [Test]
-        public void should_accept_season_pack_when_mode_is_any_and_at_least_one_upgradable()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.Bluray1080p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.SeasonPackUpgrade)
-                  .Returns(SeasonPackUpgradeType.Any);
-
-            _parseResultMulti.ParsedIssueInfo.FullSeason = true;
-            _parseResultMulti.Issues = new List<Issue>
-                                         {
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.SDTV) }, IssueFileId = 1 },
-                                             new Issue { IssueFile = new IssueFile { Quality = new QualityModel(Quality.Bluray1080p) }, IssueFileId = 2 }
-                                         };
-
-            _parseResultMulti.ParsedIssueInfo.Quality = new QualityModel(Quality.Bluray1080p);
-
-            var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
-
-            result.Accepted.Should().BeTrue();
         }
     }
 }

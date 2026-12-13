@@ -28,7 +28,6 @@ namespace NzbDrone.Core.Indexers
         public abstract string Name { get; }
         public abstract DownloadProtocol Protocol { get; }
         public int Priority { get; set; }
-        public int SeasonSearchMaximumSingleIssueAge { get; set; }
 
         public abstract bool SupportsRss { get; }
         public abstract bool SupportsSearch { get; }
@@ -98,7 +97,6 @@ namespace NzbDrone.Core.Indexers
                 c.Indexer = Definition.Name;
                 c.DownloadProtocol = Protocol;
                 c.IndexerPriority = ((IndexerDefinition)Definition).Priority;
-                c.SeasonSearchMaximumSingleIssueAge = ((IndexerDefinition)Definition).SeasonSearchMaximumSingleIssueAge;
             });
 
             return result;

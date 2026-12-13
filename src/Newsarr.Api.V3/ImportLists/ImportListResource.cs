@@ -15,7 +15,6 @@ namespace Newsarr.Api.V3.ImportLists
         public int QualityProfileId { get; set; }
         public NewspaperTypes NewspaperType { get; set; }
         public Language Language { get; set; }
-        public bool SeasonFolder { get; set; }
         public ImportListType ListType { get; set; }
         public int ListOrder { get; set; }
         public TimeSpan MinRefreshInterval { get; set; }
@@ -41,7 +40,6 @@ namespace Newsarr.Api.V3.ImportLists
             resource.QualityProfileId = definition.QualityProfileId;
             resource.NewspaperType = definition.NewspaperType;
             resource.Language = definition.Language;
-            resource.SeasonFolder = definition.SeasonFolder;
             resource.ListType = definition.ListType;
             resource.ListOrder = (int)definition.ListType;
             resource.MinRefreshInterval = definition.MinRefreshInterval;
@@ -67,7 +65,6 @@ namespace Newsarr.Api.V3.ImportLists
             definition.QualityProfileId = resource.QualityProfileId;
             definition.NewspaperType = resource.NewspaperType;
             definition.Language = resource.Language ?? Language.English;
-            definition.SeasonFolder = resource.SeasonFolder;
             definition.ListType = resource.ListType;
             definition.MinRefreshInterval = resource.MinRefreshInterval;
             definition.TagExisting = resource.TagExisting;

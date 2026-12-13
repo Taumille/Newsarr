@@ -9,7 +9,6 @@ namespace Newsarr.Api.V3.Indexers
         public bool? EnableAutomaticSearch { get; set; }
         public bool? EnableInteractiveSearch { get; set; }
         public int? Priority { get; set; }
-        public int? SeasonSearchMaximumSingleIssueAge { get; set; }
     }
 
     public class IndexerBulkResourceMapper : ProviderBulkResourceMapper<IndexerBulkResource, IndexerDefinition>
@@ -27,7 +26,6 @@ namespace Newsarr.Api.V3.Indexers
                 existing.EnableAutomaticSearch = resource.EnableAutomaticSearch ?? existing.EnableAutomaticSearch;
                 existing.EnableInteractiveSearch = resource.EnableInteractiveSearch ?? existing.EnableInteractiveSearch;
                 existing.Priority = resource.Priority ?? existing.Priority;
-                existing.SeasonSearchMaximumSingleIssueAge = resource.SeasonSearchMaximumSingleIssueAge ?? existing.SeasonSearchMaximumSingleIssueAge;
             });
 
             return existingDefinitions;

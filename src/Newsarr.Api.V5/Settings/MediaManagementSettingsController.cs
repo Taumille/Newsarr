@@ -66,10 +66,6 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
                 context.AddFailure($"Rejected extensions may not include valid media file extensions: {string.Join(", ", matchingMediaFileExtensions)}");
             }
         });
-
-        SharedValidator.RuleFor(c => c.SeasonPackUpgradeThreshold).Cascade(CascadeMode.Stop)
-            .NotNull()
-            .InclusiveBetween(0, 100);
     }
 
     protected override MediaManagementSettingsResource ToResource(IConfigFileProvider configFile, IConfigService model)
