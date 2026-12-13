@@ -497,12 +497,6 @@ namespace NzbDrone.Core.Indexers.Newznab
             return Uri.EscapeDataString(title);
         }
 
-        // Temporary workaround for NNTMux considering season=0 -> null. '00' should work on existing newznab indexers.
-        private static string NewznabifySeasonNumber(int seasonNumber)
-        {
-            return seasonNumber == 0 ? "00" : seasonNumber.ToString();
-        }
-
         private IList<int> GetSearchCategories(SearchCriteriaBase searchCriteria)
         {
             return searchCriteria.Newspaper?.NewspaperType is NewspaperTypes.Anime
