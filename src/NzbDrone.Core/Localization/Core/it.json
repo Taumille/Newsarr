@@ -654,7 +654,7 @@
     "ImportListStatusAllUnavailableHealthCheckMessage": "Tutte le liste non sono disponibili a causa di errori",
     "ImportListStatusUnavailableHealthCheckMessage": "Liste non disponibili a causa di errori: {importListNames}",
     "ImportLists": "Liste di Importazione",
-    "ImportListsNewsarrSettingsFullUrl": "URL Completo",
+    "ImportListsSonarrSettingsFullUrl": "URL Completo",
     "ImportListsTraktSettingsAdditionalParameters": "Parametri Addizionali",
     "ImportListsTraktSettingsAuthenticateWithTrakt": "Autentica con Trakt",
     "ImportListsTraktSettingsGenres": "Generi",
