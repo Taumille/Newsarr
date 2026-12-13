@@ -88,27 +88,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 return metadata;
             }
 
-            var seasonMatch = SeasonImagesRegex.Match(filename);
-
-            if (seasonMatch.Success)
+            if (SeasonImagesRegex.IsMatch(filename))
             {
                 metadata.Type = MetadataType.SeasonImage;
-
-                var seasonNumberMatch = seasonMatch.Groups["season"].Value;
-
-                if (seasonNumberMatch.Contains("specials"))
-                {
-                    metadata.SeasonNumber = 0;
-                }
-                else if (int.TryParse(seasonNumberMatch, out var seasonNumber))
-                {
-                    metadata.SeasonNumber = seasonNumber;
-                }
-                else
-                {
-                    return null;
-                }
-
                 return metadata;
             }
 

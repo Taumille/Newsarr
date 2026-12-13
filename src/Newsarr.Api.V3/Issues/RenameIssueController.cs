@@ -19,13 +19,8 @@ namespace Newsarr.Api.V3.Issues
 
         [HttpGet]
         [Produces("application/json")]
-        public List<RenameIssueResource> GetIssues(int newspaperId, int? seasonNumber)
+        public List<RenameIssueResource> GetIssues(int newspaperId)
         {
-            if (seasonNumber.HasValue)
-            {
-                return _renameIssueFileService.GetRenamePreviews(newspaperId, seasonNumber.Value).ToResource();
-            }
-
             return _renameIssueFileService.GetRenamePreviews(newspaperId).ToResource();
         }
 

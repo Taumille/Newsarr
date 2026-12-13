@@ -13,7 +13,6 @@ namespace NzbDrone.Core.MediaFiles
     public class IssueFile : ModelBase
     {
         public int NewspaperId { get; set; }
-        public int SeasonNumber { get; set; }
         public string RelativePath { get; set; }
         public string Path { get; set; }
         public long Size { get; set; }

@@ -154,11 +154,11 @@ namespace NzbDrone.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder, string seasonFolder)
+        public override IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder)
         {
             var metadataFiles = _metadataFileService.GetFilesByNewspaper(newspaper.Id);
 
-            if (newspaperFolder.IsNullOrWhiteSpace() && seasonFolder.IsNullOrWhiteSpace())
+            if (newspaperFolder.IsNullOrWhiteSpace())
             {
                 return Array.Empty<MetadataFile>();
             }
@@ -312,7 +312,6 @@ namespace NzbDrone.Core.Extras.Metadata
                            new MetadataFile
                            {
                                NewspaperId = newspaper.Id,
-                               SeasonNumber = issueFile.SeasonNumber,
                                IssueFileId = issueFile.Id,
                                Consumer = consumer.GetType().Name,
                                Type = MetadataType.IssueMetadata,
@@ -403,7 +402,6 @@ namespace NzbDrone.Core.Extras.Metadata
                                new MetadataFile
                                {
                                    NewspaperId = newspaper.Id,
-                                   SeasonNumber = issueFile.SeasonNumber,
                                    IssueFileId = issueFile.Id,
                                    Consumer = consumer.GetType().Name,
                                    Type = MetadataType.IssueImage,

@@ -22,7 +22,6 @@ namespace NzbDrone.Core.Organizer
     {
         string BuildFileName(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
         string BuildFilePath(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildSeasonPath(Newspaper newspaper, int seasonNumber);
         string GetNewspaperFolder(Newspaper newspaper, NamingConfig namingConfig = null);
         string GetNewspaperFolder(Newspaper newspaper, string title, NamingConfig namingConfig = null);
         bool RequiresIssueTitle(Newspaper newspaper, List<Issue> issues);
@@ -232,18 +231,11 @@ namespace NzbDrone.Core.Organizer
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
-            var seasonPath = BuildSeasonPath(newspaper, 0);
-            var remainingPathLength = LongPathSupport.MaxFilePathLength - seasonPath.GetByteCount() - 1;
+            var newspaperPath = newspaper.Path;
+            var remainingPathLength = LongPathSupport.MaxFilePathLength - newspaperPath.GetByteCount() - 1;
             var fileName = BuildFileName(issues, newspaper, issueFile, extension, remainingPathLength, namingConfig, customFormats);
 
-            return Path.Combine(seasonPath, fileName);
-        }
-
-        public string BuildSeasonPath(Newspaper newspaper, int seasonNumber)
-        {
-            var path = newspaper.Path;
-
-            return path;
+            return Path.Combine(newspaperPath, fileName);
         }
 
         public string GetNewspaperFolder(Newspaper newspaper, NamingConfig namingConfig = null)

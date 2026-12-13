@@ -8,7 +8,6 @@ namespace NzbDrone.Core.MediaFiles.Events
         public Newspaper Newspaper { get; private set; }
         public IssueFile IssueFile { get; private set; }
         public string NewspaperFolder { get; set; }
-        public string SeasonFolder { get; set; }
         public string IssueFolder { get; set; }
 
         public IssueFolderCreatedEvent(Newspaper newspaper, IssueFile issueFile)

@@ -12,7 +12,6 @@ namespace Newsarr.Api.V3.ManualImport
     {
         public string Path { get; set; }
         public int NewspaperId { get; set; }
-        public int? SeasonNumber { get; set; }
         public List<IssueResource> Issues { get; set; }
         public List<int> IssueIds { get; set; }
         public QualityModel Quality { get; set; }

@@ -77,7 +77,6 @@ namespace NzbDrone.Core.Extras.Others
                 var extraFile = new OtherExtraFile
                 {
                     NewspaperId = newspaper.Id,
-                    SeasonNumber = localIssue.SeasonNumber,
                     IssueFileId = localIssue.Issues.First().IssueFileId,
                     RelativePath = newspaper.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension

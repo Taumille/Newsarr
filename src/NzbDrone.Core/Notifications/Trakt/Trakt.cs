@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Notifications.Trakt
             var payloadSeasons = new List<TraktSeasonResource>();
             payloadSeasons.Add(new TraktSeasonResource
             {
-                Number = issueFile.SeasonNumber,
+                Number = 0,
                 Issues = payloadIssues
             });
 
@@ -234,7 +234,7 @@ namespace NzbDrone.Core.Notifications.Trakt
             var payloadSeasons = new List<TraktSeasonResource>();
             payloadSeasons.Add(new TraktSeasonResource
             {
-                Number = issueFile.SeasonNumber,
+                Number = 0,
                 Issues = payloadIssues
             });
 

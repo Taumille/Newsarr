@@ -294,8 +294,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _issue1.Title = "Kristen Stewart";
             _issue1.IssueNumber = 5;
 
-            _issueFile.SeasonNumber = 1;
-
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
                    .Should().Be("The Daily Show with Jon Stewart - 2012-12-13 - Kristen Stewart");
         }
@@ -326,8 +324,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _issue1.AirDate = null;
             _issue1.Title = "Kristen Stewart";
             _issue1.IssueNumber = 5;
-
-            _issueFile.SeasonNumber = 1;
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
                    .Should().Be("The Daily Show with Jon Stewart - Unknown - Kristen Stewart");

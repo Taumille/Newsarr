@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Extras.Others
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder, string seasonFolder)
+        public override IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder)
         {
             return Enumerable.Empty<ExtraFile>();
         }

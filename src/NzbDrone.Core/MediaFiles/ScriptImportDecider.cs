@@ -146,7 +146,6 @@ namespace NzbDrone.Core.MediaFiles
 
             environmentVariables.Add("Newsarr_IssueFile_IssueCount", localIssue.Issues.Count.ToString());
             environmentVariables.Add("Newsarr_IssueFile_IssueIds", string.Join(",", localIssue.Issues.Select(e => e.Id)));
-            environmentVariables.Add("Newsarr_IssueFile_SeasonNumber", localIssue.SeasonNumber.ToString());
             environmentVariables.Add("Newsarr_IssueFile_IssueNumbers", string.Join(",", localIssue.Issues.Select(e => e.IssueNumber)));
             environmentVariables.Add("Newsarr_IssueFile_IssueAirDates", string.Join(",", localIssue.Issues.Select(e => e.AirDate)));
             environmentVariables.Add("Newsarr_IssueFile_IssueAirDatesUtc", string.Join(",", localIssue.Issues.Select(e => e.AirDateUtc)));

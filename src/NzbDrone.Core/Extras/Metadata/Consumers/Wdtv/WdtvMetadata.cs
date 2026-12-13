@@ -80,16 +80,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                 if (seasonMatch.Success)
                 {
                     metadata.Type = MetadataType.SeasonImage;
-
-                    if (seasonMatch.Groups["specials"].Success)
-                    {
-                        metadata.SeasonNumber = 0;
-                    }
-                    else
-                    {
-                        metadata.SeasonNumber = Convert.ToInt32(seasonMatch.Groups["season"].Value);
-                    }
-
                     return metadata;
                 }
 

@@ -78,21 +78,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             // Newspaper and season images are both named folder.jpg, only season ones sit in season folders
             if (Path.GetFileNameWithoutExtension(filename).Equals(parentdir.Name, StringComparison.InvariantCultureIgnoreCase))
             {
-                var seasonMatch = SeasonImagesRegex.Match(parentdir.Name);
-
-                if (seasonMatch.Success)
+                if (SeasonImagesRegex.IsMatch(parentdir.Name))
                 {
                     metadata.Type = MetadataType.SeasonImage;
-
-                    if (seasonMatch.Groups["specials"].Success)
-                    {
-                        metadata.SeasonNumber = 0;
-                    }
-                    else
-                    {
-                        metadata.SeasonNumber = Convert.ToInt32(seasonMatch.Groups["season"].Value);
-                    }
-
                     return metadata;
                 }
 

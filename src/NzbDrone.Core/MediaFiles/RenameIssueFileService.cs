@@ -18,7 +18,6 @@ namespace NzbDrone.Core.MediaFiles
     public interface IRenameIssueFileService
     {
         List<RenameIssueFilePreview> GetRenamePreviews(int newspaperId);
-        List<RenameIssueFilePreview> GetRenamePreviews(int newspaperId, int seasonNumber);
         List<RenameIssueFilePreview> GetRenamePreviews(List<int> newspaperIds);
     }
 
@@ -61,19 +60,8 @@ namespace NzbDrone.Core.MediaFiles
             var files = _mediaFileService.GetFilesByNewspaper(newspaperId);
 
             return GetPreviews(newspaper, issues, files)
-                .OrderByDescending(e => e.SeasonNumber)
-                .ThenByDescending(e => e.IssueNumbers.First())
+                .OrderByDescending(e => e.IssueNumbers.First())
                 .ToList();
-        }
-
-        public List<RenameIssueFilePreview> GetRenamePreviews(int newspaperId, int seasonNumber)
-        {
-            var newspaper = _newspaperService.GetNewspaper(newspaperId);
-            var issues = _issueService.GetIssueByNewspaper(newspaperId);
-            var files = _mediaFileService.GetFilesBySeason(newspaperId, seasonNumber);
-
-            return GetPreviews(newspaper, issues, files)
-                .OrderByDescending(e => e.IssueNumbers.First()).ToList();
         }
 
         public List<RenameIssueFilePreview> GetRenamePreviews(List<int> newspaperIds)
@@ -90,7 +78,6 @@ namespace NzbDrone.Core.MediaFiles
                     return GetPreviews(newspaper, issues, files);
                 })
                 .OrderByDescending(e => e.NewspaperId)
-                .ThenByDescending(e => e.SeasonNumber)
                 .ThenByDescending(e => e.IssueNumbers.First())
                 .ToList();
         }

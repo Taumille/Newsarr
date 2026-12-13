@@ -22,7 +22,6 @@ namespace Newsarr.Api.V3.ManualImport
         public string Name { get; set; }
         public long Size { get; set; }
         public NewspaperResource Newspaper { get; set; }
-        public int? SeasonNumber { get; set; }
         public List<IssueResource> Issues { get; set; }
         public int? IssueFileId { get; set; }
         public string ReleaseGroup { get; set; }
@@ -58,7 +57,6 @@ namespace Newsarr.Api.V3.ManualImport
                 Name = model.Name,
                 Size = model.Size,
                 Newspaper = model.Newspaper.ToResource(),
-                SeasonNumber = model.SeasonNumber,
                 Issues = model.Issues.ToResource(),
                 IssueFileId = model.IssueFileId,
                 ReleaseGroup = model.ReleaseGroup,

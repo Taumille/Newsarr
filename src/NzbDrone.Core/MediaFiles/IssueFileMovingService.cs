@@ -72,7 +72,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(issues, newspaper, issueFile, Path.GetExtension(issueFile.RelativePath));
 
-            EnsureIssueFolder(issueFile, newspaper, 0, filePath);
+            EnsureIssueFolder(issueFile, newspaper, filePath);
 
             _logger.Debug("Renaming issue file: {0} to {1}", issueFile, filePath);
 
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(localIssue.Issues, localIssue.Newspaper, issueFile, Path.GetExtension(localIssue.Path), null, localIssue.CustomFormats);
 
-            EnsureIssueFolder(issueFile, localIssue, filePath);
+            EnsureIssueFolder(issueFile, localIssue.Newspaper, filePath);
 
             _logger.Debug("Moving issue file: {0} to {1}", issueFile.Path, filePath);
 
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(localIssue.Issues, localIssue.Newspaper, issueFile, Path.GetExtension(localIssue.Path), null, localIssue.CustomFormats);
 
-            EnsureIssueFolder(issueFile, localIssue, filePath);
+            EnsureIssueFolder(issueFile, localIssue.Newspaper, filePath);
 
             if (_configService.CopyUsingHardlinks)
             {
@@ -166,15 +166,9 @@ namespace NzbDrone.Core.MediaFiles
             return issueFile;
         }
 
-        private void EnsureIssueFolder(IssueFile issueFile, LocalIssue localIssue, string filePath)
-        {
-            EnsureIssueFolder(issueFile, localIssue.Newspaper, localIssue.SeasonNumber, filePath);
-        }
-
-        private void EnsureIssueFolder(IssueFile issueFile, Newspaper newspaper, int seasonNumber, string filePath)
+        private void EnsureIssueFolder(IssueFile issueFile, Newspaper newspaper, string filePath)
         {
             var issueFolder = Path.GetDirectoryName(filePath);
-            var seasonFolder = _buildFileNames.BuildSeasonPath(newspaper, seasonNumber);
             var newspaperFolder = newspaper.Path;
             var rootFolder = _rootFolderService.GetBestRootFolderPath(newspaperFolder);
 
@@ -198,14 +192,7 @@ namespace NzbDrone.Core.MediaFiles
                 changed = true;
             }
 
-            if (newspaperFolder != seasonFolder && !_diskProvider.FolderExists(seasonFolder))
-            {
-                CreateFolder(seasonFolder);
-                newEvent.SeasonFolder = seasonFolder;
-                changed = true;
-            }
-
-            if (seasonFolder != issueFolder && !_diskProvider.FolderExists(issueFolder))
+            if (newspaperFolder != issueFolder && !_diskProvider.FolderExists(issueFolder))
             {
                 CreateFolder(issueFolder);
                 newEvent.IssueFolder = issueFolder;

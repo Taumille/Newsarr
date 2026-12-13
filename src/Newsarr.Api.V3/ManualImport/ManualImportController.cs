@@ -24,11 +24,11 @@ namespace Newsarr.Api.V3.ManualImport
 
         [HttpGet]
         [Produces("application/json")]
-        public List<ManualImportResource> GetMediaFiles(string folder, string downloadId, int? newspaperId, int? seasonNumber, bool filterExistingFiles = true)
+        public List<ManualImportResource> GetMediaFiles(string folder, string downloadId, int? newspaperId, bool filterExistingFiles = true)
         {
             if (newspaperId.HasValue && downloadId.IsNullOrWhiteSpace())
             {
-                return _manualImportService.GetMediaFiles(newspaperId.Value, seasonNumber).ToResource().Select(AddQualityWeight).ToList();
+                return _manualImportService.GetMediaFiles(newspaperId.Value).ToResource().Select(AddQualityWeight).ToList();
             }
 
             return _manualImportService.GetMediaFiles(folder, downloadId, newspaperId, filterExistingFiles).ToResource().Select(AddQualityWeight).ToList();
@@ -45,9 +45,8 @@ namespace Newsarr.Api.V3.ManualImport
 
             foreach (var item in items)
             {
-                var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.NewspaperId, item.SeasonNumber, item.IssueIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
+                var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.NewspaperId, item.IssueIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
 
-                item.SeasonNumber = processedItem.SeasonNumber;
                 item.Issues = processedItem.Issues.ToResource();
                 item.ReleaseType = processedItem.ReleaseType;
                 item.IndexerFlags = processedItem.IndexerFlags;
@@ -56,7 +55,7 @@ namespace Newsarr.Api.V3.ManualImport
                 item.CustomFormatScore = processedItem.CustomFormatScore;
 
                 // Only set the language/quality if they're unknown and languages were returned.
-                // Languages won't be returned when reprocessing if the season/issue isn't filled in yet and we don't want to return no languages to the client.
+                // Languages won't be returned when reprocessing if the issue isn't filled in yet and we don't want to return no languages to the client.
                 if (item.Languages.Count <= 1 && (item.Languages.SingleOrDefault() ?? Language.Unknown) == Language.Unknown && processedItem.Languages.Any())
                 {
                     item.Languages = processedItem.Languages;

@@ -69,12 +69,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
                 foreach (var issueFile in issueFiles)
                 {
                     var issuesInFile = issues.Where(e => e.IssueFileId == issueFile.Id);
-                    var issueFormat = $"S{issueFile.SeasonNumber:00}{string.Join("-", issuesInFile.Select(e => $"E{e.IssueNumber:00}"))}";
-
-                    if (issueFile.SeasonNumber == 0)
-                    {
-                        issueFormat = $"SP{issuesInFile.First().IssueNumber:00}";
-                    }
+                    var issueFormat = $"{string.Join("-", issuesInFile.Select(e => $"E{e.IssueNumber:00}"))}";
 
                     content.AppendLine($"Issue: {issueFormat}: {issueFile.RelativePath}");
                 }

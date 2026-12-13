@@ -47,10 +47,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueFileMovingServiceTests
                   .Setup(s => s.BuildFilePath(It.IsAny<List<Issue>>(), It.IsAny<Newspaper>(), It.IsAny<IssueFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
                   .Returns(@"C:\Test\TV\Newspaper\Season 01\File Name.avi".AsOsAgnostic());
 
-            Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildSeasonPath(It.IsAny<Newspaper>(), It.IsAny<int>()))
-                  .Returns(@"C:\Test\TV\Newspaper\Season 01".AsOsAgnostic());
-
             var rootFolder = @"C:\Test\TV\".AsOsAgnostic();
 
             Mocker.GetMock<IRootFolderService>()
@@ -98,17 +94,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueFileMovingServiceTests
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<IssueFolderCreatedEvent>(It.Is<IssueFolderCreatedEvent>(p =>
                       p.NewspaperFolder.IsNotNullOrWhiteSpace())),
-                      Times.Once());
-        }
-
-        [Test]
-        public void should_notify_on_season_folder_creation()
-        {
-            Subject.MoveIssueFile(_issueFile, _localIssue);
-
-            Mocker.GetMock<IEventAggregator>()
-                  .Verify(s => s.PublishEvent<IssueFolderCreatedEvent>(It.Is<IssueFolderCreatedEvent>(p =>
-                      p.SeasonFolder.IsNotNullOrWhiteSpace())),
                       Times.Once());
         }
 

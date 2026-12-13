@@ -22,9 +22,9 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
 {
     public interface IManualImportService
     {
-        List<ManualImportItem> GetMediaFiles(int newspaperId, int? seasonNumber);
+        List<ManualImportItem> GetMediaFiles(int newspaperId);
         List<ManualImportItem> GetMediaFiles(string path, string downloadId, int? newspaperId, bool filterExistingFiles);
-        ManualImportItem ReprocessItem(string path, string downloadId, int newspaperId, int? seasonNumber, List<int> issueIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
+        ManualImportItem ReprocessItem(string path, string downloadId, int newspaperId, List<int> issueIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
     }
 
     public class ManualImportService : IExecute<ManualImportCommand>, IManualImportService
@@ -78,16 +78,16 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
             _logger = logger;
         }
 
-        public List<ManualImportItem> GetMediaFiles(int newspaperId, int? seasonNumber)
+        public List<ManualImportItem> GetMediaFiles(int newspaperId)
         {
             var newspaper = _newspaperService.GetNewspaper(newspaperId);
             var directoryInfo = new DirectoryInfo(newspaper.Path);
-            var newspaperFiles = seasonNumber.HasValue ? _mediaFileService.GetFilesBySeason(newspaperId, seasonNumber.Value) : _mediaFileService.GetFilesByNewspaper(newspaperId);
+            var newspaperFiles = _mediaFileService.GetFilesByNewspaper(newspaperId);
             var issues = _issueService.GetIssueByNewspaper(newspaper.Id);
 
             var items = newspaperFiles.Select(issueFile => MapItem(issueFile, newspaper, directoryInfo.Name, issues)).ToList();
 
-            if (!seasonNumber.HasValue && directoryInfo.Exists)
+            if (directoryInfo.Exists)
             {
                 var mediaFiles = _diskScanService.FilterPaths(newspaper.Path, _diskScanService.GetVideoFiles(newspaper.Path)).ToList();
                 var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFiles, newspaperFiles, newspaper);
@@ -100,7 +100,6 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
                         RelativePath = newspaper.Path.GetRelativePath(file),
                         Name = Path.GetFileNameWithoutExtension(file),
                         Newspaper = newspaper,
-                        SeasonNumber = null,
                         Issues = new List<Issue>(),
                         ReleaseGroup = null,
                         Quality = new QualityModel(Quality.Unknown),
@@ -141,7 +140,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
             return ProcessFolder(path, path, downloadId, newspaperId, filterExistingFiles);
         }
 
-        public ManualImportItem ReprocessItem(string path, string downloadId, int newspaperId, int? seasonNumber, List<int> issueIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType)
+        public ManualImportItem ReprocessItem(string path, string downloadId, int newspaperId, List<int> issueIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType)
         {
             var rootFolder = Path.GetDirectoryName(path);
             var newspaper = _newspaperService.GetNewspaper(newspaperId);
@@ -201,36 +200,6 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
                 var rejections = decision.Rejections.Where(r => r.Reason != ImportRejectionReason.MultiSeason).ToArray();
 
                 return MapItem(new ImportDecision(localIssue, rejections), rootFolder, downloadId, null);
-            }
-
-            // This case will happen if the user selected a season, but didn't select the issues in the season then changed the language or quality.
-            // Instead of overriding their season selection let it persist and reject it with an appropriate error.
-
-            if (seasonNumber.HasValue)
-            {
-                var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
-
-                var localIssue = new LocalIssue
-                {
-                    Newspaper = newspaper,
-                    Issues = new List<Issue>(),
-                    FileIssueInfo = Parser.Parser.ParsePath(path),
-                    DownloadClientIssueInfo = downloadClientItem == null
-                        ? null
-                        : Parser.Parser.ParseTitle(downloadClientItem.Title),
-                    DownloadItem = downloadClientItem,
-                    Path = path,
-                    SceneSource = SceneSource(newspaper, rootFolder),
-                    ExistingFile = newspaper.Path.IsParentPath(path),
-                    Size = _diskProvider.GetFileSize(path),
-                    ReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path),
-                    Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? LanguageParser.ParseLanguages(path) : languages,
-                    Quality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality,
-                    IndexerFlags = (IndexerFlags)indexerFlags,
-                    ReleaseType = releaseType
-                };
-
-                return MapItem(new ImportDecision(localIssue, new ImportRejection(ImportRejectionReason.NoIssues, "Issues not selected")), rootFolder, downloadId, null);
             }
 
             return ProcessFile(rootFolder, rootFolder, path, downloadId, newspaper);
@@ -454,11 +423,8 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
             {
                 item.Newspaper = decision.LocalIssue.Newspaper;
 
-                if (item.SeasonNumber.HasValue)
-                {
-                    item.CustomFormats = _localIssueFormatCalculator.ParseIssueCustomFormats(decision.LocalIssue);
-                    item.CustomFormatScore = item.Newspaper.QualityProfile?.Value.CalculateCustomFormatScore(item.CustomFormats) ?? 0;
-                }
+                item.CustomFormats = _localIssueFormatCalculator.ParseIssueCustomFormats(decision.LocalIssue);
+                item.CustomFormatScore = item.Newspaper.QualityProfile?.Value.CalculateCustomFormatScore(item.CustomFormats) ?? 0;
             }
 
             return item;
@@ -473,7 +439,6 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
             item.RelativePath = issueFile.RelativePath;
             item.Name = Path.GetFileNameWithoutExtension(issueFile.Path);
             item.Newspaper = newspaper;
-            item.SeasonNumber = issueFile.SeasonNumber;
             item.Issues = issues.Where(e => e.IssueFileId == issueFile.Id).ToList();
             item.ReleaseGroup = issueFile.ReleaseGroup;
             item.Quality = issueFile.Quality;
@@ -588,7 +553,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
 
             if (untrackedImports.Any())
             {
-                foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => new { i.IssueFile.NewspaperId, i.IssueFile.SeasonNumber }))
+                foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => i.IssueFile.NewspaperId))
                 {
                     var localIssues = groupedUntrackedImport.Select(u => u.ImportDecision.LocalIssue).ToList();
                     var issueFiles = groupedUntrackedImport.Select(u => u.IssueFile).ToList();

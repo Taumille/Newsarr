@@ -12,7 +12,6 @@ namespace Newsarr.Api.V5.IssueFiles
     public class IssueFileResource : RestResource
     {
         public int NewspaperId { get; set; }
-        public int SeasonNumber { get; set; }
         public string? RelativePath { get; set; }
         public string? Path { get; set; }
         public long Size { get; set; }
@@ -43,7 +42,6 @@ namespace Newsarr.Api.V5.IssueFiles
                 Id = model.Id,
 
                 NewspaperId = model.NewspaperId,
-                SeasonNumber = model.SeasonNumber,
                 RelativePath = model.RelativePath,
                 Path = Path.Combine(newspaper.Path, model.RelativePath),
                 Size = model.Size,

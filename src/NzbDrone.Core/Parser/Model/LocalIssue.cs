@@ -45,8 +45,6 @@ namespace NzbDrone.Core.Parser.Model
         public List<string> PossibleExtraFiles { get; set; }
         public SubtitleTitleInfo SubtitleInfo { get; set; }
 
-        public int SeasonNumber => 0;
-
         public bool IsSpecial => false;
 
         public override string ToString()
@@ -79,7 +77,6 @@ namespace NzbDrone.Core.Parser.Model
                 Quality = Quality,
                 MediaInfo = MediaInfo,
                 Newspaper = Newspaper,
-                SeasonNumber = SeasonNumber,
                 Issues = Issues,
                 ReleaseGroup = ReleaseGroup,
                 ReleaseHash = ReleaseHash,

@@ -19,13 +19,8 @@ public class RenameIssueController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<RenameIssueResource>> GetIssues(int newspaperId, int? seasonNumber)
+    public Ok<List<RenameIssueResource>> GetIssues(int newspaperId)
     {
-        if (seasonNumber.HasValue)
-        {
-            return TypedResults.Ok(_renameIssueFileService.GetRenamePreviews(newspaperId, seasonNumber.Value).ToResource());
-        }
-
         return TypedResults.Ok(_renameIssueFileService.GetRenamePreviews(newspaperId).ToResource());
     }
 

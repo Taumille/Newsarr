@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Extras
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterIssueFolder(newspaper, message.NewspaperFolder, message.SeasonFolder);
+                extraFileManager.CreateAfterIssueFolder(newspaper, message.NewspaperFolder);
             }
         }
 

@@ -90,7 +90,6 @@ namespace NzbDrone.Core.Extras.Metadata
                             continue;
                         }
 
-                        metadata.SeasonNumber = localIssue.SeasonNumber;
                         metadata.IssueFileId = localIssue.Issues.First().IssueFileId;
                     }
 

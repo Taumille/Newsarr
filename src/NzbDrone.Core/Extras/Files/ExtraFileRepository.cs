@@ -9,10 +9,8 @@ namespace NzbDrone.Core.Extras.Files
         where TExtraFile : ExtraFile, new()
     {
         void DeleteForNewspaperIds(List<int> newspaperIds);
-        void DeleteForSeason(int newspaperId, int seasonNumber);
         void DeleteForIssueFile(int issueFileId);
         List<TExtraFile> GetFilesByNewspaper(int newspaperId);
-        List<TExtraFile> GetFilesBySeason(int newspaperId, int seasonNumber);
         List<TExtraFile> GetFilesByIssueFile(int issueFileId);
         TExtraFile FindByPath(int newspaperId, string path);
     }
@@ -30,11 +28,6 @@ namespace NzbDrone.Core.Extras.Files
             Delete(c => newspaperIds.Contains(c.NewspaperId));
         }
 
-        public void DeleteForSeason(int newspaperId, int seasonNumber)
-        {
-            Delete(c => c.NewspaperId == newspaperId && c.SeasonNumber == seasonNumber);
-        }
-
         public void DeleteForIssueFile(int issueFileId)
         {
             Delete(c => c.IssueFileId == issueFileId);
@@ -43,11 +36,6 @@ namespace NzbDrone.Core.Extras.Files
         public List<TExtraFile> GetFilesByNewspaper(int newspaperId)
         {
             return Query(c => c.NewspaperId == newspaperId);
-        }
-
-        public List<TExtraFile> GetFilesBySeason(int newspaperId, int seasonNumber)
-        {
-            return Query(c => c.NewspaperId == newspaperId && c.SeasonNumber == seasonNumber);
         }
 
         public List<TExtraFile> GetFilesByIssueFile(int issueFileId)

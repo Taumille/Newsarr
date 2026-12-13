@@ -77,7 +77,6 @@ namespace NzbDrone.Core.Extras.Subtitles
                     var subtitleFile = new SubtitleFile
                                        {
                                            NewspaperId = newspaper.Id,
-                                           SeasonNumber = localIssue.SeasonNumber,
                                            IssueFileId = firstIssue.IssueFileId,
                                            RelativePath = newspaper.Path.GetRelativePath(possibleSubtitleFile),
                                            Language = localIssue.SubtitleInfo?.Language ?? Language.Unknown,

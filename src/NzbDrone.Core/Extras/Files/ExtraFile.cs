@@ -7,7 +7,6 @@ namespace NzbDrone.Core.Extras.Files
     {
         public int NewspaperId { get; set; }
         public int? IssueFileId { get; set; }
-        public int? SeasonNumber { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }
         public DateTime LastUpdated { get; set; }

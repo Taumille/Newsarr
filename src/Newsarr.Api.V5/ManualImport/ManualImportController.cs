@@ -22,11 +22,11 @@ public class ManualImportController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<ManualImportResource>> GetMediaFiles(string? folder, int? newspaperId, int? seasonNumber, [FromQuery] string[]? downloadIds = null, bool filterExistingFiles = true)
+    public Ok<List<ManualImportResource>> GetMediaFiles(string? folder, int? newspaperId, [FromQuery] string[]? downloadIds = null, bool filterExistingFiles = true)
     {
         if (newspaperId.HasValue && downloadIds == null)
         {
-            return TypedResults.Ok(_manualImportService.GetMediaFiles(newspaperId.Value, seasonNumber)
+            return TypedResults.Ok(_manualImportService.GetMediaFiles(newspaperId.Value)
                 .ToResource()
                 .Select(AddQualityWeight)
                 .ToList());
@@ -65,10 +65,10 @@ public class ManualImportController : Controller
 
         foreach (var item in items)
         {
-            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.NewspaperId, item.SeasonNumber, item.IssueIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
+            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.NewspaperId, item.IssueIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
 
             // Only use the processed item's languages, quality, and release group if the user hasn't specified them.
-            // Languages won't be returned when reprocessing if the season/issue isn't filled in yet and we don't want to return no languages to the client.
+            // Languages won't be returned when reprocessing if the issue isn't filled in yet and we don't want to return no languages to the client.
             if (processedItem.Languages.Empty() || item.Languages.Count > 1 || (item.Languages.SingleOrDefault() ?? Language.Unknown) == Language.Unknown)
             {
                 processedItem.Languages = item.Languages;
@@ -82,11 +82,6 @@ public class ManualImportController : Controller
             if (item.ReleaseGroup != null)
             {
                 processedItem.ReleaseGroup = item.ReleaseGroup;
-            }
-
-            if (item.SeasonNumber.HasValue && !processedItem.SeasonNumber.HasValue)
-            {
-                processedItem.SeasonNumber = item.SeasonNumber;
             }
 
             if (item.RelativePath.IsNotNullOrWhiteSpace())

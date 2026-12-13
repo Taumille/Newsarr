@@ -7,7 +7,6 @@ namespace Newsarr.Api.V3.Issues
     public class RenameIssueResource : RestResource
     {
         public int NewspaperId { get; set; }
-        public int SeasonNumber { get; set; }
         public List<int> IssueNumbers { get; set; }
         public int IssueFileId { get; set; }
         public string ExistingPath { get; set; }
@@ -27,7 +26,6 @@ namespace Newsarr.Api.V3.Issues
             {
                 Id = model.IssueFileId,
                 NewspaperId = model.NewspaperId,
-                SeasonNumber = model.SeasonNumber,
                 IssueNumbers = model.IssueNumbers.ToList(),
                 IssueFileId = model.IssueFileId,
                 ExistingPath = model.ExistingPath,

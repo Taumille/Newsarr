@@ -18,7 +18,6 @@ namespace NzbDrone.Core.MediaFiles
         void Delete(IssueFile issueFile, DeleteMediaFileReason reason);
         List<IssueFile> GetFilesByNewspaper(int newspaperId);
         List<IssueFile> GetFilesByNewspaperIds(List<int> newspaperIds);
-        List<IssueFile> GetFilesBySeason(int newspaperId, int seasonNumber);
         List<IssueFile> GetFiles(IEnumerable<int> ids);
         List<IssueFile> GetFilesWithoutMediaInfo();
         List<string> FilterExistingFiles(List<string> files, Newspaper newspaper);
@@ -75,11 +74,6 @@ namespace NzbDrone.Core.MediaFiles
         public List<IssueFile> GetFilesByNewspaperIds(List<int> newspaperIds)
         {
             return _mediaFileRepository.GetFilesByNewspaperIds(newspaperIds);
-        }
-
-        public List<IssueFile> GetFilesBySeason(int newspaperId, int seasonNumber)
-        {
-            return _mediaFileRepository.GetFilesBySeason(newspaperId, seasonNumber);
         }
 
         public List<IssueFile> GetFiles(IEnumerable<int> ids)

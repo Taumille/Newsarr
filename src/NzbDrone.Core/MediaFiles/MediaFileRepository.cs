@@ -9,7 +9,6 @@ namespace NzbDrone.Core.MediaFiles
     {
         List<IssueFile> GetFilesByNewspaper(int newspaperId);
         List<IssueFile> GetFilesByNewspaperIds(List<int> newspaperIds);
-        List<IssueFile> GetFilesBySeason(int newspaperId, int seasonNumber);
         List<IssueFile> GetFilesWithoutMediaInfo();
         List<IssueFile> GetFilesWithRelativePath(int newspaperId, string relativePath);
         void DeleteForNewspaper(List<int> newspaperIds);
@@ -30,11 +29,6 @@ namespace NzbDrone.Core.MediaFiles
         public List<IssueFile> GetFilesByNewspaperIds(List<int> newspaperIds)
         {
             return Query(c => newspaperIds.Contains(c.NewspaperId)).ToList();
-        }
-
-        public List<IssueFile> GetFilesBySeason(int newspaperId, int seasonNumber)
-        {
-            return Query(c => c.NewspaperId == newspaperId && c.SeasonNumber == seasonNumber).ToList();
         }
 
         public List<IssueFile> GetFilesWithoutMediaInfo()

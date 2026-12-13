@@ -105,7 +105,6 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Newsarr_IssueFile_RelativePath", issueFile.RelativePath);
             environmentVariables.Add("Newsarr_IssueFile_Path", Path.Combine(newspaper.Path, issueFile.RelativePath));
             environmentVariables.Add("Newsarr_IssueFile_IssueIds", string.Join(",", issueFile.Issues.Value.Select(e => e.Id)));
-            environmentVariables.Add("Newsarr_IssueFile_SeasonNumber", issueFile.SeasonNumber.ToString());
             environmentVariables.Add("Newsarr_IssueFile_IssueNumbers", string.Join(",", issueFile.Issues.Value.Select(e => e.IssueNumber)));
             environmentVariables.Add("Newsarr_IssueFile_IssueAirDates", string.Join(",", issueFile.Issues.Value.Select(e => e.AirDate)));
             environmentVariables.Add("Newsarr_IssueFile_IssueAirDatesUtc", string.Join(",", issueFile.Issues.Value.Select(e => e.AirDateUtc)));
@@ -225,7 +224,6 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Newsarr_IssueFile_RelativePath", issueFile.RelativePath);
             environmentVariables.Add("Newsarr_IssueFile_Path", Path.Combine(newspaper.Path, issueFile.RelativePath));
             environmentVariables.Add("Newsarr_IssueFile_IssueIds", string.Join(",", issueFile.Issues.Value.Select(e => e.Id)));
-            environmentVariables.Add("Newsarr_IssueFile_SeasonNumber", issueFile.SeasonNumber.ToString());
             environmentVariables.Add("Newsarr_IssueFile_IssueNumbers", string.Join(",", issueFile.Issues.Value.Select(e => e.IssueNumber)));
             environmentVariables.Add("Newsarr_IssueFile_IssueAirDates", string.Join(",", issueFile.Issues.Value.Select(e => e.AirDate)));
             environmentVariables.Add("Newsarr_IssueFile_IssueAirDatesUtc", string.Join(",", issueFile.Issues.Value.Select(e => e.AirDateUtc)));

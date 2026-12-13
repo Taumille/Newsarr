@@ -26,7 +26,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             _issueFiles = Builder<IssueFile>.CreateListOfSize(2)
                                                 .All()
                                                 .With(e => e.NewspaperId = _newspaper.Id)
-                                                .With(e => e.SeasonNumber = 1)
                                                 .Build()
                                                 .ToList();
 

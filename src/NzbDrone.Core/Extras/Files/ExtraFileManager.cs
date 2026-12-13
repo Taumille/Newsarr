@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Extras.Files
         IEnumerable<ExtraFile> CreateAfterNewspaperScan(Newspaper newspaper, List<IssueFile> issueFiles);
         IEnumerable<ExtraFile> CreateAfterIssuesImported(Newspaper newspaper);
         IEnumerable<ExtraFile> CreateAfterIssueImport(Newspaper newspaper, IssueFile issueFile);
-        IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder, string seasonFolder);
+        IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder);
         IEnumerable<ExtraFile> MoveFilesAfterRename(Newspaper newspaper, List<IssueFile> issueFiles);
         bool CanImportFile(LocalIssue localIssue, IssueFile issueFile, string path, string extension, bool readOnly);
         IEnumerable<ExtraFile> ImportFiles(LocalIssue localIssue, IssueFile issueFile, List<string> files, bool isReadOnly);
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Extras.Files
         public abstract IEnumerable<ExtraFile> CreateAfterNewspaperScan(Newspaper newspaper, List<IssueFile> issueFiles);
         public abstract IEnumerable<ExtraFile> CreateAfterIssuesImported(Newspaper newspaper);
         public abstract IEnumerable<ExtraFile> CreateAfterIssueImport(Newspaper newspaper, IssueFile issueFile);
-        public abstract IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder, string seasonFolder);
+        public abstract IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder);
         public abstract IEnumerable<ExtraFile> MoveFilesAfterRename(Newspaper newspaper, List<IssueFile> issueFiles);
         public abstract bool CanImportFile(LocalIssue localIssue, IssueFile issueFile, string path, string extension, bool readOnly);
         public abstract IEnumerable<ExtraFile> ImportFiles(LocalIssue localIssue, IssueFile issueFile, List<string> files, bool isReadOnly);
@@ -79,7 +79,6 @@ namespace NzbDrone.Core.Extras.Files
             return new TExtraFile
             {
                 NewspaperId = newspaper.Id,
-                SeasonNumber = issueFile.SeasonNumber,
                 IssueFileId = issueFile.Id,
                 RelativePath = newspaper.Path.GetRelativePath(newFileName),
                 Extension = extension

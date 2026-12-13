@@ -15,7 +15,6 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
         public string Name { get; set; }
         public long Size { get; set; }
         public Newspaper Newspaper { get; set; }
-        public int? SeasonNumber { get; set; }
         public List<Issue> Issues { get; set; }
         public int? IssueFileId { get; set; }
         public QualityModel Quality { get; set; } = new();
