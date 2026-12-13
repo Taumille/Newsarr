@@ -33,11 +33,6 @@ public class IssueController : IssueControllerWithSignalR
 
         if (newspaperId.HasValue)
         {
-            if (seasonNumber.HasValue)
-            {
-                return TypedResults.Ok(MapToResource(_issueService.GetIssuesBySeason(newspaperId.Value, seasonNumber.Value), includeNewspaper, includeIssueFile, includeImages));
-            }
-
             return TypedResults.Ok(MapToResource(_issueService.GetIssueByNewspaper(newspaperId.Value), includeNewspaper, includeIssueFile, includeImages));
         }
         else if (issueIds.Any())

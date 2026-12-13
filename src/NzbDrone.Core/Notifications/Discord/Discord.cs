@@ -10,7 +10,6 @@ using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Notifications.Discord.Payloads;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
 
@@ -728,18 +727,9 @@ namespace NzbDrone.Core.Notifications.Discord
                 return $"{newspaper.Title} - {issue.AirDate} - {issue.Title}".Replace("`", "\\`");
             }
 
-            var seasonNumbers = issues.Select(e => e.SeasonNumber).Distinct().Order().ToList();
-
-            if (seasonNumbers.Count > 1)
-            {
-                return $"{newspaper.Title} - {SeasonNumbersFormatter.Format(seasonNumbers)}".Replace("`", "\\`");
-            }
-
-            var issueNumbers = string.Concat(issues.Select(e => $"x{e.IssueNumber:00}"));
-
             var issueTitles = string.Join(" + ", issues.Select(e => e.Title));
 
-            var title = $"{newspaper.Title} - {issues.First().SeasonNumber}{issueNumbers} - {issueTitles}".Replace("`", "\\`");
+            var title = $"{newspaper.Title} - {issues.First().AirDate} - {issueTitles}".Replace("`", "\\`");
 
             return title.Length > 256 ? $"{title.AsSpan(0, 253).TrimEnd('\\')}..." : title;
         }

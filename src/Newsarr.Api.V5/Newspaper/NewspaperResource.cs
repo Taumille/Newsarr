@@ -24,15 +24,12 @@ public class NewspaperResource : RestResource
     public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
-    public string? SeasonType { get; set; }
-    public List<SeasonResource> Seasons { get; set; } = [];
-    public List<SeasonTypeResource> SeasonTypes { get; set; } = [];
     public List<NewspaperTranslationResource> Translations { get; set; } = [];
     public int Year { get; set; }
     public string? Path { get; set; }
     public string? PendingPath { get; set; }
     public int QualityProfileId { get; set; }
-    public bool SeasonFolder { get; set; }
+
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public bool UseSceneNumbering { get; set; }
@@ -87,9 +84,6 @@ public static class NewspaperResourceMapper
             AirTime = model.AirTime,
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
             Language = model.Language ?? Language.English,
-            SeasonType = model.SeasonType,
-            Seasons = model.Seasons.ToResource(includeSeasonImages),
-            SeasonTypes = model.SeasonTypes.ToResource(),
             Translations = model.Translations.ToResource(),
             Year = model.Year,
             OriginalCountry = model.OriginalCountry,
@@ -97,7 +91,7 @@ public static class NewspaperResourceMapper
             Path = model.Path,
             PendingPath = model.PendingPath,
             QualityProfileId = model.QualityProfileId,
-            SeasonFolder = model.SeasonFolder,
+
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
             UseSceneNumbering = model.UseSceneNumbering,
@@ -142,13 +136,12 @@ public static class NewspaperResourceMapper
             AirTime = resource.AirTime,
             Images = resource.Images,
             Language = resource.Language,
-            SeasonType = resource.SeasonType,
-            Seasons = resource.Seasons?.ToModel() ?? [],
+
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,
             Path = resource.Path,
             QualityProfileId = resource.QualityProfileId,
-            SeasonFolder = resource.SeasonFolder,
+
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
             UseSceneNumbering = resource.UseSceneNumbering,

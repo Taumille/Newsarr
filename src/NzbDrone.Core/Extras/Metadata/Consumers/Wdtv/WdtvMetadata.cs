@@ -150,10 +150,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
 
                     var details = new XElement("details");
                     details.Add(new XElement("id", newspaper.Id));
-                    details.Add(new XElement("title", string.Format("{0} - {1}x{2:00} - {3}", newspaper.Title, issue.SeasonNumber, issue.IssueNumber, issue.Title)));
+                    details.Add(new XElement("title", string.Format("{0} - {1} - {2}", newspaper.Title, issue.AirDate, issue.Title)));
                     details.Add(new XElement("newspaper_name", newspaper.Title));
                     details.Add(new XElement("issue_name", issue.Title));
-                    details.Add(new XElement("season_number", issue.SeasonNumber.ToString("00")));
                     details.Add(new XElement("issue_number", issue.IssueNumber.ToString("00")));
                     details.Add(new XElement("firstaired", issue.AirDate));
                     details.Add(new XElement("genre", string.Join(" / ", newspaper.Genres)));

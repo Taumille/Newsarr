@@ -193,13 +193,11 @@ namespace Newsarr.Api.V3.Newspaper
             var newspaper = _newspaperService.GetNewspaper(newspaperResource.Id);
             var sourcePath = newspaper.Path;
             var destinationPath = newspaperResource.Path;
-            var seasonType = newspaper.SeasonType;
             var language = newspaper.Language;
 
             var model = newspaperResource.ToModel(newspaper);
 
             // Don't change the season type for an existing newspaper
-            model.SeasonType = seasonType;
             model.Language = newspaperResource.Language ?? language;
 
             _newspaperService.UpdateNewspaper(model, sourcePath, destinationPath, moveFiles);
@@ -261,15 +259,7 @@ namespace Newsarr.Api.V3.Newspaper
 
             resource.PreviousAiring = newspaperStatistics.PreviousAiring;
             resource.NextAiring = newspaperStatistics.NextAiring;
-            resource.Statistics = newspaperStatistics.ToResource(resource.Seasons);
-
-            if (newspaperStatistics.SeasonStatistics != null)
-            {
-                foreach (var season in resource.Seasons)
-                {
-                    season.Statistics = newspaperStatistics.SeasonStatistics.SingleOrDefault(s => s.SeasonNumber == season.SeasonNumber).ToResource();
-                }
-            }
+            resource.Statistics = newspaperStatistics.ToResource();
         }
 
         private void PopulateAlternateTitles(List<NewspaperResource> resources)

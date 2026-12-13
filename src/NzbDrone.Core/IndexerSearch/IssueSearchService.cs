@@ -44,54 +44,19 @@ namespace NzbDrone.Core.IndexerSearch
         {
             _logger.ProgressInfo("Performing search for {0} issues", issues.Count);
             var downloadedCount = 0;
-            var groups = new List<IssueSearchGroup>();
 
-            foreach (var newspaper in issues.GroupBy(e => e.NewspaperId))
-            {
-                foreach (var season in newspaper.Select(e => e).GroupBy(e => e.SeasonNumber))
-                {
-                    groups.Add(new IssueSearchGroup
-                    {
-                        NewspaperId = newspaper.Key,
-                        SeasonNumber = season.Key,
-                        Issues = season.ToList()
-                    });
-                }
-            }
-
-            foreach (var group in groups.OrderBy(g => g.Issues.Min(e => e.LastSearchTime ?? DateTime.MinValue)))
+            foreach (var issue in issues.OrderBy(e => e.LastSearchTime ?? DateTime.MinValue))
             {
                 List<DownloadDecision> decisions;
 
-                var newspaperId = group.NewspaperId;
-                var seasonNumber = group.SeasonNumber;
-                var groupIssues = group.Issues;
-
-                if (groupIssues.Count > 1)
+                try
                 {
-                    try
-                    {
-                        decisions = await _releaseSearchService.SeasonSearch(newspaperId, seasonNumber, groupIssues, monitoredOnly, userInvokedSearch, false);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Error(ex, "Unable to search for issues in season {0} of [{1}]", seasonNumber, newspaperId);
-                        continue;
-                    }
+                    decisions = await _releaseSearchService.IssueSearch(issue, userInvokedSearch, false);
                 }
-                else
+                catch (Exception ex)
                 {
-                    var issue = groupIssues.First();
-
-                    try
-                    {
-                        decisions = await _releaseSearchService.IssueSearch(issue, userInvokedSearch, false);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Error(ex, "Unable to search for issue: [{0}]", issue);
-                        continue;
-                    }
+                    _logger.Error(ex, "Unable to search for issue: [{0}]", issue);
+                    continue;
                 }
 
                 var processed = await _processDownloadDecisions.ProcessDecisions(decisions);

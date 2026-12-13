@@ -6,7 +6,6 @@ namespace Newsarr.Api.V5.Newspaper;
 
 public class NewspaperStatisticsResource
 {
-    public int SeasonCount { get; set; }
     public int IssueFileCount { get; set; }
     public int IssueCount { get; set; }
     public int TotalIssueCount { get; set; }
@@ -32,11 +31,10 @@ public class NewspaperStatisticsResource
 
 public static class NewspaperStatisticsResourceMapper
 {
-    public static NewspaperStatisticsResource ToResource(this NewspaperStatistics model, List<SeasonResource>? seasons)
+    public static NewspaperStatisticsResource ToResource(this NewspaperStatistics model)
     {
         return new NewspaperStatisticsResource
         {
-            SeasonCount = seasons?.Count(s => s.SeasonNumber > 0) ?? 0,
             IssueFileCount = model.IssueFileCount,
             IssueCount = model.IssueCount,
             TotalIssueCount = model.TotalIssueCount,

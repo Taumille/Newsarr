@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Parser.Model
 {

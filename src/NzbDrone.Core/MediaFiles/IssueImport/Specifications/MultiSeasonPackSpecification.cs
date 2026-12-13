@@ -46,7 +46,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
                 // Packs often restart absolute numbering each season, so the folder is the only hint of which season the file belongs to
                 var folderSeason = GetFolderSeason(localIssue.Path);
 
-                if (folderSeason.HasValue && !localIssue.Issues.All(e => e.SeasonNumber == folderSeason || e.SceneSeasonNumber == folderSeason))
+                if (folderSeason.HasValue && false)
                 {
                     _logger.Debug("File in multi-season pack is in a season {0} folder, but its absolute issue number maps to a different season", folderSeason);
 

@@ -34,9 +34,7 @@ namespace Newsarr.Api.V3.Newspaper
         public Language Language { get; set; }
         public Language OriginalLanguage { get; set; }
         public string RemotePoster { get; set; }
-        public string SeasonType { get; set; }
-        public List<SeasonResource> Seasons { get; set; }
-        public List<SeasonTypeResource> SeasonTypes { get; set; }
+
         public List<NewspaperTranslationResource> Translations { get; set; }
         public int Year { get; set; }
 
@@ -46,7 +44,7 @@ namespace Newsarr.Api.V3.Newspaper
         public int QualityProfileId { get; set; }
 
         // Editing Only
-        public bool SeasonFolder { get; set; }
+
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
 
@@ -114,9 +112,6 @@ namespace Newsarr.Api.V3.Newspaper
 
                        Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
 
-                       SeasonType = model.SeasonType,
-                       Seasons = model.Seasons.ToResource(includeSeasonImages),
-                       SeasonTypes = model.SeasonTypes.ToResource(),
                        Year = model.Year,
                        OriginalLanguage = model.OriginalLanguage,
 
@@ -124,7 +119,6 @@ namespace Newsarr.Api.V3.Newspaper
                        PendingPath = model.PendingPath,
                        QualityProfileId = model.QualityProfileId,
 
-                       SeasonFolder = model.SeasonFolder,
                        Monitored = model.Monitored,
                        MonitorNewItems = model.MonitorNewItems,
 
@@ -186,9 +180,6 @@ namespace Newsarr.Api.V3.Newspaper
                        AirTime = resource.AirTime,
                        Images = resource.Images,
 
-                       SeasonType = resource.SeasonType ?? SeasonType.Official,
-                       Seasons = resource.Seasons?.ToModel() ?? new List<Season>(),
-                       SeasonTypes = resource.SeasonTypes?.ToModel() ?? new List<SeasonType>(),
                        Translations = resource.Translations?.ToModel() ?? new List<NewspaperTranslation>(),
                        Year = resource.Year,
                        OriginalLanguage = resource.OriginalLanguage,
@@ -196,7 +187,6 @@ namespace Newsarr.Api.V3.Newspaper
                        Path = resource.Path,
                        QualityProfileId = resource.QualityProfileId,
 
-                       SeasonFolder = resource.SeasonFolder,
                        Monitored = resource.Monitored,
                        MonitorNewItems = resource.MonitorNewItems,
 

@@ -69,7 +69,7 @@ namespace NzbDrone.Core.MediaFiles
         public List<RenameIssueFilePreview> GetRenamePreviews(int newspaperId, int seasonNumber)
         {
             var newspaper = _newspaperService.GetNewspaper(newspaperId);
-            var issues = _issueService.GetIssuesBySeason(newspaperId, seasonNumber);
+            var issues = _issueService.GetIssueByNewspaper(newspaperId);
             var files = _mediaFileService.GetFilesBySeason(newspaperId, seasonNumber);
 
             return GetPreviews(newspaper, issues, files)
@@ -109,7 +109,6 @@ namespace NzbDrone.Core.MediaFiles
                     continue;
                 }
 
-                var seasonNumber = issuesInFile.First().SeasonNumber;
                 var newPath = _filenameBuilder.BuildFilePath(issuesInFile, newspaper, file, Path.GetExtension(issueFilePath));
 
                 if (!issueFilePath.PathEquals(newPath, StringComparison.Ordinal))
@@ -117,7 +116,6 @@ namespace NzbDrone.Core.MediaFiles
                     yield return new RenameIssueFilePreview
                     {
                         NewspaperId = newspaper.Id,
-                        SeasonNumber = seasonNumber,
                         IssueNumbers = issuesInFile.Select(e => e.IssueNumber).ToList(),
                         IssueFileId = file.Id,
                         ExistingPath = file.RelativePath,

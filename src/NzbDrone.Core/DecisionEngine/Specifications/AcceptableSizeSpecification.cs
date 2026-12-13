@@ -43,20 +43,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (newspaperRuntime == 0)
             {
-                var firstSeasonNumber = subject.Newspaper.Seasons.Where(s => s.SeasonNumber > 0).Min(s => s.SeasonNumber);
-                var pilotIssue = _issueService.GetIssuesBySeason(subject.Newspaper.Id, firstSeasonNumber).First();
+                // If the issue has an air date use it, otherwise use the release's publish date because like runtime it may not have updated yet.
+                var firstIssue = subject.Issues.First();
+                var gracePeriodEnd = (firstIssue.AirDateUtc ?? subject.Release.PublishDate).AddHours(24);
 
-                if (subject.Issues.First().SeasonNumber == pilotIssue.SeasonNumber)
+                // If issues don't have an air date that is okay, otherwise make sure it's within 24 hours of the first issue airing.
+                if (subject.Issues.All(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.Before(gracePeriodEnd)))
                 {
-                    // If the first issue has an air date use it, otherwise use the release's publish date because like runtime it may not have updated yet.
-                    var gracePeriodEnd = (pilotIssue.AirDateUtc ?? subject.Release.PublishDate).AddHours(24);
-
-                    // If issues don't have an air date that is okay, otherwise make sure it's within 24 hours of the first issue airing.
-                    if (subject.Issues.All(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.Before(gracePeriodEnd)))
-                    {
-                        _logger.Debug("Newspaper runtime is 0, but all issues in release aired within 24 hours of first issue in season, defaulting runtime to 45 minutes");
-                        newspaperRuntime = 45;
-                    }
+                    _logger.Debug("Newspaper runtime is 0, but all issues in release aired within 24 hours of the first issue, defaulting runtime to 45 minutes");
+                    newspaperRuntime = 45;
                 }
             }
 

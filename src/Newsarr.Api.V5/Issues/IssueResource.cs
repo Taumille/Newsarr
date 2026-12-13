@@ -52,7 +52,6 @@ namespace Newsarr.Api.V5.Issues
                 NewspaperId = model.NewspaperId,
                 TvdbId = model.TvdbId,
                 IssueFileId = model.IssueFileId,
-                SeasonNumber = model.SeasonNumber,
                 IssueNumber = model.IssueNumber,
                 Title = model.Title,
                 AirDate = model.AirDate,
@@ -69,7 +68,6 @@ namespace Newsarr.Api.V5.Issues
                 AbsoluteIssueNumber = model.AbsoluteIssueNumber,
                 SceneAbsoluteIssueNumber = model.SceneAbsoluteIssueNumber,
                 SceneIssueNumber = model.SceneIssueNumber,
-                SceneSeasonNumber = model.SceneSeasonNumber,
                 UnverifiedSceneNumbering = model.UnverifiedSceneNumbering,
 
                 // Newspaper = model.Newspaper.MapToResource(),

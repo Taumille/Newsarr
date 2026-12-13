@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download;
@@ -46,27 +45,9 @@ namespace NzbDrone.Core.Parser.Model
         public List<string> PossibleExtraFiles { get; set; }
         public SubtitleTitleInfo SubtitleInfo { get; set; }
 
-        public int SeasonNumber
-        {
-            get
-            {
-                var seasons = Issues.Select(c => c.SeasonNumber).Distinct().ToList();
+        public int SeasonNumber => 0;
 
-                if (seasons.Empty())
-                {
-                    throw new InvalidSeasonException("Expected one season, but found none");
-                }
-
-                if (seasons.Count > 1)
-                {
-                    throw new InvalidSeasonException("Expected one season, but found {0} ({1})", seasons.Count, string.Join(", ", seasons));
-                }
-
-                return seasons.Single();
-            }
-        }
-
-        public bool IsSpecial => SeasonNumber == 0;
+        public bool IsSpecial => false;
 
         public override string ToString()
         {

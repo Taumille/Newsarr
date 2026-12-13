@@ -86,8 +86,7 @@ namespace NzbDrone.Core.NewspaperStats
                              MAX(CASE WHEN ""AirDateUtc"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""AirDateUtc"" END) AS PreviousAiringString,
                              MAX(""AirDate"") AS LastAiredString",
                 parameters)
-            .GroupBy<Issue>(x => x.NewspaperId)
-            .GroupBy<Issue>(x => x.SeasonNumber);
+            .GroupBy<Issue>(x => x.NewspaperId);
         }
 
         private SqlBuilder IssueFilesBuilder()

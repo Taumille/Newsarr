@@ -304,20 +304,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
                 var details = new XElement("issuedetails");
                 details.Add(new XElement("title", issue.Title));
-                details.Add(new XElement("season", issue.SeasonNumber));
                 details.Add(new XElement("issue", issue.IssueNumber));
                 details.Add(new XElement("aired", issue.AirDate));
                 details.Add(new XElement("plot", issue.Overview));
-
-                if (issue.SeasonNumber == 0 && issue.AiredAfterSeasonNumber.HasValue)
-                {
-                    details.Add(new XElement("displayafterseason", issue.AiredAfterSeasonNumber));
-                }
-                else if (issue.SeasonNumber == 0 && issue.AiredBeforeSeasonNumber.HasValue)
-                {
-                    details.Add(new XElement("displayseason", issue.AiredBeforeSeasonNumber));
-                    details.Add(new XElement("displayissue", issue.AiredBeforeIssueNumber ?? -1));
-                }
 
                 var tvdbId = new XElement("uniqueid", issue.TvdbId);
                 tvdbId.SetAttributeValue("type", "tvdb");

@@ -50,14 +50,6 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Season>
-                {
-                    new Season
-                    {
-                        SeasonNumber = 1,
-                        Title = "Part 1"
-                    }
-                }
             };
 
             _dailyNewspaper = new Newspaper
@@ -69,14 +61,6 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Season>
-                {
-                    new Season
-                    {
-                        SeasonNumber = 1,
-                        Title = "Part 1"
-                    }
-                }
             };
 
             _animeNewspaper = new Newspaper
@@ -88,19 +72,10 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Season>
-                {
-                    new Season
-                    {
-                        SeasonNumber = 1,
-                        Title = "Part 1"
-                    }
-                }
             };
 
             _issue1 = new Issue
             {
-                SeasonNumber = 1,
                 IssueNumber = 1,
                 Title = "Issue Title (1)",
                 AirDate = "2013-10-30",
@@ -109,7 +84,6 @@ namespace NzbDrone.Core.Organizer
 
             _issue2 = new Issue
             {
-                SeasonNumber = 1,
                 IssueNumber = 2,
                 Title = "Issue Title (2)",
                 AbsoluteIssueNumber = 2
@@ -117,7 +91,6 @@ namespace NzbDrone.Core.Organizer
 
             _issue3 = new Issue
             {
-                SeasonNumber = 1,
                 IssueNumber = 3,
                 Title = "Issue Title (3)",
                 AbsoluteIssueNumber = 3
@@ -304,7 +277,7 @@ namespace NzbDrone.Core.Organizer
 
         public string GetSeasonFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetSeasonFolder(_standardNewspaper, _issue1.SeasonNumber, nameSpec);
+            return _buildFileNames.GetSeasonFolder(_standardNewspaper, 0, nameSpec);
         }
 
         public string GetSpecialsFolderSample(NamingConfig nameSpec)

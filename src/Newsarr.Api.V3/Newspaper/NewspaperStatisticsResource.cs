@@ -1,12 +1,10 @@
 using System.Collections.Generic;
-using System.Linq;
 using NzbDrone.Core.NewspaperStats;
 
 namespace Newsarr.Api.V3.Newspaper
 {
     public class NewspaperStatisticsResource
     {
-        public int SeasonCount { get; set; }
         public int IssueFileCount { get; set; }
         public int IssueCount { get; set; }
         public int TotalIssueCount { get; set; }
@@ -29,7 +27,7 @@ namespace Newsarr.Api.V3.Newspaper
 
     public static class NewspaperStatisticsResourceMapper
     {
-        public static NewspaperStatisticsResource ToResource(this NewspaperStatistics model, List<SeasonResource> seasons)
+        public static NewspaperStatisticsResource ToResource(this NewspaperStatistics model)
         {
             if (model == null)
             {
@@ -38,7 +36,6 @@ namespace Newsarr.Api.V3.Newspaper
 
             return new NewspaperStatisticsResource
             {
-                SeasonCount = seasons == null ? 0 : seasons.Where(s => s.SeasonNumber > 0).Count(),
                 IssueFileCount = model.IssueFileCount,
                 IssueCount = model.IssueCount,
                 TotalIssueCount = model.TotalIssueCount,

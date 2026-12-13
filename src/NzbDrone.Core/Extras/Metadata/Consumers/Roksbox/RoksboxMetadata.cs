@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     var doc = new XDocument();
 
                     var details = new XElement("video");
-                    details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", newspaper.Title, issue.SeasonNumber, issue.IssueNumber, issue.Title)));
+                    details.Add(new XElement("title", string.Format("{0} - {1} - {2}", newspaper.Title, issue.AirDate, issue.Title)));
                     details.Add(new XElement("year", issue.AirDate));
                     details.Add(new XElement("genre", string.Join(" / ", newspaper.Genres)));
                     var actors = string.Join(" , ", newspaper.Actors.ConvertAll(c => c.Name + " - " + c.Character).GetRange(0, Math.Min(3, newspaper.Actors.Count)));

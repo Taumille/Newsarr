@@ -199,31 +199,14 @@ namespace NzbDrone.Core.Parser
 
         private RemoteIssue Map(ParsedIssueInfo parsedIssueInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Newspaper newspaper, SearchCriteriaBase searchCriteria)
         {
-            int? seasonNumber = parsedIssueInfo.SeasonNumbers.Any() ? parsedIssueInfo.SeasonNumbers.First() : null;
-            var sceneMapping = _sceneMappingService.FindSceneMapping(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle, seasonNumber ?? -1);
-
             var remoteIssue = new RemoteIssue
             {
-                ParsedIssueInfo = parsedIssueInfo,
-                SceneMapping = sceneMapping,
-                MappedSeasonNumber = seasonNumber
+                ParsedIssueInfo = parsedIssueInfo
             };
-
-            // For now we just detect tvdb vs scene, but we can do multiple 'origins' in the future.
-            var sceneSource = true;
-            if (sceneMapping != null)
-            {
-                remoteIssue.MappedSeasonNumber = MapSeasonNumber(sceneMapping, seasonNumber, parsedIssueInfo.IsSeasonTitle);
-
-                if (sceneMapping.SceneOrigin == "tvdb")
-                {
-                    sceneSource = false;
-                }
-            }
 
             if (newspaper == null)
             {
-                var newspaperMatch = FindNewspaper(parsedIssueInfo, tvdbId, tvRageId, imdbId, tmdbId, sceneMapping, searchCriteria);
+                var newspaperMatch = FindNewspaper(parsedIssueInfo, tvdbId, tvRageId, imdbId, tmdbId, null, searchCriteria);
 
                 if (newspaperMatch != null)
                 {
@@ -237,23 +220,9 @@ namespace NzbDrone.Core.Parser
             {
                 remoteIssue.Newspaper = newspaper;
 
-                // Non-official order doesn't support remapped season numbers, clearing it out
-                if (newspaper.SeasonType != SeasonType.Official)
+                if (ValidateParsedIssueInfo.ValidateForNewspaperType(parsedIssueInfo, newspaper))
                 {
-                    if (seasonNumber.HasValue)
-                    {
-                        remoteIssue.MappedSeasonNumber = seasonNumber;
-                    }
-
-                    remoteIssue.SceneMapping = null;
-
-                    sceneSource = false;
-                }
-
-                if (remoteIssue.MappedSeasonNumber.HasValue &&
-                    ValidateParsedIssueInfo.ValidateForNewspaperType(parsedIssueInfo, newspaper))
-                {
-                    remoteIssue.Issues = GetIssues(parsedIssueInfo, newspaper, remoteIssue.MappedSeasonNumber.Value, sceneSource, searchCriteria);
+                    remoteIssue.Issues = GetIssues(parsedIssueInfo, newspaper, searchCriteria);
                 }
             }
 
@@ -275,67 +244,25 @@ namespace NzbDrone.Core.Parser
 
         public List<Issue> GetIssues(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper, bool sceneSource, SearchCriteriaBase searchCriteria = null)
         {
-            if (sceneSource)
-            {
-                var remoteIssue = Map(parsedIssueInfo, 0, 0, null, 0, newspaper, searchCriteria);
-
-                return remoteIssue.Issues;
-            }
-
-            if (parsedIssueInfo.SeasonNumbers.Empty())
-            {
-                return new List<Issue>();
-            }
-
-            return GetIssues(parsedIssueInfo, newspaper, parsedIssueInfo.SeasonNumbers.First(), sceneSource, searchCriteria);
+            return GetIssues(parsedIssueInfo, newspaper, searchCriteria);
         }
 
-        private List<Issue> GetIssues(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Issue> GetIssues(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper, SearchCriteriaBase searchCriteria)
         {
-            if (parsedIssueInfo.FullSeason)
-            {
-                if (parsedIssueInfo.IsMultiSeason)
-                {
-                    return GetMultiSeasonIssues(parsedIssueInfo, newspaper, sceneSource);
-                }
-
-                return GetSeasonIssues(newspaper, mappedSeasonNumber, sceneSource);
-            }
-
-            if (parsedIssueInfo.IsDaily)
-            {
-                var issueInfo = GetDailyIssue(newspaper, parsedIssueInfo.AirDate, parsedIssueInfo.DailyPart, searchCriteria);
-
-                if (issueInfo != null)
-                {
-                    return new List<Issue> { issueInfo };
-                }
-
-                return new List<Issue>();
-            }
-
-            if (parsedIssueInfo.IsAbsoluteNumbering)
-            {
-                return GetAnimeIssues(newspaper, parsedIssueInfo, mappedSeasonNumber, sceneSource, searchCriteria);
-            }
-
-            if (parsedIssueInfo.IsPossibleSceneSeasonSpecial)
-            {
-                var parsedSpecialIssueInfo = ParseSpecialIssueTitle(parsedIssueInfo, parsedIssueInfo.ReleaseTitle, newspaper);
-
-                if (parsedSpecialIssueInfo != null)
-                {
-                    // Use the season number and disable scene source since the season/issue numbers that were returned are not scene numbers
-                    return GetStandardIssues(newspaper, parsedSpecialIssueInfo, parsedSpecialIssueInfo.SeasonNumbers.First(), false, searchCriteria);
-                }
-            }
-
-            if (parsedIssueInfo.Special && mappedSeasonNumber != 0)
+            // Newspapers are date based, the issue is identified by its publication date.
+            if (parsedIssueInfo.AirDate.IsNullOrWhiteSpace())
             {
                 return new List<Issue>();
             }
 
-            return GetStandardIssues(newspaper, parsedIssueInfo, mappedSeasonNumber, sceneSource, searchCriteria);
+            var issueInfo = GetDailyIssue(newspaper, parsedIssueInfo.AirDate, parsedIssueInfo.DailyPart, searchCriteria);
+
+            if (issueInfo != null)
+            {
+                return new List<Issue> { issueInfo };
+            }
+
+            return new List<Issue>();
         }
 
         public ParsedIssueInfo ParseSpecialIssueTitle(ParsedIssueInfo parsedIssueInfo, string releaseTitle, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
@@ -399,128 +326,8 @@ namespace NzbDrone.Core.Parser
             return ParseSpecialIssueTitle(parsedIssueInfo, releaseTitle, newspaper);
         }
 
-        private List<Issue> GetSeasonIssues(Newspaper newspaper, int mappedSeasonNumber, bool sceneSource)
-        {
-            if (newspaper.UseSceneNumbering && sceneSource)
-            {
-                var issues = _issueService.GetIssuesBySceneSeason(newspaper.Id, mappedSeasonNumber);
-
-                // If issues were found by the scene season number return them, otherwise fallback to look-up by season number
-                if (issues.Any())
-                {
-                    return issues;
-                }
-            }
-
-            return _issueService.GetIssuesBySeason(newspaper.Id, mappedSeasonNumber);
-        }
-
-        private List<Issue> GetMultiSeasonIssues(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper, bool sceneSource)
-        {
-            var sceneMappings = sceneSource
-                ? _sceneMappingService.FindSceneMappings(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle, newspaper.TvdbId, parsedIssueInfo.SeasonNumbers)
-                : new Dictionary<int, SceneMapping>();
-
-            var newspaperIssues = _issueService.GetIssueByNewspaper(newspaper.Id);
-            var issues = new List<Issue>();
-
-            foreach (var seasonNumber in parsedIssueInfo.SeasonNumbers)
-            {
-                var mappedSeasonNumber = seasonNumber;
-                var seasonSceneSource = sceneSource;
-
-                if (sceneMappings.TryGetValue(seasonNumber, out var sceneMapping))
-                {
-                    mappedSeasonNumber = MapSeasonNumber(sceneMapping, seasonNumber, false).Value;
-                    seasonSceneSource = sceneMapping.SceneOrigin != "tvdb";
-                }
-
-                var seasonIssues = newspaper.UseSceneNumbering && seasonSceneSource
-                    ? newspaperIssues.Where(e => e.SceneSeasonNumber == mappedSeasonNumber).ToList()
-                    : [];
-
-                if (seasonIssues.Empty())
-                {
-                    seasonIssues = newspaperIssues.Where(e => e.SeasonNumber == mappedSeasonNumber).ToList();
-                }
-
-                issues.AddRange(seasonIssues);
-            }
-
-            return issues.DistinctBy(e => e.Id).ToList();
-        }
-
-        private static int? MapSeasonNumber(SceneMapping sceneMapping, int? seasonNumber, bool isSeasonTitle)
-        {
-            var mappedSeasonNumber = seasonNumber;
-
-            if (sceneMapping.SeasonNumber.HasValue && sceneMapping.SeasonNumber.Value >= 0 &&
-                sceneMapping.SceneSeasonNumber <= seasonNumber)
-            {
-                mappedSeasonNumber += sceneMapping.SeasonNumber.Value - sceneMapping.SceneSeasonNumber.Value;
-            }
-
-            if (isSeasonTitle)
-            {
-                var seasonTitleSeasonNumber = sceneMapping.SceneSeasonNumber.NonNegative() ?? sceneMapping.SeasonNumber.NonNegative();
-
-                if (seasonTitleSeasonNumber.HasValue)
-                {
-                    // Assign the season number from the mapping so we have a valid season number
-                    mappedSeasonNumber = seasonTitleSeasonNumber.Value;
-                }
-            }
-
-            if (sceneMapping.SceneOrigin != "tvdb" &&
-                sceneMapping.Type == "XemService" &&
-                sceneMapping.SceneSeasonNumber.NonNegative().HasValue &&
-                seasonNumber == 1 &&
-                sceneMapping.SceneSeasonNumber != seasonNumber)
-            {
-                mappedSeasonNumber = sceneMapping.SceneSeasonNumber.Value;
-            }
-
-            return mappedSeasonNumber;
-        }
-
         public ParsedIssueInfo ParseSpecialIssueTitle(ParsedIssueInfo parsedIssueInfo, string releaseTitle, Newspaper newspaper)
         {
-            // SxxE00 issues are sometimes mapped via TheXEM, don't use issue title parsing in that case.
-            if (parsedIssueInfo != null && parsedIssueInfo.IsPossibleSceneSeasonSpecial && newspaper.UseSceneNumbering)
-            {
-                if (_issueService.FindIssuesBySceneNumbering(newspaper.Id, parsedIssueInfo.SeasonNumbers.First(), 0).Any())
-                {
-                    return parsedIssueInfo;
-                }
-            }
-
-            // find special issue in newspaper season 0
-            var issue = _issueService.FindIssueByTitle(newspaper.Id, 0, releaseTitle);
-
-            if (issue != null)
-            {
-                // create parsed info from tv issue
-                var info = new ParsedIssueInfo
-                {
-                    ReleaseTitle = releaseTitle,
-                    NewspaperTitle = newspaper.Title,
-                    NewspaperTitleInfo = new NewspaperTitleInfo
-                        {
-                            Title = newspaper.Title
-                        },
-                    SeasonNumbers = [issue.SeasonNumber],
-                    IssueNumbers = new int[1] { issue.IssueNumber },
-                    FullSeason = false,
-                    Quality = QualityParser.ParseQuality(releaseTitle),
-                    ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
-                    Languages = LanguageParser.ParseLanguages(releaseTitle),
-                    Special = true
-                };
-
-                _logger.Debug("Found special issue {0} for title '{1}'", info, releaseTitle);
-                return info;
-            }
-
             return null;
         }
 
@@ -792,143 +599,6 @@ namespace NzbDrone.Core.Parser
             }
 
             return issueInfo;
-        }
-
-        private List<Issue> GetAnimeIssues(Newspaper newspaper, ParsedIssueInfo parsedIssueInfo, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
-        {
-            var result = new List<Issue>();
-
-            var sceneSeasonNumber = _sceneMappingService.GetSceneSeasonNumber(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle);
-
-            foreach (var absoluteIssueNumber in parsedIssueInfo.AbsoluteIssueNumbers)
-            {
-                var issues = new List<Issue>();
-
-                if (parsedIssueInfo.Special)
-                {
-                    var issue = _issueService.FindIssue(newspaper.Id, 0, absoluteIssueNumber);
-                    issues.AddIfNotNull(issue);
-                }
-                else if (sceneSource)
-                {
-                    // Is there a reason why we excluded season 1 from this handling before?
-                    // Might have something to do with the scene name to season number check
-                    // If this needs to be reverted tests will need to be added
-                    if (sceneSeasonNumber.HasValue)
-                    {
-                        issues = _issueService.FindIssuesBySceneNumbering(newspaper.Id, sceneSeasonNumber.Value, absoluteIssueNumber);
-
-                        if (issues.Empty())
-                        {
-                            var issue = _issueService.FindIssue(newspaper.Id, sceneSeasonNumber.Value, absoluteIssueNumber);
-                            issues.AddIfNotNull(issue);
-                        }
-                    }
-                    else if (parsedIssueInfo.SeasonNumbers.FirstOrDefault() > 1 && parsedIssueInfo.IssueNumbers.Empty())
-                    {
-                        issues = _issueService.FindIssuesBySceneNumbering(newspaper.Id, parsedIssueInfo.SeasonNumbers.First(), absoluteIssueNumber);
-
-                        if (issues.Empty())
-                        {
-                            var issue = _issueService.FindIssue(newspaper.Id, parsedIssueInfo.SeasonNumbers.First(), absoluteIssueNumber);
-                            issues.AddIfNotNull(issue);
-                        }
-                    }
-                    else
-                    {
-                        issues = _issueService.FindIssuesBySceneNumbering(newspaper.Id, absoluteIssueNumber);
-
-                        // Don't allow multiple results without a scene name mapping.
-                        if (issues.Count > 1)
-                        {
-                            issues.Clear();
-                        }
-                    }
-                }
-
-                if (issues.Empty())
-                {
-                    var issue = _issueService.FindIssue(newspaper.Id, absoluteIssueNumber);
-                    issues.AddIfNotNull(issue);
-                }
-
-                foreach (var issue in issues)
-                {
-                    _logger.Debug("Using absolute issue number {0} for: {1} - TVDB: {2}x{3:00}",
-                                absoluteIssueNumber,
-                                newspaper.Title,
-                                issue.SeasonNumber,
-                                issue.IssueNumber);
-
-                    result.Add(issue);
-                }
-            }
-
-            return result;
-        }
-
-        private List<Issue> GetStandardIssues(Newspaper newspaper, ParsedIssueInfo parsedIssueInfo, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
-        {
-            var result = new List<Issue>();
-
-            if (parsedIssueInfo.IssueNumbers == null)
-            {
-                return new List<Issue>();
-            }
-
-            foreach (var issueNumber in parsedIssueInfo.IssueNumbers)
-            {
-                if (newspaper.UseSceneNumbering && sceneSource)
-                {
-                    var issues = new List<Issue>();
-
-                    if (searchCriteria != null)
-                    {
-                        issues = searchCriteria.Issues.Where(e => e.SceneSeasonNumber == parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1) &&
-                                                                      e.SceneIssueNumber == issueNumber).ToList();
-                    }
-
-                    if (!issues.Any())
-                    {
-                        issues = _issueService.FindIssuesBySceneNumbering(newspaper.Id, mappedSeasonNumber, issueNumber);
-                    }
-
-                    if (issues != null && issues.Any())
-                    {
-                        _logger.Debug("Using Scene to TVDB Mapping for: {0} - Scene: {1}x{2:00} - TVDB: {3}",
-                                    newspaper.Title,
-                                    issues.First().SceneSeasonNumber,
-                                    issues.First().SceneIssueNumber,
-                                    string.Join(", ", issues.Select(e => string.Format("{0}x{1:00}", e.SeasonNumber, e.IssueNumber))));
-
-                        result.AddRange(issues);
-                        continue;
-                    }
-                }
-
-                Issue issueInfo = null;
-
-                if (searchCriteria != null)
-                {
-                    issueInfo = searchCriteria.Issues.SingleOrDefault(e => e.SeasonNumber == mappedSeasonNumber && e.IssueNumber == issueNumber);
-                }
-
-                if (issueInfo == null)
-                {
-                    issueInfo = _issueService.FindIssue(newspaper.Id, mappedSeasonNumber, issueNumber);
-                }
-
-                if (issueInfo != null)
-                {
-                    result.Add(issueInfo);
-                }
-                else
-                {
-                    _logger.Debug("Unable to find {0}", parsedIssueInfo);
-                }
-            }
-
-            return result;
         }
     }
 }

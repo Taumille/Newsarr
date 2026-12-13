@@ -65,7 +65,7 @@ public class NewspaperLookupController : Controller
 
             resource.Folder = _fileNameBuilder.GetNewspaperFolder(currentNewspaper);
             resource.Folders = [];
-            resource.Statistics = new NewspaperStatistics().ToResource(resource.Seasons);
+            resource.Statistics = new NewspaperStatistics().ToResource();
             resource.IsExcluded = _importListExclusionService.FindByTvdbId(currentNewspaper.TvdbId) is not null;
 
             foreach (var translation in currentNewspaper.Translations)

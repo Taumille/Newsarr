@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnsureThat;
@@ -73,7 +72,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(issues, newspaper, issueFile, Path.GetExtension(issueFile.RelativePath));
 
-            EnsureIssueFolder(issueFile, newspaper, issues.Select(v => v.SeasonNumber).First(), filePath);
+            EnsureIssueFolder(issueFile, newspaper, 0, filePath);
 
             _logger.Debug("Renaming issue file: {0} to {1}", issueFile, filePath);
 
@@ -156,13 +155,6 @@ namespace NzbDrone.Core.MediaFiles
             try
             {
                 _mediaFileAttributeService.SetFolderLastWriteTime(newspaper.Path, issueFile.DateAdded);
-
-                if (newspaper.SeasonFolder)
-                {
-                    var seasonFolder = Path.GetDirectoryName(destinationFilePath);
-
-                    _mediaFileAttributeService.SetFolderLastWriteTime(seasonFolder, issueFile.DateAdded);
-                }
             }
             catch (Exception ex)
             {

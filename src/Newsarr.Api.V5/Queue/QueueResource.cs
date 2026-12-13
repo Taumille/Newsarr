@@ -14,7 +14,6 @@ namespace Newsarr.Api.V5.Queue
     {
         public int? NewspaperId { get; set; }
         public IEnumerable<int> IssueIds { get; set; } = [];
-        public List<QueueSeasonResource> Seasons { get; set; } = [];
         public NewspaperResource? Newspaper { get; set; }
         public List<IssueResource>? Issues { get; set; }
         public List<Language> Languages { get; set; } = [];
@@ -54,16 +53,6 @@ namespace Newsarr.Api.V5.Queue
                 Id = model.Id,
                 NewspaperId = model.Newspaper?.Id,
                 IssueIds = model.Issues?.Select(e => e.Id).ToList() ?? [],
-                Seasons = model.Issues?
-                    .GroupBy(e => e.SeasonNumber)
-                    .OrderBy(g => g.Key)
-                    .Select(g => new QueueSeasonResource
-                    {
-                        SeasonNumber = g.Key,
-                        IssueCount = g.Count(),
-                        IssuesWithFilesCount = g.Count(e => e.HasFile)
-                    })
-                    .ToList() ?? [],
                 Newspaper = includeNewspaper && model.Newspaper != null ? model.Newspaper.ToResource() : null,
                 Issues = includeIssues ? model.Issues?.ToResource() : null,
                 Languages = model.Languages,

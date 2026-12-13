@@ -52,14 +52,14 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
 
             var issues = localIssue.Issues;
             var firstIssue = issues.First();
-            var issuesInSeason = _issueService.GetIssuesBySeason(firstIssue.NewspaperId, firstIssue.IssueNumber);
+            var issuesInNewspaper = _issueService.GetIssueByNewspaper(firstIssue.NewspaperId);
             var allIssuesOnTheSameDay = firstIssue.AirDateUtc.HasValue && issues.All(e =>
                                               !e.AirDateUtc.HasValue ||
                                               e.AirDateUtc.Value == firstIssue.AirDateUtc.Value);
 
             if (issueTitleRequired == IssueTitleRequiredType.BulkSeasonReleases &&
                 allIssuesOnTheSameDay &&
-                issuesInSeason.Count(e => !e.AirDateUtc.HasValue ||
+                issuesInNewspaper.Count(e => !e.AirDateUtc.HasValue ||
                                             e.AirDateUtc.Value == firstIssue.AirDateUtc.Value) < 4)
             {
                 _logger.Debug("Issue title only required for bulk season releases");

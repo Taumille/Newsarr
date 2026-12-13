@@ -18,7 +18,6 @@ namespace Newsarr.Api.V3.Queue
     {
         public int? NewspaperId { get; set; }
         public int? IssueId { get; set; }
-        public int? SeasonNumber { get; set; }
         public NewspaperResource Newspaper { get; set; }
         public IssueResource Issue { get; set; }
         public List<Language> Languages { get; set; }
@@ -71,7 +70,6 @@ namespace Newsarr.Api.V3.Queue
                 Id = model.Id,
                 NewspaperId = model.Newspaper?.Id,
                 IssueId = model.Issue?.Id,
-                SeasonNumber = model.Issue?.SeasonNumber,
                 Newspaper = includeNewspaper && model.Newspaper != null ? model.Newspaper.ToResource() : null,
                 Issue = includeIssue && model.Issue != null ? model.Issue.ToResource() : null,
                 Languages = model.Languages,

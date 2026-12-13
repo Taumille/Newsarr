@@ -130,7 +130,6 @@ namespace Newsarr.Api.V3.Indexers
                 IssueNumbers = parsedIssueInfo.IssueNumbers,
                 AbsoluteIssueNumbers = parsedIssueInfo.AbsoluteIssueNumbers,
                 MappedNewspaperId = remoteIssue.Newspaper?.Id,
-                MappedSeasonNumber = remoteIssue.Issues.FirstOrDefault()?.SeasonNumber,
                 MappedIssueNumbers = remoteIssue.Issues.Select(v => v.IssueNumber).ToArray(),
                 MappedAbsoluteIssueNumbers = remoteIssue.Issues.Where(v => v.AbsoluteIssueNumber.HasValue).Select(v => v.AbsoluteIssueNumber.Value).ToArray(),
                 MappedIssueInfo = remoteIssue.Issues.Select(v => new ReleaseIssueResource(v)),
@@ -222,7 +221,6 @@ namespace Newsarr.Api.V3.Indexers
         public ReleaseIssueResource(Issue issue)
         {
             Id = issue.Id;
-            SeasonNumber = issue.SeasonNumber;
             IssueNumber = issue.IssueNumber;
             AbsoluteIssueNumber = issue.AbsoluteIssueNumber;
             Title = issue.Title;

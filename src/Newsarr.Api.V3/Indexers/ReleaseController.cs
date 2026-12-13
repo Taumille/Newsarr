@@ -177,16 +177,6 @@ namespace Newsarr.Api.V3.Indexers
                 return await GetIssueReleases(issueId.Value);
             }
 
-            if (newspaperId.HasValue && seasonNumber.HasValue)
-            {
-                return await GetSeasonReleases(newspaperId.Value, seasonNumber.Value);
-            }
-
-            if (newspaperId.HasValue || seasonNumber.HasValue)
-            {
-                throw new NzbDroneClientException(HttpStatusCode.BadRequest, "newspaperId and seasonNumber must be provided together");
-            }
-
             return await GetRss();
         }
 
@@ -206,26 +196,6 @@ namespace Newsarr.Api.V3.Indexers
             catch (Exception ex)
             {
                 _logger.Error(ex, "Issue search failed: " + ex.Message);
-                throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
-            }
-        }
-
-        private async Task<List<ReleaseResource>> GetSeasonReleases(int newspaperId, int seasonNumber)
-        {
-            try
-            {
-                var decisions = await _releaseSearchService.SeasonSearch(newspaperId, seasonNumber, false, false, true, true);
-                var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-
-                return MapDecisions(prioritizedDecisions);
-            }
-            catch (SearchFailedException ex)
-            {
-                throw new NzbDroneClientException(HttpStatusCode.BadRequest, ex.Message);
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Season search failed: " + ex.Message);
                 throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
             }
         }

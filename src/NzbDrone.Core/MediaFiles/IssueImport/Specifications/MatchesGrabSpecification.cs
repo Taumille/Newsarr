@@ -50,7 +50,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
 
         private string FormatIssue(List<Issue> issues)
         {
-            return string.Join(", ", issues.Select(e => $"{e.SeasonNumber}x{e.IssueNumber:00}"));
+            return string.Join(", ", issues.Select(e => $"{e.AirDate}"));
         }
     }
 }

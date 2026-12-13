@@ -8,7 +8,6 @@ using NzbDrone.Core.Download;
 using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
@@ -62,23 +61,16 @@ namespace NzbDrone.Core.Notifications
                 return $"{newspaper.Title} - {issue.AirDate} - {issue.Title} [{qualityString}]";
             }
 
-            if (issues.Select(e => e.SeasonNumber).Distinct().Count() > 1)
-            {
-                return GetFullSeasonMessage(newspaper, issues, quality);
-            }
-
-            var issueNumbers = string.Concat(issues.Select(e => $"x{e.IssueNumber:00}"));
-
             var issueTitles = string.Join(" + ", issues.Select(e => e.Title));
 
-            return $"{newspaper.Title} - {issues.First().SeasonNumber}{issueNumbers} - {issueTitles} [{qualityString}]";
+            return $"{newspaper.Title} - {issues.First().AirDate} - {issueTitles} [{qualityString}]";
         }
 
         private string GetFullSeasonMessage(Newspaper newspaper, List<Issue> issues, QualityModel quality)
         {
             var qualityString = GetQualityString(newspaper, quality);
 
-            return $"{newspaper.Title} - {SeasonNumbersFormatter.Format(issues.Select(e => e.SeasonNumber))} [{qualityString}]";
+            return $"{newspaper.Title} - {issues.First().AirDate} [{qualityString}]";
         }
 
         private string GetQualityString(Newspaper newspaper, QualityModel quality)

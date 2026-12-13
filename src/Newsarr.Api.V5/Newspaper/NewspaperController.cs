@@ -63,8 +63,7 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
                         SystemFolderValidator systemFolderValidator,
                         QualityProfileExistsValidator qualityProfileExistsValidator,
                         RootFolderExistsValidator rootFolderExistsValidator,
-                        NewspaperFolderAsRootFolderValidator newspaperFolderAsRootFolderValidator,
-                        NewspaperSeasonTypeValidator newspaperSeasonTypeValidator)
+                        NewspaperFolderAsRootFolderValidator newspaperFolderAsRootFolderValidator)
         : base(signalRBroadcaster)
     {
         _newspaperService = newspaperService;
@@ -108,9 +107,6 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
             .NotNull()
             .Must(l => IsoLanguages.Get(l!) != null)
             .WithMessage("Invalid Language value");
-
-        SharedValidator.RuleFor(s => s.SeasonType).NotEmpty();
-        PutValidator.RuleFor(s => s.SeasonType).SetValidator(newspaperSeasonTypeValidator);
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
         PostValidator.RuleFor(s => s.TvdbId).GreaterThan(0).SetValidator(newspaperExistsValidator);
@@ -216,31 +212,6 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
         return TypedAccepted(newspaperResource.Id);
     }
 
-    [HttpPut("{id:int}/season")]
-    [Consumes("application/json")]
-    [Produces("application/json")]
-    public Results<Ok<SeasonResource>, NotFound> UpdateSeasonMonitored([FromRoute] int id, [FromBody] SeasonResource seasonResource)
-    {
-        lock (_newspaperLockPool.GetLock(id))
-        {
-            var newspaper = _newspaperService.GetNewspaper(id);
-            var season = newspaper.Seasons.FirstOrDefault(s => s.SeasonNumber == seasonResource.SeasonNumber);
-
-            if (season == null)
-            {
-                return TypedResults.NotFound();
-            }
-
-            season.Monitored = seasonResource.Monitored;
-
-            _newspaperService.UpdateNewspaper(newspaper);
-
-            BroadcastResourceChange(ModelAction.Updated, GetNewspaperResource(newspaper, false)!);
-
-            return TypedResults.Ok(season.ToResource());
-        }
-    }
-
     [RestDeleteById]
     public NoContent DeleteNewspaper(int id, bool deleteFiles = false, bool addImportListExclusion = false)
     {
@@ -297,15 +268,7 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
 
         resource.PreviousAiring = newspaperStatistics.PreviousAiring;
         resource.NextAiring = newspaperStatistics.NextAiring;
-        resource.Statistics = newspaperStatistics.ToResource(resource.Seasons);
-
-        if (newspaperStatistics.SeasonStatistics != null)
-        {
-            foreach (var season in resource.Seasons)
-            {
-                season.Statistics = newspaperStatistics.SeasonStatistics?.SingleOrDefault(s => s.SeasonNumber == season.SeasonNumber)?.ToResource();
-            }
-        }
+        resource.Statistics = newspaperStatistics.ToResource();
     }
 
     private void PopulateTranslations(List<NewspaperResource> resources)

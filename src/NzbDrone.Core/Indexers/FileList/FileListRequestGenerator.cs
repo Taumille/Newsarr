@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Indexers.FileList
             pageableRequests.AddTier();
             foreach (var eps in searchCriteria.Issues)
             {
-                AddImdbRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&season={eps.SeasonNumber}&issue={eps.IssueNumber}");
+                AddImdbRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&season={searchCriteria.SeasonNumber}&issue={eps.IssueNumber}");
             }
 
             pageableRequests.AddTier();
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Indexers.FileList
             pageableRequests.AddTier();
             foreach (var eps in searchCriteria.Issues)
             {
-                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&season={eps.SeasonNumber}&issue={eps.IssueNumber}");
+                AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.AnimeCategories, $"&season={searchCriteria.SeasonNumber}&issue={eps.IssueNumber}");
             }
 
             return pageableRequests;

@@ -49,11 +49,6 @@ public class NewspaperEditorController : Controller
                 newspaper.NewspaperType = resource.NewspaperType.Value;
             }
 
-            if (resource.SeasonFolder.HasValue)
-            {
-                newspaper.SeasonFolder = resource.SeasonFolder.Value;
-            }
-
             if (resource.RootFolderPath.IsNotNullOrWhiteSpace())
             {
                 newspaper.RootFolderPath = resource.RootFolderPath;

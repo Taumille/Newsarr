@@ -45,7 +45,6 @@ public static class ReleaseResourceMapper
 
             Languages = remoteIssue.Languages,
             MappedNewspaperId = remoteIssue.Newspaper?.Id,
-            MappedSeasonNumber = remoteIssue.Issues.FirstOrDefault()?.SeasonNumber,
             MappedIssueNumbers = remoteIssue.Issues.Select(v => v.IssueNumber).ToArray(),
             MappedAbsoluteIssueNumbers = remoteIssue.Issues.Where(v => v.AbsoluteIssueNumber.HasValue).Select(v => v.AbsoluteIssueNumber!.Value).ToArray(),
             MappedIssueInfo = remoteIssue.Issues.Select(v => new ReleaseIssueResource(v)),
@@ -93,7 +92,6 @@ public class ReleaseIssueResource
     public ReleaseIssueResource(Issue issue)
     {
         Id = issue.Id;
-        SeasonNumber = issue.SeasonNumber;
         IssueNumber = issue.IssueNumber;
         AbsoluteIssueNumber = issue.AbsoluteIssueNumber;
         Title = issue.Title;

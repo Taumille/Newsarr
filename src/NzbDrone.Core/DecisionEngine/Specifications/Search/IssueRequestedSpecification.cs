@@ -40,7 +40,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                     }
                     else
                     {
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongIssue, $"Issue wasn't requested: {issues.First().SeasonNumber}x{issues.First().IssueNumber}");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongIssue, $"Issue wasn't requested: {issues.First().AirDate}");
                     }
                 }
                 else

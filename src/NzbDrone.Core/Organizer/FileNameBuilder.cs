@@ -163,9 +163,9 @@ namespace NzbDrone.Core.Organizer
 
             var pattern = namingConfig.StandardIssueFormat;
 
-            issues = issues.OrderBy(e => e.SeasonNumber).ThenBy(e => e.IssueNumber).ToList();
+            issues = issues.OrderBy(e => e.AirDate).ThenBy(e => e.IssueNumber).ToList();
 
-            if (newspaper.NewspaperType == NewspaperTypes.Daily && issues.First().SeasonNumber > 0)
+            if (newspaper.NewspaperType == NewspaperTypes.Daily && 0 > 0)
             {
                 pattern = namingConfig.DailyIssueFormat;
             }
@@ -233,7 +233,7 @@ namespace NzbDrone.Core.Organizer
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
-            var seasonPath = BuildSeasonPath(newspaper, issues.First().SeasonNumber);
+            var seasonPath = BuildSeasonPath(newspaper, 0);
             var remainingPathLength = LongPathSupport.MaxFilePathLength - seasonPath.GetByteCount() - 1;
             var fileName = BuildFileName(issues, newspaper, issueFile, extension, remainingPathLength, namingConfig, customFormats);
 
@@ -243,15 +243,6 @@ namespace NzbDrone.Core.Organizer
         public string BuildSeasonPath(Newspaper newspaper, int seasonNumber)
         {
             var path = newspaper.Path;
-
-            if (newspaper.SeasonFolder)
-            {
-                var seasonFolder = GetSeasonFolder(newspaper, seasonNumber);
-
-                seasonFolder = CleanFileName(seasonFolder);
-
-                path = Path.Combine(path, seasonFolder);
-            }
 
             return path;
         }
@@ -289,7 +280,7 @@ namespace NzbDrone.Core.Organizer
                 namingConfig = _namingConfigService.GetConfig();
             }
 
-            var title = newspaper.Seasons.FirstOrDefault(s => s.SeasonNumber == seasonNumber)?.Title;
+            string title = null;
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
             AddNewspaperTokens(tokenHandlers, newspaper, newspaper.Title);
@@ -523,7 +514,7 @@ namespace NzbDrone.Core.Organizer
                 tokenHandlers[token] = m => seasonIssuePattern;
             }
 
-            AddSeasonNumberToken(tokenHandlers, issues.First().SeasonNumber);
+            AddSeasonNumberToken(tokenHandlers, 0);
 
             if (issues.Count > 1)
             {
@@ -937,7 +928,7 @@ namespace NzbDrone.Core.Organizer
                 pattern += IssueRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["issue"].Value, issues[i].IssueNumber));
             }
 
-            return ReplaceSeasonTokens(pattern, issues.First().SeasonNumber);
+            return ReplaceSeasonTokens(pattern, 0);
         }
 
         private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Issue> issues)
@@ -951,7 +942,7 @@ namespace NzbDrone.Core.Organizer
                 pattern += AbsoluteIssueRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, issues[i].AbsoluteIssueNumber.Value));
             }
 
-            return ReplaceSeasonTokens(pattern, issues.First().SeasonNumber);
+            return ReplaceSeasonTokens(pattern, 0);
         }
 
         private string FormatRangeNumberTokens(string seasonIssuePattern, string formatPattern, List<Issue> issues)

@@ -33,7 +33,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 if (subject.Newspaper.NewspaperType == NewspaperTypes.Standard && !subject.ParsedIssueInfo.FullSeason && subject.Issues.Count >= 1)
                 {
                     // test against issues of the same season in the current search, and make sure they have an air date
-                    var subset = searchCriteria.Issues.Where(e => e.AirDateUtc.HasValue && e.SeasonNumber == subject.Issues.First().SeasonNumber).ToList();
+                    var subset = searchCriteria.Issues.Where(e => e.AirDateUtc.HasValue).ToList();
 
                     if (subset.Count > 0 && subset.Max(e => e.AirDateUtc).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.SeasonSearchMaximumSingleIssueAge)))
                     {

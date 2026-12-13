@@ -71,7 +71,7 @@ namespace NzbDrone.Core.History
             var builder = Builder()
                 .Join<IssueHistory, Issue>((h, a) => h.IssueId == a.Id)
                 .Join<IssueHistory, Newspaper>((h, a) => h.NewspaperId == a.Id)
-                .Where<IssueHistory>(h => h.NewspaperId == newspaperId && h.Issue.SeasonNumber == seasonNumber);
+                .Where<IssueHistory>(h => h.NewspaperId == newspaperId);
 
             if (eventType.HasValue)
             {

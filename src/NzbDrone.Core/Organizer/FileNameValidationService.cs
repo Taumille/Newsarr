@@ -100,8 +100,7 @@ namespace NzbDrone.Core.Organizer
 
         private bool ValidateSeasonAndIssueNumbers(List<Issue> issues, ParsedIssueInfo parsedIssueInfo)
         {
-            if (!parsedIssueInfo.SeasonNumbers.Contains(issues.First().SeasonNumber) ||
-                !parsedIssueInfo.IssueNumbers.OrderBy(e => e).SequenceEqual(issues.Select(e => e.IssueNumber).OrderBy(e => e)))
+            if (!parsedIssueInfo.IssueNumbers.OrderBy(e => e).SequenceEqual(issues.Select(e => e.IssueNumber).OrderBy(e => e)))
             {
                 return false;
             }

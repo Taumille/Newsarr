@@ -196,16 +196,6 @@ public class ReleaseController : RestController<ReleaseResource>
             return TypedResults.Ok(await GetIssueReleases(issueId.Value));
         }
 
-        if (newspaperId.HasValue && seasonNumber.HasValue)
-        {
-            return TypedResults.Ok(await GetSeasonReleases(newspaperId.Value, seasonNumber.Value));
-        }
-
-        if (newspaperId.HasValue || seasonNumber.HasValue)
-        {
-            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "newspaperId and seasonNumber must be provided together");
-        }
-
         return TypedResults.Ok(await GetRss());
     }
 
@@ -226,27 +216,6 @@ public class ReleaseController : RestController<ReleaseResource>
         catch (Exception ex)
         {
             _logger.Error(ex, "Issue search failed: " + ex.Message);
-            throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
-        }
-    }
-
-    private async Task<List<ReleaseResource>> GetSeasonReleases(int newspaperId, int seasonNumber)
-    {
-        try
-        {
-            var decisions = await _releaseSearchService.SeasonSearch(newspaperId, seasonNumber, false, false, true, true);
-            var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-            var history = _historyService.GetBySeason(newspaperId, seasonNumber, null);
-
-            return MapDecisions(prioritizedDecisions, history);
-        }
-        catch (SearchFailedException ex)
-        {
-            throw new NzbDroneClientException(HttpStatusCode.BadRequest, ex.Message);
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Season search failed: " + ex.Message);
             throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
         }
     }

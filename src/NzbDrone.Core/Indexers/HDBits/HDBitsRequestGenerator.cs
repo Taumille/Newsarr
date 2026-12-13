@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Indexers.HDBits
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Season = issue.SeasonNumber;
+                    query.TvdbInfo.Season = searchCriteria.SeasonNumber;
                     query.TvdbInfo.Issue = issue.IssueNumber;
                 }
             }
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Issues.Select(e => e.SeasonNumber).Distinct())
+                foreach (var seasonNumber in new[] { searchCriteria.SeasonNumber })
                 {
                     var query = queryBase.Clone();
 
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Issues.Select(e => e.SeasonNumber).Distinct())
+                foreach (var seasonNumber in new[] { searchCriteria.SeasonNumber })
                 {
                     var query = queryBase.Clone();
 
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Indexers.HDBits
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Season = issue.SeasonNumber;
+                    query.TvdbInfo.Season = searchCriteria.SeasonNumber;
                     query.TvdbInfo.Issue = issue.IssueNumber;
 
                     pageableRequests.Add(GetRequest(query));

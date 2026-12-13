@@ -56,11 +56,6 @@ public class CalendarFeedController : Controller
                 continue;
             }
 
-            if (premieresOnly && (issue.SeasonNumber == 0 || issue.IssueNumber != 1))
-            {
-                continue;
-            }
-
             if (parsedTags.Any() && parsedTags.None(newspaper.Tags.Contains))
             {
                 continue;
@@ -88,7 +83,7 @@ public class CalendarFeedController : Controller
                     occurrence.Summary = $"{newspaper.Title} - {issue.Title}";
                     break;
                 default:
-                    occurrence.Summary = $"{newspaper.Title} - {issue.SeasonNumber}x{issue.IssueNumber:00} - {issue.Title}";
+                    occurrence.Summary = $"{newspaper.Title} - {issue.Title}";
                     break;
             }
         }

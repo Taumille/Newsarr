@@ -58,7 +58,7 @@ namespace Newsarr.Api.V3.Newspaper
 
                 resource.Folder = _fileNameBuilder.GetNewspaperFolder(currentNewspaper);
                 resource.Folders = new List<NewspaperFolderResource>();
-                resource.Statistics = new NewspaperStatistics().ToResource(resource.Seasons);
+                resource.Statistics = new NewspaperStatistics().ToResource();
                 resource.Translations = currentNewspaper.Translations.ToResource();
 
                 foreach (var translation in currentNewspaper.Translations)

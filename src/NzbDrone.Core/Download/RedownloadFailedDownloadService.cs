@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Core.Configuration;
@@ -59,27 +58,7 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            var remainingIssueIds = new List<int>();
-
-            foreach (var season in _issueService.GetIssues(message.IssueIds).GroupBy(e => e.SeasonNumber))
-            {
-                var issuesInSeason = _issueService.GetIssuesBySeason(message.NewspaperId, season.Key);
-
-                if (season.Count() == issuesInSeason.Count)
-                {
-                    _logger.Debug("Failed download contains entire season {0}, searching again", season.Key);
-
-                    _commandQueueManager.Push(new SeasonSearchCommand
-                    {
-                        NewspaperId = message.NewspaperId,
-                        SeasonNumber = season.Key
-                    });
-
-                    continue;
-                }
-
-                remainingIssueIds.AddRange(season.Select(e => e.Id));
-            }
+            var remainingIssueIds = message.IssueIds;
 
             if (remainingIssueIds.Any())
             {

@@ -57,7 +57,7 @@ namespace Newsarr.Api.V3.Calendar
                     continue;
                 }
 
-                if (premieresOnly && (issue.SeasonNumber == 0 || issue.IssueNumber != 1))
+                if (premieresOnly && issue.IssueNumber != 1)
                 {
                     continue;
                 }
@@ -89,7 +89,7 @@ namespace Newsarr.Api.V3.Calendar
                         occurrence.Summary = $"{newspaper.Title} - {issue.Title}";
                         break;
                     default:
-                        occurrence.Summary = $"{newspaper.Title} - {issue.SeasonNumber}x{issue.IssueNumber:00} - {issue.Title}";
+                        occurrence.Summary = $"{newspaper.Title} - {issue.Title}";
                         break;
                 }
             }

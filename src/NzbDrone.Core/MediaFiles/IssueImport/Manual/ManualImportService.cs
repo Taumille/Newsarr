@@ -437,23 +437,9 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
             item.Name = Path.GetFileNameWithoutExtension(decision.LocalIssue.Path);
             item.DownloadId = downloadId;
 
-            if (decision.LocalIssue.Issues.Any() && decision.LocalIssue.Issues.Select(c => c.SeasonNumber).Distinct().Count() == 1)
+            if (decision.LocalIssue.Issues.Any())
             {
-                var seasons = decision.LocalIssue.Issues.Select(c => c.SeasonNumber).Distinct().ToList();
-
-                if (seasons.Empty())
-                {
-                    _logger.Warn("Expected one season, but found none for: {0}", decision.LocalIssue.Path);
-                }
-                else if (seasons.Count > 1)
-                {
-                    _logger.Warn("Expected one season, but found {0} ({1}) for: {2}", seasons.Count, string.Join(", ", seasons), decision.LocalIssue.Path);
-                }
-                else
-                {
-                    item.SeasonNumber = decision.LocalIssue.SeasonNumber;
-                    item.Issues = decision.LocalIssue.Issues;
-                }
+                item.Issues = decision.LocalIssue.Issues;
             }
 
             item.ReleaseGroup = decision.LocalIssue.ReleaseGroup;

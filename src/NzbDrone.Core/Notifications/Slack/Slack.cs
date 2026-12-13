@@ -6,7 +6,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications.Slack.Payloads;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
 
@@ -284,18 +283,9 @@ namespace NzbDrone.Core.Notifications.Slack
                 return $"{newspaper.Title} - {issue.AirDate} - {issue.Title}";
             }
 
-            var seasonNumbers = issues.Select(e => e.SeasonNumber).Distinct().Order().ToList();
-
-            if (seasonNumbers.Count > 1)
-            {
-                return $"{newspaper.Title} - {SeasonNumbersFormatter.Format(seasonNumbers)}";
-            }
-
-            var issueNumbers = string.Concat(issues.Select(e => $"x{e.IssueNumber:00}"));
-
             var issueTitles = string.Join(" + ", issues.Select(e => e.Title));
 
-            return $"{newspaper.Title} - {issues.First().SeasonNumber}{issueNumbers} - {issueTitles}";
+            return $"{newspaper.Title} - {issues.First().AirDate} - {issueTitles}";
         }
     }
 }
