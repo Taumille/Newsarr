@@ -12,7 +12,7 @@ public enum ImportRejectionReason
     NewspaperFolder,
     InvalidFilePath,
     UnsupportedExtension,
-    InvalidSeasonOrIssue,
+    InvalidIssue,
     UnableToParse,
     Error,
     DecisionError,
@@ -35,6 +35,5 @@ public enum ImportRejectionReason
     NotRevisionUpgrade,
     NotCustomFormatUpgrade,
     NotCustomFormatUpgradeAfterRename,
-    MultiSeason,
     MultipleNewspaper
 }

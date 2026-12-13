@@ -27,7 +27,6 @@ public enum DownloadRejectionReason
     ProperForOldFile,
     WrongIssue,
     WrongNewspaper,
-    FullSeason,
     UnknownRuntime,
     BelowMinimumSize,
     AboveMaximumSize,

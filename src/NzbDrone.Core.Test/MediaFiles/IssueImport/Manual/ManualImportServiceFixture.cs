@@ -59,18 +59,9 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Manual
         }
 
         [Test]
-        public void should_drop_multi_season_rejection_when_issues_were_picked()
-        {
-            GivenRejections(new ImportRejection(ImportRejectionReason.MultiSeason, "Unable to determine season"));
-
-            Reprocess().Rejections.Should().BeEmpty();
-        }
-
-        [Test]
         public void should_keep_other_rejections_when_issues_were_picked()
         {
-            GivenRejections(new ImportRejection(ImportRejectionReason.MultiSeason, "Unable to determine season"),
-                            new ImportRejection(ImportRejectionReason.Sample, "Sample"));
+            GivenRejections(new ImportRejection(ImportRejectionReason.Sample, "Sample"));
 
             Reprocess().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.Sample);
         }

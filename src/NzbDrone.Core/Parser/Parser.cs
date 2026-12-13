@@ -241,15 +241,6 @@ namespace NzbDrone.Core.Parser
 
                 releaseTitle = releaseTitle.Replace("【", "[").Replace("】", "]");
 
-                foreach (var replace in ParserCommon.PreSubstitutionRegex)
-                {
-                    if (replace.TryReplace(ref releaseTitle))
-                    {
-                        Logger.Trace($"Replace regex: {replace}");
-                        Logger.Debug("Substituted with " + releaseTitle);
-                    }
-                }
-
                 var simpleTitle = SimpleTitleRegex.Replace(releaseTitle);
 
                 // TODO: Quick fix stripping [url] - prefixes and postfixes.

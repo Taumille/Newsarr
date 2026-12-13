@@ -196,8 +196,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Manual
 
                 var decision = _importDecisionMaker.GetDecision(localIssue, downloadClientItem);
 
-                // The user picked the issues, so the issue set no longer has to come from the file name
-                var rejections = decision.Rejections.Where(r => r.Reason != ImportRejectionReason.MultiSeason).ToArray();
+                var rejections = decision.Rejections.ToArray();
 
                 return MapItem(new ImportDecision(localIssue, rejections), rootFolder, downloadId, null);
             }

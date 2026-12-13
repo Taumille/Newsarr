@@ -125,7 +125,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport
 
                 if (localIssue.Issues.Empty())
                 {
-                    decision = new ImportDecision(localIssue, new ImportRejection(ImportRejectionReason.InvalidSeasonOrIssue, "Invalid season or issue"));
+                    decision = new ImportDecision(localIssue, new ImportRejection(ImportRejectionReason.InvalidIssue, "Invalid issue"));
                 }
                 else
                 {

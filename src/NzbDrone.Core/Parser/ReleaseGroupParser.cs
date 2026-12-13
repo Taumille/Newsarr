@@ -29,13 +29,6 @@ public static class ReleaseGroupParser
     {
         title = title.Trim();
         title = FileExtensions.RemoveFileExtension(title);
-        foreach (var replace in ParserCommon.PreSubstitutionRegex)
-        {
-            if (replace.TryReplace(ref title))
-            {
-                break;
-            }
-        }
 
         title = ParserCommon.WebsitePrefixRegex.Replace(title);
         title = ParserCommon.CleanTorrentSuffixRegex.Replace(title);
