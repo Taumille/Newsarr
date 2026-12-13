@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Api.V3.Episodes;
+using Newsarr.Api.V3.Series;
+using Newsarr.Http;
+using Newsarr.Http.Extensions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
@@ -9,10 +13,6 @@ using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Tv;
-using Newsarr.Api.V3.Episodes;
-using Newsarr.Api.V3.Series;
-using Newsarr.Http;
-using Newsarr.Http.Extensions;
 
 namespace Newsarr.Api.V3.History
 {

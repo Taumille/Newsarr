@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Statistics;
 using Newsarr.Http;
+using NzbDrone.Core.Statistics;
 
 namespace Newsarr.Api.V5.Statistics;
 

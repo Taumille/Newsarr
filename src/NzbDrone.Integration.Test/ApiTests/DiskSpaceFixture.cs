@@ -1,8 +1,8 @@
 ﻿using System.Linq;
 using FluentAssertions;
+using Newsarr.Api.V3.DiskSpace;
 using NUnit.Framework;
 using NzbDrone.Integration.Test.Client;
-using Newsarr.Api.V3.DiskSpace;
 
 namespace NzbDrone.Integration.Test.ApiTests
 {

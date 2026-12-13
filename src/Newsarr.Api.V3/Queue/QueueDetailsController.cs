@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.REST;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Queue;
 using NzbDrone.SignalR;
-using Newsarr.Http;
-using Newsarr.Http.REST;
 
 #pragma warning disable CS0612
 namespace Newsarr.Api.V3.Queue

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.CustomFilters;
 using Newsarr.Http;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
+using NzbDrone.Core.CustomFilters;
 
 namespace Newsarr.Api.V5.CustomFilters;
 

@@ -1,11 +1,11 @@
+using Newsarr.Api.V5.CustomFormats;
+using Newsarr.Http.REST;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
-using Newsarr.Api.V5.CustomFormats;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.EpisodeFiles
 {

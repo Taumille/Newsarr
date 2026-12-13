@@ -10,11 +10,11 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
+using Newsarr.Http.Authentication;
 using NUnit.Framework;
 using NzbDrone.Core.Authentication;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Test.Common;
-using Newsarr.Http.Authentication;
 
 namespace Newsarr.Http.Test.Authentication
 {

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Download;
-using NzbDrone.Core.Download.Pending;
 using Newsarr.Http;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Download;
+using NzbDrone.Core.Download.Pending;
 
 namespace Newsarr.Api.V5.Queue
 {

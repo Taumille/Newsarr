@@ -6,6 +6,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.AspNetCore.SignalR.Client;
+using Newsarr.Api.V3.Blocklist;
+using Newsarr.Api.V3.Config;
+using Newsarr.Api.V3.DownloadClient;
+using Newsarr.Api.V3.EpisodeFiles;
+using Newsarr.Api.V3.Episodes;
+using Newsarr.Api.V3.History;
+using Newsarr.Api.V3.Profiles.Quality;
+using Newsarr.Api.V3.RootFolders;
+using Newsarr.Api.V3.Series;
+using Newsarr.Api.V3.System.Tasks;
+using Newsarr.Api.V3.Tags;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
@@ -18,17 +29,6 @@ using NzbDrone.Integration.Test.Client;
 using NzbDrone.SignalR;
 using NzbDrone.Test.Common.Categories;
 using RestSharp;
-using Newsarr.Api.V3.Blocklist;
-using Newsarr.Api.V3.Config;
-using Newsarr.Api.V3.DownloadClient;
-using Newsarr.Api.V3.EpisodeFiles;
-using Newsarr.Api.V3.Episodes;
-using Newsarr.Api.V3.History;
-using Newsarr.Api.V3.Profiles.Quality;
-using Newsarr.Api.V3.RootFolders;
-using Newsarr.Api.V3.Series;
-using Newsarr.Api.V3.System.Tasks;
-using Newsarr.Api.V3.Tags;
 
 namespace NzbDrone.Integration.Test
 {

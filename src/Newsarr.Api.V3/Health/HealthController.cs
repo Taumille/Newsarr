@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.REST;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.SignalR;
-using Newsarr.Http;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V3.Health
 {

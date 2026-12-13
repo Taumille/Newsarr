@@ -2,11 +2,11 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Profiles.Delay;
 using Newsarr.Http;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
 using Newsarr.Http.Validation;
+using NzbDrone.Core.Profiles.Delay;
 
 namespace Newsarr.Api.V5.Profiles.Delay;
 

@@ -4,6 +4,10 @@ using System.Linq;
 using System.Reflection;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.REST;
+using Newsarr.Http.REST.Attributes;
+using Newsarr.Http.Validation;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Network;
@@ -12,10 +16,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Update;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
-using Newsarr.Http;
-using Newsarr.Http.REST;
-using Newsarr.Http.REST.Attributes;
-using Newsarr.Http.Validation;
 
 namespace Newsarr.Api.V3.Config
 {

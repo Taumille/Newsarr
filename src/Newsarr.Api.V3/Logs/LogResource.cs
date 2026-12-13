@@ -1,6 +1,6 @@
 using System;
-using NzbDrone.Core.Instrumentation;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Instrumentation;
 
 namespace Newsarr.Api.V3.Logs
 {

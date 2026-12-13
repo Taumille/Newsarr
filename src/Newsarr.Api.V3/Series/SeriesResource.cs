@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newsarr.Http.REST;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Tv;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V3.Series
 {

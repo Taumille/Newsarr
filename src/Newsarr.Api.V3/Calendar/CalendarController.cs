@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Api.V3.Episodes;
+using Newsarr.Http;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
-using Newsarr.Api.V3.Episodes;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V3.Calendar
 {

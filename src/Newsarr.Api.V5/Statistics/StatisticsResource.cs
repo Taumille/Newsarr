@@ -1,5 +1,5 @@
-using NzbDrone.Core.Statistics;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Statistics;
 
 namespace Newsarr.Api.V5.Statistics;
 

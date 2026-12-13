@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
+using Newsarr.Http.Extensions;
 using NLog;
 using NzbDrone.Common;
 using NzbDrone.Common.Cache;
@@ -11,7 +12,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Options;
 using NzbDrone.Core.Authentication;
 using NzbDrone.Core.Configuration;
-using Newsarr.Http.Extensions;
 
 namespace Newsarr.Http.Authentication
 {

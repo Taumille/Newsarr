@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Tags;
 using Newsarr.Http;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Tags;
 
 namespace Newsarr.Api.V3.Tags
 {

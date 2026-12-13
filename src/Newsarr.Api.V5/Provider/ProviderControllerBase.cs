@@ -3,6 +3,8 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http.REST;
+using Newsarr.Http.REST.Attributes;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Datastore.Events;
@@ -11,8 +13,6 @@ using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.ThingiProvider.Events;
 using NzbDrone.Core.Validation;
 using NzbDrone.SignalR;
-using Newsarr.Http.REST;
-using Newsarr.Http.REST.Attributes;
 
 namespace Newsarr.Api.V5.Provider
 {

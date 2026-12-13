@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
+using Newsarr.Http.REST;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.MediaInfo;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V3.EpisodeFiles
 {

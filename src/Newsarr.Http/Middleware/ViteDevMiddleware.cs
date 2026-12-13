@@ -3,9 +3,9 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Newsarr.Http.Frontend;
 using NLog;
 using NzbDrone.Common.Extensions;
-using Newsarr.Http.Frontend;
 
 namespace Newsarr.Http.Middleware
 {

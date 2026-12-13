@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
-using NzbDrone.Core.MediaCover;
-using NzbDrone.Core.Tv;
 using Newsarr.Api.V3.EpisodeFiles;
 using Newsarr.Api.V3.Series;
 using Newsarr.Http.REST;
+using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.Tv;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Newsarr.Api.V3.Episodes

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Tv;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V3.Series;
 

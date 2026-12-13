@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Update;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Update;
 
 namespace Newsarr.Api.V3.Update
 {

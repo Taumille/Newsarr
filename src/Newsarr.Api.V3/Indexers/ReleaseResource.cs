@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
+using Newsarr.Api.V3.CustomFormats;
+using Newsarr.Api.V3.Series;
+using Newsarr.Http.REST;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
-using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Series;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V3.Indexers
 {

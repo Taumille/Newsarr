@@ -1,5 +1,5 @@
-using NzbDrone.Core.Tags;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Tags;
 
 namespace Newsarr.Api.V5.Tags;
 

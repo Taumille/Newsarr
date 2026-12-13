@@ -1,6 +1,6 @@
+using Newsarr.Api.V5.Provider;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Indexers;
-using Newsarr.Api.V5.Provider;
 
 namespace Newsarr.Api.V5.DownloadClient;
 

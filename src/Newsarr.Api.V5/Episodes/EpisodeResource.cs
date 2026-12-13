@@ -1,9 +1,9 @@
 using System.Text.Json.Serialization;
-using NzbDrone.Core.MediaCover;
-using NzbDrone.Core.Tv;
 using Newsarr.Api.V5.EpisodeFiles;
 using Newsarr.Api.V5.Series;
 using Newsarr.Http.REST;
+using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.Tv;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Newsarr.Api.V5.Episodes

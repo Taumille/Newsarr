@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using FluentAssertions;
+using Newsarr.Api.V5.Queue;
 using NUnit.Framework;
 using NzbDrone.Core.Tv;
-using Newsarr.Api.V5.Queue;
 
 namespace NzbDrone.Api.Test.v5.Queue
 {

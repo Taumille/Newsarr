@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Newsarr.Api.V3.CustomFormats;
+using Newsarr.Api.V3.Series;
+using Newsarr.Http.REST;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
-using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Series;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V3.Blocklist
 {

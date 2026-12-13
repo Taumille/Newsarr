@@ -1,9 +1,9 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Download;
-using NzbDrone.Core.Download.Pending;
 using Newsarr.Http;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Download;
+using NzbDrone.Core.Download.Pending;
 
 namespace Newsarr.Api.V3.Queue
 {

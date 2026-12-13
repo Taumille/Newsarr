@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V3.FileSystem
 {

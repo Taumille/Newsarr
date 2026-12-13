@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Configuration;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
+using NzbDrone.Core.Configuration;
 
 namespace Newsarr.Api.V3.Config
 {

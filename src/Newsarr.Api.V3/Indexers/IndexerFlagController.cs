@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Parser.Model;
 using Newsarr.Http;
+using NzbDrone.Core.Parser.Model;
 
 namespace Newsarr.Api.V3.Indexers
 {

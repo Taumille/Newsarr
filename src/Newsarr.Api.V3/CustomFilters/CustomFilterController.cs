@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.CustomFilters;
 using Newsarr.Http;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
+using NzbDrone.Core.CustomFilters;
 
 namespace Newsarr.Api.V3.CustomFilters
 {

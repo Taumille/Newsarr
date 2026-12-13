@@ -1,5 +1,5 @@
-﻿using NzbDrone.Core.HealthCheck;
-using Newsarr.Http.REST;
+﻿using Newsarr.Http.REST;
+using NzbDrone.Core.HealthCheck;
 
 namespace Newsarr.Api.V5.Health;
 

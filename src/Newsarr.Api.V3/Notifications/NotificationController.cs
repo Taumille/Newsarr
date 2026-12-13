@@ -1,8 +1,8 @@
 using System;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
 using NzbDrone.Core.Notifications;
 using NzbDrone.SignalR;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V3.Notifications
 {

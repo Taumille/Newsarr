@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.Extensions;
+using Newsarr.Http.REST;
+using Newsarr.Http.REST.Attributes;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Datastore;
@@ -17,10 +21,6 @@ using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
 using NzbDrone.SignalR;
-using Newsarr.Http;
-using Newsarr.Http.Extensions;
-using Newsarr.Http.REST;
-using Newsarr.Http.REST.Attributes;
 
 #pragma warning disable CS0612
 namespace Newsarr.Api.V3.Queue

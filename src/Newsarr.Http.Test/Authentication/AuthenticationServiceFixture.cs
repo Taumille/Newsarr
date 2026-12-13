@@ -3,13 +3,13 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 using Moq;
+using Newsarr.Http.Authentication;
 using NUnit.Framework;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Options;
 using NzbDrone.Core.Authentication;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Test.Common;
-using Newsarr.Http.Authentication;
 
 namespace Newsarr.Http.Test.Authentication
 {

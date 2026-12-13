@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Newsarr.Api.V3.CustomFormats;
+using Newsarr.Http.REST;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
-using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V3.EpisodeFiles
 {

@@ -1,7 +1,7 @@
 ﻿using System;
 using FluentAssertions;
-using NUnit.Framework;
 using Newsarr.Api.V3.RootFolders;
+using NUnit.Framework;
 
 namespace NzbDrone.Integration.Test.ApiTests
 {

@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.REST;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Queue;
 using NzbDrone.SignalR;
-using Newsarr.Http;
-using Newsarr.Http.REST;
 using Debouncer = NzbDrone.Common.TPL.Debouncer;
 
 namespace Newsarr.Api.V5.Queue

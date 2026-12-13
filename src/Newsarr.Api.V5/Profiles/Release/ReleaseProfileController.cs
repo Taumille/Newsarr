@@ -2,13 +2,13 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.REST;
+using Newsarr.Http.REST.Attributes;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.Tags;
-using Newsarr.Http;
-using Newsarr.Http.REST;
-using Newsarr.Http.REST.Attributes;
 
 namespace Newsarr.Api.V5.Profiles.Release;
 

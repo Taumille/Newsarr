@@ -5,9 +5,9 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
-using NLog;
 using Newsarr.Http.Extensions;
 using Newsarr.Http.Frontend.Mappers;
+using NLog;
 
 namespace Newsarr.Http.Frontend
 {

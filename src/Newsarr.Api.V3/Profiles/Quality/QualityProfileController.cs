@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.Profiles.Qualities;
 using Newsarr.Http;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.Profiles.Qualities;
 
 namespace Newsarr.Api.V3.Profiles.Quality
 {

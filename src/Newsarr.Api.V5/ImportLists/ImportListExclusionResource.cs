@@ -1,5 +1,5 @@
-using NzbDrone.Core.ImportLists.Exclusions;
 using Newsarr.Http.REST;
+using NzbDrone.Core.ImportLists.Exclusions;
 
 namespace Newsarr.Api.V5.ImportLists;
 

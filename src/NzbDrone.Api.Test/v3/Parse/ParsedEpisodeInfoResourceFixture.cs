@@ -1,7 +1,7 @@
 using FluentAssertions;
+using Newsarr.Api.V3.Parse;
 using NUnit.Framework;
 using NzbDrone.Core.Parser.Model;
-using Newsarr.Api.V3.Parse;
 
 namespace NzbDrone.Api.Test.v3.Parse
 {

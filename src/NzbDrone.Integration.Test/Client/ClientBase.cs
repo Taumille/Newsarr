@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using FluentAssertions;
+using Newsarr.Http;
+using Newsarr.Http.REST;
 using NLog;
 using NzbDrone.Common.Serializer;
 using RestSharp;
-using Newsarr.Http;
-using Newsarr.Http.REST;
 
 namespace NzbDrone.Integration.Test.Client
 {

@@ -1,5 +1,5 @@
-﻿using NzbDrone.Core.Qualities;
-using Newsarr.Http.REST;
+﻿using Newsarr.Http.REST;
+using NzbDrone.Core.Qualities;
 
 namespace Newsarr.Api.V5.Qualities;
 

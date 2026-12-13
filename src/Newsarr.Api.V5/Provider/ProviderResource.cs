@@ -1,7 +1,7 @@
-using NzbDrone.Common.Reflection;
-using NzbDrone.Core.ThingiProvider;
 using Newsarr.Http.ClientSchema;
 using Newsarr.Http.REST;
+using NzbDrone.Common.Reflection;
+using NzbDrone.Core.ThingiProvider;
 
 namespace Newsarr.Api.V5.Provider
 {

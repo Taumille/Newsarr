@@ -3,13 +3,13 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.REST;
+using Newsarr.Http.REST.Attributes;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.AutoTagging.Specifications;
 using NzbDrone.Core.Validation;
-using Newsarr.Http;
-using Newsarr.Http.REST;
-using Newsarr.Http.REST.Attributes;
 
 namespace Newsarr.Api.V5.AutoTagging;
 

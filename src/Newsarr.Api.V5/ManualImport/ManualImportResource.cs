@@ -1,3 +1,7 @@
+using Newsarr.Api.V5.CustomFormats;
+using Newsarr.Api.V5.Episodes;
+using Newsarr.Api.V5.Series;
+using Newsarr.Http.REST;
 using NzbDrone.Common.Crypto;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
@@ -5,10 +9,6 @@ using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
-using Newsarr.Api.V5.CustomFormats;
-using Newsarr.Api.V5.Episodes;
-using Newsarr.Api.V5.Series;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.ManualImport;
 

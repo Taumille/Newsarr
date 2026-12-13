@@ -1,9 +1,9 @@
 using System;
 using FluentAssertions;
+using Newsarr.Http.Frontend;
 using NUnit.Framework;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Test.Common;
-using Newsarr.Http.Frontend;
 
 namespace Newsarr.Http.Test.Frontend
 {

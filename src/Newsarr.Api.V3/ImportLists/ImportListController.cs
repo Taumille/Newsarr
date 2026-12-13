@@ -1,9 +1,9 @@
 using FluentValidation;
+using Newsarr.Http;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.SignalR;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V3.ImportLists
 {

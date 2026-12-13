@@ -1,5 +1,5 @@
-using NzbDrone.Core.Extras.Metadata;
 using Newsarr.Api.V5.Provider;
+using NzbDrone.Core.Extras.Metadata;
 
 namespace Newsarr.Api.V5.Metadata;
 

@@ -1,5 +1,5 @@
-using NzbDrone.Core.Configuration;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Configuration;
 
 namespace Newsarr.Api.V3.Config
 {

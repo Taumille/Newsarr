@@ -6,10 +6,10 @@ using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Tv;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V3.Calendar
 {

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.RemotePathMappings;
 using Newsarr.Http.REST;
+using NzbDrone.Core.RemotePathMappings;
 
 namespace Newsarr.Api.V3.RemotePathMappings
 {

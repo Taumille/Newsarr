@@ -2,11 +2,11 @@
 using System.Linq;
 using System.Threading;
 using FluentAssertions;
+using Newsarr.Http.REST;
 using Newtonsoft.Json;
 using NUnit.Framework;
 using NzbDrone.Core.Messaging.Commands;
 using RestSharp;
-using Newsarr.Http.REST;
 
 namespace NzbDrone.Integration.Test.Client
 {

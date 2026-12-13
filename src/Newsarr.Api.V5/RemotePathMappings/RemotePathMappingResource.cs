@@ -1,5 +1,5 @@
-﻿using NzbDrone.Core.RemotePathMappings;
-using Newsarr.Http.REST;
+﻿using Newsarr.Http.REST;
+using NzbDrone.Core.RemotePathMappings;
 
 namespace Newsarr.Api.V5.RemotePathMappings;
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.DiskSpace;
 using Newsarr.Http;
+using NzbDrone.Core.DiskSpace;
 
 namespace Newsarr.Api.V3.DiskSpace
 {

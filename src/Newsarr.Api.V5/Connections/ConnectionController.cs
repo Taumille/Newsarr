@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Notifications;
-using NzbDrone.SignalR;
 using Newsarr.Api.V5.Provider;
 using Newsarr.Http;
+using NzbDrone.Core.Notifications;
+using NzbDrone.SignalR;
 
 namespace Newsarr.Api.V5.Connections;
 

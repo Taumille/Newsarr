@@ -2,6 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.Extensions;
+using Newsarr.Http.REST;
+using Newsarr.Http.REST.Attributes;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Datastore;
@@ -15,10 +19,6 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Queue;
 using NzbDrone.SignalR;
-using Newsarr.Http;
-using Newsarr.Http.Extensions;
-using Newsarr.Http.REST;
-using Newsarr.Http.REST.Attributes;
 
 namespace Newsarr.Api.V5.Queue
 {

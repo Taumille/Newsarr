@@ -9,11 +9,11 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Newsarr.Http.REST.Attributes;
+using Newsarr.Http.Validation;
 using NLog;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.Datastore;
-using Newsarr.Http.REST.Attributes;
-using Newsarr.Http.Validation;
 
 namespace Newsarr.Http.REST
 {

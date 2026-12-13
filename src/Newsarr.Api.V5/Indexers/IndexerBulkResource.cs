@@ -1,5 +1,5 @@
-using NzbDrone.Core.Indexers;
 using Newsarr.Api.V5.Provider;
+using NzbDrone.Core.Indexers;
 
 namespace Newsarr.Api.V5.Indexers;
 

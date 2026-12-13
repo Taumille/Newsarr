@@ -1,7 +1,7 @@
+using Newsarr.Api.V5.Provider;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Tv;
-using Newsarr.Api.V5.Provider;
 
 namespace Newsarr.Api.V5.ImportLists;
 

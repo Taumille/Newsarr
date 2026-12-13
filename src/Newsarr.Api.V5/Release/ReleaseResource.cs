@@ -1,10 +1,10 @@
+using Newsarr.Api.V5.CustomFormats;
+using Newsarr.Api.V5.Series;
+using Newsarr.Http.REST;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Tv;
-using Newsarr.Api.V5.CustomFormats;
-using Newsarr.Api.V5.Series;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.Release;
 

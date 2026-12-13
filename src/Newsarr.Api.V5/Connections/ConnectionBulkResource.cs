@@ -1,5 +1,5 @@
-using NzbDrone.Core.Notifications;
 using Newsarr.Api.V5.Provider;
+using NzbDrone.Core.Notifications;
 
 namespace Newsarr.Api.V5.Connections;
 

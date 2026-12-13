@@ -5,11 +5,11 @@ using System.Threading.Tasks;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Newsarr.Http.Exceptions;
 using NLog;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Exceptions;
-using Newsarr.Http.Exceptions;
 
 namespace Newsarr.Http.ErrorManagement
 {

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.HealthCheck;
 using Newsarr.Http.REST;
+using NzbDrone.Core.HealthCheck;
 
 namespace Newsarr.Api.V3.Health
 {

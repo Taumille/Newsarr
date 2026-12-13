@@ -1,6 +1,6 @@
+using Newsarr.Http.REST;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.Release;
 

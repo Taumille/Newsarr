@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.ImportLists.Exclusions;
 using Newsarr.Http;
 using Newsarr.Http.Extensions;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
+using NzbDrone.Core.Datastore;
+using NzbDrone.Core.ImportLists.Exclusions;
 
 namespace Newsarr.Api.V3.ImportLists
 {

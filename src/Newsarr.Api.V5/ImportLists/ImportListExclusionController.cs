@@ -2,12 +2,12 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.ImportLists.Exclusions;
 using Newsarr.Http;
 using Newsarr.Http.Extensions;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
+using NzbDrone.Core.Datastore;
+using NzbDrone.Core.ImportLists.Exclusions;
 
 namespace Newsarr.Api.V5.ImportLists;
 

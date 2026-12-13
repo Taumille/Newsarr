@@ -1,7 +1,7 @@
+using Newsarr.Http.REST;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.Profiles.Quality;
 

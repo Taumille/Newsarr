@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Api.V3.EpisodeFiles;
+using Newsarr.Api.V3.Series;
+using Newsarr.Http.REST;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.DecisionEngine.Specifications;
@@ -8,9 +11,6 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
-using Newsarr.Api.V3.EpisodeFiles;
-using Newsarr.Api.V3.Series;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V3.Episodes
 {

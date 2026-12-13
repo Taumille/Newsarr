@@ -1,8 +1,8 @@
 ﻿using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using NzbDrone.Common.Serializer;
 using Newsarr.Http.Exceptions;
+using NzbDrone.Common.Serializer;
 
 namespace Newsarr.Http.ErrorManagement
 {

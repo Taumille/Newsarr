@@ -1,8 +1,8 @@
 using FluentValidation;
-using NzbDrone.Core.Download;
-using NzbDrone.SignalR;
 using Newsarr.Api.V5.Provider;
 using Newsarr.Http;
+using NzbDrone.Core.Download;
+using NzbDrone.SignalR;
 
 namespace Newsarr.Api.V5.DownloadClient;
 

@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using NzbDrone.Common.EnvironmentInfo;
 using Newsarr.Http.Extensions;
+using NzbDrone.Common.EnvironmentInfo;
 
 namespace Newsarr.Http.Middleware
 {

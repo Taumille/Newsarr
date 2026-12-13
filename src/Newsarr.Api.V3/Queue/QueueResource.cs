@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newsarr.Api.V3.CustomFormats;
+using Newsarr.Api.V3.Episodes;
+using Newsarr.Api.V3.Series;
+using Newsarr.Http.REST;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
-using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Episodes;
-using Newsarr.Api.V3.Series;
-using Newsarr.Http.REST;
 
 #pragma warning disable CS0612
 namespace Newsarr.Api.V3.Queue

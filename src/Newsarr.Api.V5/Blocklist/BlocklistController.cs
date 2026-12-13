@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.Extensions;
+using Newsarr.Http.REST.Attributes;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Indexers;
-using Newsarr.Http;
-using Newsarr.Http.Extensions;
-using Newsarr.Http.REST.Attributes;
 
 namespace Newsarr.Api.V5.Blocklist;
 

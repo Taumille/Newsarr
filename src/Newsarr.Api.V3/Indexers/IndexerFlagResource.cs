@@ -1,5 +1,5 @@
-using Newtonsoft.Json;
 using Newsarr.Http.REST;
+using Newtonsoft.Json;
 
 namespace Newsarr.Api.V3.Indexers
 {

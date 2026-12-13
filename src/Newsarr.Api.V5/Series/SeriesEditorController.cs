@@ -2,9 +2,9 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Tv;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V5.Series;
 

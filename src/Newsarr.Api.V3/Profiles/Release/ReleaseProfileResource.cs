@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using NzbDrone.Core.Profiles.Releases;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Profiles.Releases;
 
 namespace Newsarr.Api.V3.Profiles.Release
 {

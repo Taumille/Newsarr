@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Tags;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Tags;
 
 namespace Newsarr.Api.V3.Tags
 {

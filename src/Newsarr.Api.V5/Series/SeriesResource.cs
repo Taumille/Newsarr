@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
+using Newsarr.Http.REST;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Tv;
-using Newsarr.Http.REST;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Newsarr.Api.V5.Series;

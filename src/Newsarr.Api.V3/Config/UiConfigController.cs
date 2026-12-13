@@ -2,10 +2,10 @@ using System.Linq;
 using System.Reflection;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Languages;
 using Newsarr.Http;
 using Newsarr.Http.REST.Attributes;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Languages;
 
 namespace Newsarr.Api.V3.Config
 {

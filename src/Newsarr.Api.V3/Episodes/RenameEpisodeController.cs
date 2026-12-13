@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.MediaFiles;
 using Newsarr.Http;
 using Newsarr.Http.REST;
+using NzbDrone.Core.MediaFiles;
 
 namespace Newsarr.Api.V3.Episodes
 {

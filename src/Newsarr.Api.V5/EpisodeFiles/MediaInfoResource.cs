@@ -1,5 +1,5 @@
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using Newsarr.Http.REST;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 
 namespace Newsarr.Api.V5.EpisodeFiles
 {

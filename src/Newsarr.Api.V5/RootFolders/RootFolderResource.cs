@@ -1,6 +1,6 @@
-﻿using NzbDrone.Common.Extensions;
+﻿using Newsarr.Http.REST;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.RootFolders;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.RootFolders;
 

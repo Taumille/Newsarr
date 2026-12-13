@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.Download.Aggregation;
-using NzbDrone.Core.Parser;
 using Newsarr.Api.V3.CustomFormats;
 using Newsarr.Api.V3.Episodes;
 using Newsarr.Api.V3.Series;
 using Newsarr.Http;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.Download.Aggregation;
+using NzbDrone.Core.Parser;
 
 namespace Newsarr.Api.V3.Parse
 {

@@ -1,5 +1,5 @@
-﻿using RestSharp;
-using Newsarr.Api.V3.Indexers;
+﻿using Newsarr.Api.V3.Indexers;
+using RestSharp;
 
 namespace NzbDrone.Integration.Test.Client
 {

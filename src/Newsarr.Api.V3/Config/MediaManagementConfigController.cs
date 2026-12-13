@@ -1,12 +1,12 @@
 using System;
 using System.Linq;
 using FluentValidation;
+using Newsarr.Http;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V3.Config
 {

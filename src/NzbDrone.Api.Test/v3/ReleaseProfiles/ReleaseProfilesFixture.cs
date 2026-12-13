@@ -1,8 +1,8 @@
 using FluentAssertions;
-using NUnit.Framework;
-using NzbDrone.Common.Serializer;
 using Newsarr.Api.V3.Profiles.Release;
 using Newsarr.Http.REST;
+using NUnit.Framework;
+using NzbDrone.Common.Serializer;
 
 namespace NzbDrone.Api.Test.v3.ReleaseProfiles
 {

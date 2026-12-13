@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.RootFolders;
-using NzbDrone.Core.Validation.Paths;
-using NzbDrone.SignalR;
 using Newsarr.Http;
 using Newsarr.Http.Extensions;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
+using NzbDrone.Core.RootFolders;
+using NzbDrone.Core.Validation.Paths;
+using NzbDrone.SignalR;
 
 namespace Newsarr.Api.V3.RootFolders
 {

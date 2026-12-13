@@ -1,8 +1,8 @@
+using Newsarr.Http.REST;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.Qualities;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.Settings;
 

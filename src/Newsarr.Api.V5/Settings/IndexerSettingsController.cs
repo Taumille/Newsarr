@@ -1,7 +1,7 @@
 using FluentValidation;
-using NzbDrone.Core.Configuration;
 using Newsarr.Http;
 using Newsarr.Http.Validation;
+using NzbDrone.Core.Configuration;
 
 namespace Newsarr.Api.V5.Settings
 {

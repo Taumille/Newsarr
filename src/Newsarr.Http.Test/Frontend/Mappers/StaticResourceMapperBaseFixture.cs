@@ -1,10 +1,10 @@
 using System.IO;
 using FluentAssertions;
+using Newsarr.Http.Frontend.Mappers;
 using NLog;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Test.Common;
-using Newsarr.Http.Frontend.Mappers;
 
 namespace Newsarr.Http.Test.Frontend.Mappers
 {

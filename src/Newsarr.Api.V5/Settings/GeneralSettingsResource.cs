@@ -1,10 +1,10 @@
+using Newsarr.Http.REST;
+using Newsarr.Http.Validation;
 using NzbDrone.Common.Http.Proxy;
 using NzbDrone.Core.Authentication;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Security;
 using NzbDrone.Core.Update;
-using Newsarr.Http.REST;
-using Newsarr.Http.Validation;
 
 namespace Newsarr.Api.V5.Settings;
 

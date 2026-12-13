@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Localization;
 using Newsarr.Http;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Localization;
 
 namespace Newsarr.Api.V3.Localization
 {

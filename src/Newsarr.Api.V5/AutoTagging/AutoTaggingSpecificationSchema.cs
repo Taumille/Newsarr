@@ -1,6 +1,6 @@
-using NzbDrone.Core.AutoTagging.Specifications;
 using Newsarr.Http.ClientSchema;
 using Newsarr.Http.REST;
+using NzbDrone.Core.AutoTagging.Specifications;
 
 namespace Newsarr.Api.V5.AutoTagging;
 

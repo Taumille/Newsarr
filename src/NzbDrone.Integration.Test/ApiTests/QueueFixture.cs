@@ -2,11 +2,11 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using FluentAssertions;
+using Newsarr.Api.V3.Queue;
+using Newsarr.Http;
 using NUnit.Framework;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Integration.Test.Client;
-using Newsarr.Api.V3.Queue;
-using Newsarr.Http;
 
 namespace NzbDrone.Integration.Test.ApiTests
 {

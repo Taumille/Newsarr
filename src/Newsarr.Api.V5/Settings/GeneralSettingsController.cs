@@ -1,5 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Newsarr.Http;
+using Newsarr.Http.Validation;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Network;
@@ -8,8 +10,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Update;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
-using Newsarr.Http;
-using Newsarr.Http.Validation;
 
 namespace Newsarr.Api.V5.Settings;
 

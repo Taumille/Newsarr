@@ -1,5 +1,5 @@
-using NzbDrone.Core.Download;
 using Newsarr.Api.V5.Provider;
+using NzbDrone.Core.Download;
 
 namespace Newsarr.Api.V5.DownloadClient;
 

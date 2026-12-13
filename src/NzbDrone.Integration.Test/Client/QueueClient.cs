@@ -1,5 +1,5 @@
-﻿using RestSharp;
-using Newsarr.Api.V3.Queue;
+﻿using Newsarr.Api.V3.Queue;
+using RestSharp;
 
 namespace NzbDrone.Integration.Test.Client
 {

@@ -1,8 +1,8 @@
 using FluentValidation;
+using Newsarr.Http;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Validation;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V5.Settings;
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.ImportLists.Exclusions;
 using Newsarr.Http.REST;
+using NzbDrone.Core.ImportLists.Exclusions;
 
 namespace Newsarr.Api.V3.ImportLists
 {

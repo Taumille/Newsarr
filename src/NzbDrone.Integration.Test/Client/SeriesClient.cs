@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Net;
-using RestSharp;
 using Newsarr.Api.V3.Series;
+using RestSharp;
 
 namespace NzbDrone.Integration.Test.Client
 {

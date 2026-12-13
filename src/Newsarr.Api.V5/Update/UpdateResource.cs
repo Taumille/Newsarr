@@ -1,5 +1,5 @@
-﻿using NzbDrone.Core.Update;
-using Newsarr.Http.REST;
+﻿using Newsarr.Http.REST;
+using NzbDrone.Core.Update;
 
 namespace Newsarr.Api.V5.Update
 {

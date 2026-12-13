@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
+using Newsarr.Http.REST;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Messaging.Commands;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.Commands;
 

@@ -1,9 +1,9 @@
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Newsarr.Http.Extensions;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Serializer;
-using Newsarr.Http.Extensions;
 
 namespace Newsarr.Http.Middleware
 {

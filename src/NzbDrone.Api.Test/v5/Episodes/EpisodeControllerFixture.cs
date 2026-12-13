@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Newsarr.Api.V5.Episodes;
 using NUnit.Framework;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
-using Newsarr.Api.V5.Episodes;
 
 namespace NzbDrone.Api.Test.v5.Episodes
 {

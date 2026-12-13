@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
-using NzbDrone.Core.Qualities;
 using Newsarr.Api.V3.CustomFormats;
 using Newsarr.Api.V3.Episodes;
 using Newsarr.Http;
 using Newsarr.Http.REST;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
+using NzbDrone.Core.Qualities;
 
 namespace Newsarr.Api.V3.ManualImport
 {

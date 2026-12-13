@@ -1,6 +1,6 @@
 ﻿using System;
-using NzbDrone.Core.Backup;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Backup;
 
 namespace Newsarr.Api.V3.System.Backup
 {

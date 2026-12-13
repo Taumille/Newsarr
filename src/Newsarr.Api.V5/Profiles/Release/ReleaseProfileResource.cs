@@ -1,5 +1,5 @@
-using NzbDrone.Core.Profiles.Releases;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Profiles.Releases;
 
 namespace Newsarr.Api.V5.Profiles.Release;
 

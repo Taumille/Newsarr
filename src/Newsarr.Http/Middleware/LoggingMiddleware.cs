@@ -3,10 +3,10 @@ using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using NLog;
-using NzbDrone.Common.Extensions;
 using Newsarr.Http.ErrorManagement;
 using Newsarr.Http.Extensions;
+using NLog;
+using NzbDrone.Common.Extensions;
 
 namespace Newsarr.Http.Middleware
 {

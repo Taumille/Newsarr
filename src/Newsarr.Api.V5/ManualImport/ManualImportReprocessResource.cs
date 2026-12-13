@@ -1,9 +1,9 @@
-using NzbDrone.Core.Languages;
-using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using Newsarr.Api.V5.CustomFormats;
 using Newsarr.Api.V5.Episodes;
 using Newsarr.Http.REST;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 
 namespace Newsarr.Api.V5.ManualImport;
 

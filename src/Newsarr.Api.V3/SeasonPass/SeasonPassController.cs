@@ -1,7 +1,7 @@
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Tv;
 using Newsarr.Http;
+using NzbDrone.Core.Tv;
 
 namespace Newsarr.Api.V3.SeasonPass
 {

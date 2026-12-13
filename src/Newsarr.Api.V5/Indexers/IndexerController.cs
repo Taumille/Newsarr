@@ -1,9 +1,9 @@
 using FluentValidation;
+using Newsarr.Api.V5.Provider;
+using Newsarr.Http;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Validation;
 using NzbDrone.SignalR;
-using Newsarr.Api.V5.Provider;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V5.Indexers;
 

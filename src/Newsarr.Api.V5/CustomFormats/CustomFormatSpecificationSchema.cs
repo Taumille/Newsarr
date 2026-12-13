@@ -1,6 +1,6 @@
-using NzbDrone.Core.CustomFormats;
 using Newsarr.Http.ClientSchema;
 using Newsarr.Http.REST;
+using NzbDrone.Core.CustomFormats;
 
 namespace Newsarr.Api.V5.CustomFormats
 {

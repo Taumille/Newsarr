@@ -2,6 +2,8 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Newsarr.Http;
+using Newsarr.Http.REST;
 using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.EnsureThat;
@@ -17,8 +19,6 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
-using Newsarr.Http;
-using Newsarr.Http.REST;
 using HttpStatusCode = System.Net.HttpStatusCode;
 
 namespace Newsarr.Api.V5.Release;

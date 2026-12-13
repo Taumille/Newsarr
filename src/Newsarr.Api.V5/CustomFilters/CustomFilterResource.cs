@@ -1,7 +1,7 @@
 using System.Dynamic;
+using Newsarr.Http.REST;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.CustomFilters;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V5.CustomFilters;
 

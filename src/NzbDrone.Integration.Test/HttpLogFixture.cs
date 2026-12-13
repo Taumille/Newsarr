@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
 using FluentAssertions;
-using NUnit.Framework;
 using Newsarr.Api.V3.Series;
+using NUnit.Framework;
 
 namespace NzbDrone.Integration.Test
 {

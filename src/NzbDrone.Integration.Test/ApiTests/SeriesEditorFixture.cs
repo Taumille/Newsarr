@@ -1,8 +1,8 @@
 using System.Linq;
 using FluentAssertions;
+using Newsarr.Api.V3.Series;
 using NUnit.Framework;
 using NzbDrone.Test.Common;
-using Newsarr.Api.V3.Series;
 
 namespace NzbDrone.Integration.Test.ApiTests
 {

@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
-using RestSharp;
 using Newsarr.Api.V3.Episodes;
+using RestSharp;
 
 namespace NzbDrone.Integration.Test.Client
 {

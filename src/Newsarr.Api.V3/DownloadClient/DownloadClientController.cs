@@ -1,7 +1,7 @@
 using FluentValidation;
+using Newsarr.Http;
 using NzbDrone.Core.Download;
 using NzbDrone.SignalR;
-using Newsarr.Http;
 
 namespace Newsarr.Api.V3.DownloadClient
 {

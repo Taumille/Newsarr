@@ -1,5 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using Newsarr.Api.V3.CustomFormats;
+using Newsarr.Api.V3.Episodes;
+using Newsarr.Api.V3.Series;
+using Newsarr.Http.REST;
 using NzbDrone.Common.Crypto;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
@@ -7,10 +11,6 @@ using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
-using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Episodes;
-using Newsarr.Api.V3.Series;
-using Newsarr.Http.REST;
 
 namespace Newsarr.Api.V3.ManualImport
 {

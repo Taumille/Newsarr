@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using FluentAssertions;
 using Moq;
+using Newsarr.Http.ClientSchema;
 using NUnit.Framework;
 using NzbDrone.Core.Annotations;
 using NzbDrone.Core.Localization;
 using NzbDrone.Test.Common;
-using Newsarr.Http.ClientSchema;
 
 namespace NzbDrone.Api.Test.ClientSchemaTests
 {

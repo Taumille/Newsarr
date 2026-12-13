@@ -1,8 +1,8 @@
 ﻿using System.Linq;
 using System.Net;
 using FluentAssertions;
-using NUnit.Framework;
 using Newsarr.Api.V3.Indexers;
+using NUnit.Framework;
 
 namespace NzbDrone.Integration.Test.ApiTests
 {
