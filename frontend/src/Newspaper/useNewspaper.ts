@@ -799,7 +799,7 @@ export const useUpdateNewspaperMonitor = (
     void,
     UpdateNewspaperMonitorPayload
   >({
-    path: '/seasonPass',
+    path: '/newspaper/monitor',
     method: 'POST',
     mutationOptions: {
       onSuccess: (_, variables) => {
