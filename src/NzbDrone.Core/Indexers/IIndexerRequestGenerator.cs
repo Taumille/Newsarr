@@ -6,11 +6,8 @@ namespace NzbDrone.Core.Indexers
     {
         IndexerPageableRequestChain GetRecentRequests();
         IndexerPageableRequestChain GetSearchRequests(SingleIssueSearchCriteria searchCriteria);
-        IndexerPageableRequestChain GetSearchRequests(SeasonSearchCriteria searchCriteria);
         IndexerPageableRequestChain GetSearchRequests(DailyIssueSearchCriteria searchCriteria);
-        IndexerPageableRequestChain GetSearchRequests(DailySeasonSearchCriteria searchCriteria);
         IndexerPageableRequestChain GetSearchRequests(AnimeIssueSearchCriteria searchCriteria);
-        IndexerPageableRequestChain GetSearchRequests(AnimeSeasonSearchCriteria searchCriteria);
         IndexerPageableRequestChain GetSearchRequests(SpecialIssueSearchCriteria searchCriteria);
     }
 }

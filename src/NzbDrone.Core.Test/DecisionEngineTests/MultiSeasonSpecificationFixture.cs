@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_is_a_multi_season_release_in_interactive_search()
         {
-            var information = new ReleaseDecisionInformation(false, new SeasonSearchCriteria { SeasonNumber = 3, InteractiveSearch = true });
+            var information = new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { InteractiveSearch = true });
 
             Subject.IsSatisfiedBy(_remoteIssue, information).Accepted.Should().BeFalse();
         }

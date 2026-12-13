@@ -44,18 +44,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
         private DownloadSpecDecision IsSatisfiedBy(RemoteIssue remoteIssue, SingleIssueSearchCriteria singleIssueSpec)
         {
-            var seasonNumbers = remoteIssue.ParsedIssueInfo.SeasonNumbers;
-
-            var seasonMatches = seasonNumbers.Count > 0
-                ? seasonNumbers.Contains(singleIssueSpec.SeasonNumber)
-                : singleIssueSpec.SeasonNumber == remoteIssue.MappedSeasonNumber;
-
-            if (!seasonMatches)
-            {
-                _logger.Debug("Season number does not match searched season number, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong season");
-            }
-
             if (!remoteIssue.ParsedIssueInfo.IssueNumbers.Any())
             {
                 _logger.Debug("Full season result during single issue search, skipping.");
@@ -73,7 +61,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
         private DownloadSpecDecision IsSatisfiedBy(RemoteIssue remoteIssue, AnimeIssueSearchCriteria animeIssueSpec)
         {
-            if (remoteIssue.ParsedIssueInfo.FullSeason && !animeIssueSpec.IsSeasonSearch)
+            if (remoteIssue.ParsedIssueInfo.FullSeason)
             {
                 _logger.Debug("Full season result during single issue search, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");

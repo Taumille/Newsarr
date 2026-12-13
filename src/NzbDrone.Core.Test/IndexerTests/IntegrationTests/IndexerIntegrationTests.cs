@@ -25,7 +25,6 @@ namespace NzbDrone.Core.Test.IndexerTests.IntegrationTests
             _singleSearchCriteria = new SingleIssueSearchCriteria()
                 {
                     SceneTitles = new List<string> { "Person of Interest" },
-                    SeasonNumber = 1,
                     IssueNumber = 1
                 };
 

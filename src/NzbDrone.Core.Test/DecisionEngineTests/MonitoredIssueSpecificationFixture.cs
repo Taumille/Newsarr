@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -114,14 +114,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_issue_is_monitored_for_season_search()
         {
-            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SeasonSearchCriteria())).Accepted.Should().BeTrue();
+            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria())).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_issue_is_not_monitored_for_season_search()
         {
             WithFirstIssueUnmonitored();
-            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SeasonSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeFalse();
+            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]

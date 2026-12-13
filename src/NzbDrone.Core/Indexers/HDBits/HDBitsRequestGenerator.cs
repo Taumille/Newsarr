@@ -32,26 +32,7 @@ namespace NzbDrone.Core.Indexers.HDBits
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Season = searchCriteria.SeasonNumber;
                     query.TvdbInfo.Issue = issue.IssueNumber;
-                }
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeSeasonSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var queryBase = new TorrentQuery();
-
-            if (TryAddSearchParameters(queryBase, searchCriteria))
-            {
-                foreach (var seasonNumber in new[] { searchCriteria.SeasonNumber })
-                {
-                    var query = queryBase.Clone();
-
-                    query.TvdbInfo.Season = seasonNumber;
 
                     pageableRequests.Add(GetRequest(query));
                 }
@@ -80,41 +61,6 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailySeasonSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var query = new TorrentQuery();
-
-            if (TryAddSearchParameters(query, searchCriteria))
-            {
-                query.Search = $"{searchCriteria.Year}-";
-
-                pageableRequests.Add(GetRequest(query));
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(SeasonSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var queryBase = new TorrentQuery();
-
-            if (TryAddSearchParameters(queryBase, searchCriteria))
-            {
-                foreach (var seasonNumber in new[] { searchCriteria.SeasonNumber })
-                {
-                    var query = queryBase.Clone();
-
-                    query.TvdbInfo.Season = seasonNumber;
-
-                    pageableRequests.Add(GetRequest(query));
-                }
-            }
-
-            return pageableRequests;
-        }
-
         public virtual IndexerPageableRequestChain GetSearchRequests(SingleIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
@@ -126,7 +72,6 @@ namespace NzbDrone.Core.Indexers.HDBits
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Season = searchCriteria.SeasonNumber;
                     query.TvdbInfo.Issue = issue.IssueNumber;
 
                     pageableRequests.Add(GetRequest(query));

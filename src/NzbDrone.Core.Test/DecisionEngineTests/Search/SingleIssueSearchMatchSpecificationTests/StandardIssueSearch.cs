@@ -21,43 +21,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleIssueSearchMatchSp
         {
             _remoteIssue.ParsedIssueInfo = new ParsedIssueInfo
             {
-                SeasonNumbers = [5],
                 IssueNumbers = [1]
             };
-            _remoteIssue.MappedSeasonNumber = 5;
 
-            _searchCriteria.SeasonNumber = 5;
             _searchCriteria.IssueNumber = 1;
             _information = new ReleaseDecisionInformation(false, _searchCriteria);
-        }
-
-        [Test]
-        public void should_return_false_if_season_does_not_match()
-        {
-            _remoteIssue.ParsedIssueInfo.SeasonNumbers = [10];
-            _remoteIssue.MappedSeasonNumber = 10;
-
-            Subject.IsSatisfiedBy(_remoteIssue, _information).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_if_season_matches_after_scenemapping()
-        {
-            _remoteIssue.ParsedIssueInfo.SeasonNumbers = [10];
-            _remoteIssue.MappedSeasonNumber = 5; // 10 -> 5 mapping
-            _searchCriteria.SeasonNumber = 10; // searching by tvdb 5 = 10 scene
-
-            Subject.IsSatisfiedBy(_remoteIssue, _information).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_if_season_does_not_match_after_scenemapping()
-        {
-            _remoteIssue.ParsedIssueInfo.SeasonNumbers = [10];
-            _remoteIssue.MappedSeasonNumber = 6; // 9 -> 5 mapping
-            _searchCriteria.SeasonNumber = 9; // searching by tvdb 5 = 9 scene
-
-            Subject.IsSatisfiedBy(_remoteIssue, _information).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -77,37 +45,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleIssueSearchMatchSp
         }
 
         [Test]
-        public void should_return_true_if_full_season_result_for_full_season_search()
+        public void should_return_true_if_issue_number_matches()
         {
             Subject.IsSatisfiedBy(_remoteIssue, _information).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_reject_as_full_season_if_searched_season_is_within_multi_season_pack_range()
-        {
-            _remoteIssue.ParsedIssueInfo.SeasonNumbers = [1, 2, 3, 4, 5];
-            _remoteIssue.ParsedIssueInfo.IssueNumbers = [];
-            _remoteIssue.ParsedIssueInfo.FullSeason = true;
-            _searchCriteria.SeasonNumber = 3;
-
-            var decision = Subject.IsSatisfiedBy(_remoteIssue, _information);
-
-            decision.Accepted.Should().BeFalse();
-            decision.Reason.Should().Be(DownloadRejectionReason.FullSeason);
-        }
-
-        [Test]
-        public void should_reject_as_wrong_season_if_searched_season_is_outside_multi_season_pack_range()
-        {
-            _remoteIssue.ParsedIssueInfo.SeasonNumbers = [1, 2, 3, 4, 5];
-            _remoteIssue.ParsedIssueInfo.IssueNumbers = [];
-            _remoteIssue.ParsedIssueInfo.FullSeason = true;
-            _searchCriteria.SeasonNumber = 7;
-
-            var decision = Subject.IsSatisfiedBy(_remoteIssue, _information);
-
-            decision.Accepted.Should().BeFalse();
-            decision.Reason.Should().Be(DownloadRejectionReason.WrongSeason);
         }
     }
 }

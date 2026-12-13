@@ -37,14 +37,5 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleIssueSearchMatchSp
 
             Subject.IsSatisfiedBy(_remoteIssue, _information).Accepted.Should().BeTrue();
         }
-
-        [Test]
-        public void should_return_true_if_full_season_result_for_full_season_search()
-        {
-            _remoteIssue.ParsedIssueInfo.FullSeason = true;
-            _searchCriteria.IsSeasonSearch = true;
-
-            Subject.IsSatisfiedBy(_remoteIssue, _information).Accepted.Should().BeTrue();
-        }
     }
 }

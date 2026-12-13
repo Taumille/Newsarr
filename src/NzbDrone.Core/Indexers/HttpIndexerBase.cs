@@ -61,16 +61,6 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(SeasonSearchCriteria searchCriteria)
-        {
-            if (!SupportsSearch)
-            {
-                return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
-            }
-
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
-        }
-
         public override Task<IList<ReleaseInfo>> Fetch(DailyIssueSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
@@ -81,27 +71,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(DailySeasonSearchCriteria searchCriteria)
-        {
-            if (!SupportsSearch)
-            {
-                return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
-            }
-
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
-        }
-
         public override Task<IList<ReleaseInfo>> Fetch(AnimeIssueSearchCriteria searchCriteria)
-        {
-            if (!SupportsSearch)
-            {
-                return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
-            }
-
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
-        }
-
-        public override Task<IList<ReleaseInfo>> Fetch(AnimeSeasonSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {

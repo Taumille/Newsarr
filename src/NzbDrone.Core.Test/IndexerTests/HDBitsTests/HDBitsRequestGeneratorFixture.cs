@@ -26,13 +26,12 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
             _newspaper = new Newspaper { TvdbId = 433335 };
         }
 
-        private SingleIssueSearchCriteria SingleIssue(int seasonNumber, params int[] issueNumbers)
+        private SingleIssueSearchCriteria SingleIssue(params int[] issueNumbers)
         {
             return new SingleIssueSearchCriteria
             {
                 Newspaper = _newspaper,
                 SceneTitles = ["Newspaper Title"],
-                SeasonNumber = seasonNumber,
                 IssueNumber = issueNumbers.First(),
                 Issues = issueNumbers
                     .Select(e => new Issue { IssueNumber = e })
@@ -52,7 +51,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
         {
             _newspaper.TvdbId = 0;
 
-            var results = Subject.GetSearchRequests(SingleIssue(1, 1));
+            var results = Subject.GetSearchRequests(SingleIssue(1));
 
             results.GetAllTiers().Should().BeEmpty();
         }

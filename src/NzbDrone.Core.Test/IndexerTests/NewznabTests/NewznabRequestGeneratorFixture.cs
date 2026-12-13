@@ -13,9 +13,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
     public class NewznabRequestGeneratorFixture : CoreTest<NewznabRequestGenerator>
     {
         private SingleIssueSearchCriteria _singleIssueSearchCriteria;
-        private SeasonSearchCriteria _seasonSearchCriteria;
         private AnimeIssueSearchCriteria _animeSearchCriteria;
-        private AnimeSeasonSearchCriteria _animeSeasonSearchCriteria;
         private NewznabCapabilities _capabilities;
 
         [SetUp]
@@ -38,15 +36,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             {
                 Newspaper = new Tv.Newspaper { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
-                SeasonNumber = 1,
                 IssueNumber = 2
-            };
-
-            _seasonSearchCriteria = new SeasonSearchCriteria
-            {
-                Newspaper = new Tv.Newspaper { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
-                SceneTitles = new List<string> { "Monkey Island" },
-                SeasonNumber = 1,
             };
 
             _animeSearchCriteria = new AnimeIssueSearchCriteria()
@@ -54,15 +44,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 Newspaper = new Tv.Newspaper { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string>() { "Monkey+Island" },
                 AbsoluteIssueNumber = 100,
-                SeasonNumber = 5,
                 IssueNumber = 4
-            };
-
-            _animeSeasonSearchCriteria = new AnimeSeasonSearchCriteria()
-            {
-                Newspaper = new Tv.Newspaper { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
-                SceneTitles = new List<string> { "Monkey Island" },
-                SeasonNumber = 3,
             };
 
             _capabilities = new NewznabCapabilities();
@@ -159,77 +141,6 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             pages[0].Url.FullUri.Should().Contain("rid=10&q=100");
             pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
-        }
-
-        [Test]
-        public void should_also_use_standard_numbering_for_anime_search()
-        {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
-
-            results.GetTier(0).Should().HaveCount(4);
-            var pages = results.GetTier(0).Select(t => t.First()).ToList();
-
-            pages[0].Url.FullUri.Should().Contain("rid=10&q=100");
-            pages[1].Url.FullUri.Should().Contain("rid=10&season=5&ep=4");
-            pages[2].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
-            pages[3].Url.FullUri.Should().Contain("q=Monkey%20Island&season=5&ep=4");
-        }
-
-        [Test]
-        public void should_search_by_standard_season_number()
-        {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
-
-            results.GetTier(0).Should().HaveCount(2);
-            var pages = results.GetTier(0).Select(t => t.First()).ToList();
-
-            pages[0].Url.FullUri.Should().Contain("rid=10&season=3");
-            pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island&season=3");
-        }
-
-        [Test]
-        public void should_search_season_title_alias_without_the_season_parameter()
-        {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            _animeSeasonSearchCriteria.SeasonSceneTitles = new List<string> { "Monkey Island" };
-
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
-
-            var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
-
-            pages.Should().ContainSingle(p => p.Contains("q="));
-            pages.Should().Contain(p => p.Contains("?t=search&") && p.Contains("q=Monkey%20Island") && !p.Contains("season="));
-        }
-
-        [Test]
-        public void should_search_season_title_alias_when_standard_format_search_is_disabled()
-        {
-            Subject.Settings.AnimeStandardFormatSearch = false;
-            _animeSeasonSearchCriteria.SeasonSceneTitles = new List<string> { "Monkey Island" };
-
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
-
-            var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
-
-            pages.Should().ContainSingle();
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island") && !p.Contains("season="));
-        }
-
-        [Test]
-        public void should_only_search_the_season_title_without_the_season_parameter()
-        {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            _animeSeasonSearchCriteria.SceneTitles = new List<string> { "Monkey Island", "Monkey Island Revenge" };
-            _animeSeasonSearchCriteria.SeasonSceneTitles = new List<string> { "Monkey Island Revenge" };
-
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
-
-            var pages = results.GetAllTiers().Select(t => t.First().Url.FullUri).ToList();
-
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island&season=3"));
-            pages.Should().Contain(p => p.Contains("q=Monkey%20Island%20Revenge") && !p.Contains("season="));
         }
 
         [Test]
@@ -468,28 +379,6 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             pageTier.Url.Query.Should().Contain("and");
             pageTier.Url.Query.Should().NotContain(" & ");
             pageTier.Url.Query.Should().NotContain("%26");
-        }
-
-        [Test]
-        public void should_allow_season_search_even_if_issue_search_is_not_allowed()
-        {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid", "season" };
-
-            var results = Subject.GetSearchRequests(_seasonSearchCriteria);
-            results.GetTier(0).Should().HaveCount(1);
-
-            var page = results.GetAllTiers().First().First();
-
-            page.Url.Query.Should().Contain("tvdbid=20");
-        }
-
-        [Test]
-        public void should_not_allow_season_search_if_season_param_is_not_allowed()
-        {
-            _capabilities.SupportedTvSearchParameters = new[] { "q", "tvdbid" };
-
-            var results = Subject.GetSearchRequests(_seasonSearchCriteria);
-            results.GetTier(0).Should().HaveCount(0);
         }
     }
 }
