@@ -20,7 +20,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             NewspaperMetadataUrl = false;
             IssueMetadata = true;
             NewspaperImages = true;
-            SeasonImages = true;
             IssueImages = true;
         }
 
@@ -41,9 +40,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
 
         [FieldDefinition(5, Label = "MetadataSettingsNewspaperImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "fanart.jpg, poster.jpg, banner.jpg")]
         public bool NewspaperImages { get; set; }
-
-        [FieldDefinition(6, Label = "MetadataSettingsSeasonImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "season##-poster.jpg, season##-banner.jpg, season-specials-poster.jpg, season-specials-banner.jpg")]
-        public bool SeasonImages { get; set; }
 
         [FieldDefinition(7, Label = "MetadataSettingsIssueImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "<filename>-thumb.jpg")]
         public bool IssueImages { get; set; }

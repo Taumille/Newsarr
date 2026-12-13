@@ -43,7 +43,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
         }
 
         private static readonly Regex NewspaperImagesRegex = new Regex(@"^(?<type>poster|banner|fanart)\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex SeasonImagesRegex = new Regex(@"^season(?<season>\d{2,}|-all|-specials)-(?<type>poster|banner|fanart)\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex IssueImageRegex = new Regex(@"-thumb\.(?:png|jpg)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public override string Name => "Kodi (XBMC) / Emby";
@@ -85,12 +84,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             if (NewspaperImagesRegex.IsMatch(filename))
             {
                 metadata.Type = MetadataType.NewspaperImage;
-                return metadata;
-            }
-
-            if (SeasonImagesRegex.IsMatch(filename))
-            {
-                metadata.Type = MetadataType.SeasonImage;
                 return metadata;
             }
 

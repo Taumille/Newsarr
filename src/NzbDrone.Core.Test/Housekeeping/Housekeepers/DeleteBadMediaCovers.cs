@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         {
             var imagePath = "C:\\TV\\Season\\image.jpg".AsOsAgnostic();
             _metadata.First().LastUpdated = new DateTime(2014, 12, 29);
-            _metadata.First().Type = MetadataType.SeasonImage;
+            _metadata.First().Type = MetadataType.NewspaperImage;
             _metadata.First().RelativePath = "Season\\image.jpg".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()

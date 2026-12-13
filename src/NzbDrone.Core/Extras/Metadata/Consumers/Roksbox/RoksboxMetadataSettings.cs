@@ -17,7 +17,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
         {
             IssueMetadata = true;
             NewspaperImages = true;
-            SeasonImages = true;
             IssueImages = true;
         }
 
@@ -26,9 +25,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
 
         [FieldDefinition(1, Label = "MetadataSettingsNewspaperImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "Newspaper Title.jpg")]
         public bool NewspaperImages { get; set; }
-
-        [FieldDefinition(2, Label = "MetadataSettingsSeasonImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "Season ##.jpg")]
-        public bool SeasonImages { get; set; }
 
         [FieldDefinition(3, Label = "MetadataSettingsIssueImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "Season##\\filename.jpg")]
         public bool IssueImages { get; set; }

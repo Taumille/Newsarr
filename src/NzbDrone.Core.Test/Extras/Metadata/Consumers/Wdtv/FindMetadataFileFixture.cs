@@ -38,16 +38,6 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Wdtv
             Subject.FindMetadataFile(_newspaper, path).Should().BeNull();
         }
 
-        [TestCase("Specials")]
-        [TestCase("specials")]
-        [TestCase("Season 1")]
-        public void should_return_season_image(string folder)
-        {
-            var path = Path.Combine(_newspaper.Path, folder, "folder.jpg");
-
-            Subject.FindMetadataFile(_newspaper, path).Type.Should().Be(MetadataType.SeasonImage);
-        }
-
         [TestCase(".metathumb", MetadataType.IssueImage)]
         public void should_return_metadata_for_issue_if_valid_file_for_issue(string extension, MetadataType type)
         {

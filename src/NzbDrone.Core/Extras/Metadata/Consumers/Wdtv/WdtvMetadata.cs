@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using NLog;
-using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Extras.Metadata.Files;
 using NzbDrone.Core.MediaCover;
@@ -19,22 +17,17 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
     public class WdtvMetadata : MetadataBase<WdtvMetadataSettings>
     {
         private readonly IMapCoversToLocal _mediaCoverService;
-        private readonly IDiskProvider _diskProvider;
         private readonly IReadMetadataXmlRoot _metadataXmlRootReader;
         private readonly Logger _logger;
 
         public WdtvMetadata(IMapCoversToLocal mediaCoverService,
-                            IDiskProvider diskProvider,
                             IReadMetadataXmlRoot metadataXmlRootReader,
                             Logger logger)
         {
             _mediaCoverService = mediaCoverService;
-            _diskProvider = diskProvider;
             _metadataXmlRootReader = metadataXmlRootReader;
             _logger = logger;
         }
-
-        private static readonly Regex SeasonImagesRegex = new Regex(@"^(season (?<season>\d+))|(?<specials>specials)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public override string Name => "WDTV";
 
@@ -72,17 +65,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                                RelativePath = newspaper.Path.GetRelativePath(path)
                            };
 
-            // Newspaper and season images are both named folder.jpg, only season ones sit in season folders
+            // Newspaper images are named folder.jpg
             if (Path.GetFileName(filename).Equals("folder.jpg", StringComparison.InvariantCultureIgnoreCase))
             {
-                var parentdir = Directory.GetParent(path);
-                var seasonMatch = SeasonImagesRegex.Match(parentdir.Name);
-                if (seasonMatch.Success)
-                {
-                    metadata.Type = MetadataType.SeasonImage;
-                    return metadata;
-                }
-
                 metadata.Type = MetadataType.NewspaperImage;
                 return metadata;
             }
@@ -215,44 +200,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
         private string GetIssueImageFilename(string issueFilePath)
         {
             return Path.ChangeExtension(issueFilePath, "metathumb");
-        }
-
-        private Dictionary<int, string> GetSeasonFolders(Newspaper newspaper)
-        {
-            var seasonFolderMap = new Dictionary<int, string>();
-
-            foreach (var folder in _diskProvider.GetDirectories(newspaper.Path))
-            {
-                var directoryinfo = new DirectoryInfo(folder);
-                var seasonMatch = SeasonImagesRegex.Match(directoryinfo.Name);
-
-                if (seasonMatch.Success)
-                {
-                    var seasonNumber = seasonMatch.Groups["season"].Value;
-
-                    if (seasonNumber.Contains("specials"))
-                    {
-                        seasonFolderMap[0] = folder;
-                    }
-                    else
-                    {
-                        if (int.TryParse(seasonNumber, out var matchedSeason))
-                        {
-                            seasonFolderMap[matchedSeason] = folder;
-                        }
-                        else
-                        {
-                            _logger.Debug("Failed to parse season number from {0} for newspaper {1}.", folder, newspaper.Title);
-                        }
-                    }
-                }
-                else
-                {
-                    _logger.Debug("Rejecting folder {0} for newspaper {1}.", Path.GetDirectoryName(folder), newspaper.Title);
-                }
-            }
-
-            return seasonFolderMap;
         }
     }
 }
