@@ -62,7 +62,6 @@ namespace NzbDrone.Core.NewspaperStats
         {
             var newspaperStatistics = new NewspaperStatistics
             {
-                SeasonStatistics = seasonStatistics,
                 NewspaperId = seasonStatistics.First().NewspaperId,
                 IssueFileCount = seasonStatistics.Sum(s => s.IssueFileCount),
                 IssueCount = seasonStatistics.Sum(s => s.IssueCount),
@@ -76,7 +75,7 @@ namespace NzbDrone.Core.NewspaperStats
 
             var nextAiring = seasonStatistics.Where(s => s.NextAiring != null).MinBy(s => s.NextAiring);
             var previousAiring = seasonStatistics.Where(s => s.PreviousAiring != null).MaxBy(s => s.PreviousAiring);
-            var lastAired = seasonStatistics.Where(s => s.SeasonNumber > 0 && s.LastAired != null).MaxBy(s => s.LastAired);
+            var lastAired = seasonStatistics.Where(s => s.LastAired != null).MaxBy(s => s.LastAired);
 
             newspaperStatistics.NextAiring = nextAiring?.NextAiring;
             newspaperStatistics.PreviousAiring = previousAiring?.PreviousAiring;

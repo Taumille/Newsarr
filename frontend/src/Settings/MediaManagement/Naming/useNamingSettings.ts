@@ -18,8 +18,6 @@ export interface NamingSettingsModel {
   dailyIssueFormat: string;
   animeIssueFormat: string;
   newspaperFolderFormat: string;
-  seasonFolderFormat: string;
-  specialsFolderFormat: string;
 }
 
 export interface NamingExamples {
@@ -29,8 +27,6 @@ export interface NamingExamples {
   animeIssueExample: string;
   animeMultiIssueExample: string;
   newspaperFolderExample: string;
-  seasonFolderExample: string;
-  specialsFolderExample: string;
 }
 
 export const useNamingSettings = () => {

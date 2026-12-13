@@ -45,7 +45,7 @@ namespace NzbDrone.Core.NewspaperStats
         {
             issuesResult.ForEach(e =>
             {
-                var file = filesResult.SingleOrDefault(f => f.NewspaperId == e.NewspaperId && f.SeasonNumber == e.SeasonNumber);
+                var file = filesResult.SingleOrDefault(f => f.NewspaperId == e.NewspaperId);
 
                 e.SizeOnDisk = file?.SizeOnDisk ?? 0;
                 e.ReleaseGroupsString = file?.ReleaseGroupsString;
@@ -76,7 +76,6 @@ namespace NzbDrone.Core.NewspaperStats
 
             return new SqlBuilder(_database.DatabaseType)
             .Select($@"""Issues"".""NewspaperId"" AS NewspaperId,
-                             0 AS ""SeasonNumber"",
                              COUNT(*) AS TotalIssueCount,
                              SUM(CASE WHEN ""AirDateUtc"" <= @currentDate OR ""IssueFileId"" > 0 THEN 1 ELSE 0 END) AS AvailableIssueCount,
                              SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""AirDateUtc"" <= @currentDate) OR ""IssueFileId"" > 0 THEN 1 ELSE 0 END) AS IssueCount,
@@ -95,7 +94,6 @@ namespace NzbDrone.Core.NewspaperStats
             {
                 return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""NewspaperId"",
-                            0 AS ""SeasonNumber"",
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
@@ -105,7 +103,6 @@ namespace NzbDrone.Core.NewspaperStats
 
             return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""NewspaperId"",
-                            0 AS ""SeasonNumber"",
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             string_agg(DISTINCT ""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             string_agg(DISTINCT ""ReleaseType""::text, '|') AS ReleaseTypesString,

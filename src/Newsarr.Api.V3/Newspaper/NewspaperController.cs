@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Newsarr.Http;
-using Newsarr.Http.Extensions;
 using Newsarr.Http.REST;
 using Newsarr.Http.REST.Attributes;
 using NzbDrone.Common.Extensions;
@@ -106,7 +104,7 @@ namespace Newsarr.Api.V3.Newspaper
 
         [HttpGet]
         [Produces("application/json")]
-        public List<NewspaperResource> AllNewspaper(int? tvdbId, bool includeSeasonImages = false)
+        public List<NewspaperResource> AllNewspaper(int? tvdbId)
         {
             var newspaperStats = _newspaperStatisticsService.NewspaperStatistics();
             var newspaperResources = new List<NewspaperResource>();
@@ -114,11 +112,11 @@ namespace Newsarr.Api.V3.Newspaper
 
             if (tvdbId.HasValue)
             {
-                newspaperResources.AddIfNotNull(_newspaperService.FindByTvdbId(tvdbId.Value).ToResource(includeSeasonImages));
+                newspaperResources.AddIfNotNull(_newspaperService.FindByTvdbId(tvdbId.Value).ToResource());
             }
             else
             {
-                newspaperResources.AddRange(_newspaperService.GetAllNewspaper().Select(s => s.ToResource(includeSeasonImages)));
+                newspaperResources.AddRange(_newspaperService.GetAllNewspaper().Select(s => s.ToResource()));
             }
 
             if (newspaperResources.Count == 1)
@@ -139,40 +137,18 @@ namespace Newsarr.Api.V3.Newspaper
             return newspaperResources;
         }
 
-        [NonAction]
-        public override Results<Ok<NewspaperResource>, NotFound> GetResourceByIdWithErrorHandler(int id)
-        {
-            return base.GetResourceByIdWithErrorHandler(id);
-        }
-
-        [RestGetById]
-        [Produces("application/json")]
-        public ActionResult<NewspaperResource> GetResourceByIdWithErrorHandler(int id, [FromQuery] bool includeSeasonImages = false)
-        {
-            try
-            {
-                return GetNewspaperResourceById(id, includeSeasonImages);
-            }
-            catch (ModelNotFoundException)
-            {
-                return NotFound();
-            }
-        }
-
         protected override NewspaperResource GetResourceById(int id)
         {
-            var includeSeasonImages = Request?.GetBooleanQueryParameter("includeSeasonImages", false) ?? false;
-
             // Parse IncludeImages and use it
-            return GetNewspaperResourceById(id, includeSeasonImages);
+            return GetNewspaperResourceById(id);
         }
 
-        private NewspaperResource GetNewspaperResourceById(int id, bool includeSeasonImages = false)
+        private NewspaperResource GetNewspaperResourceById(int id)
         {
             var newspaper = _newspaperService.GetNewspaper(id);
 
             // Parse IncludeImages and use it
-            return GetNewspaperResource(newspaper, includeSeasonImages);
+            return GetNewspaperResource(newspaper);
         }
 
         [RestPostById]
@@ -211,14 +187,14 @@ namespace Newsarr.Api.V3.Newspaper
             _newspaperService.DeleteNewspaper(new List<int> { id }, deleteFiles, addImportListExclusion);
         }
 
-        private NewspaperResource GetNewspaperResource(NzbDrone.Core.Tv.Newspaper newspaper, bool includeSeasonImages)
+        private NewspaperResource GetNewspaperResource(NzbDrone.Core.Tv.Newspaper newspaper)
         {
             if (newspaper == null)
             {
                 return null;
             }
 
-            var resource = newspaper.ToResource(includeSeasonImages);
+            var resource = newspaper.ToResource();
             MapCoversToLocal(resource);
             FetchAndLinkNewspaperStatistics(resource);
             PopulateAlternateTitles(resource);
@@ -336,7 +312,7 @@ namespace Newsarr.Api.V3.Newspaper
         [NonAction]
         public void Handle(NewspaperEditedEvent message)
         {
-            var resource = GetNewspaperResource(message.Newspaper, false);
+            var resource = GetNewspaperResource(message.Newspaper);
             resource.IssuesChanged = message.IssuesChanged;
             BroadcastResourceChange(ModelAction.Updated, resource);
         }
@@ -346,7 +322,7 @@ namespace Newsarr.Api.V3.Newspaper
         {
             foreach (var newspaper in message.Newspaper)
             {
-                BroadcastResourceChange(ModelAction.Deleted, GetNewspaperResource(newspaper, false));
+                BroadcastResourceChange(ModelAction.Deleted, GetNewspaperResource(newspaper));
             }
         }
 
@@ -361,7 +337,7 @@ namespace Newsarr.Api.V3.Newspaper
         {
             foreach (var newspaper in message.Newspaper)
             {
-                BroadcastResourceChange(ModelAction.Updated, GetNewspaperResource(newspaper, false));
+                BroadcastResourceChange(ModelAction.Updated, GetNewspaperResource(newspaper));
             }
         }
 

@@ -13,7 +13,5 @@ namespace Newsarr.Api.V3.Config
         public string DailyIssueFormat { get; set; }
         public string AnimeIssueFormat { get; set; }
         public string NewspaperFolderFormat { get; set; }
-        public string SeasonFolderFormat { get; set; }
-        public string SpecialsFolderFormat { get; set; }
     }
 }

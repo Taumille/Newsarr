@@ -44,8 +44,6 @@ export interface Statistics {
   standardNewspaperCount: number;
   dailyNewspaperCount: number;
   animeNewspaperCount: number;
-  seasonCount: number;
-  completedSeasonCount: number;
   totalIssueCount: number;
   monitoredIssueCount: number;
   downloadedIssueCount: number;

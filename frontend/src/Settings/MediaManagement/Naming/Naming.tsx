@@ -103,26 +103,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const handleSeasonFolderNamingModalOpenClick = useCallback(() => {
-    setNamingModalOpen();
-
-    setNamingModalOptions({
-      name: 'seasonFolderFormat',
-      season: true,
-      seasonTitle: true,
-    });
-  }, [setNamingModalOpen, setNamingModalOptions]);
-
-  const handleSpecialsFolderNamingModalOpenClick = useCallback(() => {
-    setNamingModalOpen();
-
-    setNamingModalOptions({
-      name: 'specialsFolderFormat',
-      season: true,
-      seasonTitle: true,
-    });
-  }, [setNamingModalOpen, setNamingModalOptions]);
-
   const renameIssues = hasSettings && settings.renameIssues.value;
   const replaceIllegalCharacters =
     hasSettings && settings.replaceIllegalCharacters.value;
@@ -161,10 +141,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
   const animeIssueFormatErrors = [];
   const newspaperFolderFormatHelpTexts = [];
   const newspaperFolderFormatErrors = [];
-  const seasonFolderFormatHelpTexts = [];
-  const seasonFolderFormatErrors = [];
-  const specialsFolderFormatHelpTexts = [];
-  const specialsFolderFormatErrors = [];
 
   if (examplesPopulated) {
     if (examples.singleIssueExample) {
@@ -221,22 +197,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       );
     } else {
       newspaperFolderFormatErrors.push({ message: translate('InvalidFormat') });
-    }
-
-    if (examples.seasonFolderExample) {
-      seasonFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.seasonFolderExample}`
-      );
-    } else {
-      seasonFolderFormatErrors.push({ message: translate('InvalidFormat') });
-    }
-
-    if (examples.specialsFolderExample) {
-      specialsFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.specialsFolderExample}`
-      );
-    } else {
-      specialsFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
   }
 
@@ -426,60 +386,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               errors={[
                 ...newspaperFolderFormatErrors,
                 ...settings.newspaperFolderFormat.errors,
-              ]}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SeasonFolderFormat')}</FormLabel>
-
-            {seasonFolderFormatHelpTexts.map((text, index) => (
-              <FormInputHelpText key={index} text={text} />
-            ))}
-
-            <FormInput
-              inputClassName={styles.namingInput}
-              type={inputTypes.TEXT}
-              name="seasonFolderFormat"
-              buttons={
-                <FormInputButton
-                  onPress={handleSeasonFolderNamingModalOpenClick}
-                >
-                  ?
-                </FormInputButton>
-              }
-              onChange={handleInputChange}
-              {...settings.seasonFolderFormat}
-              errors={[
-                ...seasonFolderFormatErrors,
-                ...settings.seasonFolderFormat.errors,
-              ]}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SpecialsFolderFormat')}</FormLabel>
-
-            {specialsFolderFormatHelpTexts.map((text, index) => (
-              <FormInputHelpText key={index} text={text} />
-            ))}
-
-            <FormInput
-              inputClassName={styles.namingInput}
-              type={inputTypes.TEXT}
-              name="specialsFolderFormat"
-              buttons={
-                <FormInputButton
-                  onPress={handleSpecialsFolderNamingModalOpenClick}
-                >
-                  ?
-                </FormInputButton>
-              }
-              onChange={handleInputChange}
-              {...settings.specialsFolderFormat}
-              errors={[
-                ...specialsFolderFormatErrors,
-                ...settings.specialsFolderFormat.errors,
               ]}
             />
           </FormRow>

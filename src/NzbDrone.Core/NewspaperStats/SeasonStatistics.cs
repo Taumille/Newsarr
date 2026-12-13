@@ -12,7 +12,6 @@ namespace NzbDrone.Core.NewspaperStats
     public class SeasonStatistics : ResultSet
     {
         public int NewspaperId { get; set; }
-        public int SeasonNumber { get; set; }
         public string NextAiringString { get; set; }
         public string PreviousAiringString { get; set; }
         public string LastAiredString { get; set; }

@@ -15,8 +15,6 @@ public class StatisticsResource : RestResource
     public int StandardNewspaperCount { get; set; }
     public int DailyNewspaperCount { get; set; }
     public int AnimeNewspaperCount { get; set; }
-    public int SeasonCount { get; set; }
-    public int CompletedSeasonCount { get; set; }
     public int TotalIssueCount { get; set; }
     public int MonitoredIssueCount { get; set; }
     public int DownloadedIssueCount { get; set; }
@@ -45,8 +43,6 @@ public static class StatisticsResourceMapper
             StandardNewspaperCount = model.StandardNewspaperCount,
             DailyNewspaperCount = model.DailyNewspaperCount,
             AnimeNewspaperCount = model.AnimeNewspaperCount,
-            SeasonCount = model.SeasonCount,
-            CompletedSeasonCount = model.CompletedSeasonCount,
             TotalIssueCount = model.TotalIssueCount,
             MonitoredIssueCount = model.MonitoredIssueCount,
             DownloadedIssueCount = model.DownloadedIssueCount,

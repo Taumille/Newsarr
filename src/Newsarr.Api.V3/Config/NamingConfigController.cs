@@ -34,8 +34,6 @@ namespace Newsarr.Api.V3.Config
             SharedValidator.RuleFor(c => c.DailyIssueFormat).ValidDailyIssueFormat();
             SharedValidator.RuleFor(c => c.AnimeIssueFormat).ValidAnimeIssueFormat();
             SharedValidator.RuleFor(c => c.NewspaperFolderFormat).ValidNewspaperFolderFormat();
-            SharedValidator.RuleFor(c => c.SeasonFolderFormat).ValidSeasonFolderFormat();
-            SharedValidator.RuleFor(c => c.SpecialsFolderFormat).ValidSpecialsFolderFormat();
             SharedValidator.RuleFor(c => c.CustomColonReplacementFormat).ValidCustomColonReplacement().When(c => c.ColonReplacementFormat == (int)ColonReplacementFormat.Custom);
         }
 
@@ -104,14 +102,6 @@ namespace Newsarr.Api.V3.Config
             sampleResource.NewspaperFolderExample = nameSpec.NewspaperFolderFormat.IsNullOrWhiteSpace()
                 ? null
                 : _filenameSampleService.GetNewspaperFolderSample(nameSpec);
-
-            sampleResource.SeasonFolderExample = nameSpec.SeasonFolderFormat.IsNullOrWhiteSpace()
-                ? null
-                : _filenameSampleService.GetSeasonFolderSample(nameSpec);
-
-            sampleResource.SpecialsFolderExample = nameSpec.SpecialsFolderFormat.IsNullOrWhiteSpace()
-                ? null
-                : _filenameSampleService.GetSpecialsFolderSample(nameSpec);
 
             return sampleResource;
         }

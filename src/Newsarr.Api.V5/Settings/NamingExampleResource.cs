@@ -10,8 +10,6 @@ public class NamingExampleResource
     public string? AnimeIssueExample { get; set; }
     public string? AnimeMultiIssueExample { get; set; }
     public string? NewspaperFolderExample { get; set; }
-    public string? SeasonFolderExample { get; set; }
-    public string? SpecialsFolderExample { get; set; }
 }
 
 public static class NamingConfigResourceMapper
@@ -30,9 +28,7 @@ public static class NamingConfigResourceMapper
             StandardIssueFormat = model.StandardIssueFormat,
             DailyIssueFormat = model.DailyIssueFormat,
             AnimeIssueFormat = model.AnimeIssueFormat,
-            NewspaperFolderFormat = model.NewspaperFolderFormat,
-            SeasonFolderFormat = model.SeasonFolderFormat,
-            SpecialsFolderFormat = model.SpecialsFolderFormat
+            NewspaperFolderFormat = model.NewspaperFolderFormat
         };
     }
 
@@ -50,9 +46,7 @@ public static class NamingConfigResourceMapper
             StandardIssueFormat = resource.StandardIssueFormat,
             DailyIssueFormat = resource.DailyIssueFormat,
             AnimeIssueFormat = resource.AnimeIssueFormat,
-            NewspaperFolderFormat = resource.NewspaperFolderFormat,
-            SeasonFolderFormat = resource.SeasonFolderFormat,
-            SpecialsFolderFormat = resource.SpecialsFolderFormat
+            NewspaperFolderFormat = resource.NewspaperFolderFormat
         };
     }
 }

@@ -52,7 +52,6 @@ function withFootNotes(
 
 interface TokenFlags {
   season: boolean;
-  seasonTitle: boolean;
   issue: boolean;
   daily: boolean;
   anime: boolean;
@@ -244,11 +243,6 @@ const seasonTokens = [
   { token: '{season:00}', example: '01' },
 ];
 
-const seasonTitleTokens = [
-  { token: '{Season Title}', example: 'Part 1!' },
-  { token: '{Season CleanTitle}', example: 'Part 1' },
-];
-
 const issueTokens = [
   { token: '{issue:0}', example: '1' },
   { token: '{issue:00}', example: '01' },
@@ -324,7 +318,6 @@ const originalTokens = [
 
 function getNamingTokenGroups({
   season,
-  seasonTitle,
   issue,
   daily,
   anime,
@@ -361,13 +354,10 @@ function getNamingTokenGroups({
 
   groups.push({ legend: translate('NewspaperID'), tokens: newspaperIdTokens });
 
-  if (season || seasonTitle) {
+  if (season) {
     groups.push({
       legend: translate('Season'),
-      tokens: [
-        ...(season ? seasonTokens : []),
-        ...(seasonTitle ? seasonTitleTokens : []),
-      ],
+      tokens: seasonTokens,
     });
   }
 
@@ -429,11 +419,8 @@ export interface NamingModalOptions {
     | 'dailyIssueFormat'
     | 'animeIssueFormat'
     | 'newspaperFolderFormat'
-    | 'seasonFolderFormat'
-    | 'specialsFolderFormat'
   >;
   season?: boolean;
-  seasonTitle?: boolean;
   issue?: boolean;
   daily?: boolean;
   anime?: boolean;
@@ -453,7 +440,6 @@ function NamingModal(props: NamingModalProps) {
     name,
     value,
     season = false,
-    seasonTitle = false,
     issue = false,
     daily = false,
     anime = false,
@@ -521,7 +507,6 @@ function NamingModal(props: NamingModalProps) {
 
   const tokenGroups = getNamingTokenGroups({
     season,
-    seasonTitle,
     issue,
     daily,
     anime,

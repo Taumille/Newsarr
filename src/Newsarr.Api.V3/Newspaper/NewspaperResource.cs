@@ -82,7 +82,7 @@ namespace Newsarr.Api.V3.Newspaper
 
     public static class NewspaperResourceMapper
     {
-        public static NewspaperResource ToResource(this NzbDrone.Core.Tv.Newspaper model, bool includeSeasonImages = false)
+        public static NewspaperResource ToResource(this NzbDrone.Core.Tv.Newspaper model)
         {
             if (model == null)
             {
@@ -223,9 +223,9 @@ namespace Newsarr.Api.V3.Newspaper
             return newspaper;
         }
 
-        public static List<NewspaperResource> ToResource(this IEnumerable<NzbDrone.Core.Tv.Newspaper> newspaper, bool includeSeasonImages = false)
+        public static List<NewspaperResource> ToResource(this IEnumerable<NzbDrone.Core.Tv.Newspaper> newspaper)
         {
-            return newspaper.Select(s => ToResource(s, includeSeasonImages)).ToList();
+            return newspaper.Select(s => ToResource(s)).ToList();
         }
 
         public static List<NzbDrone.Core.Tv.Newspaper> ToModel(this IEnumerable<NewspaperResource> resources)

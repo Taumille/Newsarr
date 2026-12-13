@@ -14,9 +14,7 @@ namespace NzbDrone.Core.Organizer
             StandardIssueFormat = "{Newspaper Title} - {Air Date} - {Issue Title} {Quality Full}",
             DailyIssueFormat = "{Newspaper Title} - {Air Date} - {Issue Title} {Quality Full}",
             AnimeIssueFormat = "{Newspaper Title} - {Air Date} - {Issue Title} {Quality Full}",
-            NewspaperFolderFormat = "{Newspaper Title}",
-            SeasonFolderFormat = "Season {season}",
-            SpecialsFolderFormat = "Specials"
+            NewspaperFolderFormat = "{Newspaper Title}"
         };
 
         public bool RenameIssues { get; set; }
@@ -28,7 +26,5 @@ namespace NzbDrone.Core.Organizer
         public string DailyIssueFormat { get; set; }
         public string AnimeIssueFormat { get; set; }
         public string NewspaperFolderFormat { get; set; }
-        public string SeasonFolderFormat { get; set; }
-        public string SpecialsFolderFormat { get; set; }
     }
 }

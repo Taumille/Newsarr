@@ -20,6 +20,5 @@ namespace NzbDrone.Core.NewspaperStats
         public List<string> ReleaseGroups { get; set; }
         public List<ReleaseType> ReleaseTypes { get; set; }
         public List<Quality> IssueFileQualities { get; set; }
-        public List<SeasonStatistics> SeasonStatistics { get; set; }
     }
 }

@@ -114,19 +114,18 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<NewspaperResource>> AllNewspaper(int? tvdbId, [FromQuery] NewspaperSubresource[]? includeSubresources = null)
+    public Ok<List<NewspaperResource>> AllNewspaper(int? tvdbId)
     {
         var newspaperStats = _newspaperStatisticsService.NewspaperStatistics();
         var newspaperResources = new List<NewspaperResource>();
-        var includeSeasonImages = includeSubresources.Contains(NewspaperSubresource.SeasonImages);
 
         if (tvdbId.HasValue)
         {
-            newspaperResources.AddIfNotNull(_newspaperService.FindByTvdbId(tvdbId.Value)?.ToResource(includeSeasonImages));
+            newspaperResources.AddIfNotNull(_newspaperService.FindByTvdbId(tvdbId.Value)?.ToResource());
         }
         else
         {
-            newspaperResources.AddRange(_newspaperService.GetAllNewspaper().Select(s => s.ToResource(includeSeasonImages)));
+            newspaperResources.AddRange(_newspaperService.GetAllNewspaper().Select(s => s.ToResource()));
         }
 
         MapCoversToLocal(newspaperResources.ToArray());
@@ -138,52 +137,16 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
         return TypedResults.Ok(newspaperResources);
     }
 
-    [NonAction]
-    public override Results<Ok<NewspaperResource>, NotFound> GetResourceByIdWithErrorHandler(int id)
-    {
-        return base.GetResourceByIdWithErrorHandler(id);
-    }
-
-    [RestGetById]
-    [Produces("application/json")]
-    public Results<Ok<NewspaperResource>, NotFound> GetResourceByIdWithErrorHandler(int id, [FromQuery] NewspaperSubresource[]? includeSubresources = null)
-    {
-        var includeSeasonImages = includeSubresources.Contains(NewspaperSubresource.SeasonImages);
-
-        try
-        {
-            var newspaper = GetNewspaperResourceById(id, includeSeasonImages);
-
-            return newspaper == null ? TypedResults.NotFound() : TypedResults.Ok(newspaper);
-        }
-        catch (ModelNotFoundException)
-        {
-            return TypedResults.NotFound();
-        }
-    }
-
     protected override NewspaperResource? GetResourceById(int id)
     {
-        var includeSubresources = Request?.Query["includeSubresources"].Select(v =>
-        {
-            if (Enum.TryParse<NewspaperSubresource>(v, true, out var enumValue))
-            {
-                return enumValue;
-            }
-
-            throw new BadRequestException($"The value '{v}' is not valid.");
-        }) ?? [];
-
-        var includeSeasonImages = includeSubresources.Contains(NewspaperSubresource.SeasonImages);
-
-        return GetNewspaperResourceById(id, includeSeasonImages);
+        return GetNewspaperResourceById(id);
     }
 
-    private NewspaperResource? GetNewspaperResourceById(int id, bool includeSeasonImages)
+    private NewspaperResource? GetNewspaperResourceById(int id)
     {
         var newspaper = _newspaperService.GetNewspaper(id);
 
-        return GetNewspaperResource(newspaper, includeSeasonImages);
+        return GetNewspaperResource(newspaper);
     }
 
     [RestPostById]
@@ -220,14 +183,14 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
         return TypedResults.NoContent();
     }
 
-    private NewspaperResource? GetNewspaperResource(NzbDrone.Core.Tv.Newspaper? newspaper, bool includeSeasonImages)
+    private NewspaperResource? GetNewspaperResource(NzbDrone.Core.Tv.Newspaper? newspaper)
     {
         if (newspaper == null)
         {
             return null;
         }
 
-        var resource = newspaper.ToResource(includeSeasonImages);
+        var resource = newspaper.ToResource();
         MapCoversToLocal(resource);
         FetchAndLinkNewspaperStatistics(resource);
         PopulateAlternateTitles(resource);
@@ -348,7 +311,7 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
     [NonAction]
     public void Handle(NewspaperEditedEvent message)
     {
-        var resource = GetNewspaperResource(message.Newspaper, false);
+        var resource = GetNewspaperResource(message.Newspaper);
 
         if (resource == null)
         {
@@ -364,7 +327,7 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
     {
         foreach (var newspaper in message.Newspaper)
         {
-            var resource = GetNewspaperResource(newspaper, false);
+            var resource = GetNewspaperResource(newspaper);
 
             if (resource == null)
             {
@@ -386,7 +349,7 @@ public class NewspaperController : RestControllerWithSignalR<NewspaperResource, 
     {
         foreach (var newspaper in message.Newspaper)
         {
-            var resource = GetNewspaperResource(newspaper, false);
+            var resource = GetNewspaperResource(newspaper);
 
             if (resource == null)
             {

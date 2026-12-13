@@ -15,8 +15,6 @@ namespace NzbDrone.Core.Organizer
         SampleResult GetAnimeSample(NamingConfig nameSpec);
         SampleResult GetAnimeMultiIssueSample(NamingConfig nameSpec);
         string GetNewspaperFolderSample(NamingConfig nameSpec);
-        string GetSeasonFolderSample(NamingConfig nameSpec);
-        string GetSpecialsFolderSample(NamingConfig nameSpec);
     }
 
     public class FileNameSampleService : IFilenameSampleService
@@ -273,16 +271,6 @@ namespace NzbDrone.Core.Organizer
         public string GetNewspaperFolderSample(NamingConfig nameSpec)
         {
             return _buildFileNames.GetNewspaperFolder(_standardNewspaper, nameSpec);
-        }
-
-        public string GetSeasonFolderSample(NamingConfig nameSpec)
-        {
-            return _buildFileNames.GetSeasonFolder(_standardNewspaper, 0, nameSpec);
-        }
-
-        public string GetSpecialsFolderSample(NamingConfig nameSpec)
-        {
-            return _buildFileNames.GetSeasonFolder(_standardNewspaper, 0, nameSpec);
         }
 
         private string BuildSample(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, NamingConfig nameSpec, List<CustomFormat> customFormats)

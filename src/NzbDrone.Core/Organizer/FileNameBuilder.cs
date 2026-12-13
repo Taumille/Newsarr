@@ -25,7 +25,6 @@ namespace NzbDrone.Core.Organizer
         string BuildSeasonPath(Newspaper newspaper, int seasonNumber);
         string GetNewspaperFolder(Newspaper newspaper, NamingConfig namingConfig = null);
         string GetNewspaperFolder(Newspaper newspaper, string title, NamingConfig namingConfig = null);
-        string GetSeasonFolder(Newspaper newspaper, int seasonNumber, NamingConfig namingConfig = null);
         bool RequiresIssueTitle(Newspaper newspaper, List<Issue> issues);
         bool RequiresAbsoluteIssueNumber();
     }
@@ -267,31 +266,6 @@ namespace NzbDrone.Core.Organizer
             var folderName = ReplaceTokens(namingConfig.NewspaperFolderFormat, tokenHandlers, namingConfig);
 
             folderName = CleanFolderName(folderName);
-            folderName = ReplaceReservedDeviceNames(folderName);
-            folderName = folderName.Replace("{ellipsis}", "...");
-
-            return folderName;
-        }
-
-        public string GetSeasonFolder(Newspaper newspaper, int seasonNumber, NamingConfig namingConfig = null)
-        {
-            if (namingConfig == null)
-            {
-                namingConfig = _namingConfigService.GetConfig();
-            }
-
-            string title = null;
-            var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
-
-            AddNewspaperTokens(tokenHandlers, newspaper, newspaper.Title);
-            AddIdTokens(tokenHandlers, newspaper);
-            AddSeasonNumberToken(tokenHandlers, seasonNumber);
-            AddSeasonTitleToken(tokenHandlers, title);
-
-            var format = seasonNumber == 0 ? namingConfig.SpecialsFolderFormat : namingConfig.SeasonFolderFormat;
-            var folderName = ReplaceTokens(format, tokenHandlers, namingConfig);
-
-            folderName = CleanFolderName(folderName).Trim(' ', '.', '-', '_');
             folderName = ReplaceReservedDeviceNames(folderName);
             folderName = folderName.Replace("{ellipsis}", "...");
 
@@ -594,12 +568,6 @@ namespace NzbDrone.Core.Organizer
         private void AddSeasonNumberToken(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, int seasonNumber)
         {
             tokenHandlers["{Season}"] = m => seasonNumber.ToString(m.CustomFormat);
-        }
-
-        private void AddSeasonTitleToken(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, string title)
-        {
-            tokenHandlers["{Season Title}"] = m => title.IsNullOrWhiteSpace() ? string.Empty : Truncate(title, m.CustomFormat);
-            tokenHandlers["{Season CleanTitle}"] = m => title.IsNullOrWhiteSpace() ? string.Empty : Truncate(CleanTitle(title), m.CustomFormat);
         }
 
         private void AddIssueTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Issue> issues)

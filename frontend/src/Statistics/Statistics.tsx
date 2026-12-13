@@ -68,13 +68,6 @@ function Statistics() {
         )}`,
       },
       {
-        label: translate('Seasons'),
-        value: data.seasonCount.toLocaleString(),
-        secondary: `${data.completedSeasonCount.toLocaleString()} ${translate(
-          'Completed'
-        )}`,
-      },
-      {
         label: translate('TotalIssues'),
         value: data.totalIssueCount.toLocaleString(),
         secondary: `${data.monitoredIssueCount.toLocaleString()} ${translate(
