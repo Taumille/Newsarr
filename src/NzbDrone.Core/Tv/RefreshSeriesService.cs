@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Tv
         private readonly ISeriesService _seriesService;
         private readonly ISeriesTranslationService _seriesTranslationService;
         private readonly IRefreshEpisodeService _refreshEpisodeService;
+        private readonly IPublicationScheduleService _publicationScheduleService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
         private readonly ICheckIfSeriesShouldBeRefreshed _checkIfSeriesShouldBeRefreshed;
@@ -34,6 +35,7 @@ namespace NzbDrone.Core.Tv
                                     ISeriesService seriesService,
                                     ISeriesTranslationService seriesTranslationService,
                                     IRefreshEpisodeService refreshEpisodeService,
+                                    IPublicationScheduleService publicationScheduleService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
                                     ICheckIfSeriesShouldBeRefreshed checkIfSeriesShouldBeRefreshed,
@@ -45,6 +47,7 @@ namespace NzbDrone.Core.Tv
             _seriesService = seriesService;
             _seriesTranslationService = seriesTranslationService;
             _refreshEpisodeService = refreshEpisodeService;
+            _publicationScheduleService = publicationScheduleService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
             _checkIfSeriesShouldBeRefreshed = checkIfSeriesShouldBeRefreshed;
@@ -62,13 +65,10 @@ namespace NzbDrone.Core.Tv
             _logger.ProgressInfo("Updating {0}", series.Title);
 
             Series seriesInfo;
-            List<Episode> episodes;
 
             try
             {
-                var tuple = _seriesInfo.GetSeriesInfo(series.TvdbId, series.Language, series.SeasonType);
-                seriesInfo = tuple.Item1;
-                episodes = tuple.Item2;
+                seriesInfo = _seriesInfo.GetSeriesInfo(series.TvdbId, series.Language, series.SeasonType).Item1;
             }
             catch (SeriesNotFoundException)
             {
@@ -133,11 +133,15 @@ namespace NzbDrone.Core.Tv
                 _logger.Warn(e, "Couldn't update series path for " + series.Path);
             }
 
-            series.Seasons = UpdateSeasons(series, seriesInfo);
+            var issues = _publicationScheduleService.GetIssues(series,
+                DateTime.UtcNow.Date.AddDays(-PublicationScheduleService.HistoryDays),
+                DateTime.UtcNow.Date.AddDays(PublicationScheduleService.FutureDays));
+
+            series.Seasons = UpdateSeasons(series, _publicationScheduleService.GetSeasons(issues));
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
             _seriesTranslationService.UpdateTranslations(series.Id, seriesInfo.Translations);
-            _refreshEpisodeService.RefreshEpisodeInfo(series, episodes);
+            _refreshEpisodeService.RefreshEpisodeInfo(series, issues);
 
             _logger.Debug("Finished series refresh for {0}", series.Title);
             _eventAggregator.PublishEvent(new SeriesUpdatedEvent(series));
@@ -145,9 +149,9 @@ namespace NzbDrone.Core.Tv
             return series;
         }
 
-        private List<Season> UpdateSeasons(Series series, Series seriesInfo)
+        private List<Season> UpdateSeasons(Series series, List<Season> seasons)
         {
-            var seasons = seriesInfo.Seasons.DistinctBy(s => s.SeasonNumber).ToList();
+            seasons = seasons.DistinctBy(s => s.SeasonNumber).ToList();
 
             foreach (var season in seasons)
             {

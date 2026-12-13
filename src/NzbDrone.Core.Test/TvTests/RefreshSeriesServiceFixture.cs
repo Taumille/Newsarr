@@ -51,6 +51,21 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(_series))
                 .Returns(new AutoTaggingChanges());
+
+            Mocker.GetMock<IPublicationScheduleService>()
+                  .Setup(s => s.GetIssues(It.IsAny<Series>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                  .Returns(new List<Episode>());
+
+            Mocker.GetMock<IPublicationScheduleService>()
+                  .Setup(s => s.GetSeasons(It.IsAny<IEnumerable<Episode>>()))
+                  .Returns(new List<Season>());
+        }
+
+        private void GivenSeasons(params int[] seasonNumbers)
+        {
+            Mocker.GetMock<IPublicationScheduleService>()
+                  .Setup(s => s.GetSeasons(It.IsAny<IEnumerable<Episode>>()))
+                  .Returns(seasonNumbers.Select(n => new Season { SeasonNumber = n, Monitored = true }).ToList());
         }
 
         private void GivenNewSeriesInfo(Series series)
@@ -65,12 +80,8 @@ namespace NzbDrone.Core.Test.TvTests
         {
             _series.MonitorNewItems = NewItemMonitorTypes.All;
 
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
-                                         .Build());
-
-            GivenNewSeriesInfo(newSeriesInfo);
+            GivenNewSeriesInfo(_series.JsonClone());
+            GivenSeasons(1, 2);
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
@@ -83,12 +94,8 @@ namespace NzbDrone.Core.Test.TvTests
         {
             _series.MonitorNewItems = NewItemMonitorTypes.None;
 
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                .With(s => s.SeasonNumber = 2)
-                .Build());
-
-            GivenNewSeriesInfo(newSeriesInfo);
+            GivenNewSeriesInfo(_series.JsonClone());
+            GivenSeasons(1, 2);
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
@@ -99,12 +106,8 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_not_monitor_new_special_season_automatically()
         {
-            var series = _series.JsonClone();
-            series.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 0)
-                                         .Build());
-
-            GivenNewSeriesInfo(series);
+            GivenNewSeriesInfo(_series.JsonClone());
+            GivenSeasons(1, 0);
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
@@ -208,11 +211,6 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_not_throw_if_duplicate_season_is_in_existing_info()
         {
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
-                                         .Build());
-
             _series.Seasons.Add(Builder<Season>.CreateNew()
                                          .With(s => s.SeasonNumber = 2)
                                          .Build());
@@ -221,7 +219,8 @@ namespace NzbDrone.Core.Test.TvTests
                                          .With(s => s.SeasonNumber = 2)
                                          .Build());
 
-            GivenNewSeriesInfo(newSeriesInfo);
+            GivenNewSeriesInfo(_series.JsonClone());
+            GivenSeasons(1, 2);
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
@@ -232,16 +231,8 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_filter_duplicate_seasons()
         {
-            var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
-                                         .Build());
-
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
-                                         .Build());
-
-            GivenNewSeriesInfo(newSeriesInfo);
+            GivenNewSeriesInfo(_series.JsonClone());
+            GivenSeasons(1, 2, 2);
 
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
