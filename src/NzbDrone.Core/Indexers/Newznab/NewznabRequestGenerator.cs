@@ -5,10 +5,8 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Instrumentation;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.ThingiProvider;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Indexers.Newznab
 {
@@ -76,92 +74,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        private bool SupportsTvdbSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("tvdbid");
-            }
-        }
-
-        private bool SupportsImdbSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("imdbid");
-            }
-        }
-
-        private bool SupportsTvRageSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("rid");
-            }
-        }
-
-        private bool SupportsTvMazeSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("tvmazeid");
-            }
-        }
-
-        private bool SupportsTmdbSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("tmdbid");
-            }
-        }
-
         // Combines all ID based searches
-        private bool SupportsTvIdSearches
-        {
-            get
-            {
-                return SupportsTvdbSearch || SupportsImdbSearch || SupportsTvRageSearch || SupportsTvMazeSearch || SupportsTmdbSearch;
-            }
-        }
-
-        private bool SupportsIssueSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("season") &&
-                       capabilities.SupportedTvSearchParameters.Contains("ep");
-            }
-        }
-
-        private bool SupportsAggregatedIdSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportsAggregateIdSearch;
-            }
-        }
-
         private string TextSearchEngine
         {
             get
@@ -200,55 +113,6 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleIssueSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (!SupportsIssueSearch)
-            {
-                _logger.Debug("Indexer capabilities lacking season & ep query parameters, no Standard newspaper search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            if (!SupportsTvTextSearches && !SupportsTvIdSearches)
-            {
-                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Standard newspaper search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            var categories = GetSearchCategories(searchCriteria);
-
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTvIdPageableRequests(pageableRequests,
-                    categories,
-                    searchCriteria,
-                    $"&ep={searchCriteria.IssueNumber}");
-            }
-
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    categories,
-                    searchCriteria,
-                    $"&ep={searchCriteria.IssueNumber}");
-            }
-
-            pageableRequests.AddTier();
-
-            if (searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    categories,
-                    searchCriteria,
-                    $"&ep={searchCriteria.IssueNumber}");
-            }
-
-            return pageableRequests;
-        }
-
         public virtual IndexerPageableRequestChain GetSearchRequests(DailyIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
@@ -267,158 +131,6 @@ namespace NzbDrone.Core.Indexers.Newznab
                 searchCriteria.AirDate);
 
             return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeIssueSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (SupportsSearch)
-            {
-                AddTvIdPageableRequests(pageableRequests,
-                    Settings.AnimeCategories,
-                    searchCriteria,
-                    $"&q={searchCriteria.AbsoluteIssueNumber:00}");
-
-                var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
-
-                foreach (var queryTitle in queryTitles)
-                {
-                    pageableRequests.Add(GetPagedRequests(MaxPages,
-                        Settings.AnimeCategories,
-                        "search",
-                        $"&q={NewsnabifyTitle(queryTitle)}+{searchCriteria.AbsoluteIssueNumber:00}"));
-                }
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialIssueSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (SupportsSearch)
-            {
-                var categories = GetSearchCategories(searchCriteria);
-
-                foreach (var queryTitle in searchCriteria.IssueQueryTitles)
-                {
-                    var query = queryTitle.Replace('+', ' ');
-                    query = System.Web.HttpUtility.UrlEncode(query);
-
-                    pageableRequests.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "search",
-                        $"&q={query}"));
-                }
-            }
-
-            return pageableRequests;
-        }
-
-        private void AddTvIdPageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
-        {
-            var includeTvdbSearch = SupportsTvdbSearch && searchCriteria.Newspaper.TvdbId > 0;
-            var includeImdbSearch = SupportsImdbSearch && searchCriteria.Newspaper.ImdbId.IsNotNullOrWhiteSpace();
-            var includeTvRageSearch = SupportsTvRageSearch && searchCriteria.Newspaper.TvRageId > 0;
-            var includeTvMazeSearch = SupportsTvMazeSearch && searchCriteria.Newspaper.TvMazeId > 0;
-            var includeTmdbSearch = SupportsTmdbSearch && searchCriteria.Newspaper.TmdbId > 0;
-
-            if (SupportsAggregatedIdSearch && (includeTvdbSearch || includeTvRageSearch || includeTvMazeSearch || includeTmdbSearch))
-            {
-                var ids = "";
-
-                if (includeTvdbSearch)
-                {
-                    ids += "&tvdbid=" + searchCriteria.Newspaper.TvdbId;
-                }
-
-                if (includeImdbSearch)
-                {
-                    ids += "&imdbid=" + searchCriteria.Newspaper.ImdbId;
-                }
-
-                if (includeTvRageSearch)
-                {
-                    ids += "&rid=" + searchCriteria.Newspaper.TvRageId;
-                }
-
-                if (includeTvMazeSearch)
-                {
-                    ids += "&tvmazeid=" + searchCriteria.Newspaper.TvMazeId;
-                }
-
-                if (includeTmdbSearch)
-                {
-                    ids += "&tmdbid=" + searchCriteria.Newspaper.TmdbId;
-                }
-
-                chain.Add(GetPagedRequests(MaxPages, categories, "tvsearch", ids + parameters));
-            }
-            else
-            {
-                if (includeTvdbSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&tvdbid={searchCriteria.Newspaper.TvdbId}{parameters}"));
-                }
-                else if (includeImdbSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&imdbid={searchCriteria.Newspaper.ImdbId}{parameters}"));
-                }
-                else if (includeTvRageSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&rid={searchCriteria.Newspaper.TvRageId}{parameters}"));
-                }
-                else if (includeTvMazeSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&tvmazeid={searchCriteria.Newspaper.TvMazeId}{parameters}"));
-                }
-                else if (includeTmdbSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&tmdbid={searchCriteria.Newspaper.TmdbId}{parameters}"));
-                }
-            }
-        }
-
-        private void AddTitlePageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
-        {
-            if (SupportsTvTitleSearch)
-            {
-                foreach (var searchTerm in searchCriteria.SceneTitles)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        Settings.Categories,
-                        "tvsearch",
-                        $"&title={Uri.EscapeDataString(searchTerm)}{parameters}"));
-                }
-            }
-            else if (SupportsTvQuerySearch)
-            {
-                var queryTitles = TvTextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
-                foreach (var queryTitle in queryTitles)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        Settings.Categories,
-                        "tvsearch",
-                        $"&q={NewsnabifyTitle(queryTitle)}{parameters}"));
-                }
-            }
         }
 
         private void AddDatePageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, DateTime date)
@@ -495,13 +207,6 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             title = title.Replace("+", " ");
             return Uri.EscapeDataString(title);
-        }
-
-        private IList<int> GetSearchCategories(SearchCriteriaBase searchCriteria)
-        {
-            return searchCriteria.Newspaper?.NewspaperType is NewspaperTypes.Anime
-                ? Settings.AnimeCategories.ToList()
-                : Settings.Categories.ToList();
         }
     }
 }

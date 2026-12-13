@@ -21,31 +21,6 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeIssueSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var queryBase = new TorrentQuery();
-
-            if (TryAddSearchParameters(queryBase, searchCriteria))
-            {
-                foreach (var issue in searchCriteria.Issues)
-                {
-                    var query = queryBase.Clone();
-
-                    query.TvdbInfo.Issue = issue.IssueNumber;
-
-                    pageableRequests.Add(GetRequest(query));
-                }
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialIssueSearchCriteria searchCriteria)
-        {
-            return new IndexerPageableRequestChain();
-        }
-
         public virtual IndexerPageableRequestChain GetSearchRequests(DailyIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
@@ -56,26 +31,6 @@ namespace NzbDrone.Core.Indexers.HDBits
                 query.Search = searchCriteria.AirDate.ToString("yyyy-MM-dd");
 
                 pageableRequests.Add(GetRequest(query));
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleIssueSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var queryBase = new TorrentQuery();
-
-            if (TryAddSearchParameters(queryBase, searchCriteria))
-            {
-                foreach (var issue in searchCriteria.Issues)
-                {
-                    var query = queryBase.Clone();
-
-                    query.TvdbInfo.Issue = issue.IssueNumber;
-
-                    pageableRequests.Add(GetRequest(query));
-                }
             }
 
             return pageableRequests;

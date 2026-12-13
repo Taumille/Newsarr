@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.IndexerSearch.Definitions;
 
@@ -39,29 +38,6 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleIssueSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var parameters = new BroadcastheNetTorrentQuery();
-
-            if (AddNewspaperSearchParameters(parameters, searchCriteria))
-            {
-                foreach (var issue in searchCriteria.Issues)
-                {
-                    parameters = parameters.Clone();
-
-                    parameters.Category = "Issue";
-                    parameters.Name = issue.IssueNumber is > 0 and < 100
-                        ? $"E%{issue.IssueNumber:00}%"
-                        : $"E{issue.IssueNumber:00}%";
-
-                    pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
-                }
-            }
-
-            return pageableRequests;
-        }
-
         public virtual IndexerPageableRequestChain GetSearchRequests(DailyIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
@@ -82,54 +58,6 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                     parameters.Category = "Issue";
                     parameters.Name = $"S{searchCriteria.AirDate.Year:00}E{issue.IssueNumber:00}";
-
-                    pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
-                }
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeIssueSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var parameters = new BroadcastheNetTorrentQuery();
-
-            if (AddNewspaperSearchParameters(parameters, searchCriteria))
-            {
-                foreach (var issue in searchCriteria.Issues)
-                {
-                    parameters = parameters.Clone();
-
-                    parameters.Category = "Issue";
-                    parameters.Name = issue.IssueNumber is > 0 and < 100
-                        ? $"E%{issue.IssueNumber:00}"
-                        : $"E{issue.IssueNumber:00}";
-
-                    pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
-                }
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialIssueSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var parameters = new BroadcastheNetTorrentQuery();
-
-            if (AddNewspaperSearchParameters(parameters, searchCriteria))
-            {
-                var issueQueryTitle = searchCriteria.Issues.Where(e => !string.IsNullOrWhiteSpace(e.Title))
-                    .Select(e => SearchCriteriaBase.GetCleanSceneTitle(e.Title))
-                    .ToArray();
-
-                foreach (var queryTitle in issueQueryTitle)
-                {
-                    parameters = parameters.Clone();
-
-                    parameters.Category = "Issue";
-                    parameters.Name = $"%{queryTitle}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         private Newspaper _newspaper1;
         private Newspaper _newspaper2;
         private RemoteIssue _remoteIssue = new();
-        private SearchCriteriaBase _searchCriteria = new SingleIssueSearchCriteria();
+        private SearchCriteriaBase _searchCriteria = new DailyIssueSearchCriteria();
         private ReleaseDecisionInformation _information;
 
         [SetUp]

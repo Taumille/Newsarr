@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_true_when_user_invoked_search()
         {
-            Subject.IsSatisfiedBy(new RemoteIssue(), new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { UserInvokedSearch = true })).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(new RemoteIssue(), new ReleaseDecisionInformation(false, new DailyIssueSearchCriteria { UserInvokedSearch = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteIssue, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria())).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new ReleaseDecisionInformation(false, new DailyIssueSearchCriteria())).Accepted.Should().BeFalse();
         }
 
         [Test]

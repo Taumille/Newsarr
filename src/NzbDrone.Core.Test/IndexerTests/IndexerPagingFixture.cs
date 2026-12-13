@@ -14,7 +14,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.IndexerTests
 {
     [TestFixture]
-    public class SeasonSearchFixture : TestBase<TestIndexer>
+    public class IndexerPagingFixture : TestBase<TestIndexer>
     {
         private Newspaper _newspaper;
 
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.IndexerTests
             var pageable = new IndexerPageableRequestChain();
             pageable.Add(requests);
 
-            requestGenerator.Setup(s => s.GetSearchRequests(It.IsAny<SingleIssueSearchCriteria>()))
+            requestGenerator.Setup(s => s.GetSearchRequests(It.IsAny<DailyIssueSearchCriteria>()))
                 .Returns(pageable);
 
             var parser = Mocker.GetMock<IParseIndexerResponse>();
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(true, 25);
 
-            Subject.Fetch(new SingleIssueSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
+            Subject.Fetch(new DailyIssueSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Once());
         }
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(false, 125);
 
-            Subject.Fetch(new SingleIssueSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
+            Subject.Fetch(new DailyIssueSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Once());
         }
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(true, 100);
 
-            Subject.Fetch(new SingleIssueSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
+            Subject.Fetch(new DailyIssueSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Exactly(10));
         }

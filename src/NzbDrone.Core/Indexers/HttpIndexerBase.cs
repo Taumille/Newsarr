@@ -51,37 +51,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetRecentRequests(), true);
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(SingleIssueSearchCriteria searchCriteria)
-        {
-            if (!SupportsSearch)
-            {
-                return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
-            }
-
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
-        }
-
         public override Task<IList<ReleaseInfo>> Fetch(DailyIssueSearchCriteria searchCriteria)
-        {
-            if (!SupportsSearch)
-            {
-                return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
-            }
-
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
-        }
-
-        public override Task<IList<ReleaseInfo>> Fetch(AnimeIssueSearchCriteria searchCriteria)
-        {
-            if (!SupportsSearch)
-            {
-                return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
-            }
-
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
-        }
-
-        public override Task<IList<ReleaseInfo>> Fetch(SpecialIssueSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {

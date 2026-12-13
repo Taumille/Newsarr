@@ -108,34 +108,34 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_for_single_issue_search()
         {
             _fakeNewspaper.Monitored = false;
-            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria())).Accepted.Should().BeTrue();
+            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new DailyIssueSearchCriteria())).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_issue_is_monitored_for_season_search()
         {
-            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria())).Accepted.Should().BeTrue();
+            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new DailyIssueSearchCriteria())).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_issue_is_not_monitored_for_season_search()
         {
             WithFirstIssueUnmonitored();
-            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeFalse();
+            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new DailyIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_true_if_issue_is_not_monitored_and_monitoredIssuesOnly_flag_is_false()
         {
             WithFirstIssueUnmonitored();
-            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = false })).Accepted.Should().BeTrue();
+            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new DailyIssueSearchCriteria { MonitoredIssuesOnly = false })).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_issue_is_not_monitored_and_monitoredIssuesOnly_flag_is_true()
         {
             WithFirstIssueUnmonitored();
-            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeFalse();
+            _monitoredIssueSpecification.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new DailyIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
