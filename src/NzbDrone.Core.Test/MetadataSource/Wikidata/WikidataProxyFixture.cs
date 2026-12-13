@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         {
             GivenResponse(DailyResponse);
 
-            var result = Subject.GetNewspaperInfo(11148, Language.English, "official");
+            var result = Subject.GetNewspaperInfo(11148, Language.English);
 
             var newspaper = result.Item1;
             newspaper.TvdbId.Should().Be(11148);
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         {
             GivenResponse(WeeklyResponse);
 
-            var newspaper = Subject.GetNewspaperInfo(221986, Language.English, "official").Item1;
+            var newspaper = Subject.GetNewspaperInfo(221986, Language.English).Item1;
 
             newspaper.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
             newspaper.PublicationDays.Should().ContainSingle().Which.Should().Be((int)DayOfWeek.Sunday);
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         {
             GivenResponse(EmptyResponse);
 
-            Assert.Throws<NewspaperNotFoundException>(() => Subject.GetNewspaperInfo(99999999, Language.English, "official"));
+            Assert.Throws<NewspaperNotFoundException>(() => Subject.GetNewspaperInfo(99999999, Language.English));
         }
 
         [Test]

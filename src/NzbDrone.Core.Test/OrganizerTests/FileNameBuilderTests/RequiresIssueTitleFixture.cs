@@ -25,7 +25,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 6)
                             .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
@@ -40,7 +39,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_return_false_when_issue_title_is_not_part_of_the_pattern()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} S{season:00}E{issue:00}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} {issue:00}";
             Subject.RequiresIssueTitle(_newspaper, new List<Issue> { _issue }).Should().BeFalse();
         }
 

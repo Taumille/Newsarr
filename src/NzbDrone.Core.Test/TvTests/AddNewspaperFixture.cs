@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.TvTests
         private void GivenValidNewspaper(int tvdbId)
         {
             Mocker.GetMock<IProvideNewspaperInfo>()
-                  .Setup(s => s.GetNewspaperInfo(tvdbId, Language.English, It.IsAny<string>()))
+                  .Setup(s => s.GetNewspaperInfo(tvdbId, Language.English))
                   .Returns(new Tuple<Newspaper, List<Issue>>(_fakeNewspaper, new List<Issue>()));
         }
 
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.TvTests
             };
 
             Mocker.GetMock<IProvideNewspaperInfo>()
-                  .Setup(s => s.GetNewspaperInfo(newNewspaper.TvdbId, Language.English, It.IsAny<string>()))
+                  .Setup(s => s.GetNewspaperInfo(newNewspaper.TvdbId, Language.English))
                   .Throws(new NewspaperNotFoundException(newNewspaper.TvdbId));
 
             Mocker.GetMock<IAddNewspaperValidator>()
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Test.TvTests
             };
 
             Mocker.GetMock<IProvideNewspaperInfo>()
-                  .Setup(s => s.GetNewspaperInfo(newNewspaper.TvdbId, Language.Spanish, It.IsAny<string>()))
+                  .Setup(s => s.GetNewspaperInfo(newNewspaper.TvdbId, Language.Spanish))
                   .Returns(new Tuple<Newspaper, List<Issue>>(_fakeNewspaper, new List<Issue>()));
 
             GivenValidPath();
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Test.TvTests
             newspaper.Language.Should().Be(Language.Spanish);
 
             Mocker.GetMock<IProvideNewspaperInfo>()
-                  .Verify(s => s.GetNewspaperInfo(newNewspaper.TvdbId, Language.Spanish, It.IsAny<string>()), Times.Once());
+                  .Verify(s => s.GetNewspaperInfo(newNewspaper.TvdbId, Language.Spanish), Times.Once());
         }
     }
 }

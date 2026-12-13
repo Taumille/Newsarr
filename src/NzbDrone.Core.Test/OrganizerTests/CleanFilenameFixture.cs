@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
     [TestFixture]
     public class CleanFilenameFixture : CoreTest
     {
-        [TestCase("Law & Order: Criminal Intent - S10E07 - Icarus [HDTV-720p]", "Law & Order - Criminal Intent - S10E07 - Icarus [HDTV-720p]")]
+        [TestCase("Law & Order: Criminal Intent - 07 - Icarus [HDTV-720p]", "Law & Order - Criminal Intent - 07 - Icarus [HDTV-720p]")]
         public void should_replaace_invalid_characters(string name, string expectedName)
         {
             FileNameBuilder.CleanFileName(name).Should().Be(expectedName);
@@ -20,8 +20,8 @@ namespace NzbDrone.Core.Test.OrganizerTests
             FileNameBuilder.CleanFileName(name).Should().Be(expectedName);
         }
 
-        [TestCase(" Newspaper Title - S01E01 - Issue Title", "Newspaper Title - S01E01 - Issue Title")]
-        [TestCase("Newspaper Title - S01E01 - Issue Title ", "Newspaper Title - S01E01 - Issue Title")]
+        [TestCase(" Newspaper Title - 01 - Issue Title", "Newspaper Title - 01 - Issue Title")]
+        [TestCase("Newspaper Title - 01 - Issue Title ", "Newspaper Title - 01 - Issue Title")]
         public void should_remove_spaces_from_start_and_end(string name, string expectedName)
         {
             FileNameBuilder.CleanFileName(name).Should().Be(expectedName);

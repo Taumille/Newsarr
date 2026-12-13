@@ -11,9 +11,9 @@ namespace NzbDrone.Core.Organizer
             ColonReplacementFormat = ColonReplacementFormat.Smart,
             CustomColonReplacementFormat = string.Empty,
             MultiIssueStyle = MultiIssueStyle.PrefixedRange,
-            StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title} {Quality Full}",
-            DailyIssueFormat = "{Newspaper Title} - {Air-Date} - {Issue Title} {Quality Full}",
-            AnimeIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title} {Quality Full}",
+            StandardIssueFormat = "{Newspaper Title} - {Air Date} - {Issue Title} {Quality Full}",
+            DailyIssueFormat = "{Newspaper Title} - {Air Date} - {Issue Title} {Quality Full}",
+            AnimeIssueFormat = "{Newspaper Title} - {Air Date} - {Issue Title} {Quality Full}",
             NewspaperFolderFormat = "{Newspaper Title}",
             SeasonFolderFormat = "Season {season}",
             SpecialsFolderFormat = "Specials"

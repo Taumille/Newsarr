@@ -169,7 +169,6 @@ namespace NzbDrone.Core.Test.Qualities
             var issue = new Issue
             {
                 NewspaperId = newspaperId,
-                SeasonNumber = seasonNumber,
                 IssueNumber = issueNumber,
                 Title = $"s{seasonNumber}e{issueNumber}",
                 IssueFileId = issueFileId,

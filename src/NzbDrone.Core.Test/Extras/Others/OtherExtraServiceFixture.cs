@@ -36,7 +36,6 @@ namespace NzbDrone.Core.Test.Extras.Others
 
             var issues = Builder<Issue>.CreateListOfSize(1)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
                                            .Build()
                                            .ToList();
 

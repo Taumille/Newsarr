@@ -30,9 +30,9 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         [SetUp]
         public void Setup()
         {
-            _issue1 = new Issue { Id = 1, SeasonNumber = 1, IssueNumber = 1 };
-            _issue2 = new Issue { Id = 2, SeasonNumber = 1, IssueNumber = 2 };
-            _issue3 = new Issue { Id = 2, SeasonNumber = 1, IssueNumber = 3 };
+            _issue1 = new Issue { Id = 1, IssueNumber = 1 };
+            _issue2 = new Issue { Id = 2, IssueNumber = 2 };
+            _issue3 = new Issue { Id = 2, IssueNumber = 3 };
 
             var completed = Builder<DownloadClientItem>.CreateNew()
                                                     .With(h => h.Status = DownloadItemStatus.Completed)
@@ -104,30 +104,6 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.GetNewspaperMatch("Droned S01E01"))
                 .Returns(new FindNewspaperResult(BuildRemoteIssue().Newspaper, NewspaperMatchType.Title));
-        }
-
-        private List<Issue> GivenMultiSeasonDownload()
-        {
-            _trackedDownload.DownloadItem.Title = "Drone.S01-S03.1080p.BluRay";
-
-            var issues = Enumerable.Range(1, 3)
-                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Issue { Id = (s * 10) + e, SeasonNumber = s, IssueNumber = e }))
-                .ToList();
-
-            _trackedDownload.RemoteIssue.ParsedIssueInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
-            _trackedDownload.RemoteIssue.Issues = issues;
-
-            return issues;
-        }
-
-        private void GivenImportedIssues(IEnumerable<Issue> issues)
-        {
-            Mocker.GetMock<IDownloadedIssuesImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Newspaper>(), It.IsAny<DownloadClientItem>()))
-                  .Returns(issues.Select(e => new ImportResult(
-                          new ImportDecision(
-                              new LocalIssue { Path = $@"C:\TestPath\Droned.S{e.SeasonNumber:00}E{e.IssueNumber:00}.mkv", Issues = new List<Issue> { e } })))
-                      .ToList());
         }
 
         private void GivenNewspaperMatch()
@@ -332,32 +308,6 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             Mocker.GetMock<ITrackedDownloadAlreadyImported>()
                   .Setup(s => s.IsImported(It.IsAny<TrackedDownload>(), It.IsAny<List<IssueHistory>>()))
                   .Returns(true);
-
-            Subject.Import(_trackedDownload);
-
-            AssertImported();
-        }
-
-        [Test]
-        public void should_not_mark_multi_season_download_as_imported_if_only_first_season_was_imported()
-        {
-            var issues = GivenMultiSeasonDownload();
-
-            GivenImportedIssues(issues.Where(e => e.SeasonNumber == 1));
-
-            Subject.Import(_trackedDownload);
-
-            AssertNotImported();
-
-            ExceptionVerification.ExpectedWarns(1);
-        }
-
-        [Test]
-        public void should_mark_multi_season_download_as_imported_if_all_seasons_were_imported()
-        {
-            var issues = GivenMultiSeasonDownload();
-
-            GivenImportedIssues(issues);
 
             Subject.Import(_trackedDownload);
 

@@ -38,14 +38,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue1 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "Issue Title")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 6)
                             .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
 
             _issue2 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "Issue Title")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 7)
                             .With(e => e.AbsoluteIssueNumber = 101)
                             .Build();

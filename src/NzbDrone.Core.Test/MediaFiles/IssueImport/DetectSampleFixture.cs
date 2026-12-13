@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -30,7 +30,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
 
             var issues = Builder<Issue>.CreateListOfSize(1)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
                                            .Build()
                                            .ToList();
 
@@ -52,16 +51,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
                   .Returns(runtime);
 
             _localIssue.MediaInfo = Builder<MediaInfoModel>.CreateNew().With(m => m.RunTime = runtime).Build();
-        }
-
-        [Test]
-        public void should_return_false_if_season_zero()
-        {
-            _localIssue.Issues[0].SeasonNumber = 0;
-
-            Subject.IsSample(_localIssue.Newspaper,
-                _localIssue.Path,
-                _localIssue.IsSpecial).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -172,18 +161,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
         {
             GivenRuntime(600);
             _newspaper.NewspaperType = NewspaperTypes.Daily;
-            _localIssue.Issues[0].SeasonNumber = 0;
-
-            Subject.IsSample(_localIssue.Newspaper,
-                _localIssue.Path,
-                _localIssue.IsSpecial).Should().Be(DetectSampleResult.NotSample);
-        }
-
-        [Test]
-        public void should_return_false_for_anime_special()
-        {
-            _newspaper.NewspaperType = NewspaperTypes.Anime;
-            _localIssue.Issues[0].SeasonNumber = 0;
 
             Subject.IsSample(_localIssue.Newspaper,
                 _localIssue.Path,

@@ -30,7 +30,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 6)
                             .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
@@ -57,10 +56,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _issueFile.SceneName = "my.newspaper.s15e06";
             _issueFile.RelativePath = "My Newspaper - S15E06 - City Sushi";
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title} {[Original Title]}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title} {[Original Title]}";
 
             Subject.BuildFileName(new List<Issue> { _issue }, _newspaper, _issueFile)
-                   .Should().Be("My Newspaper - S15E06 - City Sushi [my.newspaper.s15e06]");
+                   .Should().Be("My Newspaper - 06 - City Sushi [my.newspaper.s15e06]");
         }
 
         [Test]
@@ -111,10 +110,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_not_include_current_filename_if_including_season_and_issue_tokens_for_standard_newspaper()
         {
             _issueFile.RelativePath = "My Newspaper - S15E06 - City Sushi";
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} {[Original Title]}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} {[Original Title]}";
 
             Subject.BuildFileName(new List<Issue> { _issue }, _newspaper, _issueFile)
-                   .Should().Be("My Newspaper - S15E06");
+                   .Should().Be("My Newspaper - 06");
         }
 
         [Test]
@@ -146,10 +145,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _issueFile.Id = 0;
             _issueFile.RelativePath = "My Newspaper - S15E06 - City Sushi";
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} {[Original Title]}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} {[Original Title]}";
 
             Subject.BuildFileName(new List<Issue> { _issue }, _newspaper, _issueFile)
-                   .Should().Be("My Newspaper - S15E06 [My Newspaper - S15E06 - City Sushi]");
+                   .Should().Be("My Newspaper - 06 [My Newspaper - S15E06 - City Sushi]");
         }
 
         [Test]

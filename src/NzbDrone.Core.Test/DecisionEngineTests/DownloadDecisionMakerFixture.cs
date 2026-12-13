@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
@@ -264,16 +265,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .All()
                 .With(v => v.NewspaperId, newspaper.Id)
                 .With(v => v.Newspaper, newspaper)
-                .With(v => v.SeasonNumber, 1)
-                .With(v => v.SceneSeasonNumber, 2)
                 .BuildList();
 
-            var criteria = new SeasonSearchCriteria { Issues = issues.Take(1).ToList(), SeasonNumber = 1 };
+            issues[0].IssueNumber = 1;
+            issues[1].IssueNumber = 2;
+
+            var criteria = new DailyIssueSearchCriteria { Issues = issues.Take(1).ToList(), AirDate = DateTime.UtcNow };
 
             var reports = issues.Select(v =>
                 new ReleaseInfo()
                 {
-                    Title = string.Format("{0}.S{1:00}E{2:00}.720p.WEB-DL-DRONE", newspaper.Title, v.SceneSeasonNumber, v.SceneIssueNumber)
+                    Title = string.Format("{0}.S01E{1:00}.720p.WEB-DL-DRONE", newspaper.Title, v.IssueNumber)
                 }).ToList();
 
             Mocker.GetMock<IParsingService>()
@@ -284,7 +286,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                         DownloadAllowed = true,
                         ParsedIssueInfo = p,
                         Newspaper = newspaper,
-                        Issues = issues.Where(v => v.SceneIssueNumber == p.IssueNumbers.First()).ToList()
+                        Issues = issues.Where(v => v.IssueNumber == p.IssueNumbers.First()).ToList()
                     });
 
             Mocker.SetConstant<IEnumerable<IDownloadDecisionEngineSpecification>>(new List<IDownloadDecisionEngineSpecification>

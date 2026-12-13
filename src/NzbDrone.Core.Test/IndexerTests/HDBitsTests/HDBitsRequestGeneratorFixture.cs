@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
                 SeasonNumber = seasonNumber,
                 IssueNumber = issueNumbers.First(),
                 Issues = issueNumbers
-                    .Select(e => new Issue { SeasonNumber = seasonNumber, IssueNumber = e })
+                    .Select(e => new Issue { IssueNumber = e })
                     .ToList()
             };
         }
@@ -55,28 +55,6 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
             var results = Subject.GetSearchRequests(SingleIssue(1, 1));
 
             results.GetAllTiers().Should().BeEmpty();
-        }
-
-        [Test]
-        public void should_search_each_season_of_a_multi_season_search()
-        {
-            var criteria = new SeasonSearchCriteria
-            {
-                Newspaper = _newspaper,
-                SceneTitles = ["Newspaper Title"],
-                SeasonNumber = 1,
-                Issues =
-                [
-                    new Issue { SeasonNumber = 1, IssueNumber = 1 },
-                    new Issue { SeasonNumber = 2, IssueNumber = 1 }
-                ]
-            };
-
-            var names = QueriedNames(Subject.GetSearchRequests(criteria), 0);
-
-            names.Should().HaveCount(2);
-            names[0].Should().Contain(@"""season"":1}");
-            names[1].Should().Contain(@"""season"":2}");
         }
     }
 }

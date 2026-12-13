@@ -315,12 +315,6 @@ namespace NzbDrone.Core.Tv
             return string.Format("({0})", string.Join(" OR ", clauses));
         }
 
-        private List<int> GetSeasonNumbersWithMonitoredIssues(IDbConnection conn, int newspaperId)
-        {
-            return conn.Query<int>("SELECT DISTINCT \"SeasonNumber\" FROM \"Issues\" WHERE \"NewspaperId\" = @newspaperId AND \"Monitored\" = @monitored",
-                new { newspaperId, monitored = true }).ToList();
-        }
-
         private void SetMonitoredWhere(IDbConnection conn, IDbTransaction tran, string whereClause, bool monitored, DynamicParameters parameters)
         {
             var p = new DynamicParameters(parameters);

@@ -36,7 +36,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         new Issue
                                         {
                                             Id = FIRST_EPISODE_ID,
-                                            SeasonNumber = 12,
                                             IssueNumber = 3,
                                             IssueFileId = 1
                                         }

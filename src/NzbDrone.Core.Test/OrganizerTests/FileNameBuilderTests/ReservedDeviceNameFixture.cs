@@ -37,7 +37,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue1 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 6)
                             .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
@@ -65,22 +64,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         [TestCase("Con Game", "Con_Game")]
         [TestCase("Com1 Sat", "Com1_Sat")]
-        public void should_replace_reserved_device_name_in_season_folder(string title, string expected)
-        {
-            _newspaper.Title = title;
-            _namingConfig.SeasonFolderFormat = "{Newspaper.Title} - Season {Season:00}";
-
-            Subject.GetSeasonFolder(_newspaper, 1).Should().Be($"{expected} - Season 01");
-        }
-
-        [TestCase("Con Game", "Con_Game")]
-        [TestCase("Com1 Sat", "Com1_Sat")]
         public void should_replace_reserved_device_name_in_file_name(string title, string expected)
         {
             _newspaper.Title = title;
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title} - S{Season:00}E{Issue:00}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title} - {Issue:00}";
 
-            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile).Should().Be($"{expected} - S15E06");
+            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile).Should().Be($"{expected} - 06");
         }
     }
 }

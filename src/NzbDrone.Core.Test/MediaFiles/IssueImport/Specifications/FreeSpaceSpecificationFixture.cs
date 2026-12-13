@@ -34,7 +34,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
 
              var issues = Builder<Issue>.CreateListOfSize(1)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
                                            .Build()
                                            .ToList();
 

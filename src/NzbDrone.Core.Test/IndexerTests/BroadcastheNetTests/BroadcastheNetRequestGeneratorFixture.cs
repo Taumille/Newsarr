@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 SeasonNumber = seasonNumber,
                 IssueNumber = issueNumbers.First(),
                 Issues = issueNumbers
-                    .Select(e => new Issue { SeasonNumber = seasonNumber, IssueNumber = e })
+                    .Select(e => new Issue { IssueNumber = e })
                     .ToList()
             };
         }
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 Newspaper = _newspaper,
                 SceneTitles = new List<string> { "Newspaper Title" },
                 SeasonNumber = 1,
-                Issues = new List<Issue> { new Issue { SeasonNumber = 1, IssueNumber = 99 } }
+                Issues = new List<Issue> { new Issue { IssueNumber = 99 } }
             };
 
             var results = Subject.GetSearchRequests(criteria);
@@ -127,30 +127,6 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
             names[1].Should().Contain(@"""Name"":""S01E%""");
         }
 
-        [Test]
-        public void should_search_each_season_of_a_multi_season_search()
-        {
-            var criteria = new SeasonSearchCriteria
-            {
-                Newspaper = _newspaper,
-                SceneTitles = new List<string> { "Newspaper Title" },
-                SeasonNumber = 1,
-                Issues = new List<Issue>
-                {
-                    new Issue { SeasonNumber = 1, IssueNumber = 1 },
-                    new Issue { SeasonNumber = 2, IssueNumber = 1 }
-                }
-            };
-
-            var names = QueriedNames(Subject.GetSearchRequests(criteria), 0);
-
-            names.Should().HaveCount(4);
-            names[0].Should().Contain(@"""Name"":""Season 1%""");
-            names[1].Should().Contain(@"""Name"":""S01E%""");
-            names[2].Should().Contain(@"""Name"":""Season 2%""");
-            names[3].Should().Contain(@"""Name"":""S02E%""");
-        }
-
         [TestCase(99, "S01E%99")]
         [TestCase(100, "S01E100")]
         public void should_search_for_three_digit_issue_number_for_anime(int issueNumber, string expected)
@@ -162,7 +138,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 SeasonNumber = 1,
                 IssueNumber = issueNumber,
                 AbsoluteIssueNumber = issueNumber,
-                Issues = new List<Issue> { new Issue { SeasonNumber = 1, IssueNumber = issueNumber } }
+                Issues = new List<Issue> { new Issue { IssueNumber = issueNumber } }
             };
 
             var results = Subject.GetSearchRequests(criteria);

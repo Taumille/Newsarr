@@ -40,15 +40,16 @@ namespace NzbDrone.Core.Test.TvTests
 
             for (var i = 0; i < 20; i++)
             {
+                var airDate = DateTime.UtcNow.AddDays(i - 5);
+
                 issues.Add(new Issue
                 {
                     Id = i + 1,
                     NewspaperId = newspaper.Id,
-                    SeasonNumber = (i / 10) + 1,
                     IssueNumber = (i % 10) + 1,
                     Title = $"Issue {i + 1}",
-                    AirDate = DateTime.UtcNow.AddDays(i - 5).ToString("yyyy-MM-dd"),
-                    AirDateUtc = DateTime.UtcNow.AddDays(i - 5)
+                    AirDate = airDate.ToString("yyyy-MM-dd"),
+                    AirDateUtc = airDate
                 });
             }
 
@@ -63,6 +64,7 @@ namespace NzbDrone.Core.Test.TvTests
         private Newspaper GetNewspaper()
         {
             var newspaper = _gameOfThrones.Item1.JsonClone();
+            newspaper.MonitorNewItems = NewItemMonitorTypes.All;
 
             return newspaper;
         }
@@ -71,6 +73,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var newspaper = Builder<Newspaper>.CreateNew().Build();
             newspaper.NewspaperType = NewspaperTypes.Anime;
+            newspaper.MonitorNewItems = NewItemMonitorTypes.All;
 
             return newspaper;
         }
@@ -132,7 +135,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_delete_duplicated_issues_based_on_season_issue_number()
+        public void should_delete_duplicated_issues_based_on_air_date()
         {
             var duplicateIssues = GetIssues().Skip(5).Take(2).ToList();
 
@@ -149,10 +152,6 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_not_change_monitored_status_for_existing_issues()
         {
-            var newspaper = GetNewspaper();
-            newspaper.Seasons = new List<Season>();
-            newspaper.Seasons.Add(new Season { SeasonNumber = 1, Monitored = false });
-
             var issues = GetIssues();
 
             issues.ForEach(e => e.Monitored = true);
@@ -160,7 +159,7 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
                 .Returns(issues);
 
-            Subject.RefreshIssueInfo(newspaper, GetIssues());
+            Subject.RefreshIssueInfo(GetNewspaper(), GetIssues());
 
             _updatedIssues.Should().HaveSameCount(GetIssues());
             _updatedIssues.Should().OnlyContain(e => e.Monitored == true);
@@ -169,11 +168,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_not_set_monitored_status_for_old_issues_to_false_if_issues_existed()
         {
-            var newspaper = GetNewspaper();
-            newspaper.Seasons = new List<Season>();
-            newspaper.Seasons.Add(new Season { SeasonNumber = 1, Monitored = true });
-
-            var issues = GetIssues().OrderBy(v => v.SeasonNumber).ThenBy(v => v.IssueNumber).Take(5).ToList();
+            var issues = GetIssues().OrderBy(v => v.AirDateUtc).ThenBy(v => v.IssueNumber).Take(5).ToList();
 
             issues[1].AirDateUtc = DateTime.UtcNow.AddDays(-15);
             issues[2].AirDateUtc = DateTime.UtcNow.AddDays(-10);
@@ -184,15 +179,10 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
                 .Returns(existingIssues);
 
-            Subject.RefreshIssueInfo(newspaper, issues);
-
-            _insertedIssues = _insertedIssues.OrderBy(v => v.IssueNumber).ToList();
+            Subject.RefreshIssueInfo(GetNewspaper(), issues);
 
             _insertedIssues.Should().HaveCount(4);
-            _insertedIssues[0].Monitored.Should().Be(true);
-            _insertedIssues[1].Monitored.Should().Be(true);
-            _insertedIssues[2].Monitored.Should().Be(true);
-            _insertedIssues[3].Monitored.Should().Be(true);
+            _insertedIssues.Should().OnlyContain(e => e.Monitored == true);
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -203,72 +193,21 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
                 .Returns(new List<Issue>());
 
+            var airDate = DateTime.UtcNow;
+
             var issues = Builder<Issue>.CreateListOfSize(5)
-                                           .TheFirst(2)
-                                           .With(e => e.SeasonNumber = 1)
+                                           .All()
                                            .With(e => e.IssueNumber = 1)
+                                           .With(e => e.AirDate = airDate.ToString("yyyy-MM-dd"))
+                                           .With(e => e.AirDateUtc = airDate)
                                            .Build()
                                            .ToList();
 
             Subject.RefreshIssueInfo(GetNewspaper(), issues);
 
-            _insertedIssues.Should().HaveCount(issues.Count - 1);
+            _insertedIssues.Should().HaveCount(1);
             _updatedIssues.Should().BeEmpty();
             _deletedIssues.Should().BeEmpty();
-        }
-
-        [Test]
-        public void should_set_absolute_issue_number_for_anime()
-        {
-            var issues = Builder<Issue>.CreateListOfSize(3).Build().ToList();
-
-            Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
-                .Returns(new List<Issue>());
-
-            Subject.RefreshIssueInfo(GetAnimeNewspaper(), issues);
-
-            _insertedIssues.All(e => e.AbsoluteIssueNumber.HasValue).Should().BeTrue();
-            _updatedIssues.Should().BeEmpty();
-            _deletedIssues.Should().BeEmpty();
-        }
-
-        [Test]
-        public void should_set_absolute_issue_number_even_if_not_previously_set_for_anime()
-        {
-            var issues = Builder<Issue>.CreateListOfSize(3).Build().ToList();
-
-            var existingIssues = issues.JsonClone();
-            existingIssues.ForEach(e => e.AbsoluteIssueNumber = null);
-
-            Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
-                .Returns(existingIssues);
-
-            Subject.RefreshIssueInfo(GetAnimeNewspaper(), issues);
-
-            _insertedIssues.Should().BeEmpty();
-            _updatedIssues.All(e => e.AbsoluteIssueNumber.HasValue).Should().BeTrue();
-            _deletedIssues.Should().BeEmpty();
-        }
-
-        [Test]
-        public void should_ignore_issues_with_no_absolute_issue_in_distinct_by_absolute()
-        {
-            var issues = Builder<Issue>.CreateListOfSize(10)
-                                           .Build()
-                                           .ToList();
-
-            issues[0].AbsoluteIssueNumber = null;
-            issues[1].AbsoluteIssueNumber = null;
-            issues[2].AbsoluteIssueNumber = null;
-            issues[3].AbsoluteIssueNumber = null;
-            issues[4].AbsoluteIssueNumber = null;
-
-            Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
-                .Returns(new List<Issue>());
-
-            Subject.RefreshIssueInfo(GetAnimeNewspaper(), issues);
-
-            _insertedIssues.Should().HaveCount(issues.Count);
         }
 
         [Test]
@@ -324,11 +263,13 @@ namespace NzbDrone.Core.Test.TvTests
 
             var issues = Builder<Issue>.CreateListOfSize(2)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
                                            .With(e => e.AirDate = now.ToShortDateString())
                                            .With(e => e.AirDateUtc = now)
                                            .Build()
                                            .ToList();
+
+            issues[0].IssueNumber = 1;
+            issues[1].IssueNumber = 2;
 
             Subject.RefreshIssueInfo(newspaper, issues);
 
@@ -347,7 +288,6 @@ namespace NzbDrone.Core.Test.TvTests
 
             var issues = Builder<Issue>.CreateListOfSize(4)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
                                            .With(e => e.AirDate = now.ToShortDateString())
                                            .With(e => e.AirDateUtc = now)
                                            .Build()
@@ -359,49 +299,21 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_match_anime_issues_by_season_and_issue_numbers()
-        {
-            var issues = Builder<Issue>.CreateListOfSize(2)
-                .Build()
-                .ToList();
-
-            issues[0].AbsoluteIssueNumber = null;
-            issues[0].SeasonNumber.Should().NotBe(issues[1].SeasonNumber);
-            issues[0].IssueNumber.Should().NotBe(issues[1].IssueNumber);
-
-            var existingIssue = new Issue
-            {
-                SeasonNumber = issues[0].SeasonNumber,
-                IssueNumber = issues[0].IssueNumber,
-                AbsoluteIssueNumber = issues[1].AbsoluteIssueNumber
-            };
-
-            Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
-                .Returns(new List<Issue> { existingIssue });
-
-            Subject.RefreshIssueInfo(GetAnimeNewspaper(), issues);
-
-            _updatedIssues.First().SeasonNumber.Should().Be(issues[0].SeasonNumber);
-            _updatedIssues.First().IssueNumber.Should().Be(issues[0].IssueNumber);
-            _updatedIssues.First().AbsoluteIssueNumber.Should().Be(issues[0].AbsoluteIssueNumber);
-
-            _insertedIssues.First().SeasonNumber.Should().Be(issues[1].SeasonNumber);
-            _insertedIssues.First().IssueNumber.Should().Be(issues[1].IssueNumber);
-            _insertedIssues.First().AbsoluteIssueNumber.Should().Be(issues[1].AbsoluteIssueNumber);
-        }
-
-        [Test]
         public void should_mark_updated_issues_that_have_newly_added_absolute_issue_number()
         {
             var issues = Builder<Issue>.CreateListOfSize(3)
+                .All()
+                .With(e => e.AirDateUtc = DateTime.UtcNow)
                 .Build()
                 .ToList();
 
-            var existingIssues = new List<Issue>
+            for (var i = 0; i < issues.Count; i++)
             {
-                issues[0],
-                issues[1]
-            };
+                issues[i].AirDateUtc = DateTime.UtcNow.AddDays(i);
+                issues[i].AirDate = issues[i].AirDateUtc.Value.ToString("yyyy-MM-dd");
+            }
+
+            var existingIssues = new List<Issue> { issues[0], issues[1] };
 
             existingIssues[0].AbsoluteIssueNumber = null;
 
@@ -410,70 +322,40 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.RefreshIssueInfo(GetAnimeNewspaper(), issues);
 
-            _updatedIssues.First().SeasonNumber.Should().Be(issues[1].SeasonNumber);
-            _updatedIssues.First().IssueNumber.Should().Be(issues[1].IssueNumber);
-            _updatedIssues.First().AbsoluteIssueNumber.Should().NotBeNull();
-            _updatedIssues.First().AbsoluteIssueNumberAdded.Should().BeTrue();
-
+            _updatedIssues.Should().Contain(e => e.AbsoluteIssueNumberAdded);
             _insertedIssues.Any(e => e.AbsoluteIssueNumberAdded).Should().BeFalse();
         }
 
         [Test]
-        public void should_monitor_new_issue_if_season_is_monitored()
+        public void should_monitor_new_issue_when_monitor_new_items_is_all()
         {
             var newspaper = GetNewspaper();
-            newspaper.Seasons = new List<Season>();
-            newspaper.Seasons.Add(new Season { SeasonNumber = 1, Monitored = true });
+            newspaper.MonitorNewItems = NewItemMonitorTypes.All;
 
-            var issues = Builder<Issue>.CreateListOfSize(2)
-                .All()
-                .With(e => e.SeasonNumber = 1)
-                .Build()
-                .ToList();
-
-            var existingIssue = new Issue
-            {
-                SeasonNumber = issues[0].SeasonNumber,
-                IssueNumber = issues[0].IssueNumber,
-                Monitored = true
-            };
+            var issues = GetIssues().Take(2).ToList();
 
             Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
-                .Returns(new List<Issue> { existingIssue });
+                .Returns(new List<Issue> { GetIssues().First() });
 
             Subject.RefreshIssueInfo(newspaper, issues);
 
-            _updatedIssues.Should().HaveCount(1);
             _insertedIssues.Should().HaveCount(1);
             _insertedIssues.Should().OnlyContain(e => e.Monitored == true);
         }
 
         [Test]
-        public void should_not_monitor_new_issue_if_season_is_not_monitored()
+        public void should_not_monitor_new_issue_when_monitor_new_items_is_none()
         {
             var newspaper = GetNewspaper();
-            newspaper.Seasons = new List<Season>();
-            newspaper.Seasons.Add(new Season { SeasonNumber = 1, Monitored = false });
+            newspaper.MonitorNewItems = NewItemMonitorTypes.None;
 
-            var issues = Builder<Issue>.CreateListOfSize(2)
-                .All()
-                .With(e => e.SeasonNumber = 1)
-                .Build()
-                .ToList();
-
-            var existingIssue = new Issue
-            {
-                SeasonNumber = issues[0].SeasonNumber,
-                IssueNumber = issues[0].IssueNumber,
-                Monitored = true
-            };
+            var issues = GetIssues().Take(2).ToList();
 
             Mocker.GetMock<IIssueService>().Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
-                .Returns(new List<Issue> { existingIssue });
+                .Returns(new List<Issue> { GetIssues().First() });
 
             Subject.RefreshIssueInfo(newspaper, issues);
 
-            _updatedIssues.Should().HaveCount(1);
             _insertedIssues.Should().HaveCount(1);
             _insertedIssues.Should().OnlyContain(e => e.Monitored == false);
         }

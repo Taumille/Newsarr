@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Tv
 
             var updateList = new List<Issue>();
             var newList = new List<Issue>();
-            var dupeFreeRemoteIssues = remoteIssues.DistinctBy(m => m.AirDate).ToList();
+            var dupeFreeRemoteIssues = remoteIssues.DistinctBy(m => new { m.AirDate, m.IssueNumber }).ToList();
 
             if (newspaper.NewspaperType == NewspaperTypes.Anime)
             {

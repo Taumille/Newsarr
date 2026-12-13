@@ -31,7 +31,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
 
             var issues = Builder<Issue>.CreateListOfSize(1)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
                                            .With(e => e.AirDateUtc = DateTime.UtcNow)
                                            .Build()
                                            .ToList();
@@ -112,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
                   .Returns(IssueTitleRequiredType.BulkSeasonReleases);
 
             Mocker.GetMock<IIssueService>()
-                  .Setup(s => s.GetIssuesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
                   .Returns(Builder<Issue>.CreateListOfSize(5).BuildList());
 
             Subject.IsSatisfiedBy(_localIssue, null).Accepted.Should().BeTrue();
@@ -126,7 +125,7 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
                   .Returns(IssueTitleRequiredType.BulkSeasonReleases);
 
             Mocker.GetMock<IIssueService>()
-                  .Setup(s => s.GetIssuesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
                   .Returns(Builder<Issue>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.AirDateUtc == _localIssue.Issues.First().AirDateUtc)
@@ -145,7 +144,7 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
                   .Returns(IssueTitleRequiredType.BulkSeasonReleases);
 
             Mocker.GetMock<IIssueService>()
-                  .Setup(s => s.GetIssuesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
                   .Returns(Builder<Issue>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.AirDateUtc = _localIssue.Issues.First().AirDateUtc)
@@ -164,7 +163,7 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
                   .Returns(IssueTitleRequiredType.BulkSeasonReleases);
 
             Mocker.GetMock<IIssueService>()
-                  .Setup(s => s.GetIssuesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
                   .Returns(Builder<Issue>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.Title  = "TBA")

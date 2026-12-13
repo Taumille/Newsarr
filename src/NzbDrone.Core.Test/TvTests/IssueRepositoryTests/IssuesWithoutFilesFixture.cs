@@ -59,7 +59,6 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
                                            .Build();
 
             var unmonitoredNewspaperIssues = Builder<Issue>.CreateListOfSize(3)
@@ -72,7 +71,6 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
                                            .Build();
 
             var unairedIssues           = Builder<Issue>.CreateListOfSize(1)
@@ -106,7 +104,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
 
             var issues = Subject.IssuesWithoutFiles(_pagingSpec, false);
 
-            issues.Records.Should().HaveCount(1);
+            issues.Records.Should().HaveCount(2);
         }
 
         [Test]
@@ -143,7 +141,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
         {
             var issues = Subject.IssuesWithoutFiles(_pagingSpec, false);
 
-            issues.TotalRecords.Should().Be(4);
+            issues.TotalRecords.Should().Be(6);
         }
 
         [Test]
@@ -161,7 +159,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
 
             var issues = Subject.IssuesWithoutFiles(_pagingSpec, false);
 
-            issues.TotalRecords.Should().Be(4);
+            issues.TotalRecords.Should().Be(6);
             issues.Records.Where(e => e.Id == onAirIssue.Id).Should().BeEmpty();
         }
 

@@ -1,15 +1,14 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
-using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Datastore;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Messaging.Commands;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -19,24 +18,36 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     public class NewspaperSearchServiceFixture : CoreTest<NewspaperSearchService>
     {
         private Newspaper _newspaper;
+        private List<Issue> _issues;
 
         [SetUp]
         public void Setup()
         {
             _newspaper = new Newspaper
-                      {
-                          Id = 1,
-                          Title = "Title",
-                          Seasons = new List<Season>(),
-                          QualityProfile = new LazyLoaded<QualityProfile>(Builder<QualityProfile>.CreateNew().With(q => q.UpgradeAllowed = true).Build())
-                      };
+            {
+                Id = 1,
+                Title = "Title"
+            };
+
+            _issues = Builder<Issue>.CreateListOfSize(3)
+                .All()
+                .With(e => e.NewspaperId = _newspaper.Id)
+                .With(e => e.Monitored = true)
+                .With(e => e.IssueFileId = 0)
+                .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-1))
+                .Build()
+                .ToList();
 
             Mocker.GetMock<INewspaperService>()
                   .Setup(s => s.GetNewspaper(It.IsAny<int>()))
                   .Returns(_newspaper);
 
+            Mocker.GetMock<IIssueService>()
+                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
+                  .Returns(_issues);
+
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.SeasonSearch(_newspaper.Id, It.IsAny<int>(), false, false, true, false))
+                  .Setup(s => s.IssueSearch(It.IsAny<Issue>(), It.IsAny<bool>(), It.IsAny<bool>()))
                   .ReturnsAsync(new List<DownloadDecision>());
 
             Mocker.GetMock<IProcessDownloadDecisions>()
@@ -45,57 +56,45 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public void should_only_include_monitored_seasons()
+        public void should_search_all_monitored_issues()
         {
-            _newspaper.Seasons = new List<Season>
-                              {
-                                  new Season { SeasonNumber = 0, Monitored = false },
-                                  new Season { SeasonNumber = 1, Monitored = true }
-                              };
-
             Subject.Execute(new NewspaperSearchCommand { NewspaperId = _newspaper.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.SeasonSearch(_newspaper.Id, It.IsAny<int>(), false, true, true, false), Times.Exactly(_newspaper.Seasons.Count(s => s.Monitored)));
+                .Verify(v => v.IssueSearch(It.IsAny<Issue>(), true, false), Times.Exactly(_issues.Count));
         }
 
         [Test]
-        public void should_only_search_missing_if_profile_does_not_allow_upgrades()
+        public void should_only_search_monitored_issues()
         {
-            _newspaper.Seasons = new List<Season>
-            {
-                new Season { SeasonNumber = 0, Monitored = false },
-                new Season { SeasonNumber = 1, Monitored = true }
-            };
-
-            _newspaper.QualityProfile.Value.UpgradeAllowed = false;
+            _issues[0].Monitored = false;
 
             Subject.Execute(new NewspaperSearchCommand { NewspaperId = _newspaper.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.SeasonSearch(_newspaper.Id, It.IsAny<int>(), true, true, true, false), Times.Exactly(_newspaper.Seasons.Count(s => s.Monitored)));
+                .Verify(v => v.IssueSearch(It.IsAny<Issue>(), true, false), Times.Exactly(_issues.Count(e => e.Monitored)));
         }
 
         [Test]
-        public void should_start_with_lower_seasons_first()
+        public void should_not_search_issues_that_have_a_file()
         {
-            var seasonOrder = new List<int>();
-
-            _newspaper.Seasons = new List<Season>
-                              {
-                                  new Season { SeasonNumber = 3, Monitored = true },
-                                  new Season { SeasonNumber = 1, Monitored = true },
-                                  new Season { SeasonNumber = 2, Monitored = true }
-                              };
-
-            Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.SeasonSearch(_newspaper.Id, It.IsAny<int>(), false, true, true, false))
-                  .ReturnsAsync(new List<DownloadDecision>())
-                  .Callback<int, int, bool, bool, bool, bool>((newspaperId, seasonNumber, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch) => seasonOrder.Add(seasonNumber));
+            _issues[0].IssueFileId = 1;
 
             Subject.Execute(new NewspaperSearchCommand { NewspaperId = _newspaper.Id, Trigger = CommandTrigger.Manual });
 
-            seasonOrder.First().Should().Be(_newspaper.Seasons.OrderBy(s => s.SeasonNumber).First().SeasonNumber);
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.IssueSearch(It.IsAny<Issue>(), true, false), Times.Exactly(_issues.Count(e => !e.HasFile)));
+        }
+
+        [Test]
+        public void should_not_search_issues_that_have_not_aired()
+        {
+            _issues[0].AirDateUtc = DateTime.UtcNow.AddDays(1);
+
+            Subject.Execute(new NewspaperSearchCommand { NewspaperId = _newspaper.Id, Trigger = CommandTrigger.Manual });
+
+            Mocker.GetMock<ISearchForReleases>()
+                .Verify(v => v.IssueSearch(It.IsAny<Issue>(), true, false), Times.Exactly(_issues.Count(e => e.AirDateUtc.Value.Before(DateTime.UtcNow))));
         }
     }
 }

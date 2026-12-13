@@ -38,21 +38,18 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue1 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 6)
                             .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
 
             _issue2 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 7)
                             .With(e => e.AbsoluteIssueNumber = 101)
                             .Build();
 
             _issue3 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 8)
                             .With(e => e.AbsoluteIssueNumber = 102)
                             .Build();
@@ -90,14 +87,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_not_collapse_issue_titles_when_issue_titles_are_not_the_same()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Scene;
 
             _issue1.Title = "Hello";
             _issue2.Title = "World";
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15E06-E07 - Hello + World");
+                   .Should().Be("South Park - 06-07 - Hello + World");
         }
 
         [Test]

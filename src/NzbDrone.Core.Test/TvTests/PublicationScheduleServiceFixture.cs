@@ -30,7 +30,6 @@ namespace NzbDrone.Core.Test.TvTests
             var issues = Subject.GetIssues(_newspaper, new DateTime(2024, 1, 1), new DateTime(2024, 1, 7));
 
             issues.Should().HaveCount(7);
-            issues.First().SeasonNumber.Should().Be(2024);
             issues.First().IssueNumber.Should().Be(1);
             issues.First().AirDate.Should().Be("2024-01-01");
             issues.First().AirDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
@@ -71,16 +70,6 @@ namespace NzbDrone.Core.Test.TvTests
 
             issues.Should().HaveCount(12);
             issues.Should().OnlyContain(i => i.AirDateUtc.Value.Day == 1);
-        }
-
-        [Test]
-        public void should_derive_seasons_from_issue_years()
-        {
-            var issues = Subject.GetIssues(_newspaper, new DateTime(2023, 12, 30), new DateTime(2024, 1, 2));
-
-            var seasons = Subject.GetSeasons(issues);
-
-            seasons.Select(s => s.SeasonNumber).Should().Equal(2023, 2024);
         }
 
         [Test]

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
@@ -26,18 +25,9 @@ namespace NzbDrone.Core.Test.TvTests
         [SetUp]
         public void Setup()
         {
-            var season1 = Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 1)
-                                         .Build();
-
             _newspaper = Builder<Newspaper>.CreateNew()
                                      .With(s => s.Status = NewspaperStatusType.Continuing)
                                      .With(s => s.Language = Language.English)
-                                     .With(s => s.SeasonType = SeasonType.Official)
-                                     .With(s => s.Seasons = new List<Season>
-                                                            {
-                                                                season1
-                                                            })
                                      .Build();
 
             Mocker.GetMock<INewspaperService>()
@@ -45,8 +35,8 @@ namespace NzbDrone.Core.Test.TvTests
                   .Returns(_newspaper);
 
             Mocker.GetMock<IProvideNewspaperInfo>()
-                  .Setup(s => s.GetNewspaperInfo(It.IsAny<int>(), It.IsAny<Language>(), It.IsAny<string>()))
-                  .Callback<int, Language, string>((p, _, _) => { throw new NewspaperNotFoundException(p); });
+                  .Setup(s => s.GetNewspaperInfo(It.IsAny<int>(), It.IsAny<Language>()))
+                  .Callback<int, Language>((p, _) => { throw new NewspaperNotFoundException(p); });
 
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(_newspaper))
@@ -55,64 +45,13 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IPublicationScheduleService>()
                   .Setup(s => s.GetIssues(It.IsAny<Newspaper>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
                   .Returns(new List<Issue>());
-
-            Mocker.GetMock<IPublicationScheduleService>()
-                  .Setup(s => s.GetSeasons(It.IsAny<IEnumerable<Issue>>()))
-                  .Returns(new List<Season>());
-        }
-
-        private void GivenSeasons(params int[] seasonNumbers)
-        {
-            Mocker.GetMock<IPublicationScheduleService>()
-                  .Setup(s => s.GetSeasons(It.IsAny<IEnumerable<Issue>>()))
-                  .Returns(seasonNumbers.Select(n => new Season { SeasonNumber = n, Monitored = true }).ToList());
         }
 
         private void GivenNewNewspaperInfo(Newspaper newspaper)
         {
             Mocker.GetMock<IProvideNewspaperInfo>()
-                  .Setup(s => s.GetNewspaperInfo(_newspaper.TvdbId, Language.English, SeasonType.Official))
+                  .Setup(s => s.GetNewspaperInfo(_newspaper.TvdbId, Language.English))
                   .Returns(new Tuple<Newspaper, List<Issue>>(newspaper, new List<Issue>()));
-        }
-
-        [Test]
-        public void should_monitor_new_seasons_automatically_if_monitor_new_items_is_all()
-        {
-            _newspaper.MonitorNewItems = NewItemMonitorTypes.All;
-
-            GivenNewNewspaperInfo(_newspaper.JsonClone());
-            GivenSeasons(1, 2);
-
-            Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
-
-            Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 2).Monitored == true), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_not_monitor_new_seasons_automatically_if_monitor_new_items_is_none()
-        {
-            _newspaper.MonitorNewItems = NewItemMonitorTypes.None;
-
-            GivenNewNewspaperInfo(_newspaper.JsonClone());
-            GivenSeasons(1, 2);
-
-            Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
-
-            Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 2).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_not_monitor_new_special_season_automatically()
-        {
-            GivenNewNewspaperInfo(_newspaper.JsonClone());
-            GivenSeasons(1, 0);
-
-            Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
-
-            Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 0).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
@@ -209,42 +148,10 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_not_throw_if_duplicate_season_is_in_existing_info()
-        {
-            _newspaper.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
-                                         .Build());
-
-            _newspaper.Seasons.Add(Builder<Season>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
-                                         .Build());
-
-            GivenNewNewspaperInfo(_newspaper.JsonClone());
-            GivenSeasons(1, 2);
-
-            Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
-
-            Mocker.GetMock<INewspaperService>()
-                  .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Seasons.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_filter_duplicate_seasons()
-        {
-            GivenNewNewspaperInfo(_newspaper.JsonClone());
-            GivenSeasons(1, 2, 2);
-
-            Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
-
-            Mocker.GetMock<INewspaperService>()
-                  .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Seasons.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
         public void should_rescan_newspaper_if_updating_fails()
         {
             Mocker.GetMock<IProvideNewspaperInfo>()
-                  .Setup(s => s.GetNewspaperInfo(_newspaper.Id, Language.English, SeasonType.Official))
+                  .Setup(s => s.GetNewspaperInfo(It.IsAny<int>(), It.IsAny<Language>()))
                   .Throws(new IOException());
 
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
@@ -259,7 +166,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_rescan_newspaper_if_updating_fails_with_newspaper_not_found()
         {
             Mocker.GetMock<IProvideNewspaperInfo>()
-                  .Setup(s => s.GetNewspaperInfo(_newspaper.Id, Language.English, SeasonType.Official))
+                  .Setup(s => s.GetNewspaperInfo(It.IsAny<int>(), It.IsAny<Language>()))
                   .Throws(new NewspaperNotFoundException(_newspaper.Id));
 
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));

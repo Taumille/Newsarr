@@ -46,7 +46,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
             var issues = issueNumbers.Select(n =>
                 Builder<Issue>.CreateNew()
                                 .With(e => e.Id = (seasonNumber * 10) + n)
-                                .With(e => e.SeasonNumber = seasonNumber)
                                 .With(e => e.IssueNumber = n)
                                 .Build())
             .ToList();
@@ -269,8 +268,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
 
             var issue = Builder<Issue>.CreateNew()
                 .With(e => e.Id = (1 * 10) + 5)
-                .With(e => e.SeasonNumber = 5)
-                .With(e => e.SceneSeasonNumber = 1)
                 .With(e => e.IssueNumber = 5)
                 .Build();
 

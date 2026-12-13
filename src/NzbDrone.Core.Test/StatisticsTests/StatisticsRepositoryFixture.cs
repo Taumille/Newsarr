@@ -49,11 +49,10 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Newspape
         return newspaper;
     }
 
-    private void GivenIssue(int newspaperId, bool monitored = true, DateTime? airDateUtc = null, int issueFileId = 0, int seasonNumber = 1)
+    private void GivenIssue(int newspaperId, bool monitored = true, DateTime? airDateUtc = null, int issueFileId = 0)
     {
         var issue = Builder<Issue>.CreateNew()
                                       .With(e => e.NewspaperId = newspaperId)
-                                      .With(e => e.SeasonNumber = seasonNumber)
                                       .With(e => e.IssueNumber = _nextIssueNumber++)
                                       .With(e => e.Monitored = monitored)
                                       .With(e => e.AirDateUtc = airDateUtc)
@@ -178,22 +177,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Newspape
 
         stats.NewspaperCount.Should().Be(3);
         stats.CompletedNewspaperCount.Should().Be(1);
-    }
-
-    [Test]
-    public void should_count_seasons_excluding_specials()
-    {
-        var newspaper = GivenNewspaper();
-        var aired = DateTime.UtcNow.AddDays(-5);
-
-        GivenIssue(newspaper.Id, monitored: true, airDateUtc: aired, issueFileId: 1, seasonNumber: 0);
-        GivenIssue(newspaper.Id, monitored: true, airDateUtc: aired, issueFileId: 1, seasonNumber: 1);
-        GivenIssue(newspaper.Id, monitored: true, airDateUtc: aired, seasonNumber: 2);
-
-        var stats = Subject.GetLibraryStatistics();
-
-        stats.SeasonCount.Should().Be(2);
-        stats.CompletedSeasonCount.Should().Be(1);
     }
 
     [Test]
@@ -330,7 +313,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Newspape
 
         stats.TotalIssueCount.Should().Be(1);
         stats.MissingIssueCount.Should().Be(1);
-        stats.SeasonCount.Should().Be(1);
+        stats.SeasonCount.Should().Be(0);
         stats.CompletedNewspaperCount.Should().Be(0);
         stats.CompletedSeasonCount.Should().Be(0);
         stats.IssueFileCount.Should().Be(1);

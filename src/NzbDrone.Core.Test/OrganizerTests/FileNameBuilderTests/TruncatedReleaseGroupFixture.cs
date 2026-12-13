@@ -40,7 +40,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                         {
                             Builder<Issue>.CreateNew()
                                             .With(e => e.Title = "Issue Title 1")
-                                            .With(e => e.SeasonNumber = 1)
                                             .With(e => e.IssueNumber = 1)
                                             .Build()
                         };
@@ -69,11 +68,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _issueFile.Quality.Quality = Quality.Bluray1080p;
             _issueFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _issues = _issues.Take(1).ToList();
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title} {Quality Full}-{ReleaseGroup:12}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title} {Quality Full}-{ReleaseGroup:12}";
 
             var result = Subject.BuildFileName(_issues, _newspaper, _issueFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Issue Title 1 Bluray-1080p-IWishIWas....mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - 01 - Issue Title 1 Bluray-1080p-IWishIWas....mkv");
         }
 
         [Test]
@@ -84,11 +83,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _issueFile.Quality.Quality = Quality.Bluray1080p;
             _issueFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
             _issues = _issues.Take(1).ToList();
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title} {Quality Full}-{ReleaseGroup:-17}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title} {Quality Full}-{ReleaseGroup:-17}";
 
             var result = Subject.BuildFileName(_issues, _newspaper, _issueFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Issue Title 1 Bluray-1080p-...ASixFourImpala.mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - 01 - Issue Title 1 Bluray-1080p-...ASixFourImpala.mkv");
         }
     }
 }

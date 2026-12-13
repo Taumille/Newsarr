@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
             }
 
             Mocker.GetMock<IIssueRepository>()
-                  .Setup(s => s.GetIssues(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetIssues(It.IsAny<int>()))
                   .Returns(_issues);
         }
 
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
             const string expectedTitle = "A Journey to the Highlands";
             GivenIssuesWithTitles(expectedTitle);
 
-            Subject.FindIssueByTitle(1, 1, "Downton.Abbey.A.Journey.To.The.Highlands.720p.BluRay.x264-aAF")
+            Subject.FindIssueByTitle(1, "Downton.Abbey.A.Journey.To.The.Highlands.720p.BluRay.x264-aAF")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
             const string expectedTitle = "Inside The Walking Dead: Walker University";
             GivenIssuesWithTitles("Inside The Walking Dead", expectedTitle);
 
-            Subject.FindIssueByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindIssueByTitle(1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
         {
             GivenIssuesWithTitles();
 
-            Subject.FindIssueByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindIssueByTitle(1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Should()
                    .BeNull();
         }
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
             const string expectedTitle = "Inside The Walking Dead: Walker University";
             GivenIssuesWithTitles("Inside The Walking Dead", expectedTitle, "Inside The Walking Dead Walker University 2");
 
-            Subject.FindIssueByTitle(1, 1, "The.Walking.Dead.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindIssueByTitle(1, "The.Walking.Dead.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
         {
             GivenIssuesWithTitles(rejectedTitles.Concat(new[] { expectedTitle }).ToArray());
 
-            var issue = Subject.FindIssueByTitle(1, 0, releaseTitle);
+            var issue = Subject.FindIssueByTitle(1, releaseTitle);
 
             issue.Should().NotBeNull();
             issue.Title.Should().Be(expectedTitle);
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
 
             GivenIssuesWithTitles(title);
 
-            var issue = Subject.FindIssueByTitle(1, 0, releaseTitle);
+            var issue = Subject.FindIssueByTitle(1, releaseTitle);
 
             issue.Should().NotBeNull();
             issue.Title.Should().Be(title);

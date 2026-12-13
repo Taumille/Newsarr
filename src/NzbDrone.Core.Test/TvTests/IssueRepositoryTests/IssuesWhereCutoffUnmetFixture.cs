@@ -107,7 +107,6 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
                                            .TheNext(1)
                                            .With(e => e.IssueFileId = qualityRawHDLanguageExceed.Id)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
                                            .Build();
 
             var unmonitoredNewspaperIssues = Builder<Issue>.CreateListOfSize(3)
@@ -121,7 +120,6 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
                                            .With(e => e.Monitored = false)
                                            .With(e => e.IssueFileId = qualityMetLanguageMet.Id)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
                                            .Build();
 
             _unairedIssues             = Builder<Issue>.CreateListOfSize(1)
@@ -155,7 +153,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
 
             var spec = Subject.IssuesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
-            spec.Records.Should().HaveCount(1);
+            spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.IssueFile.Value.Quality.Quality == Quality.SDTV);
         }
 
@@ -166,7 +164,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
 
             var spec = Subject.IssuesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
-            spec.Records.Should().HaveCount(1);
+            spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.Monitored);
         }
 
@@ -177,7 +175,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
 
             var spec = Subject.IssuesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
-            spec.Records.Should().HaveCount(1);
+            spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.Newspaper.Monitored);
         }
 
@@ -190,7 +188,7 @@ namespace NzbDrone.Core.Test.TvTests.IssueRepositoryTests
 
             var spec = Subject.IssuesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
-            spec.Records.Should().HaveCount(2);
+            spec.Records.Should().HaveCount(3);
             spec.Records.Should().OnlyContain(e => e.Newspaper.Monitored);
         }
 

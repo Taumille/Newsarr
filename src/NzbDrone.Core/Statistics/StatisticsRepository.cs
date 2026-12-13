@@ -39,10 +39,6 @@ public class StatisticsRepository : IStatisticsRepository
             CompletedNewspaperBuilder(currentDate, newspaperFilter),
             _selectIssuesTemplate,
             @"COALESCE(SUM(CASE WHEN ""IssueCount"" > 0 AND ""IssueCount"" = ""IssueFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedNewspaperCount");
-        var seasonCounts = QueryGrouped<SeasonCounts>(
-            SeasonsBuilder(currentDate, newspaperFilter),
-            _selectIssuesTemplate,
-            @"COUNT(*) AS SeasonCount, COALESCE(SUM(CASE WHEN ""IssueCount"" > 0 AND ""IssueCount"" = ""IssueFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeasonCount");
         var issueCounts = QuerySingle<IssueCounts>(IssuesBuilder(currentDate, newspaperFilter), _selectIssuesTemplate);
         var issueFileCounts = QuerySingle<IssueFileCounts>(IssueFilesBuilder(newspaperFilter), _selectIssueFilesTemplate);
         var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(newspaperFilter), _selectQualityProfilesTemplate);
@@ -63,8 +59,8 @@ public class StatisticsRepository : IStatisticsRepository
             StandardNewspaperCount = newspaperCounts.StandardNewspaperCount,
             DailyNewspaperCount = newspaperCounts.DailyNewspaperCount,
             AnimeNewspaperCount = newspaperCounts.AnimeNewspaperCount,
-            SeasonCount = seasonCounts.SeasonCount,
-            CompletedSeasonCount = seasonCounts.CompletedSeasonCount,
+            SeasonCount = 0,
+            CompletedSeasonCount = 0,
             TotalIssueCount = issueCounts.TotalIssueCount,
             MonitoredIssueCount = issueCounts.MonitoredIssueCount,
             DownloadedIssueCount = issueCounts.DownloadedIssueCount,
@@ -274,21 +270,6 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder SeasonsBuilder(DateTime currentDate, NewspaperFilter newspaperFilter)
-    {
-        var builder = IssueProgressBuilder(currentDate)
-            .Where(@"""Issues"".""SeasonNumber"" > 0")
-            .GroupBy(@"""Issues"".""NewspaperId"", ""Issues"".""SeasonNumber""");
-
-        if (newspaperFilter != null)
-        {
-            builder.Join<Issue, Newspaper>((e, s) => e.NewspaperId == s.Id)
-                   .Where(newspaperFilter.Condition, newspaperFilter.Parameters);
-        }
-
-        return builder;
-    }
-
     private SqlBuilder NewspaperBuilder(NewspaperFilter newspaperFilter)
     {
         var parameters = new DynamicParameters();
@@ -484,12 +465,6 @@ public class StatisticsRepository : IStatisticsRepository
     private class CompletedNewspaperCounts
     {
         public int CompletedNewspaperCount { get; set; }
-    }
-
-    private class SeasonCounts
-    {
-        public int SeasonCount { get; set; }
-        public int CompletedSeasonCount { get; set; }
     }
 
     private class IssueCounts

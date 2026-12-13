@@ -32,7 +32,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
                                      .Build();
 
             _issue = Builder<Issue>.CreateNew()
-                .With(e => e.SeasonNumber = 1)
                 .With(e => e.AirDateUtc = DateTime.UtcNow)
                 .Build();
 

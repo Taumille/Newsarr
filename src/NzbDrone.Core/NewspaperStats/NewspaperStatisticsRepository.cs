@@ -76,7 +76,7 @@ namespace NzbDrone.Core.NewspaperStats
 
             return new SqlBuilder(_database.DatabaseType)
             .Select($@"""Issues"".""NewspaperId"" AS NewspaperId,
-                             ""Issues"".""SeasonNumber"",
+                             0 AS ""SeasonNumber"",
                              COUNT(*) AS TotalIssueCount,
                              SUM(CASE WHEN ""AirDateUtc"" <= @currentDate OR ""IssueFileId"" > 0 THEN 1 ELSE 0 END) AS AvailableIssueCount,
                              SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""AirDateUtc"" <= @currentDate) OR ""IssueFileId"" > 0 THEN 1 ELSE 0 END) AS IssueCount,
@@ -95,24 +95,22 @@ namespace NzbDrone.Core.NewspaperStats
             {
                 return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""NewspaperId"",
-                            ""SeasonNumber"",
+                            0 AS ""SeasonNumber"",
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
                             GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS IssueFileQualitiesString")
-                .GroupBy<IssueFile>(x => x.NewspaperId)
-                .GroupBy<IssueFile>(x => x.SeasonNumber);
+                .GroupBy<IssueFile>(x => x.NewspaperId);
             }
 
             return new SqlBuilder(_database.DatabaseType)
                 .Select(@"""NewspaperId"",
-                            ""SeasonNumber"",
+                            0 AS ""SeasonNumber"",
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             string_agg(DISTINCT ""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             string_agg(DISTINCT ""ReleaseType""::text, '|') AS ReleaseTypesString,
                             string_agg(DISTINCT ""Quality""::json->>'quality', '|') AS IssueFileQualitiesString")
-                .GroupBy<IssueFile>(x => x.NewspaperId)
-                .GroupBy<IssueFile>(x => x.SeasonNumber);
+                .GroupBy<IssueFile>(x => x.NewspaperId);
         }
     }
 }

@@ -43,12 +43,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            var singleIssueList = new List<Issue> { new Issue { Id = FIRST_EPISODE_ID, SeasonNumber = 12, IssueNumber = 3 } };
+            var singleIssueList = new List<Issue> { new Issue { Id = FIRST_EPISODE_ID, IssueNumber = 3 } };
             var doubleIssueList = new List<Issue>
             {
-                                                            new Issue { Id = FIRST_EPISODE_ID, SeasonNumber = 12, IssueNumber = 3 },
-                                                            new Issue { Id = SECOND_EPISODE_ID, SeasonNumber = 12, IssueNumber = 4 },
-                                                            new Issue { Id = 3, SeasonNumber = 12, IssueNumber = 5 }
+                                                            new Issue { Id = FIRST_EPISODE_ID, IssueNumber = 3 },
+                                                            new Issue { Id = SECOND_EPISODE_ID, IssueNumber = 4 },
+                                                            new Issue { Id = 3, IssueNumber = 5 }
             };
 
             _fakeNewspaper = Builder<Newspaper>.CreateNew()

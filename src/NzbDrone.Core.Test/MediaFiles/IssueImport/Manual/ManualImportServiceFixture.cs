@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Manual
 
             Mocker.GetMock<IIssueService>()
                   .Setup(s => s.GetIssues(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Issue> { new Issue { Id = 1, SeasonNumber = 2, IssueNumber = 5 } });
+                  .Returns(new List<Issue> { new Issue { Id = 1, IssueNumber = 5 } });
 
             Mocker.GetMock<IAggregationService>()
                   .Setup(s => s.Augment(It.IsAny<LocalIssue>(), It.IsAny<DownloadClientItem>()))

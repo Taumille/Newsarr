@@ -31,7 +31,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 6)
                             .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
@@ -57,17 +56,17 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_use_standard_format_if_absolute_format_requires_absolute_issue_number_and_it_is_missing()
         {
             _issue.AbsoluteIssueNumber = null;
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} S{season:00}E{issue:00}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} {issue:00}";
             _namingConfig.AnimeIssueFormat = "{Newspaper Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Issue> { _issue }, _newspaper, _issueFile)
-                   .Should().Be("Anime Newspaper S15E06");
+                   .Should().Be("Anime Newspaper 06");
         }
 
         [Test]
         public void should_use_absolute_format_if_absolute_format_requires_absolute_issue_number_and_it_is_available()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} S{season:00}E{issue:00}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} {issue:00}";
             _namingConfig.AnimeIssueFormat = "{Newspaper Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Issue> { _issue }, _newspaper, _issueFile)
@@ -77,22 +76,22 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_use_absolute_format_if_absolute_format_does_not_require_absolute_issue_number_and_it_is_not_available()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} S{season:00}E{issue:00}";
-            _namingConfig.AnimeIssueFormat = "{Newspaper Title} S{season:00}E{issue:00} [{ReleaseGroup}]";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} {issue:00}";
+            _namingConfig.AnimeIssueFormat = "{Newspaper Title} {issue:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Issue> { _issue }, _newspaper, _issueFile)
-                   .Should().Be("Anime Newspaper S15E06 [NewsarrTest]");
+                   .Should().Be("Anime Newspaper 06 [NewsarrTest]");
         }
 
         [Test]
         public void should_use_standard_format_without_absolute_numbering_if_absolute_format_requires_absolute_issue_number_and_it_is_missing()
         {
             _issue.AbsoluteIssueNumber = null;
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} S{season:00}E{issue:00} - {absolute:00}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} {issue:00} - {absolute:00}";
             _namingConfig.AnimeIssueFormat = "{Newspaper Title} {absolute:00} [{ReleaseGroup}]";
 
             Subject.BuildFileName(new List<Issue> { _issue }, _newspaper, _issueFile)
-                .Should().Be("Anime Newspaper S15E06");
+                .Should().Be("Anime Newspaper 06");
         }
     }
 }

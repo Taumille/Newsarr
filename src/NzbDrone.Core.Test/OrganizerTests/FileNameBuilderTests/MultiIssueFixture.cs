@@ -39,21 +39,18 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue1 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 6)
                             .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
 
             _issue2 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 7)
                             .With(e => e.AbsoluteIssueNumber = 101)
                             .Build();
 
             _issue3 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 8)
                             .With(e => e.AbsoluteIssueNumber = 102)
                             .Build();
@@ -86,41 +83,41 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_extend_multi_issue_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = 0;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2 }, _newspaper, _issueFile)
-                .Should().Be("South Park - S15E06-07 - City Sushi");
+                .Should().Be("South Park - 06-07 - City Sushi");
         }
 
         [Test]
         public void should_format_duplicate_multi_issue_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Duplicate;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2 }, _newspaper, _issueFile)
-                .Should().Be("South Park - S15E06 - S15E07 - City Sushi");
+                .Should().Be("South Park - 06 - 07 - City Sushi");
         }
 
         [Test]
         public void should_format_repeat_multi_issue_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Repeat;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2 }, _newspaper, _issueFile)
-                .Should().Be("South Park - S15E06E07 - City Sushi");
+                .Should().Be("South Park - 0607 - City Sushi");
         }
 
         [Test]
         public void should_format_scene_multi_issue_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Scene;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2 }, _newspaper, _issueFile)
-                .Should().Be("South Park - S15E06-E07 - City Sushi");
+                .Should().Be("South Park - 06-07 - City Sushi");
         }
 
         [Test]
@@ -148,21 +145,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_get_proper_filename_when_multi_issue_is_duplicated_and_bracket_follows_pattern()
         {
             _namingConfig.StandardIssueFormat =
-                "{Newspaper Title} - S{season:00}E{issue:00} - ({Quality Title}, {MediaInfo Full}, {Release Group}) - {Issue Title}";
+                "{Newspaper Title} - {issue:00} - ({Quality Title}, {MediaInfo Full}, {Release Group}) - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Duplicate;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15E06 - S15E07 - (HDTV-720p, , NewsarrTest) - City Sushi");
+                   .Should().Be("South Park - 06 - 07 - (HDTV-720p, , NewsarrTest) - City Sushi");
         }
 
         [Test]
         public void should_format_range_multi_issue_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Range;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2, _issue3 }, _newspaper, _issueFile)
-                .Should().Be("South Park - S15E06-08 - City Sushi");
+                .Should().Be("South Park - 06-08 - City Sushi");
         }
 
         [Test]
@@ -190,11 +187,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_single_issue_with_range_multi_issue_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Range;
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                .Should().Be("South Park - S15E06 - City Sushi");
+                .Should().Be("South Park - 06 - City Sushi");
         }
 
         [Test]
@@ -213,20 +210,20 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _newspaper.NewspaperType = NewspaperTypes.Anime;
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Duplicate;
-            _namingConfig.AnimeIssueFormat = "{Newspaper Title} - {season}x{issue:00} - [{absolute:000}] - {Issue Title} - {Quality Title}";
+            _namingConfig.AnimeIssueFormat = "{Newspaper Title} - {issue:00} - [{absolute:000}] - {Issue Title} - {Quality Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - 15x06 - 15x07 - [100-101] - City Sushi - HDTV-720p");
+                   .Should().Be("South Park - 06 - 07 - [100-101] - City Sushi - HDTV-720p");
         }
 
         [Test]
         public void should_format_prefixed_range_multi_issue_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.PrefixedRange;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2, _issue3 }, _newspaper, _issueFile)
-                .Should().Be("South Park - S15E06-E08 - City Sushi");
+                .Should().Be("South Park - 06-08 - City Sushi");
         }
 
         [Test]
@@ -243,11 +240,11 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_single_issue_with_prefixed_range_multi_issue_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.PrefixedRange;
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                .Should().Be("South Park - S15E06 - City Sushi");
+                .Should().Be("South Park - 06 - City Sushi");
         }
 
         [Test]
@@ -264,21 +261,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_format_prefixed_range_multi_issue_using_issue_separator()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {season:0}x{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.PrefixedRange;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2, _issue3 }, _newspaper, _issueFile)
-                .Should().Be("South Park - 15x06-x08 - City Sushi");
+                .Should().Be("South Park - 06-08 - City Sushi");
         }
 
         [Test]
         public void should_format_range_multi_issue_wrapped_in_brackets()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} (S{season:00}E{issue:00}) {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} ({issue:00}) {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Range;
 
             Subject.BuildFileName(new List<Issue> { _issue1, _issue2, _issue3 }, _newspaper, _issueFile)
-                .Should().Be("South Park (S15E06-08) City Sushi");
+                .Should().Be("South Park (06-08) City Sushi");
         }
     }
 }

@@ -60,7 +60,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _otherIssue = Builder<Issue>.CreateNew()
                                             .With(e => e.NewspaperId = _otherNewspaper.Id)
                                             .With(e => e.Id = 2)
-                                            .With(e => e.SeasonNumber = 2)
                                             .With(e => e.IssueNumber = 2)
                                             .Build();
 

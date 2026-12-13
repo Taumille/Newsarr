@@ -42,7 +42,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue1 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
                             .With(e => e.IssueNumber = 6)
                             .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
@@ -160,43 +159,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_replace_season_number_with_single_digit()
-        {
-            _issue1.SeasonNumber = 1;
-            _namingConfig.StandardIssueFormat = "{season}x{issue}";
-
-            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("1x6");
-        }
-
-        [Test]
-        public void should_replace_season00_number_with_two_digits()
-        {
-            _issue1.SeasonNumber = 1;
-            _namingConfig.StandardIssueFormat = "{season:00}x{issue}";
-
-            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("01x6");
-        }
-
-        [Test]
         public void should_replace_issue_number_with_single_digit()
         {
-            _issue1.SeasonNumber = 1;
-            _namingConfig.StandardIssueFormat = "{season}x{issue}";
+            _namingConfig.StandardIssueFormat = "{issue}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("1x6");
+                   .Should().Be("6");
         }
 
         [Test]
         public void should_replace_issue00_number_with_two_digits()
         {
-            _issue1.SeasonNumber = 1;
-            _namingConfig.StandardIssueFormat = "{season}x{issue:00}";
+            _namingConfig.StandardIssueFormat = "{issue:00}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("1x06");
+                   .Should().Be("06");
         }
 
         [Test]
@@ -231,10 +208,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_all_contents_in_pattern()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title} [{Quality Title}]";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title} [{Quality Title}]";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15E06 - City Sushi [HDTV-720p]");
+                   .Should().Be("South Park - 06 - City Sushi [HDTV-720p]");
         }
 
         [TestCase("Some Escaped {{ String", "Some Escaped { String")]
@@ -315,32 +292,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue1.AirDate = "2012-12-13";
             _issue1.Title = "Kristen Stewart";
-            _issue1.SeasonNumber = 1;
             _issue1.IssueNumber = 5;
 
             _issueFile.SeasonNumber = 1;
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
                    .Should().Be("The Daily Show with Jon Stewart - 2012-12-13 - Kristen Stewart");
-        }
-
-        [Test]
-        public void should_use_standard_if_newspaper_isDaily_special()
-        {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
-
-            _newspaper.Title = "The Daily Show with Jon Stewart";
-            _newspaper.NewspaperType = NewspaperTypes.Daily;
-
-            _issue1.AirDate = "2012-12-13";
-            _issue1.Title = "Kristen Stewart";
-            _issue1.SeasonNumber = 0;
-            _issue1.IssueNumber = 5;
-
-            _issueFile.SeasonNumber = 0;
-
-            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("The Daily Show with Jon Stewart - S00E05 - Kristen Stewart");
         }
 
         [Test]
@@ -353,7 +310,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _issue1.AirDate = null;
             _issue1.Title = "Kristen Stewart";
-            _issue1.SeasonNumber = 1;
             _issue1.IssueNumber = 5;
 
             _issueFile.SeasonNumber = 1;
@@ -399,92 +355,88 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_trim_periods_from_end_of_issue_title()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Scene;
 
             var issue = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "Part 1.")
-                            .With(e => e.SeasonNumber = 6)
                             .With(e => e.IssueNumber = 6)
                             .Build();
 
             Subject.BuildFileName(new List<Issue> { issue }, new Newspaper { Title = "30 Rock" }, _issueFile)
-                   .Should().Be("30 Rock - S06E06 - Part 1");
+                   .Should().Be("30 Rock - 06 - Part 1");
         }
 
         [Test]
         public void should_trim_question_marks_from_end_of_issue_title()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.MultiIssueStyle = MultiIssueStyle.Scene;
 
             var issue = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "Part 1?")
-                            .With(e => e.SeasonNumber = 6)
                             .With(e => e.IssueNumber = 6)
                             .Build();
 
             Subject.BuildFileName(new List<Issue> { issue }, new Newspaper { Title = "30 Rock" }, _issueFile)
-                   .Should().Be("30 Rock - S06E06 - Part 1");
+                   .Should().Be("30 Rock - 06 - Part 1");
         }
 
         [Test]
         public void should_replace_double_period_with_single_period()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}.{Issue.Title}";
 
             var issue = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "Part 1")
-                            .With(e => e.SeasonNumber = 6)
                             .With(e => e.IssueNumber = 6)
                             .Build();
 
             Subject.BuildFileName(new List<Issue> { issue }, new Newspaper { Title = "Chicago P.D." }, _issueFile)
-                   .Should().Be("Chicago.P.D.S06E06.Part.1");
+                   .Should().Be("Chicago.P.D.06.Part.1");
         }
 
         [Test]
         public void should_replace_triple_period_with_single_period()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}.{Issue.Title}";
 
             var issue = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "Part 1")
-                            .With(e => e.SeasonNumber = 6)
                             .With(e => e.IssueNumber = 6)
                             .Build();
 
             Subject.BuildFileName(new List<Issue> { issue }, new Newspaper { Title = "Chicago P.D.." }, _issueFile)
-                   .Should().Be("Chicago.P.D.S06E06.Part.1");
+                   .Should().Be("Chicago.P.D.06.Part.1");
         }
 
         [Test]
         public void should_not_replace_absolute_numbering_when_newspaper_is_not_anime()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}.{absolute:00}.{Issue.Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}.{absolute:00}.{Issue.Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.S15E06.City.Sushi");
+                   .Should().Be("South.Park.06.City.Sushi");
         }
 
         [Test]
         public void should_replace_standard_and_absolute_numbering_when_newspaper_is_anime()
         {
             _newspaper.NewspaperType = NewspaperTypes.Anime;
-            _namingConfig.AnimeIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}.{absolute:00}.{Issue.Title}";
+            _namingConfig.AnimeIssueFormat = "{Newspaper.Title}.{issue:00}.{absolute:00}.{Issue.Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.S15E06.100.City.Sushi");
+                   .Should().Be("South.Park.06.100.City.Sushi");
         }
 
         [Test]
         public void should_replace_standard_numbering_when_newspaper_is_anime()
         {
             _newspaper.NewspaperType = NewspaperTypes.Anime;
-            _namingConfig.AnimeIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}";
+            _namingConfig.AnimeIssueFormat = "{Newspaper.Title}.{issue:00}.{Issue.Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.S15E06.City.Sushi");
+                   .Should().Be("South.Park.06.City.Sushi");
         }
 
         [Test]
@@ -501,20 +453,20 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_replace_duplicate_numbering_individually()
         {
             _newspaper.NewspaperType = NewspaperTypes.Anime;
-            _namingConfig.AnimeIssueFormat = "{Newspaper.Title}.{season}x{issue:00}.{absolute:000}\\{Newspaper.Title}.S{season:00}E{issue:00}.{absolute:00}.{Issue.Title}";
+            _namingConfig.AnimeIssueFormat = "{Newspaper.Title}.{issue:00}.{absolute:000}\\{Newspaper.Title}.{issue:00}.{absolute:00}.{Issue.Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.15x06.100\\South.Park.S15E06.100.City.Sushi".AsOsAgnostic());
+                   .Should().Be("South.Park.06.100\\South.Park.06.100.City.Sushi".AsOsAgnostic());
         }
 
         [Test]
         public void should_replace_individual_season_issue_tokens()
         {
             _newspaper.NewspaperType = NewspaperTypes.Anime;
-            _namingConfig.AnimeIssueFormat = "{Newspaper Title} Season {season:0000} Issue {issue:0000}\\{Newspaper.Title}.S{season:00}E{issue:00}.{absolute:00}.{Issue.Title}";
+            _namingConfig.AnimeIssueFormat = "{Newspaper Title} Issue {issue:0000}\\{Newspaper.Title}.{issue:00}.{absolute:00}.{Issue.Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South Park Season 0015 Issue 0006\\South.Park.S15E06.100.City.Sushi".AsOsAgnostic());
+                   .Should().Be("South Park Issue 0006\\South.Park.06.100.City.Sushi".AsOsAgnostic());
         }
 
         [Test]
@@ -523,37 +475,37 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _newspaper.NewspaperType = NewspaperTypes.Anime;
             _issue1.AbsoluteIssueNumber = null;
 
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {season:0}x{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
             _namingConfig.AnimeIssueFormat = "{Newspaper Title} - {absolute:000} - {Issue Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1, }, _newspaper, _issueFile)
-                   .Should().Be("South Park - 15x06 - City Sushi");
+                   .Should().Be("South Park - 06 - City Sushi");
         }
 
         [Test]
         public void should_include_affixes_if_value_not_empty()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}{_Issue.Title_}{Quality.Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}{_Issue.Title_}{Quality.Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.S15E06_City.Sushi_HDTV-720p");
+                   .Should().Be("South.Park.06_City.Sushi_HDTV-720p");
         }
 
         [Test]
         public void should_not_include_affixes_if_value_empty()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}{_Issue.Title_}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}{_Issue.Title_}";
 
             _issue1.Title = "";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.S15E06");
+                   .Should().Be("South.Park.06");
         }
 
         [Test]
         public void should_format_mediainfo_properly()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MEDIAINFO.FULL}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}.{Issue.Title}.{MEDIAINFO.FULL}";
 
             _issueFile.MediaInfo = new Core.MediaFiles.MediaInfo.MediaInfoModel()
             {
@@ -580,7 +532,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             };
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.S15E06.City.Sushi.H264.DTS[EN+ES].[EN+ES+IT]");
+                   .Should().Be("South.Park.06.City.Sushi.H264.DTS[EN+ES].[EN+ES+IT]");
         }
 
         [TestCase("nob", "NB")]
@@ -601,7 +553,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("gle", "GA")]
         public void should_format_languagecodes_properly(string language, string code)
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MEDIAINFO.FULL}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}.{Issue.Title}.{MEDIAINFO.FULL}";
 
             _issueFile.MediaInfo = new Core.MediaFiles.MediaInfo.MediaInfoModel()
             {
@@ -623,13 +575,13 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             };
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be($"South.Park.S15E06.City.Sushi.H264.DTS.[{code}]");
+                   .Should().Be($"South.Park.06.City.Sushi.H264.DTS.[{code}]");
         }
 
         [Test]
         public void should_exclude_english_in_mediainfo_audio_language()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MEDIAINFO.FULL}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}.{Issue.Title}.{MEDIAINFO.FULL}";
 
             _issueFile.MediaInfo = new Core.MediaFiles.MediaInfo.MediaInfoModel()
             {
@@ -651,7 +603,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             };
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.S15E06.City.Sushi.H264.DTS.[EN+ES+IT]");
+                   .Should().Be("South.Park.06.City.Sushi.H264.DTS.[EN+ES+IT]");
         }
 
         [Ignore("not currently supported")]
@@ -659,7 +611,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_remove_duplicate_non_word_characters()
         {
             _newspaper.Title = "Venture Bros.";
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{season}x{issue:00}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
                    .Should().Be("Venture.Bros.15x06");
@@ -694,19 +646,19 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_allow_period_between_season_and_issue()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}.E{issue:00}.{Issue.Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}.{Issue.Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South.Park.S15.E06.City.Sushi");
+                   .Should().Be("South.Park.06.City.Sushi");
         }
 
         [Test]
         public void should_allow_space_between_season_and_issue()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00} E{issue:00} - {Issue Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} - {Issue Title}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15 E06 - City Sushi");
+                   .Should().Be("South Park - 06 - City Sushi");
         }
 
         [Test]
@@ -733,51 +685,51 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_wrap_proper_in_square_brackets()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} [{Quality Title}] {[Quality Proper]}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} [{Quality Title}] {[Quality Proper]}";
 
             GivenProper();
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15E06 [HDTV-720p] [Proper]");
+                   .Should().Be("South Park - 06 [HDTV-720p] [Proper]");
         }
 
         [Test]
         public void should_not_wrap_proper_in_square_brackets_when_not_a_proper()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} [{Quality Title}] {[Quality Proper]}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} [{Quality Title}] {[Quality Proper]}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15E06 [HDTV-720p]");
+                   .Should().Be("South Park - 06 [HDTV-720p]");
         }
 
         [Test]
         public void should_replace_quality_full_with_quality_title_only_when_not_a_proper()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} [{Quality Full}]";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} [{Quality Full}]";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15E06 [HDTV-720p]");
+                   .Should().Be("South Park - 06 [HDTV-720p]");
         }
 
         [Test]
         public void should_replace_quality_full_with_quality_title_and_proper_only_when_a_proper()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} [{Quality Full}]";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} [{Quality Full}]";
 
             GivenProper();
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15E06 [HDTV-720p Proper]");
+                   .Should().Be("South Park - 06 [HDTV-720p Proper]");
         }
 
         [Test]
         public void should_replace_quality_full_with_quality_title_and_real_when_a_real()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} [{Quality Full}]";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {issue:00} [{Quality Full}]";
             GivenReal();
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                   .Should().Be("South Park - S15E06 [HDTV-720p REAL]");
+                   .Should().Be("South Park - 06 [HDTV-720p REAL]");
         }
 
         [TestCase(' ')]
@@ -936,13 +888,13 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                    .Should().Be(expected + "End");
         }
 
-        [TestCase(HdrFormat.None, "South.Park.S15E06.City.Sushi")]
-        [TestCase(HdrFormat.Hlg10, "South.Park.S15E06.City.Sushi.HDR")]
-        [TestCase(HdrFormat.Hdr10, "South.Park.S15E06.City.Sushi.HDR")]
+        [TestCase(HdrFormat.None, "South.Park.06.City.Sushi")]
+        [TestCase(HdrFormat.Hlg10, "South.Park.06.City.Sushi.HDR")]
+        [TestCase(HdrFormat.Hdr10, "South.Park.06.City.Sushi.HDR")]
         public void should_include_hdr_for_mediainfo_videodynamicrange_with_valid_properties(HdrFormat hdrFormat, string expectedName)
         {
             _namingConfig.StandardIssueFormat =
-                "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
+                "{Newspaper.Title}.{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
 
             GivenMediaInfoModel(hdrFormat: hdrFormat);
 
@@ -954,7 +906,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_update_media_info_if_token_configured_and_revision_is_old()
         {
             _namingConfig.StandardIssueFormat =
-                "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
+                "{Newspaper.Title}.{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
 
             GivenMediaInfoModel(schemaRevision: 3);
 
@@ -967,7 +919,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_not_update_media_info_if_no_newspaper_path_available()
         {
             _namingConfig.StandardIssueFormat =
-                "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
+                "{Newspaper.Title}.{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
 
             GivenMediaInfoModel(schemaRevision: 3);
             _newspaper.Path = null;
@@ -981,7 +933,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_not_update_media_info_if_token_not_configured_and_revision_is_old()
         {
             _namingConfig.StandardIssueFormat =
-                "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}";
+                "{Newspaper.Title}.{issue:00}.{Issue.Title}";
 
             GivenMediaInfoModel(schemaRevision: 3);
 
@@ -994,7 +946,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_not_update_media_info_if_token_configured_and_revision_is_current()
         {
             _namingConfig.StandardIssueFormat =
-                "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
+                "{Newspaper.Title}.{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
 
             GivenMediaInfoModel(schemaRevision: 5);
 
@@ -1007,7 +959,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_not_update_media_info_if_token_configured_and_revision_is_newer()
         {
             _namingConfig.StandardIssueFormat =
-                "{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
+                "{Newspaper.Title}.{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}";
 
             GivenMediaInfoModel(schemaRevision: 8);
 
@@ -1016,8 +968,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<IUpdateMediaInfo>().Verify(v => v.Update(_issueFile, _newspaper), Times.Never());
         }
 
-        [TestCase("{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}")]
-        [TestCase("{Newspaper.Title}.S{season:00}E{issue:00}.{Issue.Title}.{MediaInfo.VideoDynamicRange}")]
+        [TestCase("{Newspaper.Title}.{issue:00}.{Issue.Title}.{MediaInfo VideoDynamicRange}")]
+        [TestCase("{Newspaper.Title}.{issue:00}.{Issue.Title}.{MediaInfo.VideoDynamicRange}")]
         public void should_use_updated_media_info_if_token_configured_and_revision_is_old(string standardIssueFormat)
         {
             _namingConfig.StandardIssueFormat = standardIssueFormat;
@@ -1081,10 +1033,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_maintain_ellipsis_in_naming_format()
         {
-            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.S{season:00}.E{issue:00}...{Issue.CleanTitle}";
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title}.{issue:00}...{Issue.CleanTitle}";
 
             Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
-                .Should().Be("South.Park.S15.E06...City.Sushi");
+                .Should().Be("South.Park.06...City.Sushi");
         }
 
         private void GivenMediaInfoModel(string videoCodec = "h264",

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -19,7 +19,6 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
         {
             var issue = Builder<Issue>.CreateNew()
                                           .With(e => e.NewspaperId = 1)
-                                          .With(e => e.SeasonNumber = seasonNumber)
                                           .With(e => e.IssueNumber = issueNumber)
                                           .With(e => e.AirDate = AIR_DATE)
                                           .BuildNew();
@@ -54,14 +53,6 @@ namespace NzbDrone.Core.Test.TvTests.IssueServiceTests
         public void should_get_issue_when_single_issue_exists_for_air_date()
         {
             GivenIssues(CreateIssue(1, 1));
-
-            Subject.FindIssue(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
-        }
-
-        [Test]
-        public void should_get_issue_when_regular_issue_and_special_share_the_same_air_date()
-        {
-            GivenIssues(CreateIssue(1, 1), CreateIssue(0, 1));
 
             Subject.FindIssue(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
         }

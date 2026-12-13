@@ -29,7 +29,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _newspaper = Builder<Newspaper>.CreateNew()
-                                    .With(s => s.Seasons = Builder<Season>.CreateListOfSize(2).Build().ToList())
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {
                                         Cutoff = Quality.SDTV.Id, Items = new List<QualityProfileQualityItem>
@@ -71,7 +70,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _issues = Builder<Issue>.CreateListOfSize(10)
                 .All()
-                .With(s => s.SeasonNumber = 1)
                 .With(s => s.Runtime = 30)
                 .BuildList();
 
@@ -82,7 +80,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         ParsedIssueInfo = new ParsedIssueInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
                                         Issues = Builder<Issue>.CreateListOfSize(6)
                                             .All()
-                                            .With(s => s.SeasonNumber = 1)
                                             .With(s => s.Runtime = 30)
                                             .BuildList()
                                     };
@@ -94,7 +91,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         ParsedIssueInfo = new ParsedIssueInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
                                         Issues = Builder<Issue>.CreateListOfSize(2)
                                             .All()
-                                            .With(s => s.SeasonNumber = 1)
                                             .With(s => s.Runtime = 30)
                                             .BuildList()
                                     };
@@ -107,7 +103,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         Issues = new List<Issue>
                                         {
                                             Builder<Issue>.CreateNew()
-                                                .With(s => s.SeasonNumber = 1)
                                                 .With(s => s.IssueNumber = 1)
                                                 .With(s => s.Runtime = 30)
                                                 .Build()
@@ -119,7 +114,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
 
             Mocker.GetMock<IIssueService>().Setup(
-                s => s.GetIssuesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                s => s.GetIssueByNewspaper(It.IsAny<int>()))
                 .Returns(_issues);
         }
 
@@ -296,35 +291,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_newspaper_runtime_is_zero_and_single_issue_is_not_from_first_season()
-        {
-            _newspaper.Runtime = 0;
-            _parseResultSingle.Newspaper = _newspaper;
-            _parseResultSingle.Issues.First().Id = 5;
-            _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Issues.First().SeasonNumber = 2;
-            _parseResultSingle.Issues.First().Runtime = 0;
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_false_if_newspaper_runtime_is_zero_and_single_issue_aired_more_than_24_hours_after_first_aired_issue()
-        {
-            _newspaper.Runtime = 0;
-
-            _parseResultSingle.Newspaper = _newspaper;
-            _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Issues.First().Id = 5;
-            _parseResultSingle.Issues.First().SeasonNumber = 1;
-            _parseResultSingle.Issues.First().IssueNumber = 2;
-            _parseResultSingle.Issues.First().AirDateUtc = _issues.First().AirDateUtc.Value.AddDays(7);
-            _parseResultSingle.Issues.First().Runtime = 0;
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
         public void should_return_true_if_newspaper_runtime_is_zero_and_single_issue_aired_less_than_24_hours_after_first_aired_issue()
         {
             _newspaper.Runtime = 0;
@@ -332,46 +298,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Newspaper = _newspaper;
             _parseResultSingle.Release.Size = 200.Megabytes();
             _parseResultSingle.Issues.First().Id = 5;
-            _parseResultSingle.Issues.First().SeasonNumber = 1;
             _parseResultSingle.Issues.First().IssueNumber = 2;
             _parseResultSingle.Issues.First().AirDateUtc = _issues.First().AirDateUtc.Value.AddHours(1);
             _parseResultSingle.Issues.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(true);
-        }
-
-        [Test]
-        public void should_return_false_if_newspaper_runtime_is_zero_and_multi_issue_is_not_from_first_season()
-        {
-            _newspaper.Runtime = 0;
-            _parseResultMulti.Newspaper = _newspaper;
-            _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Issues.ForEach(e =>
-            {
-                e.SeasonNumber = 2;
-                e.Runtime = 0;
-            });
-
-            Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_false_if_newspaper_runtime_is_zero_and_multi_issue_aired_more_than_24_hours_after_first_aired_issue()
-        {
-            var airDateUtc = _issues.First().AirDateUtc.Value.AddDays(7);
-
-            _newspaper.Runtime = 0;
-
-            _parseResultMulti.Newspaper = _newspaper;
-            _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Issues.ForEach(e =>
-            {
-                e.SeasonNumber = 1;
-                e.AirDateUtc = airDateUtc;
-                e.Runtime = 0;
-            });
-
-            Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(false);
         }
 
         [Test]
@@ -385,7 +316,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.Release.Size = 200.Megabytes();
             _parseResultMulti.Issues.ForEach(e =>
             {
-                e.SeasonNumber = 1;
                 e.AirDateUtc = airDateUtc;
                 e.Runtime = 0;
             });
@@ -404,7 +334,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.Release.Size = 200.Megabytes();
             _parseResultSingle.Issues.ForEach(e =>
             {
-                e.SeasonNumber = 1;
                 e.AirDateUtc = airDateUtc;
                 e.Runtime = 0;
             });

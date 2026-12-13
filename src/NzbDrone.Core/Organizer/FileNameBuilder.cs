@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Organizer
         private static readonly Regex AbsoluteIssueRegex = new Regex(@"(?<absolute>\{absolute(?:\:0+)?})",
                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex SeasonIssuePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<seasonIssue>s?{season(?:\:0+)?}(?<issueSeparator>[- ._]?[ex])(?<issue>{issue(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
+        public static readonly Regex SeasonIssuePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<seasonIssue>(?:s?{season(?:\:0+)?}(?<issueSeparator>[- ._]?[ex]))?(?<issue>{issue(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex AbsoluteIssuePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.Organizer
 
             issues = issues.OrderBy(e => e.AirDate).ThenBy(e => e.IssueNumber).ToList();
 
-            if (newspaper.NewspaperType == NewspaperTypes.Daily && 0 > 0)
+            if (newspaper.NewspaperType == NewspaperTypes.Daily)
             {
                 pattern = namingConfig.DailyIssueFormat;
             }
@@ -1000,6 +1000,11 @@ namespace NzbDrone.Core.Organizer
             return _patternHasIssueIdentifierCache.Get(pattern, () =>
             {
                 if (SeasonIssuePatternRegex.IsMatch(pattern))
+                {
+                    return true;
+                }
+
+                if (IssueRegex.IsMatch(pattern))
                 {
                     return true;
                 }
