@@ -201,35 +201,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
                    };
         }
 
-        public override List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season)
-        {
-            if (!Settings.SeasonImages)
-            {
-                return new List<ImageFileResult>();
-            }
-
-            var seasonFolders = GetSeasonFolders(newspaper);
-
-            // Work out the path to this season - if we don't have a matching path then skip this season.
-            if (!seasonFolders.TryGetValue(season.SeasonNumber, out var seasonFolder))
-            {
-                _logger.Trace("Failed to find season folder for newspaper {0}, season {1}.", newspaper.Title, season.SeasonNumber);
-                return new List<ImageFileResult>();
-            }
-
-            // WDTV only supports one season image, so first of all try for poster otherwise just use whatever is first in the collection
-            var image = season.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? season.Images.FirstOrDefault();
-            if (image == null)
-            {
-                _logger.Trace("Failed to find suitable season image for newspaper {0}, season {1}.", newspaper.Title, season.SeasonNumber);
-                return new List<ImageFileResult>();
-            }
-
-            var path = Path.Combine(seasonFolder, "folder.jpg");
-
-            return new List<ImageFileResult> { new ImageFileResult(path, image.RemoteUrl) };
-        }
-
         public override List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile)
         {
             if (!Settings.IssueImages)

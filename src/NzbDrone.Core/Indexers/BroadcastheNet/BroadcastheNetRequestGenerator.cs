@@ -52,8 +52,8 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                     parameters.Category = "Issue";
                     parameters.Name = issue.IssueNumber is > 0 and < 100
-                        ? $"S{issue.SeasonNumber:00}%E%{issue.IssueNumber:00}%"
-                        : $"S{issue.SeasonNumber:00}%E{issue.IssueNumber:00}%";
+                        ? $"S{searchCriteria.SeasonNumber:00}%E%{issue.IssueNumber:00}%"
+                        : $"S{searchCriteria.SeasonNumber:00}%E{issue.IssueNumber:00}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
             if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Issues.Select(v => v.SeasonNumber).Distinct())
+                foreach (var seasonNumber in new[] { searchCriteria.SeasonNumber })
                 {
                     parameters = parameters.Clone();
 
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                     parameters = parameters.Clone();
 
                     parameters.Category = "Issue";
-                    parameters.Name = $"S{issue.SeasonNumber:00}E{issue.IssueNumber:00}";
+                    parameters.Name = $"S{searchCriteria.AirDate.Year:00}E{issue.IssueNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
                     parameters = parameters.Clone();
 
                     parameters.Category = "Issue";
-                    parameters.Name = $"S{issue.SeasonNumber:00}E{issue.IssueNumber:00}";
+                    parameters.Name = $"S{searchCriteria.Year:00}E{issue.IssueNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -159,13 +159,13 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                     parameters.Category = "Issue";
                     parameters.Name = issue.IssueNumber is > 0 and < 100
-                        ? $"S{issue.SeasonNumber:00}E%{issue.IssueNumber:00}"
-                        : $"S{issue.SeasonNumber:00}E{issue.IssueNumber:00}";
+                        ? $"S{searchCriteria.SeasonNumber:00}E%{issue.IssueNumber:00}"
+                        : $"S{searchCriteria.SeasonNumber:00}E{issue.IssueNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
 
-                foreach (var seasonNumber in searchCriteria.Issues.Select(v => v.SeasonNumber).Distinct())
+                foreach (var seasonNumber in new[] { searchCriteria.SeasonNumber })
                 {
                     parameters = parameters.Clone();
 
@@ -186,7 +186,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
             if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Issues.Select(v => v.SeasonNumber).Distinct())
+                foreach (var seasonNumber in new[] { searchCriteria.SeasonNumber })
                 {
                     parameters = parameters.Clone();
 

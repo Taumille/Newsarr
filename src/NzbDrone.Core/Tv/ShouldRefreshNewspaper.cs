@@ -34,7 +34,6 @@ namespace NzbDrone.Core.Tv
                 var issues = _issueService.GetIssueByNewspaper(newspaper.Id);
 
                 var atLeastOneAiredIssueWithoutTitle = issues.Any(e =>
-                    e.SeasonNumber > 0 &&
                     e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow) &&
                     e.Title.Equals("TBA", StringComparison.Ordinal));
 

@@ -40,52 +40,15 @@ namespace NzbDrone.Core.Tv
                 return;
             }
 
-            // Skip issue level monitoring and use season information when newspaper was added
+            // Skip issue level monitoring when the newspaper was added from an import list
             if (monitoringOptions.Monitor == MonitorTypes.Skip)
             {
                 return;
             }
 
-            var firstSeason = newspaper.Seasons.Select(s => s.SeasonNumber).Where(s => s > 0).MinOrDefault();
-            var lastSeason = newspaper.Seasons.Select(s => s.SeasonNumber).MaxOrDefault();
-
             _logger.Debug("[{0}] Setting issue monitored status to {1}", newspaper.Title, monitoringOptions.Monitor);
 
-            var monitoredSeasons = _issueService.SetIssueMonitoredByNewspaper(newspaper.Id, monitoringOptions.Monitor, firstSeason, lastSeason);
-
-            foreach (var season in newspaper.Seasons)
-            {
-                var seasonNumber = season.SeasonNumber;
-
-                // Monitor the last season when:
-                // - Not specials
-                // - The latest season
-                // - Set to monitor all issues
-                // - Set to monitor future issues and newspaper is continuing or not yet aired
-                if (seasonNumber > 0 &&
-                    seasonNumber == lastSeason &&
-                    (monitoringOptions.Monitor == MonitorTypes.All ||
-                     (monitoringOptions.Monitor == MonitorTypes.Future && newspaper.Status is NewspaperStatusType.Continuing or NewspaperStatusType.Upcoming)))
-                {
-                    season.Monitored = true;
-                }
-                else if (seasonNumber == firstSeason && monitoringOptions.Monitor == MonitorTypes.Pilot)
-                {
-                    // Don't monitor season 1 if only the pilot issue is monitored
-                    season.Monitored = false;
-                }
-                else if (monitoredSeasons.Contains(seasonNumber))
-                {
-                    // Monitor the season if it has any monitor issues
-                    season.Monitored = true;
-                }
-
-                // Don't monitor the season
-                else
-                {
-                    season.Monitored = false;
-                }
-            }
+            _issueService.SetIssueMonitoredByNewspaper(newspaper.Id, monitoringOptions.Monitor);
 
             _newspaperService.UpdateNewspaper(newspaper, false);
         }
@@ -118,32 +81,6 @@ namespace NzbDrone.Core.Tv
                 ToggleIssuesMonitoredState(issues.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), true);
             }
 
-            var lastSeason = newspaper.Seasons.Select(s => s.SeasonNumber).MaxOrDefault();
-
-            foreach (var s in newspaper.Seasons)
-            {
-                var season = s;
-
-                // If the season is unmonitored we should unmonitor all issues in that season
-
-                if (!season.Monitored)
-                {
-                    _logger.Debug("Unmonitoring all issues in season {0}", season.SeasonNumber);
-                    ToggleIssuesMonitoredState(issues.Where(e => e.SeasonNumber == season.SeasonNumber), false);
-                }
-
-                // If the season is not the latest season and all it's issues are unmonitored the season will be unmonitored
-
-                if (season.SeasonNumber < lastSeason)
-                {
-                    if (issues.Where(e => e.SeasonNumber == season.SeasonNumber).All(e => !e.Monitored))
-                    {
-                        _logger.Debug("Unmonitoring season {0} because all issues are not monitored", season.SeasonNumber);
-                        season.Monitored = false;
-                    }
-                }
-            }
-
             _issueService.UpdateIssues(issues);
 
             _newspaperService.UpdateNewspaper(newspaper, false);
@@ -155,12 +92,6 @@ namespace NzbDrone.Core.Tv
             {
                 issue.Monitored = monitored;
             }
-        }
-
-        private void ToggleIssuesMonitoredState(List<Issue> issues, Func<Issue, bool> predicate)
-        {
-            ToggleIssuesMonitoredState(issues.Where(predicate), true);
-            ToggleIssuesMonitoredState(issues.Where(e => !predicate(e)), false);
         }
     }
 }

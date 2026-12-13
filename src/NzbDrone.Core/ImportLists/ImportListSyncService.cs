@@ -252,17 +252,13 @@ namespace NzbDrone.Core.ImportLists
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
                         NewspaperType = importList.NewspaperType,
-                        SeasonType = SeasonType.Official,
                         Language = importList.Language,
-                        SeasonFolder = importList.SeasonFolder,
-                        Seasons = item.Seasons,
                         Tags = new HashSet<int>(importList.Tags),
                         AddOptions = new AddNewspaperOptions
                         {
                             SearchForMissingIssues = importList.SearchForMissingIssues,
 
-                            // If seasons are provided use them for syncing monitored status, otherwise use the list setting.
-                            Monitor = item.Seasons.Any() ? MonitorTypes.Skip : importList.ShouldMonitor
+                            Monitor = importList.ShouldMonitor
                         }
                     };
 

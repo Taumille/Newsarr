@@ -68,15 +68,6 @@ namespace NzbDrone.Core.ImportLists.Sonarr
                         Title = item.Title
                     };
 
-                    if (Settings.SyncSeasonMonitoring)
-                    {
-                        info.Seasons = item.Seasons.Select(s => new Season
-                        {
-                            SeasonNumber = s.SeasonNumber,
-                            Monitored = s.Monitored
-                        }).ToList();
-                    }
-
                     newspaper.Add(info);
                 }
 

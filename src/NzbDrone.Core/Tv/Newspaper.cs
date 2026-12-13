@@ -14,9 +14,7 @@ namespace NzbDrone.Core.Tv
             Images = new List<MediaCover.MediaCover>();
             Genres = new List<string>();
             Actors = new List<Actor>();
-            SeasonTypes = new List<SeasonType>();
             Translations = new List<NewspaperTranslation>();
-            Seasons = new List<Season>();
             Tags = new HashSet<int>();
             OriginalLanguage = Language.English;
             MalIds = new HashSet<int>();
@@ -44,7 +42,6 @@ namespace NzbDrone.Core.Tv
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
-        public bool SeasonFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
         public int Runtime { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
@@ -69,10 +66,7 @@ namespace NzbDrone.Core.Tv
         public string OriginalCountry { get; set; }
         public string OriginalTitle { get; set; }
         public string CleanOriginalTitle { get; set; }
-        public string SeasonType { get; set; }
-        public List<SeasonType> SeasonTypes { get; set; }
         public List<NewspaperTranslation> Translations { get; set; }
-        public List<Season> Seasons { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddNewspaperOptions AddOptions { get; set; }
 
@@ -85,11 +79,9 @@ namespace NzbDrone.Core.Tv
         {
             TvdbId = otherNewspaper.TvdbId;
 
-            Seasons = otherNewspaper.Seasons;
             Path = otherNewspaper.Path;
             QualityProfileId = otherNewspaper.QualityProfileId;
 
-            SeasonFolder = otherNewspaper.SeasonFolder;
             Monitored = otherNewspaper.Monitored;
             MonitorNewItems = otherNewspaper.MonitorNewItems;
 
@@ -99,7 +91,6 @@ namespace NzbDrone.Core.Tv
             AddOptions = otherNewspaper.AddOptions;
 
             Language = otherNewspaper.Language;
-            SeasonType = otherNewspaper.SeasonType;
         }
     }
 }

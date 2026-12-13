@@ -93,11 +93,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
             return new List<ImageFileResult>();
         }
 
-        public override List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season)
-        {
-            return new List<ImageFileResult>();
-        }
-
         public override List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile)
         {
             return new List<ImageFileResult>();

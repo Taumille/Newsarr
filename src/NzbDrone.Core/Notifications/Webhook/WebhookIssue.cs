@@ -12,7 +12,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         public WebhookIssue(Issue issue)
         {
             Id = issue.Id;
-            SeasonNumber = issue.SeasonNumber;
             IssueNumber = issue.IssueNumber;
             Title = issue.Title;
             Overview = issue.Overview;

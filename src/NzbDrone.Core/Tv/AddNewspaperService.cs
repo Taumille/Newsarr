@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Tv
 
             try
             {
-                tuple = _newspaperInfo.GetNewspaperInfo(newNewspaper.TvdbId, newNewspaper.Language, newNewspaper.SeasonType);
+                tuple = _newspaperInfo.GetNewspaperInfo(newNewspaper.TvdbId, newNewspaper.Language);
             }
             catch (NewspaperNotFoundException)
             {
@@ -123,9 +123,6 @@ namespace NzbDrone.Core.Tv
             }
 
             var newspaper = tuple.Item1;
-
-            // If seasons were passed in on the new newspaper use them, otherwise use the seasons from Skyhook
-            newNewspaper.Seasons = newNewspaper.Seasons != null && newNewspaper.Seasons.Any() ? newNewspaper.Seasons : newspaper.Seasons;
 
             newspaper.ApplyChanges(newNewspaper);
 

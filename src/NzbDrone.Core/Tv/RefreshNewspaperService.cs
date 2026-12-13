@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Tv
 
             try
             {
-                newspaperInfo = _newspaperInfo.GetNewspaperInfo(newspaper.TvdbId, newspaper.Language, newspaper.SeasonType).Item1;
+                newspaperInfo = _newspaperInfo.GetNewspaperInfo(newspaper.TvdbId, newspaper.Language).Item1;
             }
             catch (NewspaperNotFoundException)
             {
@@ -121,7 +121,6 @@ namespace NzbDrone.Core.Tv
             newspaper.OriginalCountry = newspaperInfo.OriginalCountry;
             newspaper.OriginalTitle = newspaperInfo.OriginalTitle;
             newspaper.CleanOriginalTitle = newspaperInfo.CleanOriginalTitle;
-            newspaper.SeasonTypes = newspaperInfo.SeasonTypes;
 
             try
             {
@@ -137,8 +136,6 @@ namespace NzbDrone.Core.Tv
                 DateTime.UtcNow.Date.AddDays(-PublicationScheduleService.HistoryDays),
                 DateTime.UtcNow.Date.AddDays(PublicationScheduleService.FutureDays));
 
-            newspaper.Seasons = UpdateSeasons(newspaper, _publicationScheduleService.GetSeasons(issues));
-
             _newspaperService.UpdateNewspaper(newspaper, publishUpdatedEvent: false);
             _newspaperTranslationService.UpdateTranslations(newspaper.Id, newspaperInfo.Translations);
             _refreshIssueService.RefreshIssueInfo(newspaper, issues);
@@ -147,37 +144,6 @@ namespace NzbDrone.Core.Tv
             _eventAggregator.PublishEvent(new NewspaperUpdatedEvent(newspaper));
 
             return newspaper;
-        }
-
-        private List<Season> UpdateSeasons(Newspaper newspaper, List<Season> seasons)
-        {
-            seasons = seasons.DistinctBy(s => s.SeasonNumber).ToList();
-
-            foreach (var season in seasons)
-            {
-                var existingSeason = newspaper.Seasons.FirstOrDefault(s => s.SeasonNumber == season.SeasonNumber);
-
-                if (existingSeason == null)
-                {
-                    if (season.SeasonNumber == 0)
-                    {
-                        _logger.Debug("Ignoring season 0 for newspaper [{0}] {1} by default", newspaper.TvdbId, newspaper.Title);
-                        season.Monitored = false;
-                        continue;
-                    }
-
-                    var monitorNewSeasons = newspaper.MonitorNewItems == NewItemMonitorTypes.All;
-
-                    _logger.Debug("New season ({0}) for newspaper: [{1}] {2}, setting monitored to {3}", season.SeasonNumber, newspaper.TvdbId, newspaper.Title, monitorNewSeasons.ToString().ToLowerInvariant());
-                    season.Monitored = monitorNewSeasons;
-                }
-                else
-                {
-                    season.Monitored = existingSeason.Monitored;
-                }
-            }
-
-            return seasons;
         }
 
         private void RescanNewspaper(Newspaper newspaper, bool isNew, CommandTrigger trigger)

@@ -242,20 +242,6 @@ namespace NzbDrone.Core.Tv
 
             var issueMonitoredChanged = false;
 
-            if (updateIssuesToMatchSeason)
-            {
-                foreach (var season in newspaper.Seasons)
-                {
-                    var storedSeason = storedNewspaper.Seasons.FirstOrDefault(s => s.SeasonNumber == season.SeasonNumber);
-
-                    if (storedSeason != null && season.Monitored != storedSeason.Monitored)
-                    {
-                        _issueService.SetIssueMonitoredBySeason(newspaper.Id, season.SeasonNumber, season.Monitored);
-                        issueMonitoredChanged = true;
-                    }
-                }
-            }
-
             // Never update AddOptions when updating a newspaper, keep it the same as the existing stored newspaper.
             newspaper.AddOptions = storedNewspaper.AddOptions;
             UpdateAutoTaggingTags(newspaper);

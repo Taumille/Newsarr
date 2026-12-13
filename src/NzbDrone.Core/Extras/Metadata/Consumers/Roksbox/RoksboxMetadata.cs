@@ -209,35 +209,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             return new List<ImageFileResult> { new ImageFileResult(destination, source) };
         }
 
-        public override List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season)
-        {
-            if (!Settings.SeasonImages)
-            {
-                return new List<ImageFileResult>();
-            }
-
-            var seasonFolders = GetSeasonFolders(newspaper);
-
-            if (!seasonFolders.TryGetValue(season.SeasonNumber, out var seasonFolder))
-            {
-                _logger.Trace("Failed to find season folder for newspaper {0}, season {1}.", newspaper.Title, season.SeasonNumber);
-                return new List<ImageFileResult>();
-            }
-
-            // Roksbox only supports one season image, so first of all try for poster otherwise just use whatever is first in the collection
-            var image = season.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? season.Images.FirstOrDefault();
-            if (image == null)
-            {
-                _logger.Trace("Failed to find suitable season image for newspaper {0}, season {1}.", newspaper.Title, season.SeasonNumber);
-                return new List<ImageFileResult>();
-            }
-
-            var filename = Path.GetFileName(seasonFolder) + ".jpg";
-            var path = newspaper.Path.GetRelativePath(Path.Combine(newspaper.Path, seasonFolder, filename));
-
-            return new List<ImageFileResult> { new ImageFileResult(path, image.RemoteUrl) };
-        }
-
         public override List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile)
         {
             if (!Settings.IssueImages)

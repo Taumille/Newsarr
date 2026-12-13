@@ -41,7 +41,6 @@ namespace NzbDrone.Core.Extras.Metadata
         public abstract MetadataFileResult NewspaperMetadata(Newspaper newspaper, NewspaperMetadataReason reason);
         public abstract MetadataFileResult IssueMetadata(Newspaper newspaper, IssueFile issueFile);
         public abstract List<ImageFileResult> NewspaperImages(Newspaper newspaper);
-        public abstract List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season);
         public abstract List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile);
 
         public virtual object RequestAction(string action, IDictionary<string, string> query)

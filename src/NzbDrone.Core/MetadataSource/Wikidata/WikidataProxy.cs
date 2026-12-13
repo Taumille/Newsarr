@@ -40,7 +40,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             _logger = logger;
         }
 
-        public Tuple<Newspaper, List<Issue>> GetNewspaperInfo(int newspaperId, Language language, string seasonType)
+        public Tuple<Newspaper, List<Issue>> GetNewspaperInfo(int newspaperId, Language language)
         {
             var newspaper = LookupByQid(newspaperId, language);
 

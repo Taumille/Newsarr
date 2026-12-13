@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace NzbDrone.Core.Tv
 {
     public interface IPublicationScheduleService
     {
         List<Issue> GetIssues(Newspaper newspaper, DateTime from, DateTime to);
-        List<Season> GetSeasons(IEnumerable<Issue> issues);
     }
 
     public class PublicationScheduleService : IPublicationScheduleService
@@ -30,7 +28,6 @@ namespace NzbDrone.Core.Tv
                 issues.Add(new Issue
                 {
                     NewspaperId = newspaper.Id,
-                    SeasonNumber = date.Year,
                     IssueNumber = date.DayOfYear,
                     Title = date.ToString(Issue.AIR_DATE_FORMAT),
                     AirDate = date.ToString(Issue.AIR_DATE_FORMAT),
@@ -40,15 +37,6 @@ namespace NzbDrone.Core.Tv
             }
 
             return issues;
-        }
-
-        public List<Season> GetSeasons(IEnumerable<Issue> issues)
-        {
-            return issues.Select(i => i.SeasonNumber)
-                         .Distinct()
-                         .OrderBy(year => year)
-                         .Select(year => new Season { SeasonNumber = year, Monitored = true })
-                         .ToList();
         }
 
         private static bool IsPublicationDay(Newspaper newspaper, DateTime date)
@@ -84,7 +72,7 @@ namespace NzbDrone.Core.Tv
 
         private static bool IsScheduledDay(Newspaper newspaper, DateTime date)
         {
-            if (newspaper.PublicationDays != null && newspaper.PublicationDays.Any())
+            if (newspaper.PublicationDays != null && newspaper.PublicationDays.Count > 0)
             {
                 return newspaper.PublicationDays.Contains((int)date.DayOfWeek);
             }

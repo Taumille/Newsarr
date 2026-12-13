@@ -32,11 +32,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
                 if (remoteIssues.Any())
                 {
-                    var issues = remoteIssue.Issues.OrderBy(v => v.SeasonNumber).ThenBy(v => v.IssueNumber).ToList();
+                    var issues = remoteIssue.Issues.OrderBy(v => v.AirDate).ThenBy(v => v.IssueNumber).ToList();
 
                     if (issues.Count > 1)
                     {
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongIssue, $"Issue wasn't requested: {issues.First().SeasonNumber}x{issues.First().IssueNumber}-{issues.Last().IssueNumber}");
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongIssue, $"Issue wasn't requested: {issues.First().AirDate}-{issues.Last().AirDate}");
                     }
                     else
                     {

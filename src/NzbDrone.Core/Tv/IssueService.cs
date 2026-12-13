@@ -16,16 +16,11 @@ namespace NzbDrone.Core.Tv
     {
         Issue GetIssue(int id);
         List<Issue> GetIssues(IEnumerable<int> ids);
-        Issue FindIssue(int newspaperId, int seasonNumber, int issueNumber);
         Issue FindIssue(int newspaperId, int absoluteIssueNumber);
-        Issue FindIssueByTitle(int newspaperId, int seasonNumber, string releaseTitle);
-        List<Issue> FindIssuesBySceneNumbering(int newspaperId, int seasonNumber, int issueNumber);
-        List<Issue> FindIssuesBySceneNumbering(int newspaperId, int sceneAbsoluteIssueNumber);
+        Issue FindIssueByTitle(int newspaperId, string releaseTitle);
         Issue FindIssue(int newspaperId, string date, int? part);
         List<Issue> GetIssueByNewspaper(int newspaperId);
         List<Issue> GetIssuesByNewspaper(List<int> newspaperIds);
-        List<Issue> GetIssuesBySeason(int newspaperId, int seasonNumber);
-        List<Issue> GetIssuesBySceneSeason(int newspaperId, int sceneSeasonNumber);
         List<Issue> IssuesWithFiles(int newspaperId);
         PagingSpec<Issue> IssuesWithoutFiles(PagingSpec<Issue> pagingSpec, bool includeSpecials, HashSet<int> newspaperTags = null);
         List<Issue> GetIssuesByFileId(int issueFileId);
@@ -38,8 +33,7 @@ namespace NzbDrone.Core.Tv
         void InsertMany(List<Issue> issues);
         void UpdateMany(List<Issue> issues);
         void DeleteMany(List<Issue> issues);
-        void SetIssueMonitoredBySeason(int newspaperId, int seasonNumber, bool monitored);
-        List<int> SetIssueMonitoredByNewspaper(int newspaperId, MonitorTypes monitor, int firstSeason, int lastSeason);
+        void SetIssueMonitoredByNewspaper(int newspaperId, MonitorTypes monitor);
     }
 
     public class IssueService : IIssueService,
@@ -73,24 +67,9 @@ namespace NzbDrone.Core.Tv
             return _issueRepository.Get(ids).ToList();
         }
 
-        public Issue FindIssue(int newspaperId, int seasonNumber, int issueNumber)
-        {
-            return _issueRepository.Find(newspaperId, seasonNumber, issueNumber);
-        }
-
         public Issue FindIssue(int newspaperId, int absoluteIssueNumber)
         {
             return _issueRepository.Find(newspaperId, absoluteIssueNumber);
-        }
-
-        public List<Issue> FindIssuesBySceneNumbering(int newspaperId, int seasonNumber, int issueNumber)
-        {
-            return _issueRepository.FindIssuesBySceneNumbering(newspaperId, seasonNumber, issueNumber);
-        }
-
-        public List<Issue> FindIssuesBySceneNumbering(int newspaperId, int sceneAbsoluteIssueNumber)
-        {
-            return _issueRepository.FindIssuesBySceneNumbering(newspaperId, sceneAbsoluteIssueNumber);
         }
 
         public Issue FindIssue(int newspaperId, string date, int? part)
@@ -108,22 +87,12 @@ namespace NzbDrone.Core.Tv
             return _issueRepository.GetIssuesByNewspaperIds(newspaperIds).ToList();
         }
 
-        public List<Issue> GetIssuesBySeason(int newspaperId, int seasonNumber)
-        {
-            return _issueRepository.GetIssues(newspaperId, seasonNumber);
-        }
-
-        public List<Issue> GetIssuesBySceneSeason(int newspaperId, int sceneSeasonNumber)
-        {
-            return _issueRepository.GetIssuesBySceneSeason(newspaperId, sceneSeasonNumber);
-        }
-
-        public Issue FindIssueByTitle(int newspaperId, int seasonNumber, string releaseTitle)
+        public Issue FindIssueByTitle(int newspaperId, string releaseTitle)
         {
             // TODO: can replace this search mechanism with something smarter/faster/better
             var normalizedReleaseTitle = Parser.Parser.NormalizeIssueTitle(releaseTitle);
             var cleanNormalizedReleaseTitle = Parser.Parser.CleanNewspaperTitle(normalizedReleaseTitle);
-            var issues = _issueRepository.GetIssues(newspaperId, seasonNumber);
+            var issues = _issueRepository.GetIssues(newspaperId);
 
             var possibleMatches = issues.SelectMany(
                 issue => new[]
@@ -197,14 +166,9 @@ namespace NzbDrone.Core.Tv
             _eventAggregator.PublishEvent(new NewspaperIssuesMonitoredChangedEvent(newspaperIds));
         }
 
-        public void SetIssueMonitoredBySeason(int newspaperId, int seasonNumber, bool monitored)
+        public void SetIssueMonitoredByNewspaper(int newspaperId, MonitorTypes monitor)
         {
-            _issueRepository.SetMonitoredBySeason(newspaperId, seasonNumber, monitored);
-        }
-
-        public List<int> SetIssueMonitoredByNewspaper(int newspaperId, MonitorTypes monitor, int firstSeason, int lastSeason)
-        {
-            return _issueRepository.SetMonitored(newspaperId, monitor, firstSeason, lastSeason);
+            _issueRepository.SetMonitored(newspaperId, monitor);
         }
 
         public void UpdateIssues(List<Issue> issues)
@@ -255,7 +219,7 @@ namespace NzbDrone.Core.Tv
 
             _logger.Debug("Multiple issues with the same air date were found, will exclude specials");
 
-            var regularIssues = issues.Where(e => e.SeasonNumber > 0).ToList();
+            var regularIssues = issues.ToList();
 
             if (regularIssues.Count == 1 && !part.HasValue)
             {
@@ -264,9 +228,8 @@ namespace NzbDrone.Core.Tv
             }
             else if (part.HasValue && part.Value <= regularIssues.Count)
             {
-                var sortedIssues = regularIssues.OrderBy(e => e.SeasonNumber)
-                                                               .ThenBy(e => e.IssueNumber)
-                                                                .ToList();
+                var sortedIssues = regularIssues.OrderBy(e => e.IssueNumber)
+                                                .ToList();
 
                 return sortedIssues[part.Value - 1];
             }

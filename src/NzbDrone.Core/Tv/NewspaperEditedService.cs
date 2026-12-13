@@ -17,8 +17,7 @@ namespace NzbDrone.Core.Tv
         public void Handle(NewspaperEditedEvent message)
         {
             if (message.Newspaper.NewspaperType != message.OldNewspaper.NewspaperType ||
-                message.Newspaper.Language != message.OldNewspaper.Language ||
-                message.Newspaper.SeasonType != message.OldNewspaper.SeasonType)
+                message.Newspaper.Language != message.OldNewspaper.Language)
             {
                 _commandQueueManager.Push(new RefreshNewspaperCommand([message.Newspaper.Id], false));
             }

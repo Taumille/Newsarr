@@ -101,7 +101,6 @@ namespace NzbDrone.Core.Extras.Metadata
 
                 files.AddIfNotNull(ProcessNewspaperMetadata(consumer, newspaper, consumerFiles, NewspaperMetadataReason.Scan));
                 files.AddRange(ProcessNewspaperImages(consumer, newspaper, consumerFiles));
-                files.AddRange(ProcessSeasonImages(consumer, newspaper, consumerFiles));
 
                 foreach (var issueFile in issueFiles)
                 {
@@ -174,11 +173,6 @@ namespace NzbDrone.Core.Extras.Metadata
                 {
                     files.AddIfNotNull(ProcessNewspaperMetadata(consumer, newspaper, consumerFiles, NewspaperMetadataReason.IssueFolderCreated));
                     files.AddRange(ProcessNewspaperImages(consumer, newspaper, consumerFiles));
-                }
-
-                if (seasonFolder.IsNotNullOrWhiteSpace())
-                {
-                    files.AddRange(ProcessSeasonImages(consumer, newspaper, consumerFiles));
                 }
             }
 
@@ -369,46 +363,6 @@ namespace NzbDrone.Core.Extras.Metadata
                 DownloadImage(newspaper, image);
 
                 result.Add(metadata);
-            }
-
-            return result;
-        }
-
-        private List<MetadataFile> ProcessSeasonImages(IMetadata consumer, Newspaper newspaper, List<MetadataFile> existingMetadataFiles)
-        {
-            var result = new List<MetadataFile>();
-
-            foreach (var season in newspaper.Seasons)
-            {
-                foreach (var image in consumer.SeasonImages(newspaper, season))
-                {
-                    var fullPath = Path.Combine(newspaper.Path, image.RelativePath);
-
-                    if (_diskProvider.FileExists(fullPath))
-                    {
-                        _logger.Debug("Season image already exists: {0}", fullPath);
-                        continue;
-                    }
-
-                    _otherExtraFileRenamer.RenameOtherExtraFile(newspaper, fullPath);
-
-                    var metadata = GetMetadataFile(newspaper, existingMetadataFiles, c => c.Type == MetadataType.SeasonImage &&
-                                                                                  c.SeasonNumber == season.SeasonNumber &&
-                                                                                  c.RelativePath == image.RelativePath) ??
-                                new MetadataFile
-                                {
-                                    NewspaperId = newspaper.Id,
-                                    SeasonNumber = season.SeasonNumber,
-                                    Consumer = consumer.GetType().Name,
-                                    Type = MetadataType.SeasonImage,
-                                    RelativePath = image.RelativePath,
-                                    Extension = Path.GetExtension(fullPath)
-                                };
-
-                    DownloadImage(newspaper, image);
-
-                    result.Add(metadata);
-                }
             }
 
             return result;

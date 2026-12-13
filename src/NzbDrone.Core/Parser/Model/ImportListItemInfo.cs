@@ -7,11 +7,6 @@ namespace NzbDrone.Core.Parser.Model
 {
     public class ImportListItemInfo : ModelBase
     {
-        public ImportListItemInfo()
-        {
-            Seasons = new List<Season>();
-        }
-
         public int ImportListId { get; set; }
         public string ImportList { get; set; }
         public string Title { get; set; }
@@ -22,7 +17,6 @@ namespace NzbDrone.Core.Parser.Model
         public int MalId { get; set; }
         public int AniListId { get; set; }
         public DateTime ReleaseDate { get; set; }
-        public List<Season> Seasons { get; set; }
 
         public override string ToString()
         {

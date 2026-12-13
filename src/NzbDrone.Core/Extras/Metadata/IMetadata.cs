@@ -13,7 +13,6 @@ namespace NzbDrone.Core.Extras.Metadata
         MetadataFileResult NewspaperMetadata(Newspaper newspaper, NewspaperMetadataReason reason);
         MetadataFileResult IssueMetadata(Newspaper newspaper, IssueFile issueFile);
         List<ImageFileResult> NewspaperImages(Newspaper newspaper);
-        List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season);
         List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile);
     }
 

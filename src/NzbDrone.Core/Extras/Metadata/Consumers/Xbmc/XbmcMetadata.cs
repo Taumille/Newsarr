@@ -234,16 +234,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                     tvShow.Add(xmlActor);
                 }
 
-                foreach (var season in newspaper.Seasons)
-                {
-                    if (season.Title.IsNotNullOrWhiteSpace())
-                    {
-                        var xmlNamedSeason = new XElement("namedseason", season.Title);
-                        xmlNamedSeason.SetAttributeValue("number", season.SeasonNumber);
-                        tvShow.Add(xmlNamedSeason);
-                    }
-                }
-
                 if (Settings.NewspaperMetadataIssueGuide)
                 {
                     var issueGuide = new KodiIssueGuide(newspaper);
@@ -442,16 +432,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
             return ProcessNewspaperImages(newspaper).ToList();
         }
 
-        public override List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season)
-        {
-            if (!Settings.SeasonImages)
-            {
-                return new List<ImageFileResult>();
-            }
-
-            return ProcessSeasonImages(newspaper, season).ToList();
-        }
-
         public override List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile)
         {
             if (!Settings.IssueImages)
@@ -498,21 +478,6 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 var destination = image.CoverType.ToString().ToLowerInvariant() + Path.GetExtension(source);
 
                 yield return new ImageFileResult(destination, source);
-            }
-        }
-
-        private IEnumerable<ImageFileResult> ProcessSeasonImages(Newspaper newspaper, Season season)
-        {
-            foreach (var image in season.Images)
-            {
-                var filename = string.Format("season{0:00}-{1}.jpg", season.SeasonNumber, image.CoverType.ToString().ToLower());
-
-                if (season.SeasonNumber == 0)
-                {
-                    filename = string.Format("season-specials-{0}.jpg", image.CoverType.ToString().ToLower());
-                }
-
-                yield return new ImageFileResult(filename, image.RemoteUrl);
             }
         }
 

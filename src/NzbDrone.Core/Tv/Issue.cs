@@ -18,7 +18,6 @@ namespace NzbDrone.Core.Tv
         public int NewspaperId { get; set; }
         public int TvdbId { get; set; }
         public int IssueFileId { get; set; }
-        public int SeasonNumber { get; set; }
         public int IssueNumber { get; set; }
         public string Title { get; set; }
         public string AirDate { get; set; }
@@ -27,11 +26,7 @@ namespace NzbDrone.Core.Tv
         public bool Monitored { get; set; }
         public int? AbsoluteIssueNumber { get; set; }
         public int? SceneAbsoluteIssueNumber { get; set; }
-        public int? SceneSeasonNumber { get; set; }
         public int? SceneIssueNumber { get; set; }
-        public int? AiredAfterSeasonNumber { get; set; }
-        public int? AiredBeforeSeasonNumber { get; set; }
-        public int? AiredBeforeIssueNumber { get; set; }
         public bool UnverifiedSceneNumbering { get; set; }
         public Ratings Ratings { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
@@ -57,12 +52,12 @@ namespace NzbDrone.Core.Tv
         {
             var other = (Issue)obj;
 
-            if (SeasonNumber > other.SeasonNumber)
+            if (AirDateUtc > other.AirDateUtc)
             {
                 return 1;
             }
 
-            if (SeasonNumber < other.SeasonNumber)
+            if (AirDateUtc < other.AirDateUtc)
             {
                 return -1;
             }
