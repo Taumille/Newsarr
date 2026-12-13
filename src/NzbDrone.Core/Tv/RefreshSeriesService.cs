@@ -95,6 +95,10 @@ namespace NzbDrone.Core.Tv
             series.TvRageId = seriesInfo.TvRageId;
             series.TvMazeId = seriesInfo.TvMazeId;
             series.TmdbId = seriesInfo.TmdbId;
+            series.Issn = seriesInfo.Issn;
+            series.IssnL = seriesInfo.IssnL;
+            series.PublicationInterval = seriesInfo.PublicationInterval;
+            series.PublicationDays = seriesInfo.PublicationDays;
             series.ImdbId = seriesInfo.ImdbId;
             series.MalIds = seriesInfo.MalIds;
             series.AniListIds = seriesInfo.AniListIds;

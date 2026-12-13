@@ -6,8 +6,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Languages;
-using NzbDrone.Core.MetadataSource.SkyHook;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -25,12 +23,36 @@ namespace NzbDrone.Core.Test.TvTests
         [OneTimeSetUp]
         public void TestFixture()
         {
-            UseRealHttp();
+            var series = new Series
+            {
+                Id = 1,
+                TvdbId = 121361,
+                Title = "Game of Thrones",
+                CleanTitle = "gameofthrones",
+                SortTitle = "game of thrones",
+                Status = SeriesStatusType.Continuing,
+                Runtime = 60,
+                Year = 2011,
+                FirstAired = new DateTime(2011, 4, 17, 0, 0, 0, DateTimeKind.Utc)
+            };
 
-            _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361, Language.English, SeasonType.Official); // Game of thrones
+            var episodes = new List<Episode>();
 
-            // Remove specials.
-            _gameOfThrones.Item2.RemoveAll(v => v.SeasonNumber == 0);
+            for (var i = 0; i < 20; i++)
+            {
+                episodes.Add(new Episode
+                {
+                    Id = i + 1,
+                    SeriesId = series.Id,
+                    SeasonNumber = (i / 10) + 1,
+                    EpisodeNumber = (i % 10) + 1,
+                    Title = $"Episode {i + 1}",
+                    AirDate = DateTime.UtcNow.AddDays(i - 5).ToString("yyyy-MM-dd"),
+                    AirDateUtc = DateTime.UtcNow.AddDays(i - 5)
+                });
+            }
+
+            _gameOfThrones = new Tuple<Series, List<Episode>>(series, episodes);
         }
 
         private List<Episode> GetEpisodes()
@@ -81,8 +103,6 @@ namespace NzbDrone.Core.Test.TvTests
             _insertedEpisodes.Should().HaveSameCount(GetEpisodes());
             _updatedEpisodes.Should().BeEmpty();
             _deletedEpisodes.Should().BeEmpty();
-
-            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

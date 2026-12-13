@@ -41,6 +41,10 @@ public class SeriesResource : RestResource
     public int TvRageId { get; set; }
     public int TvMazeId { get; set; }
     public int TmdbId { get; set; }
+    public string? Issn { get; set; }
+    public string? IssnL { get; set; }
+    public PublicationIntervalType PublicationInterval { get; set; }
+    public List<int>? PublicationDays { get; set; }
     public HashSet<int>? MalIds { get; set; }
     public HashSet<int>? AniListIds { get; set; }
     public DateTime? FirstAired { get; set; }
@@ -102,6 +106,10 @@ public static class SeriesResourceMapper
             TvRageId = model.TvRageId,
             TvMazeId = model.TvMazeId,
             TmdbId = model.TmdbId,
+            Issn = model.Issn,
+            IssnL = model.IssnL,
+            PublicationInterval = model.PublicationInterval,
+            PublicationDays = model.PublicationDays,
             MalIds = model.MalIds,
             AniListIds = model.AniListIds,
             FirstAired = model.FirstAired,
@@ -149,6 +157,10 @@ public static class SeriesResourceMapper
             TvRageId = resource.TvRageId,
             TvMazeId = resource.TvMazeId,
             TmdbId = resource.TmdbId,
+            Issn = resource.Issn,
+            IssnL = resource.IssnL,
+            PublicationInterval = resource.PublicationInterval,
+            PublicationDays = resource.PublicationDays,
             MalIds = resource.MalIds,
             AniListIds = resource.AniListIds,
             FirstAired = resource.FirstAired,
