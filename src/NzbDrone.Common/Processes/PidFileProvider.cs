@@ -29,7 +29,7 @@ namespace NzbDrone.Common.Processes
                 return;
             }
 
-            var filename = Path.Combine(_appFolderInfo.AppDataFolder, "sonarr.pid");
+            var filename = Path.Combine(_appFolderInfo.AppDataFolder, "newsarr.pid");
             try
             {
                 File.WriteAllText(filename, ProcessProvider.GetCurrentProcessId().ToString());
@@ -37,7 +37,7 @@ namespace NzbDrone.Common.Processes
             catch (Exception ex)
             {
                 _logger.Error(ex, "Unable to write PID file: " + filename);
-                throw new SonarrStartupException(ex, "Unable to write PID file {0}", filename);
+                throw new NewsarrStartupException(ex, "Unable to write PID file {0}", filename);
             }
         }
     }

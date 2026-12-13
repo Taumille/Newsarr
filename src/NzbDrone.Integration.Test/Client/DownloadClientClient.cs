@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using RestSharp;
-using Sonarr.Api.V3.DownloadClient;
+using Newsarr.Api.V3.DownloadClient;
 
 namespace NzbDrone.Integration.Test.Client
 {

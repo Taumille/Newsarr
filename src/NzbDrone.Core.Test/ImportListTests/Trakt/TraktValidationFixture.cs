@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Trakt
                 AccessToken = "access-token",
                 RefreshToken = "refresh-token",
                 Expires = DateTime.UtcNow.AddDays(1),
-                Username = "sonarr",
+                Username = "newsarr",
                 Listname = "watchlist",
                 Rating = rating,
                 Years = years,
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Test.ImportListTests.Trakt
                 AccessToken = "access-token",
                 RefreshToken = "refresh-token",
                 Expires = DateTime.UtcNow.AddDays(1),
-                AuthUser = "sonarr-user",
+                AuthUser = "newsarr-user",
                 Rating = rating,
                 Years = years,
                 TraktAdditionalParameters = additionalParameters

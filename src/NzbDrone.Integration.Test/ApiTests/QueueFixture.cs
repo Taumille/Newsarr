@@ -5,8 +5,8 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Integration.Test.Client;
-using Sonarr.Api.V3.Queue;
-using Sonarr.Http;
+using Newsarr.Api.V3.Queue;
+using Newsarr.Http;
 
 namespace NzbDrone.Integration.Test.ApiTests
 {

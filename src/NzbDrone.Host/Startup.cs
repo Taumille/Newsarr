@@ -26,14 +26,14 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Host.AccessControl;
 using NzbDrone.Http.Authentication;
 using NzbDrone.SignalR;
-using Sonarr.Api.V3.System;
-using Sonarr.Api.V5.Series;
-using Sonarr.Http;
-using Sonarr.Http.Authentication;
-using Sonarr.Http.ClientSchema;
-using Sonarr.Http.ErrorManagement;
-using Sonarr.Http.Frontend;
-using Sonarr.Http.Middleware;
+using Newsarr.Api.V3.System;
+using Newsarr.Api.V5.Series;
+using Newsarr.Http;
+using Newsarr.Http.Authentication;
+using Newsarr.Http.ClientSchema;
+using Newsarr.Http.ErrorManagement;
+using Newsarr.Http.Frontend;
+using Newsarr.Http.Middleware;
 using StackExchange.Profiling;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
@@ -57,7 +57,7 @@ namespace NzbDrone.Host
                 b.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
                 b.AddFilter("Microsoft.AspNetCore.HostFiltering", LogLevel.Information);
                 b.AddFilter("Microsoft.AspNetCore.HttpOverrides", LogLevel.Debug);
-                b.AddFilter("Sonarr.Http.Authentication.ApiKeyAuthenticationHandler", LogLevel.Information);
+                b.AddFilter("Newsarr.Http.Authentication.ApiKeyAuthenticationHandler", LogLevel.Information);
                 b.AddFilter("Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager", LogLevel.Error);
                 b.AddNLog();
             });
@@ -114,8 +114,8 @@ namespace NzbDrone.Host
                 c.SwaggerDoc("v3", new OpenApiInfo
                 {
                     Version = "3.0.0",
-                    Title = "Sonarr",
-                    Description = "Sonarr API docs - The v3 API docs apply to both v3 and v4 versions of Sonarr. Some functionality may only be available in v4 of the Sonarr application.",
+                    Title = "Newsarr",
+                    Description = "Newsarr API docs - The v3 API docs apply to both v3 and v4 versions of Newsarr. Some functionality may only be available in v4 of the Newsarr application.",
                     License = new OpenApiLicense
                     {
                         Name = "GPL-3.0",
@@ -126,8 +126,8 @@ namespace NzbDrone.Host
                 c.SwaggerDoc("v5", new OpenApiInfo
                 {
                     Version = "5.0.0",
-                    Title = "Sonarr",
-                    Description = "Sonarr API docs - The v5 API docs apply to Sonarr v5 only.",
+                    Title = "Newsarr",
+                    Description = "Newsarr API docs - The v5 API docs apply to Newsarr v5 only.",
                     License = new OpenApiLicense
                     {
                         Name = "GPL-3.0",
@@ -295,7 +295,7 @@ namespace NzbDrone.Host
                               IRuntimeInfo runtimeInfo,
                               IFirewallAdapter firewallAdapter,
                               IEventAggregator eventAggregator,
-                              SonarrErrorPipeline errorHandler)
+                              NewsarrErrorPipeline errorHandler)
         {
             initializeLogger.Initialize();
             appFolderFactory.Register();

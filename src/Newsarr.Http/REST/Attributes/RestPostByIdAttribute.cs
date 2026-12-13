@@ -1,0 +1,10 @@
+using System;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Newsarr.Http.REST.Attributes
+{
+    [AttributeUsage(AttributeTargets.Method)]
+    public class RestPostByIdAttribute : HttpPostAttribute
+    {
+    }
+}

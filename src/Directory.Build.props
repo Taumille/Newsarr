@@ -1,5 +1,5 @@
 <Project>
-  <!-- Common to all Sonarr Projects -->
+  <!-- Common to all Newsarr Projects -->
   <PropertyGroup>
     <AnalysisLevel>6.0-all</AnalysisLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -10,22 +10,22 @@
     <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
     <RuntimeIdentifiers>win-x64;win-x86;osx-x64;osx-arm64;linux-x64;linux-musl-x64;linux-arm;linux-arm64;linux-musl-arm64</RuntimeIdentifiers>
 
-    <SonarrRootDir>$(MSBuildThisFileDirectory)..\</SonarrRootDir>
+    <NewsarrRootDir>$(MSBuildThisFileDirectory)..\</NewsarrRootDir>
 
     <!-- Specifies the type of output -->
-    <SonarrOutputType>Library</SonarrOutputType>
-    <SonarrOutputType Condition="$(MSBuildProjectName.Contains('.Test'))">Test</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='ServiceInstall'">Exe</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='ServiceUninstall'">Exe</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='Sonarr'">Exe</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='Sonarr.Console'">Exe</SonarrOutputType>
-    <SonarrOutputType Condition="'$(MSBuildProjectName)'=='Sonarr.Update'">Update</SonarrOutputType>
+    <NewsarrOutputType>Library</NewsarrOutputType>
+    <NewsarrOutputType Condition="$(MSBuildProjectName.Contains('.Test'))">Test</NewsarrOutputType>
+    <NewsarrOutputType Condition="'$(MSBuildProjectName)'=='ServiceInstall'">Exe</NewsarrOutputType>
+    <NewsarrOutputType Condition="'$(MSBuildProjectName)'=='ServiceUninstall'">Exe</NewsarrOutputType>
+    <NewsarrOutputType Condition="'$(MSBuildProjectName)'=='Newsarr'">Exe</NewsarrOutputType>
+    <NewsarrOutputType Condition="'$(MSBuildProjectName)'=='Newsarr.Console'">Exe</NewsarrOutputType>
+    <NewsarrOutputType Condition="'$(MSBuildProjectName)'=='Newsarr.Update'">Update</NewsarrOutputType>
 
     <!-- Specifies whether it's one of our own libraries -->
-    <SonarrProject>false</SonarrProject>
-    <SonarrProject Condition="$(MSBuildProjectName.StartsWith('Sonarr'))">true</SonarrProject>
-    <SonarrProject Condition="$(MSBuildProjectName.StartsWith('ServiceInstall'))">true</SonarrProject>
-    <SonarrProject Condition="$(MSBuildProjectName.StartsWith('ServiceUninstall'))">true</SonarrProject>
+    <NewsarrProject>false</NewsarrProject>
+    <NewsarrProject Condition="$(MSBuildProjectName.StartsWith('Newsarr'))">true</NewsarrProject>
+    <NewsarrProject Condition="$(MSBuildProjectName.StartsWith('ServiceInstall'))">true</NewsarrProject>
+    <NewsarrProject Condition="$(MSBuildProjectName.StartsWith('ServiceUninstall'))">true</NewsarrProject>
 
     <!-- A test project gets the test sdk packages automatically added -->
     <TestProject>false</TestProject>
@@ -42,14 +42,14 @@
   <PropertyGroup>
     <Configuration Condition="'$(Configuration)'==''">Release</Configuration>
     <!-- Centralize intermediate and default outputs -->
-    <BaseIntermediateOutputPath>$(SonarrRootDir)_temp\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
-    <IntermediateOutputPath>$(SonarrRootDir)_temp\obj\$(MSBuildProjectName)\$(Configuration)\</IntermediateOutputPath>
-    <OutputPath>$(SonarrRootDir)_temp\bin\$(Configuration)\$(MSBuildProjectName)\</OutputPath>
+    <BaseIntermediateOutputPath>$(NewsarrRootDir)_temp\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <IntermediateOutputPath>$(NewsarrRootDir)_temp\obj\$(MSBuildProjectName)\$(Configuration)\</IntermediateOutputPath>
+    <OutputPath>$(NewsarrRootDir)_temp\bin\$(Configuration)\$(MSBuildProjectName)\</OutputPath>
 
     <!-- Output to _output and _tests respectively -->
-    <OutputPath Condition="'$(SonarrProject)'=='true'">$(SonarrRootDir)_output\</OutputPath>
-    <OutputPath Condition="'$(SonarrOutputType)'=='Test'">$(SonarrRootDir)_tests\</OutputPath>
-    <OutputPath Condition="'$(SonarrOutputType)'=='Update'">$(SonarrRootDir)_output\Sonarr.Update\</OutputPath>
+    <OutputPath Condition="'$(NewsarrProject)'=='true'">$(NewsarrRootDir)_output\</OutputPath>
+    <OutputPath Condition="'$(NewsarrOutputType)'=='Test'">$(NewsarrRootDir)_tests\</OutputPath>
+    <OutputPath Condition="'$(NewsarrOutputType)'=='Update'">$(NewsarrRootDir)_output\Newsarr.Update\</OutputPath>
 
     <!-- Paths relative to project file for better readability -->
     <EnableBaseIntermediateOutputPathMismatchWarning>false</EnableBaseIntermediateOutputPathMismatchWarning>
@@ -61,15 +61,15 @@
   </PropertyGroup>
   
   <!-- Test projects need bindingRedirects -->
-  <PropertyGroup Condition="'$(SonarrOutputType)'=='Test'">
+  <PropertyGroup Condition="'$(NewsarrOutputType)'=='Test'">
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <SelfContained>false</SelfContained>
   </PropertyGroup>
 
   <!-- Set the Product and Version info for our own projects -->
-  <PropertyGroup Condition="'$(SonarrProject)'=='true'">
-    <Product>Sonarr</Product>
+  <PropertyGroup Condition="'$(NewsarrProject)'=='true'">
+    <Product>Newsarr</Product>
     <Company>sonarr.tv</Company>
     <Copyright>Copyright 2014-$([System.DateTime]::Now.ToString('yyyy')) sonarr.tv (GNU General Public v3)</Copyright>
     
@@ -98,7 +98,7 @@
   </ItemGroup>
 
   <!-- Set the AssemblyConfiguration attribute for projects -->
-  <ItemGroup Condition="'$(SonarrProject)'=='true'">
+  <ItemGroup Condition="'$(NewsarrProject)'=='true'">
     <AssemblyAttribute Include="System.Reflection.AssemblyConfigurationAttribute">
       <_Parameter1>$(AssemblyConfiguration)</_Parameter1>
     </AssemblyAttribute>
@@ -106,7 +106,7 @@
 
   <PropertyGroup>
     <!-- For now keep the NzbDrone namespace -->
-    <RootNamespace Condition="'$(SonarrProject)'=='true'">$(MSBuildProjectName.Replace('Sonarr','NzbDrone'))</RootNamespace>
+    <RootNamespace Condition="'$(NewsarrProject)'=='true'">$(MSBuildProjectName.Replace('Newsarr','NzbDrone'))</RootNamespace>
   </PropertyGroup>
 
   <!-- Sentry specific configuration: Only in Release mode -->
@@ -137,13 +137,13 @@
     <PackageReference Include="NunitXml.TestLogger" Version="8.1.0" />
   </ItemGroup>
 
-  <PropertyGroup Condition="'$(SonarrProject)'=='true' and '$(EnableAnalyzers)'=='false'">
+  <PropertyGroup Condition="'$(NewsarrProject)'=='true' and '$(EnableAnalyzers)'=='false'">
     <!-- FXCop Built into Net5 SDK now as NETAnalyzers, Enabled by default on net5 projects -->
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
   </PropertyGroup>
 
   <!-- Set up stylecop -->
-  <ItemGroup Condition="'$(SonarrProject)'=='true' and '$(EnableAnalyzers)'!='false'">
+  <ItemGroup Condition="'$(NewsarrProject)'=='true' and '$(EnableAnalyzers)'!='false'">
     <!-- StyleCop analysis -->
     <PackageReference Include="StyleCop.Analyzers.Unstable" Version="1.2.0.556">
       <PrivateAssets>all</PrivateAssets>

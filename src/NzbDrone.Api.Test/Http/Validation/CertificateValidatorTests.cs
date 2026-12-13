@@ -3,7 +3,7 @@ using FluentValidation;
 using FluentValidation.TestHelper;
 using NUnit.Framework;
 using NzbDrone.Test.Common;
-using Sonarr.Http.Validation;
+using Newsarr.Http.Validation;
 
 namespace NzbDrone.Api.Test.Http.Validation;
 

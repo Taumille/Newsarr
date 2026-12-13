@@ -8,7 +8,7 @@ using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.ImportLists.Tmdb.Discover;
 
-public class TmdbDiscoverImport(ISonarrCloudRequestBuilder requestBuilder,
+public class TmdbDiscoverImport(INewsarrCloudRequestBuilder requestBuilder,
                                 IHttpClient httpClient,
                                 IImportListStatusService importListStatusService,
                                 IConfigService configService,

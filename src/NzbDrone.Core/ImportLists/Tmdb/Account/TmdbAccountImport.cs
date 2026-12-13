@@ -7,7 +7,7 @@ using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.ImportLists.Tmdb.Account;
 
-public class TmdbAccountImport(ISonarrCloudRequestBuilder requestBuilder,
+public class TmdbAccountImport(INewsarrCloudRequestBuilder requestBuilder,
                                IHttpClient httpClient,
                                IImportListStatusService importListStatusService,
                                IConfigService configService,

@@ -60,7 +60,7 @@ namespace NzbDrone.Common.Instrumentation
 
             // Webhooks
             // Notifiarr
-            new(@"api/v[0-9]/notification/sonarr/(?<secret>[\w-]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout),
+            new(@"api/v[0-9]/notification/newsarr/(?<secret>[\w-]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout),
 
             // Discord
             new(@"discord.com/api/webhooks/((?<secret>[\w-]+)/)?(?<secret>[\w-]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout),

@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NBuilder" Version="6.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NzbDrone.Core\Newsarr.Core.csproj" />
+    <ProjectReference Include="..\NzbDrone.Test.Common\Newsarr.Test.Common.csproj" />
+    <ProjectReference Include="..\Newsarr.Api.V3\Newsarr.Api.V3.csproj" />
+    <ProjectReference Include="..\Newsarr.Api.V5\Newsarr.Api.V5.csproj" />
+    <ProjectReference Include="..\Newsarr.Http\Newsarr.Http.csproj" />
+  </ItemGroup>
+</Project>

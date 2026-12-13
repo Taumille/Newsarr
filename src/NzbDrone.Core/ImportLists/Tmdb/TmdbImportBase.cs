@@ -16,7 +16,7 @@ using NzbDrone.Core.ThingiProvider;
 
 namespace NzbDrone.Core.ImportLists.Tmdb;
 
-public abstract class TmdbImportBase<TSettings>(ISonarrCloudRequestBuilder requestBuilder,
+public abstract class TmdbImportBase<TSettings>(INewsarrCloudRequestBuilder requestBuilder,
                                                 IHttpClient httpClient,
                                                 IImportListStatusService importListStatusService,
                                                 IConfigService configService,
@@ -26,8 +26,8 @@ public abstract class TmdbImportBase<TSettings>(ISonarrCloudRequestBuilder reque
     : HttpImportListBase<TSettings>(httpClient, importListStatusService, configService, parsingService, localizationService, logger)
     where TSettings : TmdbSettingsBase<TSettings>, new()
 {
-    private const string SonarrAuthAccess = "auth/tmdb/access";
-    private const string SonarrAuthRequest = "auth/tmdb/request";
+    private const string NewsarrAuthAccess = "auth/tmdb/access";
+    private const string NewsarrAuthRequest = "auth/tmdb/request";
     private const string TmdbAuthUserApproval = "https://www.themoviedb.org/auth/access";
 
     private readonly IHttpRequestBuilderFactory _requestBuilder = requestBuilder.Services;
@@ -69,7 +69,7 @@ public abstract class TmdbImportBase<TSettings>(ISonarrCloudRequestBuilder reque
     {
         var request = _requestBuilder.Create()
             .Accept(HttpAccept.Json)
-            .Resource(SonarrAuthRequest)
+            .Resource(NewsarrAuthRequest)
             .SetHeader("Content-Type", "application/json")
             .AddQueryParam("redirectUrl", GetRequiredQuery(query, "callbackUrl"))
             .Build();
@@ -97,7 +97,7 @@ public abstract class TmdbImportBase<TSettings>(ISonarrCloudRequestBuilder reque
     {
         var request = _requestBuilder.Create()
             .Accept(HttpAccept.Json)
-            .Resource(SonarrAuthAccess)
+            .Resource(NewsarrAuthAccess)
             .SetHeader("Content-Type", "application/json")
             .AddQueryParam("requestToken", GetRequiredQuery(query, "requestToken"))
             .Build();

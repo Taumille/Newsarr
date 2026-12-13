@@ -62,10 +62,10 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullSeason.Should().BeFalse();
         }
 
-        [TestCase("Series.Title.2015.09.07.Part1.720p.HULU.WEBRip.AAC2.0.H.264-Sonarr", "Series Title", 2015, 9, 7, 1)]
-        [TestCase("Series.Title.2015.09.07.Part2.720p.HULU.WEBRip.AAC2.0.H.264-Sonarr", "Series Title", 2015, 9, 7, 2)]
-        [TestCase("Series.Title.2015.09.07.Part.1.720p.HULU.WEBRip.AAC2.0.H.264-Sonarr", "Series Title", 2015, 9, 7, 1)]
-        [TestCase("Series.Title.2015.09.07.Part.2.720p.HULU.WEBRip.AAC2.0.H.264-Sonarr", "Series Title", 2015, 9, 7, 2)]
+        [TestCase("Series.Title.2015.09.07.Part1.720p.HULU.WEBRip.AAC2.0.H.264-Newsarr", "Series Title", 2015, 9, 7, 1)]
+        [TestCase("Series.Title.2015.09.07.Part2.720p.HULU.WEBRip.AAC2.0.H.264-Newsarr", "Series Title", 2015, 9, 7, 2)]
+        [TestCase("Series.Title.2015.09.07.Part.1.720p.HULU.WEBRip.AAC2.0.H.264-Newsarr", "Series Title", 2015, 9, 7, 1)]
+        [TestCase("Series.Title.2015.09.07.Part.2.720p.HULU.WEBRip.AAC2.0.H.264-Newsarr", "Series Title", 2015, 9, 7, 2)]
         public void should_parse_daily_episode_with_multiple_parts(string postTitle, string title, int year, int month, int day, int part)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_episodes_released_before_their_air_date(int days)
         {
             var airDate = DateTime.Today.AddDays(days);
-            var title = string.Format("A.Talk.Show.{0:yyyy.MM.dd}.1080p.WEB-DL.H264-Sonarr", airDate);
+            var title = string.Format("A.Talk.Show.{0:yyyy.MM.dd}.1080p.WEB-DL.H264-Newsarr", airDate);
 
             Parser.Parser.ParseTitle(title).AirDate.Should().Be(airDate.ToString(Episode.AIR_DATE_FORMAT));
         }
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_not_parse_dates_beyond_future_limit(int days)
         {
             var airDate = DateTime.Today.AddDays(days);
-            var title = string.Format("A.Talk.Show.{0:yyyy.MM.dd}.1080p.WEB-DL.H264-Sonarr", airDate);
+            var title = string.Format("A.Talk.Show.{0:yyyy.MM.dd}.1080p.WEB-DL.H264-Newsarr", airDate);
 
             Parser.Parser.ParseTitle(title).Should().BeNull();
         }

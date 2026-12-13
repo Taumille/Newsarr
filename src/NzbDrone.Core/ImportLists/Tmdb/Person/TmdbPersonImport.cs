@@ -7,7 +7,7 @@ using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.ImportLists.Tmdb.Person;
 
-public class TmdbPersonImport(ISonarrCloudRequestBuilder requestBuilder,
+public class TmdbPersonImport(INewsarrCloudRequestBuilder requestBuilder,
                               IHttpClient httpClient,
                               IImportListStatusService importListStatusService,
                               IConfigService configService,

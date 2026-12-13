@@ -2,10 +2,10 @@
 <RunSettings>
     <RunConfiguration>
         <EnvironmentVariables>
-            <Sonarr__Postgres__Host>192.168.100.5</Sonarr__Postgres__Host>
-			<Sonarr__Postgres__Port>5432</Sonarr__Postgres__Port>
-			<Sonarr__Postgres__User>abc</Sonarr__Postgres__User>
-			<Sonarr__Postgres__Password>abc</Sonarr__Postgres__Password>
+            <Newsarr__Postgres__Host>192.168.100.5</Newsarr__Postgres__Host>
+			<Newsarr__Postgres__Port>5432</Newsarr__Postgres__Port>
+			<Newsarr__Postgres__User>abc</Newsarr__Postgres__User>
+			<Newsarr__Postgres__Password>abc</Newsarr__Postgres__Password>
         </EnvironmentVariables>
     </RunConfiguration>
 </RunSettings>

@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
         {
             return new ManualImportFile
             {
-                Path = @"C:\Test\Downloads\".AsOsAgnostic() + downloadId + "/Series.S01E01.720p.HDTV-Sonarr.mkv",
+                Path = @"C:\Test\Downloads\".AsOsAgnostic() + downloadId + "/Series.S01E01.720p.HDTV-Newsarr.mkv",
                 SeriesId = seriesId,
                 EpisodeIds = new List<int> { seriesId },
                 Quality = new QualityModel(Quality.HDTV720p),

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Tv;
-using Sonarr.Api.V5.Queue;
+using Newsarr.Api.V5.Queue;
 
 namespace NzbDrone.Api.Test.v5.Queue
 {

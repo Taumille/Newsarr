@@ -602,8 +602,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                       new SceneMapping
                       {
                           TvdbId = _xemSeries.TvdbId,
-                          SearchTerm = "Sonarrs Season Title",
-                          ParseTerm = "sonarrsseasontitle",
+                          SearchTerm = "Newsarrs Season Title",
+                          ParseTerm = "newsarrsseasontitle",
                           SeasonNumber = 2,
                           SceneSeasonNumber = 2,
                           SearchMode = SearchMode.SearchTitle
@@ -617,7 +617,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
             criteria.Should().Contain(c => c.SearchMode == SearchMode.SearchTitle);
-            criteria.Should().Contain(c => c.SceneTitles.Contains("Sonarrs Season Title"));
+            criteria.Should().Contain(c => c.SceneTitles.Contains("Newsarrs Season Title"));
         }
 
         [Test]
@@ -634,16 +634,16 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                       new SceneMapping
                       {
                           TvdbId = _xemSeries.TvdbId,
-                          SearchTerm = "Sonarrs Season Title",
-                          ParseTerm = "sonarrsseasontitle",
+                          SearchTerm = "Newsarrs Season Title",
+                          ParseTerm = "newsarrsseasontitle",
                           SeasonNumber = 2,
                           SceneSeasonNumber = 2
                       },
                       new SceneMapping
                       {
                           TvdbId = _xemSeries.TvdbId,
-                          SearchTerm = "Sonarrs Series Alias",
-                          ParseTerm = "sonarrsseriesalias",
+                          SearchTerm = "Newsarrs Series Alias",
+                          ParseTerm = "newsarrsseriesalias",
                           SearchMode = SearchMode.SearchTitle
                       }
                   });
@@ -655,9 +655,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
             criteria.Should().ContainSingle();
-            criteria.First().SceneTitles.Should().Contain("Sonarrs Season Title");
-            criteria.First().SceneTitles.Should().Contain("Sonarrs Series Alias");
-            criteria.First().SeasonSceneTitles.Should().BeEquivalentTo(new[] { "Sonarrs Season Title" });
+            criteria.First().SceneTitles.Should().Contain("Newsarrs Season Title");
+            criteria.First().SceneTitles.Should().Contain("Newsarrs Series Alias");
+            criteria.First().SeasonSceneTitles.Should().BeEquivalentTo(new[] { "Newsarrs Season Title" });
         }
 
         [Test]
@@ -782,8 +782,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task episode_search_should_include_series_title_when_not_a_direct_title_match()
         {
-            _xemSeries.Title = "Sonarr's Title";
-            _xemSeries.CleanTitle = "sonarrstitle";
+            _xemSeries.Title = "Newsarr's Title";
+            _xemSeries.CleanTitle = "newsarrstitle";
 
             WithEpisode(1, 12, 2, 3);
 
@@ -794,7 +794,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                     new SceneMapping
                     {
                         TvdbId = _xemSeries.TvdbId,
-                        SearchTerm = "Sonarrs Title",
+                        SearchTerm = "Newsarrs Title",
                         ParseTerm = _xemSeries.CleanTitle,
                         SeasonNumber = 1,
                         SceneSeasonNumber = 1,

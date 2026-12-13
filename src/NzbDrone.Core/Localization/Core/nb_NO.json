@@ -193,7 +193,7 @@
     "UpdateUiNotWritableHealthCheckMessage": "Oppdateringen kunne ikke installeres fordi UI mappa \"{uiFolder}\" ikke er skrivbar av brukeren \"{userName}\".",
     "UpdaterLogFiles": "Oppdateringslogger",
     "Updates": "Oppdateringer",
-    "UpdatesCaption": "Konfigurer hvordan og når Sonarr skal oppdateres",
+    "UpdatesCaption": "Konfigurer hvordan og når Newsarr skal oppdateres",
     "UpgradeUntil": "Oppgrader til",
     "UpgradeUntilCustomFormatScore": "Oppgrader til tilpasset format score",
     "UpgradeUntilEpisodeHelpText": "Etter denne kvaliteten er oppnådd vil {appName} ikke lenger laste ned episoder etter egendefinert format-",

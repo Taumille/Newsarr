@@ -334,9 +334,9 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Xbmc
                 tvdbId.SetAttributeValue("default", true);
                 details.Add(tvdbId);
 
-                var sonarrId = new XElement("uniqueid", episode.Id);
-                sonarrId.SetAttributeValue("type", "sonarr");
-                details.Add(sonarrId);
+                var newsarrId = new XElement("uniqueid", episode.Id);
+                newsarrId.SetAttributeValue("type", "newsarr");
+                details.Add(newsarrId);
 
                 if (image == null)
                 {

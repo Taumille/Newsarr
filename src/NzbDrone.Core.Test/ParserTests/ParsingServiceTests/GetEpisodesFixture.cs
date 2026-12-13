@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenDailySeries();
             var airDate = DateTime.Today.AddDays(days).ToString(Episode.AIR_DATE_FORMAT);
             _episodes[0].AirDate = airDate;
-            var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Sonarr");
+            var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Newsarr");
             parsed.Should().NotBeNull();
 
             Mocker.GetMock<IEpisodeService>()
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenDailySeries();
             var airDate = DateTime.Today.AddDays(7).ToString(Episode.AIR_DATE_FORMAT);
-            var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Sonarr");
+            var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Newsarr");
             parsed.Should().NotBeNull();
 
             Subject.Map(parsed, _series).Episodes.Should().BeEmpty();

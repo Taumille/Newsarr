@@ -6,7 +6,7 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
-using Sonarr.Api.V5.Episodes;
+using Newsarr.Api.V5.Episodes;
 
 namespace NzbDrone.Api.Test.v5.Episodes
 {

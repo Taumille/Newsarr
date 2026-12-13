@@ -15,7 +15,7 @@ public class TmdbDiscoverImportFixture : CoreTest<TmdbDiscoverImport>
     [SetUp]
     public void Setup()
     {
-        Mocker.GetMock<ISonarrCloudRequestBuilder>()
+        Mocker.GetMock<INewsarrCloudRequestBuilder>()
             .SetupGet(s => s.Services)
             .Returns(new HttpRequestBuilder("https://services.sonarr.tv/v1/").CreateFactory());
     }
