@@ -148,5 +148,25 @@ namespace NzbDrone.Core.Test.ParserTests
             result.IssueNumbers.Should().BeEmpty();
             result.AbsoluteIssueNumbers.Should().BeEmpty();
         }
+
+        // The default newspaper file naming uses the newspaper title (with optional year) followed by the
+        // publication date, so a renamed file has to parse back to the same newspaper, year and date.
+        [TestCase("The Newspaper Title (2010) - 2013-10-30 - Issue Title WEBDL-1080p Proper", "The Newspaper Title", 2010, 2013, 10, 30)]
+        [TestCase("The.Newspaper.Title.2010.2013.10.30.Issue.Title.WEBDL-1080p.Proper", "The Newspaper Title", 2010, 2013, 10, 30)]
+        [TestCase("The Newspaper Title - 2026-07-03 - Issue Title [WEBDL-1080p]-RlsGrp", "The Newspaper Title", 0, 2026, 7, 3)]
+        [TestCase("The Newspaper Title - 2026-07-03 - Friday July 3 2026 [AMZN][WEBDL-1080p][EAC3 2.0][h264]-RlsGrp", "The Newspaper Title", 0, 2026, 7, 3)]
+        [TestCase("Channel 4 News - 2026-07-03 - Headlines WEBDL-1080p", "Channel 4 News", 0, 2026, 7, 3)]
+        [TestCase("The Newspaper Title Issue 5 2026-07-03 WEBDL-1080p", "The Newspaper Title Issue 5", 0, 2026, 7, 3)]
+        public void should_parse_newspaper_file_naming_format(string postTitle, string titleWithoutYear, int year, int airYear, int airMonth, int airDay)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+
+            result.Should().NotBeNull();
+            result.AirDate.Should().Be(new DateTime(airYear, airMonth, airDay).ToString(Issue.AIR_DATE_FORMAT));
+            result.NewspaperTitleInfo.TitleWithoutYear.Should().Be(titleWithoutYear);
+            result.NewspaperTitleInfo.Year.Should().Be(year);
+            result.IssueNumbers.Should().BeEmpty();
+            result.AbsoluteIssueNumbers.Should().BeEmpty();
+        }
     }
 }
