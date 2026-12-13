@@ -29,11 +29,11 @@ namespace NzbDrone.Core.NewspaperStats
 
         public List<NewspaperStatistics> NewspaperStatistics()
         {
-            var seasonStatistics = _newspaperStatisticsRepository.NewspaperStatistics();
+            var statistics = _newspaperStatisticsRepository.NewspaperStatistics();
             var newspaperProfiles = _newspaperService.GetAllNewspaperQualityProfiles();
             var profiles = _qualityProfileService.All().ToDictionary(p => p.Id);
 
-            return seasonStatistics
+            return statistics
                 .GroupBy(s => s.NewspaperId)
                 .Select(s =>
                 {
@@ -58,24 +58,24 @@ namespace NzbDrone.Core.NewspaperStats
             return MapNewspaperStatistics(stats, profile);
         }
 
-        private NewspaperStatistics MapNewspaperStatistics(List<SeasonStatistics> seasonStatistics, QualityProfile profile)
+        private NewspaperStatistics MapNewspaperStatistics(List<NewspaperStatisticsRow> statistics, QualityProfile profile)
         {
             var newspaperStatistics = new NewspaperStatistics
             {
-                NewspaperId = seasonStatistics.First().NewspaperId,
-                IssueFileCount = seasonStatistics.Sum(s => s.IssueFileCount),
-                IssueCount = seasonStatistics.Sum(s => s.IssueCount),
-                TotalIssueCount = seasonStatistics.Sum(s => s.TotalIssueCount),
-                MonitoredIssueCount = seasonStatistics.Sum(s => s.MonitoredIssueCount),
-                SizeOnDisk = seasonStatistics.Sum(s => s.SizeOnDisk),
-                ReleaseGroups = seasonStatistics.SelectMany(s => s.ReleaseGroups).Distinct().ToList(),
-                ReleaseTypes = seasonStatistics.SelectMany(s => s.ReleaseTypes).Distinct().OrderBy(s => s).ToList(),
-                IssueFileQualities = SortQualities(seasonStatistics.SelectMany(s => s.IssueFileQualities).Distinct().ToList(), profile)
+                NewspaperId = statistics.First().NewspaperId,
+                IssueFileCount = statistics.Sum(s => s.IssueFileCount),
+                IssueCount = statistics.Sum(s => s.IssueCount),
+                TotalIssueCount = statistics.Sum(s => s.TotalIssueCount),
+                MonitoredIssueCount = statistics.Sum(s => s.MonitoredIssueCount),
+                SizeOnDisk = statistics.Sum(s => s.SizeOnDisk),
+                ReleaseGroups = statistics.SelectMany(s => s.ReleaseGroups).Distinct().ToList(),
+                ReleaseTypes = statistics.SelectMany(s => s.ReleaseTypes).Distinct().OrderBy(s => s).ToList(),
+                IssueFileQualities = SortQualities(statistics.SelectMany(s => s.IssueFileQualities).Distinct().ToList(), profile)
             };
 
-            var nextAiring = seasonStatistics.Where(s => s.NextAiring != null).MinBy(s => s.NextAiring);
-            var previousAiring = seasonStatistics.Where(s => s.PreviousAiring != null).MaxBy(s => s.PreviousAiring);
-            var lastAired = seasonStatistics.Where(s => s.LastAired != null).MaxBy(s => s.LastAired);
+            var nextAiring = statistics.Where(s => s.NextAiring != null).MinBy(s => s.NextAiring);
+            var previousAiring = statistics.Where(s => s.PreviousAiring != null).MaxBy(s => s.PreviousAiring);
+            var lastAired = statistics.Where(s => s.LastAired != null).MaxBy(s => s.LastAired);
 
             newspaperStatistics.NextAiring = nextAiring?.NextAiring;
             newspaperStatistics.PreviousAiring = previousAiring?.PreviousAiring;

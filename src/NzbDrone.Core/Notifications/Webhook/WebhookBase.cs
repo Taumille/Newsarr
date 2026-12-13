@@ -238,7 +238,6 @@ namespace NzbDrone.Core.Notifications.Webhook
                     {
                         Id = 123,
                         IssueNumber = 1,
-                        SeasonNumber = 1,
                         Title = "Test title"
                     }
                 }

@@ -10,7 +10,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Aggregation.Aggregators
 
         public LocalIssue Aggregate(LocalIssue localIssue, DownloadClientItem downloadClientItem)
         {
-            // Prefer ReleaseGroup from DownloadClient/Folder if they're not a season pack
+            // Prefer ReleaseGroup from DownloadClient/Folder if they're not a multi-issue release
             var releaseGroup = GetReleaseGroup(localIssue.DownloadClientIssueInfo);
 
             if (releaseGroup.IsNullOrWhiteSpace())

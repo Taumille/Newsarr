@@ -47,8 +47,8 @@ namespace NzbDrone.Core.Tv
             _issueMonitoredService.SetIssueMonitoredStatus(newspaper, addOptions);
 
             // If both options are enabled search for the whole newspaper, which will only include monitored issues.
-            // This way multiple searches for the same season are skipped, though a season that can't be upgraded may be
-            // searched, but the logs will be more explicit.
+            // This way multiple searches for the same newspaper are skipped, though an issue that can't be upgraded
+            // may be searched, but the logs will be more explicit.
 
             if (addOptions.SearchForMissingIssues && addOptions.SearchForCutoffUnmetIssues)
             {

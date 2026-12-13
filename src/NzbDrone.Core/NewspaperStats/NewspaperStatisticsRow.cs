@@ -9,7 +9,7 @@ using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.NewspaperStats
 {
-    public class SeasonStatistics : ResultSet
+    public class NewspaperStatisticsRow : ResultSet
     {
         public int NewspaperId { get; set; }
         public string NextAiringString { get; set; }

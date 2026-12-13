@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Organizer
 
     public class ValidDailyIssueFormatValidator : PropertyValidator
     {
-        protected override string GetDefaultMessageTemplate() => "Must contain Air Date OR Season and Issue OR Original Title";
+        protected override string GetDefaultMessageTemplate() => "Must contain Air Date OR Issue OR Original Title";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {

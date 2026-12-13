@@ -10,8 +10,8 @@ namespace NzbDrone.Core.NewspaperStats
 {
     public interface INewspaperStatisticsRepository
     {
-        List<SeasonStatistics> NewspaperStatistics();
-        List<SeasonStatistics> NewspaperStatistics(int newspaperId);
+        List<NewspaperStatisticsRow> NewspaperStatistics();
+        List<NewspaperStatisticsRow> NewspaperStatistics(int newspaperId);
     }
 
     public class NewspaperStatisticsRepository : INewspaperStatisticsRepository
@@ -26,14 +26,14 @@ namespace NzbDrone.Core.NewspaperStats
             _database = database;
         }
 
-        public List<SeasonStatistics> NewspaperStatistics()
+        public List<NewspaperStatisticsRow> NewspaperStatistics()
         {
             var time = DateTime.UtcNow;
             return MapResults(Query(IssuesBuilder(time), _selectIssuesTemplate),
                 Query(IssueFilesBuilder(), _selectIssueFilesTemplate));
         }
 
-        public List<SeasonStatistics> NewspaperStatistics(int newspaperId)
+        public List<NewspaperStatisticsRow> NewspaperStatistics(int newspaperId)
         {
             var time = DateTime.UtcNow;
 
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.NewspaperStats
                 Query(IssueFilesBuilder().Where<IssueFile>(x => x.NewspaperId == newspaperId), _selectIssueFilesTemplate));
         }
 
-        private List<SeasonStatistics> MapResults(List<SeasonStatistics> issuesResult, List<SeasonStatistics> filesResult)
+        private List<NewspaperStatisticsRow> MapResults(List<NewspaperStatisticsRow> issuesResult, List<NewspaperStatisticsRow> filesResult)
         {
             issuesResult.ForEach(e =>
             {
@@ -56,13 +56,13 @@ namespace NzbDrone.Core.NewspaperStats
             return issuesResult;
         }
 
-        private List<SeasonStatistics> Query(SqlBuilder builder, string template)
+        private List<NewspaperStatisticsRow> Query(SqlBuilder builder, string template)
         {
             var sql = builder.AddTemplate(template).LogQuery();
 
             using (var conn = _database.OpenConnection())
             {
-                return conn.Query<SeasonStatistics>(sql.RawSql, sql.Parameters).ToList();
+                return conn.Query<NewspaperStatisticsRow>(sql.RawSql, sql.Parameters).ToList();
             }
         }
 

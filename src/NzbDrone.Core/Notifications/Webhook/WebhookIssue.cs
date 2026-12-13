@@ -24,7 +24,6 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         public int Id { get; set; }
         public int IssueNumber { get; set; }
-        public int SeasonNumber { get; set; }
         public string Title { get; set; }
         public string Overview { get; set; }
         public string AirDate { get; set; }

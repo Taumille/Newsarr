@@ -1,4 +1,3 @@
-using System;
 using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.Tv
@@ -17,12 +16,6 @@ namespace NzbDrone.Core.Tv
         Future,
         Missing,
         Existing,
-        FirstSeason,
-        LastSeason,
-
-        [Obsolete]
-        LatestSeason,
-
         Pilot,
         Recent,
         MonitorSpecials,

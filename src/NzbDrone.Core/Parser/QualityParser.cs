@@ -698,7 +698,7 @@ namespace NzbDrone.Core.Parser
             }
 
             // TODO: re-enable this when we have a reliable way to determine real
-            // TODO: Only treat it as a real if it comes AFTER the season/issue number
+            // TODO: Only treat it as a real if it comes AFTER the issue number
             var realRegexResult = RealRegex.Matches(name);
 
             if (realRegexResult.Count > 0)

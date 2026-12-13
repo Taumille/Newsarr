@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Tv
             }
             else
             {
-                // Season based monitoring options no longer apply to newspapers.
+                // Unsupported monitoring options leave the monitored state unchanged.
                 return;
             }
 
