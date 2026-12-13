@@ -5,7 +5,7 @@
     "description": "Newsarr API docs - The v5 API docs apply to Newsarr v5 only.",
     "license": {
       "name": "GPL-3.0",
-      "url": "https://github.com/Sonarr/Sonarr/blob/develop/LICENSE"
+      "url": "https://github.com/Taumille/Newsarr/blob/develop/LICENSE"
     },
     "version": "5.0.0"
   },
@@ -586,7 +586,7 @@
             }
           },
           {
-            "name": "seriesIds",
+            "name": "newspaperIds",
             "in": "query",
             "schema": {
               "type": "array",
@@ -730,7 +730,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/EpisodeResource"
+                    "$ref": "#/components/schemas/IssueResource"
                   }
                 }
               }
@@ -761,7 +761,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
+                  "$ref": "#/components/schemas/IssueResource"
                 }
               }
             }
@@ -1651,7 +1651,7 @@
             }
           },
           {
-            "name": "seriesIds",
+            "name": "newspaperIds",
             "in": "query",
             "schema": {
               "type": "array",
@@ -1673,17 +1673,17 @@
             }
           },
           {
-            "name": "seriesType",
+            "name": "newspaperType",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/SeriesTypes"
+                "$ref": "#/components/schemas/NewspaperTypes"
               }
             }
           },
           {
-            "name": "seriesTags",
+            "name": "newspaperTags",
             "in": "query",
             "schema": {
               "uniqueItems": true,
@@ -1722,7 +1722,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResourcePagingResource"
+                  "$ref": "#/components/schemas/IssueResourcePagingResource"
                 }
               }
             }
@@ -1752,7 +1752,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
+                  "$ref": "#/components/schemas/IssueResource"
                 }
               }
             }
@@ -2409,386 +2409,6 @@
         }
       }
     },
-    "/api/v5/episode": {
-      "get": {
-        "tags": [
-          "Episode"
-        ],
-        "parameters": [
-          {
-            "name": "seriesId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "seasonNumber",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "episodeIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
-            "name": "episodeFileId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "includeSubresources",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/EpisodeSubresource"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EpisodeResource"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      }
-    },
-    "/api/v5/episode/{id}": {
-      "put": {
-        "tags": [
-          "Episode"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EpisodeResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "Episode"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/episode/monitor": {
-      "put": {
-        "tags": [
-          "Episode"
-        ],
-        "parameters": [
-          {
-            "name": "includeSubresources",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/EpisodeSubresource"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EpisodesMonitoredResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EpisodeResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/episodefile": {
-      "get": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "parameters": [
-          {
-            "name": "seriesId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "episodeFileIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EpisodeFileResource"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      }
-    },
-    "/api/v5/episodefile/{id}": {
-      "put": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EpisodeFileResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EpisodeFileResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EpisodeFileResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/episodefile/bulk": {
-      "delete": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EpisodeFileListResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/EpisodeFileResource"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EpisodeFileResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v5/filesystem": {
       "get": {
         "tags": [
@@ -3055,7 +2675,7 @@
             }
           },
           {
-            "name": "episodeId",
+            "name": "issueId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3070,7 +2690,7 @@
             }
           },
           {
-            "name": "seriesIds",
+            "name": "newspaperIds",
             "in": "query",
             "schema": {
               "type": "array",
@@ -3145,7 +2765,7 @@
             "name": "eventType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/EpisodeHistoryEventType"
+              "$ref": "#/components/schemas/IssueHistoryEventType"
             }
           },
           {
@@ -3176,14 +2796,14 @@
         }
       }
     },
-    "/api/v5/history/series": {
+    "/api/v5/history/newspaper": {
       "get": {
         "tags": [
           "History"
         ],
         "parameters": [
           {
-            "name": "seriesId",
+            "name": "newspaperId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3194,7 +2814,7 @@
             "name": "eventType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/EpisodeHistoryEventType"
+              "$ref": "#/components/schemas/IssueHistoryEventType"
             }
           },
           {
@@ -3225,22 +2845,14 @@
         }
       }
     },
-    "/api/v5/history/season": {
+    "/api/v5/history/issue": {
       "get": {
         "tags": [
           "History"
         ],
         "parameters": [
           {
-            "name": "seriesId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "seasonNumber",
+            "name": "issueId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3251,56 +2863,7 @@
             "name": "eventType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/EpisodeHistoryEventType"
-            }
-          },
-          {
-            "name": "includeSubresources",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/HistorySubresource"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/HistoryResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/history/episode": {
-      "get": {
-        "tags": [
-          "History"
-        ],
-        "parameters": [
-          {
-            "name": "episodeId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "eventType",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/EpisodeHistoryEventType"
+              "$ref": "#/components/schemas/IssueHistoryEventType"
             }
           },
           {
@@ -4450,6 +4013,378 @@
         }
       }
     },
+    "/api/v5/issue": {
+      "get": {
+        "tags": [
+          "Issue"
+        ],
+        "parameters": [
+          {
+            "name": "newspaperId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "issueIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          },
+          {
+            "name": "issueFileId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "includeSubresources",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/IssueSubresource"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IssueResource"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/v5/issue/{id}": {
+      "put": {
+        "tags": [
+          "Issue"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueResource"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Issue"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v5/issue/monitor": {
+      "put": {
+        "tags": [
+          "Issue"
+        ],
+        "parameters": [
+          {
+            "name": "includeSubresources",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/IssueSubresource"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssuesMonitoredResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IssueResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/issuefile": {
+      "get": {
+        "tags": [
+          "IssueFile"
+        ],
+        "parameters": [
+          {
+            "name": "newspaperId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "issueFileIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IssueFileResource"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/v5/issuefile/{id}": {
+      "put": {
+        "tags": [
+          "IssueFile"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueFileResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueFileResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "IssueFile"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "IssueFile"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssueFileResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v5/issuefile/bulk": {
+      "delete": {
+        "tags": [
+          "IssueFile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueFileListResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "IssueFile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/IssueFileResource"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IssueFileResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v5/language": {
       "get": {
         "tags": [
@@ -4705,15 +4640,7 @@
             }
           },
           {
-            "name": "seriesId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "seasonNumber",
+            "name": "newspaperId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -4791,14 +4718,14 @@
         }
       }
     },
-    "/api/v5/mediacover/{seriesId}/{filename}": {
+    "/api/v5/mediacover/{newspaperId}/{filename}": {
       "get": {
         "tags": [
           "MediaCover"
         ],
         "parameters": [
           {
-            "name": "seriesId",
+            "name": "newspaperId",
             "in": "path",
             "required": true,
             "schema": {
@@ -5355,7 +5282,7 @@
             }
           },
           {
-            "name": "seriesIds",
+            "name": "newspaperIds",
             "in": "query",
             "schema": {
               "type": "array",
@@ -5377,17 +5304,17 @@
             }
           },
           {
-            "name": "seriesType",
+            "name": "newspaperType",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/SeriesTypes"
+                "$ref": "#/components/schemas/NewspaperTypes"
               }
             }
           },
           {
-            "name": "seriesTags",
+            "name": "newspaperTags",
             "in": "query",
             "schema": {
               "uniqueItems": true,
@@ -5415,7 +5342,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResourcePagingResource"
+                  "$ref": "#/components/schemas/IssueResourcePagingResource"
                 }
               }
             }
@@ -5445,7 +5372,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
+                  "$ref": "#/components/schemas/IssueResource"
                 }
               }
             }
@@ -5554,7 +5481,7 @@
         ],
         "parameters": [
           {
-            "name": "renameEpisodes",
+            "name": "renameIssues",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -5583,7 +5510,7 @@
             }
           },
           {
-            "name": "multiEpisodeStyle",
+            "name": "multiIssueStyle",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -5591,42 +5518,28 @@
             }
           },
           {
-            "name": "standardEpisodeFormat",
+            "name": "standardIssueFormat",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "dailyEpisodeFormat",
+            "name": "dailyIssueFormat",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "animeEpisodeFormat",
+            "name": "animeIssueFormat",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "seriesFolderFormat",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "seasonFolderFormat",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "specialsFolderFormat",
+            "name": "newspaperFolderFormat",
             "in": "query",
             "schema": {
               "type": "string"
@@ -5658,6 +5571,369 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v5/newspaper": {
+      "get": {
+        "tags": [
+          "Newspaper"
+        ],
+        "parameters": [
+          {
+            "name": "tvdbId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NewspaperResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Newspaper"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewspaperResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewspaperResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v5/newspaper/{id}": {
+      "put": {
+        "tags": [
+          "Newspaper"
+        ],
+        "parameters": [
+          {
+            "name": "moveFiles",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewspaperResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewspaperResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Newspaper"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "deleteFiles",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "addImportListExclusion",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Newspaper"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewspaperResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v5/newspaper/editor": {
+      "put": {
+        "tags": [
+          "NewspaperEditor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewspaperEditorResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NewspaperResource"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "NewspaperEditor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewspaperEditorResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v5/newspaper/{id}/folder": {
+      "get": {
+        "tags": [
+          "NewspaperFolder"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewspaperFolderResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/newspaper/import": {
+      "post": {
+        "tags": [
+          "NewspaperImport"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/NewspaperResource"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NewspaperResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/newspaper/lookup": {
+      "get": {
+        "tags": [
+          "NewspaperLookup"
+        ],
+        "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NewspaperResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/newspaper/monitor": {
+      "post": {
+        "tags": [
+          "NewspaperMonitor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewspaperMonitorResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -6172,7 +6448,7 @@
             }
           },
           {
-            "name": "includeUnknownSeriesItems",
+            "name": "includeUnknownNewspaperItems",
             "in": "query",
             "schema": {
               "type": "boolean",
@@ -6180,7 +6456,7 @@
             }
           },
           {
-            "name": "seriesIds",
+            "name": "newspaperIds",
             "in": "query",
             "schema": {
               "type": "array",
@@ -6311,7 +6587,7 @@
         ],
         "parameters": [
           {
-            "name": "seriesId",
+            "name": "newspaperId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -6319,7 +6595,7 @@
             }
           },
           {
-            "name": "episodeIds",
+            "name": "issueIds",
             "in": "query",
             "schema": {
               "type": "array",
@@ -6412,7 +6688,7 @@
         ],
         "parameters": [
           {
-            "name": "seriesId",
+            "name": "newspaperId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -6420,15 +6696,7 @@
             }
           },
           {
-            "name": "episodeId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "seasonNumber",
+            "name": "issueId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -6811,19 +7079,11 @@
     "/api/v5/rename": {
       "get": {
         "tags": [
-          "RenameEpisode"
+          "RenameIssue"
         ],
         "parameters": [
           {
-            "name": "seriesId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "seasonNumber",
+            "name": "newspaperId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -6839,7 +7099,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RenameEpisodeResource"
+                    "$ref": "#/components/schemas/RenameIssueResource"
                   }
                 }
               }
@@ -6851,11 +7111,11 @@
     "/api/v5/rename/bulk": {
       "get": {
         "tags": [
-          "RenameEpisode"
+          "RenameIssue"
         ],
         "parameters": [
           {
-            "name": "seriesIds",
+            "name": "newspaperIds",
             "in": "query",
             "schema": {
               "type": "array",
@@ -6874,7 +7134,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RenameEpisodeResource"
+                    "$ref": "#/components/schemas/RenameIssueResource"
                   }
                 }
               }
@@ -6987,431 +7247,6 @@
           },
           "404": {
             "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/seasonpass": {
-      "post": {
-        "tags": [
-          "SeasonPass"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SeasonPassResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v5/series": {
-      "get": {
-        "tags": [
-          "Series"
-        ],
-        "parameters": [
-          {
-            "name": "tvdbId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "includeSubresources",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/SeriesSubresource"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SeriesResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Series"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SeriesResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SeriesResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/series/{id}": {
-      "get": {
-        "tags": [
-          "Series"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "includeSubresources",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/SeriesSubresource"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SeriesResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Series"
-        ],
-        "parameters": [
-          {
-            "name": "moveFiles",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SeriesResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SeriesResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Series"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "deleteFiles",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
-            "name": "addImportListExclusion",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v5/series/{id}/season": {
-      "put": {
-        "tags": [
-          "Series"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SeasonResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SeasonResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/series/editor": {
-      "put": {
-        "tags": [
-          "SeriesEditor"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SeriesEditorResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SeriesResource"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "SeriesEditor"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SeriesEditorResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v5/series/{id}/folder": {
-      "get": {
-        "tags": [
-          "SeriesFolder"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SeriesFolderResource"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/series/import": {
-      "post": {
-        "tags": [
-          "SeriesImport"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/SeriesResource"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SeriesResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/series/lookup": {
-      "get": {
-        "tags": [
-          "SeriesLookup"
-        ],
-        "parameters": [
-          {
-            "name": "term",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/SeriesResource"
-                  }
-                }
-              }
-            }
           }
         }
       }
@@ -7563,17 +7398,17 @@
             }
           },
           {
-            "name": "seriesTypes",
+            "name": "newspaperTypes",
             "in": "query",
             "schema": {
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/SeriesTypes"
+                "$ref": "#/components/schemas/NewspaperTypes"
               }
             }
           },
           {
-            "name": "seriesTypesNot",
+            "name": "newspaperTypesNot",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -8211,22 +8046,22 @@
   },
   "components": {
     "schemas": {
-      "AddSeriesOptions": {
+      "AddNewspaperOptions": {
         "type": "object",
         "properties": {
-          "ignoreEpisodesWithFiles": {
+          "ignoreIssuesWithFiles": {
             "type": "boolean"
           },
-          "ignoreEpisodesWithoutFiles": {
+          "ignoreIssuesWithoutFiles": {
             "type": "boolean"
           },
           "monitor": {
             "$ref": "#/components/schemas/MonitorTypes"
           },
-          "searchForMissingEpisodes": {
+          "searchForMissingIssues": {
             "type": "boolean"
           },
-          "searchForCutoffUnmetEpisodes": {
+          "searchForCutoffUnmetIssues": {
             "type": "boolean"
           }
         },
@@ -8237,16 +8072,6 @@
         "properties": {
           "title": {
             "type": "string",
-            "nullable": true
-          },
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "sceneSeasonNumber": {
-            "type": "integer",
-            "format": "int32",
             "nullable": true
           },
           "sceneOrigin": {
@@ -8451,10 +8276,10 @@
       "BlocklistResource": {
         "required": [
           "customFormats",
-          "episodeIds",
+          "issueIds",
           "languages",
+          "newspaper",
           "quality",
-          "series",
           "sourceTitle"
         ],
         "type": "object",
@@ -8463,11 +8288,11 @@
             "type": "integer",
             "format": "int32"
           },
-          "seriesId": {
+          "newspaperId": {
             "type": "integer",
             "format": "int32"
           },
-          "episodeIds": {
+          "issueIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -8515,8 +8340,8 @@
             "type": "string",
             "nullable": true
           },
-          "series": {
-            "$ref": "#/components/schemas/SeriesResource"
+          "newspaper": {
+            "$ref": "#/components/schemas/NewspaperResource"
           }
         },
         "additionalProperties": false
@@ -8555,8 +8380,8 @@
       },
       "CalendarSubresource": {
         "enum": [
-          "series",
-          "episodeFile",
+          "newspaper",
+          "issueFile",
           "images"
         ],
         "type": "string"
@@ -8813,16 +8638,16 @@
           "onRename": {
             "type": "boolean"
           },
-          "onSeriesAdd": {
+          "onNewspaperAdd": {
             "type": "boolean"
           },
-          "onSeriesDelete": {
+          "onNewspaperDelete": {
             "type": "boolean"
           },
-          "onEpisodeFileDelete": {
+          "onIssueFileDelete": {
             "type": "boolean"
           },
-          "onEpisodeFileDeleteForUpgrade": {
+          "onIssueFileDeleteForUpgrade": {
             "type": "boolean"
           },
           "onHealthIssue": {
@@ -8855,16 +8680,16 @@
           "supportsOnRename": {
             "type": "boolean"
           },
-          "supportsOnSeriesAdd": {
+          "supportsOnNewspaperAdd": {
             "type": "boolean"
           },
-          "supportsOnSeriesDelete": {
+          "supportsOnNewspaperDelete": {
             "type": "boolean"
           },
-          "supportsOnEpisodeFileDelete": {
+          "supportsOnIssueFileDelete": {
             "type": "boolean"
           },
-          "supportsOnEpisodeFileDeleteForUpgrade": {
+          "supportsOnIssueFileDeleteForUpgrade": {
             "type": "boolean"
           },
           "supportsOnHealthIssue": {
@@ -9011,8 +8836,8 @@
       },
       "CutoffSubresource": {
         "enum": [
-          "series",
-          "episodeFile",
+          "newspaper",
+          "issueFile",
           "images"
         ],
         "type": "string"
@@ -9252,16 +9077,16 @@
       "DownloadRejectionReason": {
         "enum": [
           "unknown",
-          "unknownSeries",
-          "unknownEpisode",
-          "matchesAnotherSeries",
+          "unknownNewspaper",
+          "unknownIssue",
+          "matchesAnotherNewspaper",
           "unableToParse",
           "error",
           "decisionError",
           "minimumAgeDelay",
           "minimumAgeDelayPushed",
-          "seriesNotMonitored",
-          "episodeNotMonitored",
+          "newspaperNotMonitored",
+          "issueNotMonitored",
           "historyRecentCutoffMet",
           "historyCdhDisabledCutoffMet",
           "historyHigherPreference",
@@ -9274,10 +9099,8 @@
           "noMatchingTag",
           "propersDisabled",
           "properForOldFile",
-          "wrongEpisode",
-          "wrongSeason",
-          "wrongSeries",
-          "fullSeason",
+          "wrongIssue",
+          "wrongNewspaper",
           "unknownRuntime",
           "belowMinimumSize",
           "aboveMaximumSize",
@@ -9289,11 +9112,9 @@
           "blocklisted",
           "customFormatMinimumScore",
           "minimumFreeSpace",
-          "fullSeasonNotAired",
           "maximumSizeExceeded",
           "minimumAge",
           "maximumAge",
-          "multiSeason",
           "sample",
           "protocolDisabled",
           "qualityNotWanted",
@@ -9312,10 +9133,9 @@
           "repackDisabled",
           "repackUnknownReleaseGroup",
           "repackReleaseGroupDoesNotMatch",
-          "existingFileHasMoreEpisodes",
+          "existingFileHasMoreIssues",
           "ambiguousNumbering",
-          "notSeasonPack",
-          "splitEpisode",
+          "splitIssue",
           "minimumSeeders",
           "diskHigherPreference",
           "diskHigherRevision",
@@ -9326,7 +9146,7 @@
           "diskUpgradesNotAllowed",
           "diskNotUpgrade",
           "beforeAirDate",
-          "multipleSeries"
+          "multipleNewspaper"
         ],
         "type": "string"
       },
@@ -9342,290 +9162,6 @@
           },
           "type": {
             "$ref": "#/components/schemas/RejectionType"
-          }
-        },
-        "additionalProperties": false
-      },
-      "EpisodeFileListResource": {
-        "type": "object",
-        "properties": {
-          "episodeFileIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "EpisodeFileResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "seriesId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "relativePath": {
-            "type": "string",
-            "nullable": true
-          },
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "size": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "dateAdded": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "sceneName": {
-            "type": "string",
-            "nullable": true
-          },
-          "releaseGroup": {
-            "type": "string",
-            "nullable": true
-          },
-          "languages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "nullable": true
-          },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
-          "customFormats": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CustomFormatResource"
-            },
-            "nullable": true
-          },
-          "customFormatScore": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "indexerFlags": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "releaseType": {
-            "$ref": "#/components/schemas/ReleaseType"
-          },
-          "mediaInfo": {
-            "$ref": "#/components/schemas/MediaInfoResource"
-          },
-          "qualityCutoffNotMet": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "EpisodeHistoryEventType": {
-        "enum": [
-          "unknown",
-          "grabbed",
-          "seriesFolderImported",
-          "downloadFolderImported",
-          "downloadFailed",
-          "episodeFileDeleted",
-          "episodeFileRenamed",
-          "downloadIgnored"
-        ],
-        "type": "string"
-      },
-      "EpisodeResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "seriesId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "tvdbId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeFileId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "airDate": {
-            "type": "string",
-            "nullable": true
-          },
-          "airDateUtc": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "lastSearchTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "runtime": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "finaleType": {
-            "type": "string",
-            "nullable": true
-          },
-          "overview": {
-            "type": "string",
-            "nullable": true
-          },
-          "episodeFile": {
-            "$ref": "#/components/schemas/EpisodeFileResource"
-          },
-          "hasFile": {
-            "type": "boolean"
-          },
-          "monitored": {
-            "type": "boolean"
-          },
-          "absoluteEpisodeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "sceneAbsoluteEpisodeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "sceneEpisodeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "sceneSeasonNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "unverifiedSceneNumbering": {
-            "type": "boolean"
-          },
-          "endTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "grabDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "series": {
-            "$ref": "#/components/schemas/SeriesResource"
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaCover"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "EpisodeResourcePagingResource": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sortKey": {
-            "type": "string",
-            "nullable": true
-          },
-          "sortDirection": {
-            "$ref": "#/components/schemas/SortDirection"
-          },
-          "totalRecords": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "records": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "EpisodeSubresource": {
-        "enum": [
-          "series",
-          "episodeFile",
-          "images"
-        ],
-        "type": "string"
-      },
-      "EpisodeTitleRequiredType": {
-        "enum": [
-          "always",
-          "bulkSeasonReleases",
-          "never"
-        ],
-        "type": "string"
-      },
-      "EpisodesMonitoredResource": {
-        "required": [
-          "episodeIds"
-        ],
-        "type": "object",
-        "properties": {
-          "episodeIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "monitored": {
-            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -10004,7 +9540,7 @@
           "indexerStatusAllUnavailable",
           "indexerStatusUnavailable",
           "minimumApiKeyLength",
-          "mountSeries",
+          "mountNewspaper",
           "notificationStatusAll",
           "notificationStatusSingle",
           "oidcAuthorityNotSecure",
@@ -10018,7 +9554,7 @@
           "recycleBinUnableToWrite",
           "remotePathMappingBadDockerPath",
           "remotePathMappingDockerFolderMissing",
-          "remotePathMappingDownloadPermissionsEpisode",
+          "remotePathMappingDownloadPermissionsIssue",
           "remotePathMappingFileRemoved",
           "remotePathMappingFilesBadDockerPath",
           "remotePathMappingFilesGenericPermissions",
@@ -10026,13 +9562,13 @@
           "remotePathMappingFilesWrongOSPath",
           "remotePathMappingFolderPermissions",
           "remotePathMappingGenericPermissions",
-          "remotePathMappingImportEpisodeFailed",
+          "remotePathMappingImportIssueFailed",
           "remotePathMappingLocalFolderMissing",
           "remotePathMappingLocalWrongOSPath",
           "remotePathMappingRemoteDownloadClient",
           "remotePathMappingWrongOSPath",
-          "removedSeriesMultiple",
-          "removedSeriesSingle",
+          "removedNewspaperMultiple",
+          "removedNewspaperSingle",
           "rootFolderEmpty",
           "rootFolderMissing",
           "rootFolderMultipleMissing",
@@ -10096,11 +9632,11 @@
             "type": "integer",
             "format": "int32"
           },
-          "episodeId": {
+          "issueId": {
             "type": "integer",
             "format": "int32"
           },
-          "seriesId": {
+          "newspaperId": {
             "type": "integer",
             "format": "int32"
           },
@@ -10141,7 +9677,7 @@
             "nullable": true
           },
           "eventType": {
-            "$ref": "#/components/schemas/EpisodeHistoryEventType"
+            "$ref": "#/components/schemas/IssueHistoryEventType"
           },
           "data": {
             "type": "object",
@@ -10150,11 +9686,11 @@
             },
             "nullable": true
           },
-          "episode": {
-            "$ref": "#/components/schemas/EpisodeResource"
+          "issue": {
+            "$ref": "#/components/schemas/IssueResource"
           },
-          "series": {
-            "$ref": "#/components/schemas/SeriesResource"
+          "newspaper": {
+            "$ref": "#/components/schemas/NewspaperResource"
           }
         },
         "additionalProperties": false
@@ -10193,8 +9729,8 @@
       },
       "HistorySubresource": {
         "enum": [
-          "series",
-          "episode"
+          "newspaper",
+          "issue"
         ],
         "type": "string"
       },
@@ -10366,7 +9902,7 @@
           "enableAutomaticAdd": {
             "type": "boolean"
           },
-          "searchForMissingEpisodes": {
+          "searchForMissingIssues": {
             "type": "boolean"
           },
           "shouldMonitor": {
@@ -10383,14 +9919,11 @@
             "type": "integer",
             "format": "int32"
           },
-          "seriesType": {
-            "$ref": "#/components/schemas/SeriesTypes"
+          "newspaperType": {
+            "$ref": "#/components/schemas/NewspaperTypes"
           },
           "language": {
             "$ref": "#/components/schemas/Language"
-          },
-          "seasonFolder": {
-            "type": "boolean"
           },
           "listType": {
             "$ref": "#/components/schemas/ImportListType"
@@ -10442,42 +9975,38 @@
         "enum": [
           "unknown",
           "fileLocked",
-          "unknownSeries",
+          "unknownNewspaper",
           "dangerousFile",
           "executableFile",
           "userRejectedExtension",
           "archiveFile",
-          "seriesFolder",
+          "newspaperFolder",
           "invalidFilePath",
           "unsupportedExtension",
-          "partialSeason",
-          "seasonExtra",
-          "invalidSeasonOrEpisode",
+          "invalidIssue",
           "unableToParse",
           "error",
           "decisionError",
-          "noEpisodes",
-          "missingAbsoluteEpisodeNumber",
-          "episodeAlreadyImported",
+          "noIssues",
+          "missingAbsoluteIssueNumber",
+          "issueAlreadyImported",
           "titleMissing",
           "titleTba",
           "minimumFreeSpace",
-          "fullSeason",
           "noAudio",
-          "episodeUnexpected",
-          "episodeNotFoundInRelease",
+          "issueUnexpected",
+          "issueNotFoundInRelease",
           "sample",
           "sampleIndeterminate",
           "unpacking",
-          "existingFileHasMoreEpisodes",
-          "splitEpisode",
+          "existingFileHasMoreIssues",
+          "splitIssue",
           "unverifiedSceneMapping",
           "notQualityUpgrade",
           "notRevisionUpgrade",
           "notCustomFormatUpgrade",
           "notCustomFormatUpgradeAfterRename",
-          "multiSeason",
-          "multipleSeries"
+          "multipleNewspaper"
         ],
         "type": "string"
       },
@@ -10532,11 +10061,6 @@
             "nullable": true
           },
           "priority": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "seasonSearchMaximumSingleEpisodeAge": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -10638,10 +10162,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "seasonSearchMaximumSingleEpisodeAge": {
-            "type": "integer",
-            "format": "int32"
-          },
           "downloadClientId": {
             "type": "integer",
             "format": "int32"
@@ -10671,6 +10191,276 @@
           "rssSyncInterval": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IssueFileListResource": {
+        "type": "object",
+        "properties": {
+          "issueFileIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "IssueFileResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newspaperId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "relativePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dateAdded": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sceneName": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseGroup": {
+            "type": "string",
+            "nullable": true
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "nullable": true
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityModel"
+          },
+          "customFormats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFormatResource"
+            },
+            "nullable": true
+          },
+          "customFormatScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "indexerFlags": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "releaseType": {
+            "$ref": "#/components/schemas/ReleaseType"
+          },
+          "mediaInfo": {
+            "$ref": "#/components/schemas/MediaInfoResource"
+          },
+          "qualityCutoffNotMet": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IssueHistoryEventType": {
+        "enum": [
+          "unknown",
+          "grabbed",
+          "newspaperFolderImported",
+          "downloadFolderImported",
+          "downloadFailed",
+          "issueFileDeleted",
+          "issueFileRenamed",
+          "downloadIgnored"
+        ],
+        "type": "string"
+      },
+      "IssueResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newspaperId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tvdbId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "issueFileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "issueNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "airDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "airDateUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastSearchTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "runtime": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "finaleType": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "issueFile": {
+            "$ref": "#/components/schemas/IssueFileResource"
+          },
+          "hasFile": {
+            "type": "boolean"
+          },
+          "monitored": {
+            "type": "boolean"
+          },
+          "absoluteIssueNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "sceneAbsoluteIssueNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "sceneIssueNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "unverifiedSceneNumbering": {
+            "type": "boolean"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "grabDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "newspaper": {
+            "$ref": "#/components/schemas/NewspaperResource"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaCover"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "IssueResourcePagingResource": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sortKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortDirection": {
+            "$ref": "#/components/schemas/SortDirection"
+          },
+          "totalRecords": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueResource"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "IssueSubresource": {
+        "enum": [
+          "newspaper",
+          "issueFile",
+          "images"
+        ],
+        "type": "string"
+      },
+      "IssueTitleRequiredType": {
+        "enum": [
+          "always",
+          "never"
+        ],
+        "type": "string"
+      },
+      "IssuesMonitoredResource": {
+        "required": [
+          "issueIds"
+        ],
+        "type": "object",
+        "properties": {
+          "issueIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "monitored": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -10862,23 +10652,18 @@
             "type": "string",
             "nullable": true
           },
-          "seriesId": {
+          "newspaperId": {
             "type": "integer",
             "format": "int32"
           },
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "episodes": {
+          "issues": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
+              "$ref": "#/components/schemas/IssueResource"
             },
             "nullable": true
           },
-          "episodeIds": {
+          "issueIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -10959,22 +10744,17 @@
             "type": "integer",
             "format": "int64"
           },
-          "series": {
-            "$ref": "#/components/schemas/SeriesResource"
+          "newspaper": {
+            "$ref": "#/components/schemas/NewspaperResource"
           },
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "episodes": {
+          "issues": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
+              "$ref": "#/components/schemas/IssueResource"
             },
             "nullable": true
           },
-          "episodeFileId": {
+          "issueFileId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -11185,7 +10965,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "autoUnmonitorPreviouslyDownloadedEpisodes": {
+          "autoUnmonitorPreviouslyDownloadedIssues": {
             "type": "boolean"
           },
           "recycleBin": {
@@ -11200,7 +10980,7 @@
           "downloadPropersAndRepacks": {
             "$ref": "#/components/schemas/ProperDownloadTypes"
           },
-          "createEmptySeriesFolders": {
+          "createEmptyNewspaperFolders": {
             "type": "boolean"
           },
           "deleteEmptyFolders": {
@@ -11223,8 +11003,8 @@
             "type": "string",
             "nullable": true
           },
-          "episodeTitleRequired": {
-            "$ref": "#/components/schemas/EpisodeTitleRequiredType"
+          "issueTitleRequired": {
+            "$ref": "#/components/schemas/IssueTitleRequiredType"
           },
           "skipFreeSpaceCheckWhenGrabbing": {
             "type": "boolean"
@@ -11259,14 +11039,6 @@
           },
           "userRejectedExtensions": {
             "type": "string",
-            "nullable": true
-          },
-          "seasonPackUpgrade": {
-            "$ref": "#/components/schemas/SeasonPackUpgradeType"
-          },
-          "seasonPackUpgradeThreshold": {
-            "type": "number",
-            "format": "double",
             "nullable": true
           }
         },
@@ -11347,7 +11119,7 @@
       },
       "MissingSubresource": {
         "enum": [
-          "series",
+          "newspaper",
           "images"
         ],
         "type": "string"
@@ -11359,9 +11131,6 @@
           "future",
           "missing",
           "existing",
-          "firstSeason",
-          "lastSeason",
-          "latestSeason",
           "pilot",
           "recent",
           "monitorSpecials",
@@ -11383,35 +11152,27 @@
       "NamingExampleResource": {
         "type": "object",
         "properties": {
-          "singleEpisodeExample": {
+          "singleIssueExample": {
             "type": "string",
             "nullable": true
           },
-          "multiEpisodeExample": {
+          "multiIssueExample": {
             "type": "string",
             "nullable": true
           },
-          "dailyEpisodeExample": {
+          "dailyIssueExample": {
             "type": "string",
             "nullable": true
           },
-          "animeEpisodeExample": {
+          "animeIssueExample": {
             "type": "string",
             "nullable": true
           },
-          "animeMultiEpisodeExample": {
+          "animeMultiIssueExample": {
             "type": "string",
             "nullable": true
           },
-          "seriesFolderExample": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasonFolderExample": {
-            "type": "string",
-            "nullable": true
-          },
-          "specialsFolderExample": {
+          "newspaperFolderExample": {
             "type": "string",
             "nullable": true
           }
@@ -11425,7 +11186,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "renameEpisodes": {
+          "renameIssues": {
             "type": "boolean"
           },
           "replaceIllegalCharacters": {
@@ -11439,31 +11200,23 @@
             "type": "string",
             "nullable": true
           },
-          "multiEpisodeStyle": {
+          "multiIssueStyle": {
             "type": "integer",
             "format": "int32"
           },
-          "standardEpisodeFormat": {
+          "standardIssueFormat": {
             "type": "string",
             "nullable": true
           },
-          "dailyEpisodeFormat": {
+          "dailyIssueFormat": {
             "type": "string",
             "nullable": true
           },
-          "animeEpisodeFormat": {
+          "animeIssueFormat": {
             "type": "string",
             "nullable": true
           },
-          "seriesFolderFormat": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasonFolderFormat": {
-            "type": "string",
-            "nullable": true
-          },
-          "specialsFolderFormat": {
+          "newspaperFolderFormat": {
             "type": "string",
             "nullable": true
           }
@@ -11477,15 +11230,482 @@
         ],
         "type": "string"
       },
-      "OverrideReleaseResource": {
+      "NewspaperEditorResource": {
         "type": "object",
         "properties": {
-          "seriesId": {
+          "newspaperIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "monitored": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "monitorNewItems": {
+            "$ref": "#/components/schemas/NewItemMonitorTypes"
+          },
+          "qualityProfileId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
           },
-          "episodeIds": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "newspaperType": {
+            "$ref": "#/components/schemas/NewspaperTypes"
+          },
+          "rootFolderPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "applyTags": {
+            "$ref": "#/components/schemas/ApplyTags"
+          },
+          "moveFiles": {
+            "type": "boolean"
+          },
+          "deleteFiles": {
+            "type": "boolean"
+          },
+          "addImportListExclusion": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewspaperFolderResource": {
+        "required": [
+          "folder",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "folder": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewspaperMonitorNewspaperResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monitored": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewspaperMonitorResource": {
+        "type": "object",
+        "properties": {
+          "newspaper": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewspaperMonitorNewspaperResource"
+            },
+            "nullable": true
+          },
+          "monitoringOptions": {
+            "$ref": "#/components/schemas/MonitoringOptionsResource"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewspaperResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "alternateTitles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlternateTitleResource"
+            },
+            "nullable": true
+          },
+          "sortTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/NewspaperStatusType"
+          },
+          "ended": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "profileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "nextAiring": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "previousAiring": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "network": {
+            "type": "string",
+            "nullable": true
+          },
+          "airTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaCover"
+            },
+            "nullable": true
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "originalLanguage": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "remotePoster": {
+            "type": "string",
+            "nullable": true
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewspaperTranslationResource"
+            },
+            "nullable": true
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "pendingPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "qualityProfileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monitored": {
+            "type": "boolean"
+          },
+          "monitorNewItems": {
+            "$ref": "#/components/schemas/NewItemMonitorTypes"
+          },
+          "useSceneNumbering": {
+            "type": "boolean"
+          },
+          "runtime": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tvdbId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tvRageId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tvMazeId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tmdbId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "issn": {
+            "type": "string",
+            "nullable": true
+          },
+          "issnL": {
+            "type": "string",
+            "nullable": true
+          },
+          "publicationInterval": {
+            "$ref": "#/components/schemas/PublicationIntervalType"
+          },
+          "publicationDays": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "malIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "aniListIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "firstAired": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastAired": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "newspaperType": {
+            "$ref": "#/components/schemas/NewspaperTypes"
+          },
+          "originalTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "cleanTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "cleanOriginalTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "imdbId": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "rootFolderPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "folder": {
+            "type": "string",
+            "nullable": true
+          },
+          "folders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewspaperFolderResource"
+            },
+            "nullable": true
+          },
+          "certification": {
+            "type": "string",
+            "nullable": true
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "originalCountry": {
+            "type": "string",
+            "nullable": true
+          },
+          "tags": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "added": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "addOptions": {
+            "$ref": "#/components/schemas/AddNewspaperOptions"
+          },
+          "ratings": {
+            "$ref": "#/components/schemas/Ratings"
+          },
+          "statistics": {
+            "$ref": "#/components/schemas/NewspaperStatisticsResource"
+          },
+          "issuesChanged": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewspaperStatisticsResource": {
+        "type": "object",
+        "properties": {
+          "issueFileCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "issueCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalIssueCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monitoredIssueCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sizeOnDisk": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "releaseGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "releaseTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseType"
+            },
+            "nullable": true
+          },
+          "issueFileQualities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Quality"
+            },
+            "nullable": true
+          },
+          "percentOfIssues": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewspaperStatusType": {
+        "enum": [
+          "continuing",
+          "ended",
+          "upcoming",
+          "deleted"
+        ],
+        "type": "string"
+      },
+      "NewspaperTitleInfo": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleWithoutYear": {
+            "type": "string",
+            "nullable": true
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "allTitles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewspaperTranslationResource": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewspaperTypes": {
+        "enum": [
+          "standard",
+          "daily",
+          "anime"
+        ],
+        "type": "string"
+      },
+      "OverrideReleaseResource": {
+        "type": "object",
+        "properties": {
+          "newspaperId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "issueIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11522,16 +11742,16 @@
             "type": "string",
             "nullable": true
           },
-          "parsedEpisodeInfo": {
-            "$ref": "#/components/schemas/ParsedEpisodeInfo"
+          "parsedIssueInfo": {
+            "$ref": "#/components/schemas/ParsedIssueInfo"
           },
-          "series": {
-            "$ref": "#/components/schemas/SeriesResource"
+          "newspaper": {
+            "$ref": "#/components/schemas/NewspaperResource"
           },
-          "episodes": {
+          "issues": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
+              "$ref": "#/components/schemas/IssueResource"
             },
             "nullable": true
           },
@@ -11556,24 +11776,24 @@
         },
         "additionalProperties": false
       },
-      "ParsedEpisodeInfo": {
+      "ParsedIssueInfo": {
         "type": "object",
         "properties": {
           "releaseTitle": {
             "type": "string",
             "nullable": true
           },
-          "seriesTitle": {
+          "newspaperTitle": {
             "type": "string",
             "nullable": true
           },
-          "seriesTitleInfo": {
-            "$ref": "#/components/schemas/SeriesTitleInfo"
+          "newspaperTitleInfo": {
+            "$ref": "#/components/schemas/NewspaperTitleInfo"
           },
           "quality": {
             "$ref": "#/components/schemas/QualityModel"
           },
-          "seasonNumbers": {
+          "issueNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11581,7 +11801,7 @@
             },
             "nullable": true
           },
-          "episodeNumbers": {
+          "absoluteIssueNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11589,15 +11809,7 @@
             },
             "nullable": true
           },
-          "absoluteEpisodeNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "specialAbsoluteEpisodeNumbers": {
+          "specialAbsoluteIssueNumbers": {
             "type": "array",
             "items": {
               "type": "number",
@@ -11616,26 +11828,10 @@
             },
             "nullable": true
           },
-          "fullSeason": {
+          "isSplitIssue": {
             "type": "boolean"
           },
-          "isPartialSeason": {
-            "type": "boolean"
-          },
-          "isMultiSeason": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "isSeasonExtra": {
-            "type": "boolean"
-          },
-          "isSeasonTitle": {
-            "type": "boolean"
-          },
-          "isSplitEpisode": {
-            "type": "boolean"
-          },
-          "isMiniSeries": {
+          "isMiniNewspaper": {
             "type": "boolean"
           },
           "special": {
@@ -11648,10 +11844,6 @@
           "releaseHash": {
             "type": "string",
             "nullable": true
-          },
-          "seasonPart": {
-            "type": "integer",
-            "format": "int32"
           },
           "releaseTokens": {
             "type": "string",
@@ -11670,11 +11862,7 @@
             "type": "boolean",
             "readOnly": true
           },
-          "isPossibleSpecialEpisode": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "isPossibleSceneSeasonSpecial": {
+          "isPossibleSpecialIssue": {
             "type": "boolean",
             "readOnly": true
           },
@@ -11684,7 +11872,7 @@
         },
         "additionalProperties": false
       },
-      "ParsedEpisodeInfoResource": {
+      "ParsedIssueInfoResource": {
         "type": "object",
         "properties": {
           "quality": {
@@ -11698,26 +11886,15 @@
             "type": "string",
             "nullable": true
           },
-          "fullSeason": {
-            "type": "boolean"
-          },
-          "seasonNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
           "airDate": {
             "type": "string",
             "nullable": true
           },
-          "seriesTitle": {
+          "newspaperTitle": {
             "type": "string",
             "nullable": true
           },
-          "episodeNumbers": {
+          "issueNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11725,7 +11902,7 @@
             },
             "nullable": true
           },
-          "absoluteEpisodeNumbers": {
+          "absoluteIssueNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11739,7 +11916,7 @@
           "isAbsoluteNumbering": {
             "type": "boolean"
           },
-          "isPossibleSpecialEpisode": {
+          "isPossibleSpecialIssue": {
             "type": "boolean"
           },
           "special": {
@@ -11871,6 +12048,21 @@
           "http",
           "socks4",
           "socks5"
+        ],
+        "type": "string"
+      },
+      "PublicationIntervalType": {
+        "enum": [
+          "unknown",
+          "daily",
+          "twiceDaily",
+          "weekly",
+          "biweekly",
+          "monthly",
+          "quarterly",
+          "semiannual",
+          "annual",
+          "irregular"
         ],
         "type": "string"
       },
@@ -12031,11 +12223,11 @@
             "type": "string",
             "nullable": true
           },
-          "seriesCount": {
+          "newspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "episodeFileCount": {
+          "issueFileCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -12068,7 +12260,7 @@
           "quality": {
             "$ref": "#/components/schemas/Quality"
           },
-          "episodeFileCount": {
+          "issueFileCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -12119,12 +12311,12 @@
             "type": "integer",
             "format": "int32"
           },
-          "seriesId": {
+          "newspaperId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
           },
-          "episodeIds": {
+          "issueIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -12132,20 +12324,13 @@
             },
             "nullable": true
           },
-          "seasons": {
+          "newspaper": {
+            "$ref": "#/components/schemas/NewspaperResource"
+          },
+          "issues": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/QueueSeasonResource"
-            },
-            "nullable": true
-          },
-          "series": {
-            "$ref": "#/components/schemas/SeriesResource"
-          },
-          "episodes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
+              "$ref": "#/components/schemas/IssueResource"
             },
             "nullable": true
           },
@@ -12239,12 +12424,9 @@
             "type": "string",
             "nullable": true
           },
-          "episodesWithFilesCount": {
+          "issuesWithFilesCount": {
             "type": "integer",
             "format": "int32"
-          },
-          "isFullSeason": {
-            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -12277,24 +12459,6 @@
               "$ref": "#/components/schemas/QueueResource"
             },
             "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "QueueSeasonResource": {
-        "type": "object",
-        "properties": {
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodesWithFilesCount": {
-            "type": "integer",
-            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -12350,8 +12514,8 @@
       },
       "QueueSubresource": {
         "enum": [
-          "series",
-          "episodes"
+          "newspaper",
+          "issues"
         ],
         "type": "string"
       },
@@ -12393,33 +12557,6 @@
             "items": {
               "$ref": "#/components/schemas/DownloadRejectionResource"
             },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ReleaseEpisodeResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "absoluteEpisodeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
             "nullable": true
           }
         },
@@ -12560,6 +12697,29 @@
         },
         "additionalProperties": false
       },
+      "ReleaseIssueResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "issueNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "absoluteIssueNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ReleaseProfileResource": {
         "type": "object",
         "properties": {
@@ -12595,9 +12755,6 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
-          },
-          "allowSeasonPackWithoutAllEpisodesAired": {
-            "type": "boolean"
           },
           "indexerIds": {
             "type": "array",
@@ -12739,7 +12896,7 @@
             "format": "int32"
           },
           "parsedInfo": {
-            "$ref": "#/components/schemas/ParsedEpisodeInfoResource"
+            "$ref": "#/components/schemas/ParsedIssueInfoResource"
           },
           "release": {
             "$ref": "#/components/schemas/ReleaseInfoResource"
@@ -12761,12 +12918,7 @@
             },
             "nullable": true
           },
-          "mappedSeasonNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "mappedEpisodeNumbers": {
+          "mappedIssueNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -12774,7 +12926,7 @@
             },
             "nullable": true
           },
-          "mappedAbsoluteEpisodeNumbers": {
+          "mappedAbsoluteIssueNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -12782,19 +12934,19 @@
             },
             "nullable": true
           },
-          "mappedSeriesId": {
+          "mappedNewspaperId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
           },
-          "mappedEpisodeInfo": {
+          "mappedIssueInfo": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ReleaseEpisodeResource"
+              "$ref": "#/components/schemas/ReleaseIssueResource"
             },
             "nullable": true
           },
-          "episodeRequested": {
+          "issueRequested": {
             "type": "boolean"
           },
           "downloadAllowed": {
@@ -12824,10 +12976,8 @@
       "ReleaseType": {
         "enum": [
           "unknown",
-          "singleEpisode",
-          "multiEpisode",
-          "seasonPack",
-          "multiSeasonPack"
+          "singleIssue",
+          "multiIssue"
         ],
         "type": "string"
       },
@@ -12853,22 +13003,18 @@
         },
         "additionalProperties": false
       },
-      "RenameEpisodeResource": {
+      "RenameIssueResource": {
         "type": "object",
         "properties": {
           "id": {
             "type": "integer",
             "format": "int32"
           },
-          "seriesId": {
+          "newspaperId": {
             "type": "integer",
             "format": "int32"
           },
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeNumbers": {
+          "issueNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -12876,7 +13022,7 @@
             },
             "nullable": true
           },
-          "episodeFileId": {
+          "issueFileId": {
             "type": "integer",
             "format": "int32"
           },
@@ -12964,180 +13110,15 @@
       "SearchInfoResource": {
         "type": "object",
         "properties": {
-          "seriesId": {
+          "newspaperId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
           },
-          "seasonNumber": {
+          "issueId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
-          },
-          "episodeId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeasonPackUpgradeType": {
-        "enum": [
-          "all",
-          "threshold",
-          "any"
-        ],
-        "type": "string"
-      },
-      "SeasonPassResource": {
-        "type": "object",
-        "properties": {
-          "series": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeasonPassSeriesResource"
-            },
-            "nullable": true
-          },
-          "monitoringOptions": {
-            "$ref": "#/components/schemas/MonitoringOptionsResource"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeasonPassSeriesResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "monitored": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "seasons": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeasonResource"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeasonResource": {
-        "type": "object",
-        "properties": {
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "monitored": {
-            "type": "boolean"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "statistics": {
-            "$ref": "#/components/schemas/SeasonStatisticsResource"
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaCover"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeasonStatisticsResource": {
-        "type": "object",
-        "properties": {
-          "nextAiring": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "previousAiring": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "episodeFileCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalEpisodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "monitoredEpisodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sizeOnDisk": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "releaseGroups": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "releaseTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReleaseType"
-            },
-            "nullable": true
-          },
-          "episodeFileQualities": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Quality"
-            },
-            "nullable": true
-          },
-          "percentOfEpisodes": {
-            "type": "number",
-            "format": "double",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeasonTypeResource": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "type": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasonNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "episodeCount": {
-            "type": "integer",
-            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -13163,459 +13144,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "SeriesEditorResource": {
-        "type": "object",
-        "properties": {
-          "seriesIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "monitored": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "monitorNewItems": {
-            "$ref": "#/components/schemas/NewItemMonitorTypes"
-          },
-          "qualityProfileId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "seriesType": {
-            "$ref": "#/components/schemas/SeriesTypes"
-          },
-          "seasonFolder": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "rootFolderPath": {
-            "type": "string",
-            "nullable": true
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "applyTags": {
-            "$ref": "#/components/schemas/ApplyTags"
-          },
-          "moveFiles": {
-            "type": "boolean"
-          },
-          "deleteFiles": {
-            "type": "boolean"
-          },
-          "addImportListExclusion": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesFolderResource": {
-        "required": [
-          "folder",
-          "language"
-        ],
-        "type": "object",
-        "properties": {
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "folder": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "alternateTitles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AlternateTitleResource"
-            },
-            "nullable": true
-          },
-          "sortTitle": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "$ref": "#/components/schemas/SeriesStatusType"
-          },
-          "ended": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "profileName": {
-            "type": "string",
-            "nullable": true
-          },
-          "overview": {
-            "type": "string",
-            "nullable": true
-          },
-          "nextAiring": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "previousAiring": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "network": {
-            "type": "string",
-            "nullable": true
-          },
-          "airTime": {
-            "type": "string",
-            "nullable": true
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaCover"
-            },
-            "nullable": true
-          },
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "originalLanguage": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "remotePoster": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasonType": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasons": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeasonResource"
-            },
-            "nullable": true
-          },
-          "seasonTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeasonTypeResource"
-            },
-            "nullable": true
-          },
-          "translations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeriesTranslationResource"
-            },
-            "nullable": true
-          },
-          "year": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "pendingPath": {
-            "type": "string",
-            "nullable": true
-          },
-          "qualityProfileId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "seasonFolder": {
-            "type": "boolean"
-          },
-          "monitored": {
-            "type": "boolean"
-          },
-          "monitorNewItems": {
-            "$ref": "#/components/schemas/NewItemMonitorTypes"
-          },
-          "useSceneNumbering": {
-            "type": "boolean"
-          },
-          "runtime": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "tvdbId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "tvRageId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "tvMazeId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "tmdbId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "malIds": {
-            "uniqueItems": true,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "aniListIds": {
-            "uniqueItems": true,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "firstAired": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "lastAired": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "seriesType": {
-            "$ref": "#/components/schemas/SeriesTypes"
-          },
-          "originalTitle": {
-            "type": "string",
-            "nullable": true
-          },
-          "cleanTitle": {
-            "type": "string",
-            "nullable": true
-          },
-          "cleanOriginalTitle": {
-            "type": "string",
-            "nullable": true
-          },
-          "imdbId": {
-            "type": "string",
-            "nullable": true
-          },
-          "titleSlug": {
-            "type": "string",
-            "nullable": true
-          },
-          "rootFolderPath": {
-            "type": "string",
-            "nullable": true
-          },
-          "folder": {
-            "type": "string",
-            "nullable": true
-          },
-          "folders": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeriesFolderResource"
-            },
-            "nullable": true
-          },
-          "certification": {
-            "type": "string",
-            "nullable": true
-          },
-          "genres": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "originalCountry": {
-            "type": "string",
-            "nullable": true
-          },
-          "tags": {
-            "uniqueItems": true,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "added": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "addOptions": {
-            "$ref": "#/components/schemas/AddSeriesOptions"
-          },
-          "ratings": {
-            "$ref": "#/components/schemas/Ratings"
-          },
-          "statistics": {
-            "$ref": "#/components/schemas/SeriesStatisticsResource"
-          },
-          "episodesChanged": {
-            "type": "boolean",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesStatisticsResource": {
-        "type": "object",
-        "properties": {
-          "seasonCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeFileCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalEpisodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "monitoredEpisodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sizeOnDisk": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "releaseGroups": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "releaseTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReleaseType"
-            },
-            "nullable": true
-          },
-          "episodeFileQualities": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Quality"
-            },
-            "nullable": true
-          },
-          "percentOfEpisodes": {
-            "type": "number",
-            "format": "double",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesStatusType": {
-        "enum": [
-          "continuing",
-          "ended",
-          "upcoming",
-          "deleted"
-        ],
-        "type": "string"
-      },
-      "SeriesSubresource": {
-        "enum": [
-          "seasonImages"
-        ],
-        "type": "string"
-      },
-      "SeriesTitleInfo": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "titleWithoutYear": {
-            "type": "string",
-            "nullable": true
-          },
-          "year": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "allTitles": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesTranslationResource": {
-        "type": "object",
-        "properties": {
-          "language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "overview": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesTypes": {
-        "enum": [
-          "standard",
-          "daily",
-          "anime"
-        ],
-        "type": "string"
       },
       "Severity": {
         "enum": [
@@ -13653,75 +13181,67 @@
             "type": "integer",
             "format": "int32"
           },
-          "seriesCount": {
+          "newspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "monitoredSeriesCount": {
+          "monitoredNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "completedSeriesCount": {
+          "completedNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "continuingSeriesCount": {
+          "continuingNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "endedSeriesCount": {
+          "endedNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "upcomingSeriesCount": {
+          "upcomingNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "deletedSeriesCount": {
+          "deletedNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "standardSeriesCount": {
+          "standardNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "dailySeriesCount": {
+          "dailyNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "animeSeriesCount": {
+          "animeNewspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "seasonCount": {
+          "totalIssueCount": {
             "type": "integer",
             "format": "int32"
           },
-          "completedSeasonCount": {
+          "monitoredIssueCount": {
             "type": "integer",
             "format": "int32"
           },
-          "totalEpisodeCount": {
+          "downloadedIssueCount": {
             "type": "integer",
             "format": "int32"
           },
-          "monitoredEpisodeCount": {
+          "missingIssueCount": {
             "type": "integer",
             "format": "int32"
           },
-          "downloadedEpisodeCount": {
+          "unairedIssueCount": {
             "type": "integer",
             "format": "int32"
           },
-          "missingEpisodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "unairedEpisodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeFileCount": {
+          "issueFileCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -13980,7 +13500,7 @@
             },
             "nullable": true
           },
-          "seriesIds": {
+          "newspaperIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -14027,11 +13547,11 @@
             "type": "string",
             "nullable": true
           },
-          "seriesCount": {
+          "newspaperCount": {
             "type": "integer",
             "format": "int32"
           },
-          "episodeFileCount": {
+          "issueFileCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -14412,12 +13932,6 @@
       "name": "DownloadClientSettings"
     },
     {
-      "name": "Episode"
-    },
-    {
-      "name": "EpisodeFile"
-    },
-    {
       "name": "FileSystem"
     },
     {
@@ -14446,6 +13960,12 @@
     },
     {
       "name": "IndexerSettings"
+    },
+    {
+      "name": "Issue"
+    },
+    {
+      "name": "IssueFile"
     },
     {
       "name": "Language"
@@ -14479,6 +13999,24 @@
     },
     {
       "name": "NamingSettings"
+    },
+    {
+      "name": "Newspaper"
+    },
+    {
+      "name": "NewspaperEditor"
+    },
+    {
+      "name": "NewspaperFolder"
+    },
+    {
+      "name": "NewspaperImport"
+    },
+    {
+      "name": "NewspaperLookup"
+    },
+    {
+      "name": "NewspaperMonitor"
     },
     {
       "name": "Parse"
@@ -14520,28 +14058,10 @@
       "name": "RemotePathMapping"
     },
     {
-      "name": "RenameEpisode"
+      "name": "RenameIssue"
     },
     {
       "name": "RootFolder"
-    },
-    {
-      "name": "SeasonPass"
-    },
-    {
-      "name": "Series"
-    },
-    {
-      "name": "SeriesEditor"
-    },
-    {
-      "name": "SeriesFolder"
-    },
-    {
-      "name": "SeriesImport"
-    },
-    {
-      "name": "SeriesLookup"
     },
     {
       "name": "Statistics"
