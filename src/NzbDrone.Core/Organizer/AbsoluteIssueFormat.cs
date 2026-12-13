@@ -5,6 +5,6 @@
         public string Separator { get; set; }
         public string IssuePattern { get; set; }
         public string IssueSeparator { get; set; }
-        public string SeasonIssuePattern { get; set; }
+        public string IssueNumberPattern { get; set; }
     }
 }

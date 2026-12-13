@@ -64,8 +64,7 @@ namespace NzbDrone.Core.Organizer
                 return false;
             }
 
-            return FileNameBuilder.SeasonIssuePatternRegex.IsMatch(value) ||
-                   (FileNameBuilder.SeasonRegex.IsMatch(value) && FileNameBuilder.IssueRegex.IsMatch(value)) ||
+            return FileNameBuilder.IssuePatternRegex.IsMatch(value) ||
                    FileNameBuilder.AirDateRegex.IsMatch(value) ||
                    FileNameValidation.OriginalTokenRegex.IsMatch(value);
         }
@@ -82,8 +81,7 @@ namespace NzbDrone.Core.Organizer
                 return false;
             }
 
-            return FileNameBuilder.SeasonIssuePatternRegex.IsMatch(value) ||
-                   (FileNameBuilder.SeasonRegex.IsMatch(value) && FileNameBuilder.IssueRegex.IsMatch(value)) ||
+            return FileNameBuilder.IssuePatternRegex.IsMatch(value) ||
                    FileNameBuilder.AirDateRegex.IsMatch(value) ||
                    FileNameValidation.OriginalTokenRegex.IsMatch(value);
         }
@@ -101,8 +99,7 @@ namespace NzbDrone.Core.Organizer
                 return false;
             }
 
-            return FileNameBuilder.SeasonIssuePatternRegex.IsMatch(value) ||
-                   (FileNameBuilder.SeasonRegex.IsMatch(value) && FileNameBuilder.IssueRegex.IsMatch(value)) ||
+            return FileNameBuilder.IssuePatternRegex.IsMatch(value) ||
                    FileNameBuilder.AirDateRegex.IsMatch(value) ||
                    FileNameBuilder.AbsoluteIssuePatternRegex.IsMatch(value) ||
                    FileNameValidation.OriginalTokenRegex.IsMatch(value);

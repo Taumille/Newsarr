@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateSeasonAndIssueNumbers(sampleResult.Issues, parsedIssueInfo))
+            if (!ValidateIssueNumbers(sampleResult.Issues, parsedIssueInfo))
             {
                 return validationFailure;
             }
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateSeasonAndIssueNumbers(sampleResult.Issues, parsedIssueInfo))
+            if (!ValidateIssueNumbers(sampleResult.Issues, parsedIssueInfo))
             {
                 return validationFailure;
             }
@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Organizer
                 return null;
             }
 
-            if (!ValidateSeasonAndIssueNumbers(sampleResult.Issues, parsedIssueInfo))
+            if (!ValidateIssueNumbers(sampleResult.Issues, parsedIssueInfo))
             {
                 return validationFailure;
             }
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Organizer
             return null;
         }
 
-        private bool ValidateSeasonAndIssueNumbers(List<Issue> issues, ParsedIssueInfo parsedIssueInfo)
+        private bool ValidateIssueNumbers(List<Issue> issues, ParsedIssueInfo parsedIssueInfo)
         {
             if (!parsedIssueInfo.IssueNumbers.OrderBy(e => e).SequenceEqual(issues.Select(e => e.IssueNumber).OrderBy(e => e)))
             {

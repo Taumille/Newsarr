@@ -50,13 +50,10 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex IssueRegex = new Regex(@"(?<issue>\{issue(?:\:0+)?})",
                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex SeasonRegex = new Regex(@"(?<season>\{season(?:\:0+)?})",
-                                                              RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
         private static readonly Regex AbsoluteIssueRegex = new Regex(@"(?<absolute>\{absolute(?:\:0+)?})",
                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex SeasonIssuePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<seasonIssue>(?:s?{season(?:\:0+)?}(?<issueSeparator>[- ._]?[ex]))?(?<issue>{issue(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
+        public static readonly Regex IssuePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<issuePattern>(?<issue>{issue(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex AbsoluteIssuePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
@@ -184,7 +181,7 @@ namespace NzbDrone.Core.Organizer
                 var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
                 var patternHasIssueIdentifier = GetPatternHasIssueIdentifier(splitPattern);
 
-                splitPattern = AddSeasonIssueNumberingTokens(splitPattern, tokenHandlers, issues, namingConfig);
+                splitPattern = AddIssueNumberingTokens(splitPattern, tokenHandlers, issues, namingConfig);
                 splitPattern = AddAbsoluteNumberingTokens(splitPattern, tokenHandlers, newspaper, issues, namingConfig);
                 splitPattern = splitPattern.Replace("...", "{{ellipsis}}");
 
@@ -431,56 +428,54 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Newspaper Year}"] = m => newspaper.Year.ToString();
         }
 
-        private string AddSeasonIssueNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Issue> issues, NamingConfig namingConfig)
+        private string AddIssueNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Issue> issues, NamingConfig namingConfig)
         {
-            var issueFormats = GetIssueFormat(pattern).DistinctBy(v => v.SeasonIssuePattern).ToList();
+            var issueFormats = GetIssueFormat(pattern).DistinctBy(v => v.IssueNumberPattern).ToList();
 
             var index = 1;
             foreach (var issueFormat in issueFormats)
             {
-                var seasonIssuePattern = issueFormat.SeasonIssuePattern;
+                var issueNumberPattern = issueFormat.IssueNumberPattern;
                 string formatPattern;
 
                 switch ((MultiIssueStyle)namingConfig.MultiIssueStyle)
                 {
                     case MultiIssueStyle.Duplicate:
-                        formatPattern = issueFormat.Separator + issueFormat.SeasonIssuePattern;
-                        seasonIssuePattern = FormatNumberTokens(seasonIssuePattern, formatPattern, issues);
+                        formatPattern = issueFormat.Separator + issueFormat.IssueNumberPattern;
+                        issueNumberPattern = FormatNumberTokens(issueNumberPattern, formatPattern, issues);
                         break;
 
                     case MultiIssueStyle.Repeat:
                         formatPattern = issueFormat.IssueSeparator + issueFormat.IssuePattern;
-                        seasonIssuePattern = FormatNumberTokens(seasonIssuePattern, formatPattern, issues);
+                        issueNumberPattern = FormatNumberTokens(issueNumberPattern, formatPattern, issues);
                         break;
 
                     case MultiIssueStyle.Scene:
                         formatPattern = "-" + issueFormat.IssueSeparator + issueFormat.IssuePattern;
-                        seasonIssuePattern = FormatNumberTokens(seasonIssuePattern, formatPattern, issues);
+                        issueNumberPattern = FormatNumberTokens(issueNumberPattern, formatPattern, issues);
                         break;
 
                     case MultiIssueStyle.Range:
                         formatPattern = "-" + issueFormat.IssuePattern;
-                        seasonIssuePattern = FormatRangeNumberTokens(seasonIssuePattern, formatPattern, issues);
+                        issueNumberPattern = FormatRangeNumberTokens(issueNumberPattern, formatPattern, issues);
                         break;
 
                     case MultiIssueStyle.PrefixedRange:
                         formatPattern = "-" + issueFormat.IssueSeparator + issueFormat.IssuePattern;
-                        seasonIssuePattern = FormatRangeNumberTokens(seasonIssuePattern, formatPattern, issues);
+                        issueNumberPattern = FormatRangeNumberTokens(issueNumberPattern, formatPattern, issues);
                         break;
 
                     // MultiIssueStyle.Extend
                     default:
                         formatPattern = "-" + issueFormat.IssuePattern;
-                        seasonIssuePattern = FormatNumberTokens(seasonIssuePattern, formatPattern, issues);
+                        issueNumberPattern = FormatNumberTokens(issueNumberPattern, formatPattern, issues);
                         break;
                 }
 
-                var token = string.Format("{{Season Issue{0}}}", index++);
-                pattern = pattern.Replace(issueFormat.SeasonIssuePattern, token);
-                tokenHandlers[token] = m => seasonIssuePattern;
+                var token = string.Format("{{IssueNumber{0}}}", index++);
+                pattern = pattern.Replace(issueFormat.IssueNumberPattern, token);
+                tokenHandlers[token] = m => issueNumberPattern;
             }
-
-            AddSeasonNumberToken(tokenHandlers, 0);
 
             if (issues.Count > 1)
             {
@@ -555,11 +550,6 @@ namespace NzbDrone.Core.Organizer
             }
 
             return pattern;
-        }
-
-        private void AddSeasonNumberToken(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, int seasonNumber)
-        {
-            tokenHandlers["{Season}"] = m => seasonNumber.ToString(m.CustomFormat);
         }
 
         private void AddIssueTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Issue> issues)
@@ -890,7 +880,7 @@ namespace NzbDrone.Core.Organizer
                 pattern += IssueRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["issue"].Value, issues[i].IssueNumber));
             }
 
-            return ReplaceSeasonTokens(pattern, 0);
+            return pattern;
         }
 
         private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Issue> issues)
@@ -904,10 +894,10 @@ namespace NzbDrone.Core.Organizer
                 pattern += AbsoluteIssueRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, issues[i].AbsoluteIssueNumber.Value));
             }
 
-            return ReplaceSeasonTokens(pattern, 0);
+            return pattern;
         }
 
-        private string FormatRangeNumberTokens(string seasonIssuePattern, string formatPattern, List<Issue> issues)
+        private string FormatRangeNumberTokens(string issueNumberPattern, string formatPattern, List<Issue> issues)
         {
             var eps = new List<Issue> { issues.First() };
 
@@ -916,12 +906,7 @@ namespace NzbDrone.Core.Organizer
                 eps.Add(issues.Last());
             }
 
-            return FormatNumberTokens(seasonIssuePattern, formatPattern, eps);
-        }
-
-        private string ReplaceSeasonTokens(string pattern, int seasonNumber)
-        {
-            return SeasonRegex.Replace(pattern, match => ReplaceNumberToken(match.Groups["season"].Value, seasonNumber));
+            return FormatNumberTokens(issueNumberPattern, formatPattern, eps);
         }
 
         private string ReplaceNumberToken(string token, int value)
@@ -937,13 +922,13 @@ namespace NzbDrone.Core.Organizer
 
         private IssueFormat[] GetIssueFormat(string pattern)
         {
-            return _issueFormatCache.Get(pattern, () => SeasonIssuePatternRegex.Matches(pattern).OfType<Match>()
+            return _issueFormatCache.Get(pattern, () => IssuePatternRegex.Matches(pattern).OfType<Match>()
                 .Select(match => new IssueFormat
                 {
                     IssueSeparator = match.Groups["issueSeparator"].Value,
                     Separator = match.Groups["separator"].Value,
                     IssuePattern = match.Groups["issue"].Value,
-                    SeasonIssuePattern = match.Groups["seasonIssue"].Value,
+                    IssueNumberPattern = match.Groups["issuePattern"].Value,
                 }).ToArray());
         }
 
@@ -961,7 +946,7 @@ namespace NzbDrone.Core.Organizer
         {
             return _patternHasIssueIdentifierCache.Get(pattern, () =>
             {
-                if (SeasonIssuePatternRegex.IsMatch(pattern))
+                if (IssuePatternRegex.IsMatch(pattern))
                 {
                     return true;
                 }
