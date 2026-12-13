@@ -1,6 +1,6 @@
 # How to Contribute
 
-We're always looking for people to help make Sonarr even better, there are a number of ways to contribute.
+We're always looking for people to help make Newsarr even better, there are a number of ways to contribute.
 
 ## Documentation
 
@@ -18,11 +18,11 @@ Setup guides, [FAQ](https://wiki.servarr.com/sonarr/faq), the more information w
 
 ### Getting started
 
-1. Fork Sonarr
+1. Fork Newsarr
 2. Clone the repository into your development machine. [_info_](https://docs.github.com/en/get-started/quickstart/fork-a-repo)
 3. Install the required Node Packages `yarn install`
 4. Start the Vite dev server to monitor your dev environment for any frontend changes using the `yarn start` command
-5. Build the project in Visual Studio, Setting startup project to `Sonarr.Console` and framework to `x86`
+5. Build the project in Visual Studio, Setting startup project to `Newsarr.Console` and framework to `x86`
 6. Debug the project in Visual Studio
 7. Open http://localhost:8989
 

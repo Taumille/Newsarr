@@ -12,11 +12,11 @@ on:
         type: string
         required: true
       major_version:
-        description: "Sonarr major version"
+        description: "Newsarr major version"
         type: string
         required: true
       version:
-        description: "Sonarr version"
+        description: "Newsarr version"
         type: string
         required: true
     secrets:
@@ -111,7 +111,7 @@ jobs:
       - name: Create release
         uses: ncipollo/release-action@v1
         with:
-          artifacts: _artifacts/Sonarr.*
+          artifacts: _artifacts/Newsarr.*
           commit: ${{ github.sha }}
           generateReleaseNotes: false
           body: ${{ steps.generate-release-notes.outputs.result }}

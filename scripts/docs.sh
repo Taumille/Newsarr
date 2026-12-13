@@ -22,13 +22,13 @@ testPackageFolder='_tests'
 rm -rf $outputFolder
 rm -rf $testPackageFolder
 
-slnFile=src/Sonarr.sln
+slnFile=src/Newsarr.sln
 platform=Posix
 
 if [ "$PLATFORM" = "Windows" ]; then
-  application=Sonarr.Console.dll
+  application=Newsarr.Console.dll
 else
-  application=Sonarr.dll
+  application=Newsarr.dll
 fi
 
 dotnet clean $slnFile -c Debug
@@ -61,7 +61,7 @@ generateDocs() {
   fi
 }
 
-generateDocs v3 src/Sonarr.Api.V3/openapi.json
-generateDocs v5 src/Sonarr.Api.V5/openapi.json
+generateDocs v3 src/Newsarr.Api.V3/openapi.json
+generateDocs v5 src/Newsarr.Api.V5/openapi.json
 
 exit 0

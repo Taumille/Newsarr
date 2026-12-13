@@ -104,7 +104,7 @@ App_Data/*.ldf
 _NCrunch_*
 _TeamCity*
 
-# Sonarr
+# Newsarr
 config.xml
 nzbdrone.log*txt
 UpdateLogs/
@@ -141,9 +141,9 @@ artifacts/
 **/Properties/launchSettings.json
 
 # Packages
-Sonarr_*/
-Sonarr_*.zip
-Sonarr_*.gz
+Newsarr_*/
+Newsarr_*.zip
+Newsarr_*.gz
 gecko.zip
 geckodriver.exe
 
