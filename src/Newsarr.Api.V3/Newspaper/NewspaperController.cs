@@ -173,7 +173,7 @@ namespace Newsarr.Api.V3.Newspaper
 
             var model = newspaperResource.ToModel(newspaper);
 
-            // Don't change the season type for an existing newspaper
+            // Don't change the newspaper type for an existing newspaper
             model.Language = newspaperResource.Language ?? language;
 
             _newspaperService.UpdateNewspaper(model, sourcePath, destinationPath, moveFiles);

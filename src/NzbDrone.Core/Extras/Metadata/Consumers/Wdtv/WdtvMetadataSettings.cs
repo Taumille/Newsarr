@@ -20,13 +20,13 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
             IssueImages = true;
         }
 
-        [FieldDefinition(0, Label = "MetadataSettingsIssueMetadata", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "Season##\\filename.xml")]
+        [FieldDefinition(0, Label = "MetadataSettingsIssueMetadata", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "filename.xml")]
         public bool IssueMetadata { get; set; }
 
         [FieldDefinition(1, Label = "MetadataSettingsNewspaperImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "folder.jpg")]
         public bool NewspaperImages { get; set; }
 
-        [FieldDefinition(3, Label = "MetadataSettingsIssueImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "Season##\\filename.metathumb")]
+        [FieldDefinition(3, Label = "MetadataSettingsIssueImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "filename.metathumb")]
         public bool IssueImages { get; set; }
 
         public bool IsValid => true;
