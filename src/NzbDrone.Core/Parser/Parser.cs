@@ -520,15 +520,8 @@ namespace NzbDrone.Core.Parser
                 new Regex(@"^[0-9a-zA-Z]{24}", RegexOptions.Compiled),
             };
 
-        private static readonly Regex[] SeasonFolderRegexes = new Regex[]
-            {
-                new Regex(@"^(Season[ ._-]*\d+|Specials)$", RegexOptions.Compiled)
-            };
-
         // Regex to detect whether the title was reversed.
         private static readonly Regex ReversedTitleRegex = new Regex(@"(?:^|[-._ ])(p027|p0801|\d{2,3}E-?\d{2}S)[-._ ]", RegexOptions.Compiled);
-
-        private static readonly Regex AnimeSeasonReleaseMetadataRegex = new Regex(@"\[[^\[\]]+\]|\([^()]+\)|\{[^{}]+\}", RegexOptions.Compiled);
 
         private static readonly Regex AnimeSpecialMarkerRegex = new Regex(@"\b(special|ova|ovd|ncop|nced)\b",
                                                                           RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -615,7 +608,7 @@ namespace NzbDrone.Core.Parser
                     var issueCaptures = issueNumberMatch.Groups["issue"].Captures.Cast<Capture>().ToList();
                     var first = ParseNumber(issueCaptures.First().Value);
                     var last = ParseNumber(issueCaptures.Last().Value);
-                    var pathTitle = $"S{seasonMatch.Groups["season"].Value}E{first:00}";
+                    var pathTitle = $"S01E{first:00}";
 
                     if (first != last)
                     {
@@ -699,25 +692,6 @@ namespace NzbDrone.Core.Parser
             return simpleTitle;
         }
 
-        public static int? ParseSeasonFolder(string folderName)
-        {
-            var seasonMatch = SeasonFolderRegex.Match(folderName);
-
-            if (seasonMatch.Success && seasonMatch.Groups["season"].Success)
-            {
-                return ParseNumber(seasonMatch.Groups["season"].Value);
-            }
-
-            var folderInfo = ParseTitle(folderName);
-
-            if (folderInfo is { FullSeason: true, SeasonNumbers.Count: 1 })
-            {
-                return folderInfo.SeasonNumbers.First();
-            }
-
-            return null;
-        }
-
         public static ParsedIssueInfo ParseTitle(string title)
         {
             try
@@ -797,12 +771,6 @@ namespace NzbDrone.Core.Parser
 
                             if (result != null)
                             {
-                                if (result.FullSeason && result.ReleaseTokens.ContainsIgnoreCase("Special"))
-                                {
-                                    result.FullSeason = false;
-                                    result.Special = true;
-                                }
-
                                 result.Languages = LanguageParser.ParseLanguages(result.ReleaseTokens);
                                 Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
@@ -846,51 +814,6 @@ namespace NzbDrone.Core.Parser
 
             Logger.Debug("Unable to parse {0}", title);
             return null;
-        }
-
-        public static ParsedIssueInfo ParseSeasonTitle(string title)
-        {
-            var releaseTitle = FileExtensions.RemoveFileExtension(title);
-
-            if (AnimeSpecialMarkerRegex.IsMatch(releaseTitle))
-            {
-                return null;
-            }
-
-            // Anime season packs are commonly named after the season's own title with no season or
-            // issue numbers. ParsingService will determine the correct newspaper and season number
-            // from scene mappings.
-            var newspaperTitle = AnimeSeasonReleaseMetadataRegex.Replace(releaseTitle, " ");
-            newspaperTitle = DuplicateSpacesRegex.Replace(newspaperTitle, " ");
-            newspaperTitle = newspaperTitle.Trim();
-
-            // If any brackets remain we were unable to extract the season title correctly.
-            if (newspaperTitle.IsNullOrWhiteSpace() || newspaperTitle.IndexOfAny(['[', ']', '(', ')', '{', '}']) >= 0)
-            {
-                return null;
-            }
-
-            var result = new ParsedIssueInfo
-            {
-                ReleaseTitle = releaseTitle,
-                NewspaperTitle = newspaperTitle,
-                NewspaperTitleInfo = new NewspaperTitleInfo
-                {
-                    Title = newspaperTitle,
-                    TitleWithoutYear = newspaperTitle
-                },
-                IssueNumbers = [],
-                AbsoluteIssueNumbers = [],
-                FullSeason = true,
-                IsSeasonTitle = true,
-                Languages = LanguageParser.ParseLanguages(releaseTitle),
-                Quality = QualityParser.ParseQuality(title),
-                ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle)
-            };
-
-            Logger.Debug("Title only parse. {0}", result);
-
-            return result;
         }
 
         public static string ParseNewspaperName(string title)
@@ -1022,7 +945,7 @@ namespace NzbDrone.Core.Parser
 
             int.TryParse(matchCollection[0].Groups["airyear"].Value, out var airYear);
 
-            var lastSeasonIssueStringIndex = matchCollection[0].Groups["title"].EndIndex();
+            var lastIssueStringIndex = matchCollection[0].Groups["title"].EndIndex();
 
             ParsedIssueInfo result;
 
@@ -1031,7 +954,6 @@ namespace NzbDrone.Core.Parser
                 result = new ParsedIssueInfo
                 {
                     ReleaseTitle = releaseTitle,
-                    SeasonNumbers = [0],
                     IssueNumbers = Array.Empty<int>(),
                     AbsoluteIssueNumbers = Array.Empty<int>()
                 };
@@ -1055,7 +977,7 @@ namespace NzbDrone.Core.Parser
                         var count = last - first + 1;
                         result.IssueNumbers = Enumerable.Range(first, count).ToArray();
 
-                        lastSeasonIssueStringIndex = Math.Max(lastSeasonIssueStringIndex, issueCaptures.Last().EndIndex());
+                        lastIssueStringIndex = Math.Max(lastIssueStringIndex, issueCaptures.Last().EndIndex());
 
                         if (matchGroup.Groups["special"].Success)
                         {
@@ -1088,7 +1010,7 @@ namespace NzbDrone.Core.Parser
                             result.SpecialAbsoluteIssueNumbers = new decimal[] { first };
                             result.Special = true;
 
-                            lastSeasonIssueStringIndex = Math.Max(lastSeasonIssueStringIndex, absoluteIssueCaptures.First().EndIndex());
+                            lastIssueStringIndex = Math.Max(lastIssueStringIndex, absoluteIssueCaptures.First().EndIndex());
                         }
                         else
                         {
@@ -1100,71 +1022,31 @@ namespace NzbDrone.Core.Parser
                                 result.Special = true;
                             }
 
-                            lastSeasonIssueStringIndex = Math.Max(lastSeasonIssueStringIndex, absoluteIssueCaptures.Last().EndIndex());
+                            lastIssueStringIndex = Math.Max(lastIssueStringIndex, absoluteIssueCaptures.Last().EndIndex());
                         }
                     }
 
-                    if (!issueCaptures.Any() && !absoluteIssueCaptures.Any())
+                    if (!issueCaptures.Any() && !absoluteIssueCaptures.Any() && matchCollection[0].Groups["special"].Success)
                     {
-                        // Check to see if this is an "Extras" or "SUBPACK" release, if it is, set
-                        // IsSeasonExtra so they can be filtered out
-                        if (!matchCollection[0].Groups["extras"].Value.IsNullOrWhiteSpace())
-                        {
-                            result.IsSeasonExtra = true;
-                        }
-
-                        // Partial season packs will have a seasonpart group so they can be differentiated
-                        // from a full season/single issue release
-                        var seasonPart = matchCollection[0].Groups["seasonpart"].Value;
-
-                        if (seasonPart.IsNotNullOrWhiteSpace())
-                        {
-                            result.SeasonPart = Convert.ToInt32(seasonPart);
-                            result.IsPartialSeason = true;
-                        }
-                        else if (matchCollection[0].Groups["special"].Success)
-                        {
-                            result.Special = true;
-                        }
-                        else
-                        {
-                            result.FullSeason = true;
-                        }
-                    }
-
-                    if (issueCaptures.Count == 2 && matchCollection[0].Groups["issuecount"].Success && issueCaptures.Last().Value == matchCollection[0].Groups["issuecount"].Value)
-                    {
-                        result.IssueNumbers = Array.Empty<int>();
-                        result.FullSeason = true;
+                        result.Special = true;
                     }
                 }
 
-                var seasons = new List<int>();
+                var hasSeason = false;
 
                 foreach (Capture seasonCapture in matchCollection[0].Groups["season"].Captures)
                 {
-                    if (int.TryParse(seasonCapture.Value, out var parsedSeason))
+                    if (int.TryParse(seasonCapture.Value, out _))
                     {
-                        seasons.Add(parsedSeason);
+                        hasSeason = true;
 
-                        lastSeasonIssueStringIndex = Math.Max(lastSeasonIssueStringIndex, seasonCapture.EndIndex());
+                        lastIssueStringIndex = Math.Max(lastIssueStringIndex, seasonCapture.EndIndex());
                     }
                 }
 
-                var distinctSeasons = seasons.Distinct().OrderBy(s => s).ToList();
-
-                if (distinctSeasons.Count is 1 or > 2)
+                if (!hasSeason && !result.AbsoluteIssueNumbers.Any() && result.IssueNumbers.Any())
                 {
-                    result.SeasonNumbers = distinctSeasons;
-                }
-                else if (distinctSeasons.Count == 2)
-                {
-                    result.SeasonNumbers = Enumerable.Range(distinctSeasons.First(), distinctSeasons.Last() - distinctSeasons.First() + 1).ToList();
-                }
-                else if (!result.AbsoluteIssueNumbers.Any() && result.IssueNumbers.Any())
-                {
-                    // If no season was found and it's not an absolute only release it should be treated as a mini newspaper and season 1
-                    result.SeasonNumbers = [1];
+                    // If no season was found and it's not an absolute only release it should be treated as a mini newspaper
                     result.IsMiniNewspaper = true;
                 }
             }
@@ -1238,14 +1120,13 @@ namespace NzbDrone.Core.Parser
                     throw new InvalidDateException("Invalid date found: {0}", airDate);
                 }
 
-                lastSeasonIssueStringIndex = Math.Max(lastSeasonIssueStringIndex, matchCollection[0].Groups["airyear"].EndIndex());
-                lastSeasonIssueStringIndex = Math.Max(lastSeasonIssueStringIndex, matchCollection[0].Groups["airmonth"].EndIndex());
-                lastSeasonIssueStringIndex = Math.Max(lastSeasonIssueStringIndex, matchCollection[0].Groups["airday"].EndIndex());
+                lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airyear"].EndIndex());
+                lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airmonth"].EndIndex());
+                lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airday"].EndIndex());
 
                 result = new ParsedIssueInfo
                 {
                     ReleaseTitle = releaseTitle,
-                    SeasonNumbers = [0],
                     AirDate = airDate.ToString(Issue.AIR_DATE_FORMAT),
                 };
 
@@ -1257,9 +1138,9 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            if (lastSeasonIssueStringIndex < releaseTitle.Length)
+            if (lastIssueStringIndex < releaseTitle.Length)
             {
-                result.ReleaseTokens = releaseTitle.Substring(lastSeasonIssueStringIndex);
+                result.ReleaseTokens = releaseTitle.Substring(lastIssueStringIndex);
             }
             else
             {
@@ -1292,12 +1173,6 @@ namespace NzbDrone.Core.Parser
             if (RejectHashedReleasesRegexes.Any(v => v.IsMatch(titleWithoutExtension)))
             {
                 Logger.Debug("Rejected Hashed Release Title: " + title);
-                return false;
-            }
-
-            if (SeasonFolderRegexes.Any(v => v.IsMatch(titleWithoutExtension)))
-            {
-                Logger.Debug("Rejected Season Folder Release Title: " + title);
                 return false;
             }
 

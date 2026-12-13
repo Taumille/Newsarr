@@ -11,26 +11,16 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Aggregation.Aggregators
         public LocalIssue Aggregate(LocalIssue localIssue, DownloadClientItem downloadClientItem)
         {
             // Prefer ReleaseGroup from DownloadClient/Folder if they're not a season pack
-            var releaseGroup = GetReleaseGroup(localIssue.DownloadClientIssueInfo, true);
+            var releaseGroup = GetReleaseGroup(localIssue.DownloadClientIssueInfo);
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localIssue.FolderIssueInfo, true);
+                releaseGroup = GetReleaseGroup(localIssue.FolderIssueInfo);
             }
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localIssue.FileIssueInfo, false);
-            }
-
-            if (releaseGroup.IsNullOrWhiteSpace())
-            {
-                releaseGroup = GetReleaseGroup(localIssue.DownloadClientIssueInfo, false);
-            }
-
-            if (releaseGroup.IsNullOrWhiteSpace())
-            {
-                releaseGroup = GetReleaseGroup(localIssue.FolderIssueInfo, false);
+                releaseGroup = GetReleaseGroup(localIssue.FileIssueInfo);
             }
 
             localIssue.ReleaseGroup = releaseGroup;
@@ -38,9 +28,9 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Aggregation.Aggregators
             return localIssue;
         }
 
-        private string GetReleaseGroup(ParsedIssueInfo issueInfo, bool skipFullSeason)
+        private string GetReleaseGroup(ParsedIssueInfo issueInfo)
         {
-            if (issueInfo == null || (issueInfo.FullSeason && skipFullSeason))
+            if (issueInfo == null)
             {
                 return null;
             }

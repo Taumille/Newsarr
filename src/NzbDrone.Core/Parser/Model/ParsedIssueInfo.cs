@@ -13,23 +13,16 @@ namespace NzbDrone.Core.Parser.Model
         public string NewspaperTitle { get; set; }
         public NewspaperTitleInfo NewspaperTitleInfo { get; set; }
         public QualityModel Quality { get; set; }
-        public List<int> SeasonNumbers { get; set; } = [];
         public int[] IssueNumbers { get; set; }
         public int[] AbsoluteIssueNumbers { get; set; }
         public decimal[] SpecialAbsoluteIssueNumbers { get; set; }
         public string AirDate { get; set; }
         public List<Language> Languages { get; set; }
-        public bool FullSeason { get; set; }
-        public bool IsPartialSeason { get; set; }
-        public bool IsMultiSeason => SeasonNumbers.Count > 1;
-        public bool IsSeasonExtra { get; set; }
-        public bool IsSeasonTitle { get; set; }
         public bool IsSplitIssue { get; set; }
         public bool IsMiniNewspaper { get; set; }
         public bool Special { get; set; }
         public string ReleaseGroup { get; set; }
         public string ReleaseHash { get; set; }
-        public int SeasonPart { get; set; }
         public string ReleaseTokens { get; set; }
         public int? DailyPart { get; set; }
 
@@ -71,20 +64,8 @@ namespace NzbDrone.Core.Parser.Model
             {
                 return ((AirDate.IsNullOrWhiteSpace() &&
                        NewspaperTitle.IsNullOrWhiteSpace() &&
-                       (IssueNumbers.Length == 0 || SeasonNumbers.FirstOrDefault(-1) == 0)) || (!NewspaperTitle.IsNullOrWhiteSpace() && Special)) ||
+                       IssueNumbers.Length == 0) || (!NewspaperTitle.IsNullOrWhiteSpace() && Special)) ||
                        (IssueNumbers.Length == 1 && IssueNumbers[0] == 0);
-            }
-
-            private set
-            {
-            }
-        }
-
-        public bool IsPossibleSceneSeasonSpecial
-        {
-            get
-            {
-                return SeasonNumbers.FirstOrDefault() != 0 && IssueNumbers.Length == 1 && IssueNumbers[0] == 0;
             }
 
             private set
@@ -106,11 +87,6 @@ namespace NzbDrone.Core.Parser.Model
                     return Model.ReleaseType.SingleIssue;
                 }
 
-                if (FullSeason)
-                {
-                    return IsMultiSeason ? Model.ReleaseType.MultiSeasonPack : Model.ReleaseType.SeasonPack;
-                }
-
                 return Model.ReleaseType.Unknown;
             }
         }
@@ -123,13 +99,9 @@ namespace NzbDrone.Core.Parser.Model
             {
                 issueString = string.Format("{0}", AirDate);
             }
-            else if (FullSeason)
-            {
-                issueString = SeasonNumbers.Any() ? SeasonNumbersFormatter.Format(SeasonNumbers, "00") : "[Unknown Season]";
-            }
             else if (IssueNumbers != null && IssueNumbers.Any())
             {
-                issueString = string.Format("S{0:00}E{1}", SeasonNumbers.FirstOrDefault(), string.Join("-", IssueNumbers.Select(c => c.ToString("00"))));
+                issueString = string.Format("E{0}", string.Join("-", IssueNumbers.Select(c => c.ToString("00"))));
             }
             else if (AbsoluteIssueNumbers != null && AbsoluteIssueNumbers.Any())
             {
@@ -137,14 +109,7 @@ namespace NzbDrone.Core.Parser.Model
             }
             else if (Special)
             {
-                if (SeasonNumbers.FirstOrDefault() != 0)
-                {
-                    issueString = string.Format("[Unknown Season {0:00} Special]", SeasonNumbers.First());
-                }
-                else
-                {
-                    issueString = "[Unknown Special]";
-                }
+                issueString = "[Unknown Special]";
             }
 
             return string.Format("{0} - {1} {2}", NewspaperTitle, issueString, Quality);

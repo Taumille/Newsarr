@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                         continue;
                     }
 
-                    // Season and issue match
+                    // Issue match
                     var fileIssueInfo = Parser.Parser.ParsePath(file) ?? new ParsedIssueInfo();
 
                     if (fileIssueInfo.IssueNumbers.Length == 0)
@@ -140,8 +140,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                         continue;
                     }
 
-                    if (fileIssueInfo.SeasonNumbers.SequenceEqual(localIssue.FileIssueInfo.SeasonNumbers) &&
-                        fileIssueInfo.IssueNumbers.SequenceEqual(localIssue.FileIssueInfo.IssueNumbers))
+                    if (fileIssueInfo.IssueNumbers.SequenceEqual(localIssue.FileIssueInfo.IssueNumbers))
                     {
                         matchingFiles.Add(file);
                     }

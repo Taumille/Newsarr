@@ -20,11 +20,9 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.IssueNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(1);
             result.IssueNumbers.First().Should().Be(issueNumber);
             result.NewspaperTitle.Should().Be(title);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("It's a Newspaper Title.E56.190121.720p-NEXT.mp4", "It's a Newspaper Title", 56, "2019-01-21")]
@@ -41,11 +39,9 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.IssueNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(1);
             result.IssueNumbers.First().Should().Be(issueNumber);
             result.NewspaperTitle.Should().Be(title);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
 
             // We don't support both SxxExx and airdate yet
             // result.AirDate.Should().Be(airdate);

@@ -43,15 +43,6 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_use_season_numbers_parsed_from_title()
-        {
-            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":1,\"fullSeason\":true}", "Newspaper.Title.S01-S03.1080p.BluRay.x264-RlsGrp");
-
-            result.ContainsKey("seasonNumber").Should().BeFalse();
-            result["seasonNumbers"].Values<int>().Should().Equal(1, 2, 3);
-        }
-
-        [Test]
         public void should_use_season_number_parsed_from_title_for_single_season()
         {
             var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":2,\"issueNumbers\":[10]}", "Newspaper.Title.S02E10.1080p.WEB-DL.x264-RlsGrp");

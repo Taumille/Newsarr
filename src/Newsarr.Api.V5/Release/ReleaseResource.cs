@@ -16,7 +16,6 @@ public class ReleaseResource : RestResource
     public ReleaseHistoryResource? History { get; set; }
     public int QualityWeight { get; set; }
     public List<Language> Languages { get; set; } = [];
-    public int? MappedSeasonNumber { get; set; }
     public int[] MappedIssueNumbers { get; set; } = [];
     public int[] MappedAbsoluteIssueNumbers { get; set; } = [];
     public int? MappedNewspaperId { get; set; }
@@ -80,7 +79,6 @@ public static class ReleaseResourceMapper
 public class ReleaseIssueResource
 {
     public int Id { get; set; }
-    public int SeasonNumber { get; set; }
     public int IssueNumber { get; set; }
     public int? AbsoluteIssueNumber { get; set; }
     public string? Title { get; set; }

@@ -89,12 +89,6 @@ namespace NzbDrone.Core.DecisionEngine
                         }
                     }
 
-                    if (parsedIssueInfo == null)
-                    {
-                        // Attempt to parse as a release that includes the season title without a season number
-                        parsedIssueInfo = Parser.Parser.ParseSeasonTitle(report.Title);
-                    }
-
                     if (parsedIssueInfo != null && !parsedIssueInfo.NewspaperTitle.IsNullOrWhiteSpace())
                     {
                         var remoteIssue = _parsingService.Map(parsedIssueInfo, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);

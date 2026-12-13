@@ -48,13 +48,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedIssueInfo = new ParsedIssueInfo()
                 {
                     NewspaperTitle = "TV Newspaper",
-                    SeasonNumbers = [1]
                 },
-                MappedSeasonNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedIssueInfo>(i => i.SeasonNumbers.Contains(1) && i.NewspaperTitle == "TV Newspaper"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedIssueInfo>(i => i.NewspaperTitle == "TV Newspaper"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteIssue);
 
             var client = new DownloadClientDefinition()
@@ -82,8 +80,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteIssue.Newspaper.Should().NotBeNull();
             trackedDownload.RemoteIssue.Newspaper.Id.Should().Be(5);
             trackedDownload.RemoteIssue.Issues.First().Id.Should().Be(4);
-            trackedDownload.RemoteIssue.ParsedIssueInfo.SeasonNumbers.Should().Equal(1);
-            trackedDownload.RemoteIssue.MappedSeasonNumber.Should().Be(1);
         }
 
         [Test]
@@ -124,9 +120,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedIssueInfo = new ParsedIssueInfo()
                 {
                     NewspaperTitle = "TV Newspaper",
-                    SeasonNumbers = [1]
                 },
-                MappedSeasonNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
@@ -169,10 +163,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedIssueInfo = new ParsedIssueInfo()
                 {
                     NewspaperTitle = "TV Newspaper",
-                    SeasonNumbers = [0],
                     IssueNumbers = [1]
                 },
-                MappedSeasonNumber = 0
             };
 
             Mocker.GetMock<IHistoryService>()
@@ -188,7 +180,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ]);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedIssueInfo>(i => i.SeasonNumbers.Contains(0) && i.NewspaperTitle == "TV Newspaper"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedIssueInfo>(i => i.NewspaperTitle == "TV Newspaper"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteIssue);
 
             Mocker.GetMock<IParsingService>()
@@ -220,8 +212,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteIssue.Newspaper.Should().NotBeNull();
             trackedDownload.RemoteIssue.Newspaper.Id.Should().Be(5);
             trackedDownload.RemoteIssue.Issues.First().Id.Should().Be(4);
-            trackedDownload.RemoteIssue.ParsedIssueInfo.SeasonNumbers.Should().Equal(0);
-            trackedDownload.RemoteIssue.MappedSeasonNumber.Should().Be(0);
         }
 
         [Test]
@@ -236,10 +226,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                     ParsedIssueInfo = new ParsedIssueInfo()
                                                         {
                                                             NewspaperTitle = "TV Newspaper",
-                                                            SeasonNumbers = [1],
                                                             IssueNumbers = new[] { 1 }
                                                         },
-                                    MappedSeasonNumber = 0
                                 };
 
             Mocker.GetMock<IParsingService>()
@@ -295,10 +283,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedIssueInfo = new ParsedIssueInfo()
                 {
                     NewspaperTitle = "TV Newspaper",
-                    SeasonNumbers = [1],
                     IssueNumbers = [1]
                 },
-                MappedSeasonNumber = 0
             };
 
             Mocker.GetMock<IParsingService>()
@@ -354,10 +340,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedIssueInfo = new ParsedIssueInfo()
                 {
                     NewspaperTitle = "TV Newspaper",
-                    SeasonNumbers = [1],
                     IssueNumbers = [1]
                 },
-                MappedSeasonNumber = 0
             };
 
             Mocker.GetMock<IParsingService>()
@@ -423,13 +407,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedIssueInfo = new ParsedIssueInfo
                 {
                     NewspaperTitle = "TV Newspaper",
-                    SeasonNumbers = [1]
                 },
-                MappedSeasonNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedIssueInfo>(i => i.SeasonNumbers.Contains(1) && i.NewspaperTitle == "TV Newspaper"), It.IsAny<Newspaper>()))
+                .Setup(s => s.Map(It.Is<ParsedIssueInfo>(i => i.NewspaperTitle == "TV Newspaper"), It.IsAny<Newspaper>()))
                 .Returns(remoteIssue);
 
             var client = new DownloadClientDefinition
@@ -489,13 +471,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 ParsedIssueInfo = new ParsedIssueInfo
                 {
                     NewspaperTitle = "TV Newspaper",
-                    SeasonNumbers = [1]
                 },
-                MappedSeasonNumber = 1
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedIssueInfo>(i => i.SeasonNumbers.Contains(1) && i.NewspaperTitle == "TV Newspaper"), It.IsAny<Newspaper>()))
+                .Setup(s => s.Map(It.Is<ParsedIssueInfo>(i => i.NewspaperTitle == "TV Newspaper"), It.IsAny<Newspaper>()))
                 .Returns(remoteIssue);
 
             var client = new DownloadClientDefinition
@@ -523,8 +503,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteIssue.Newspaper.Should().NotBeNull();
             trackedDownload.RemoteIssue.Newspaper.Id.Should().Be(5);
             trackedDownload.RemoteIssue.Issues.First().Id.Should().Be(4);
-            trackedDownload.RemoteIssue.ParsedIssueInfo.SeasonNumbers.Should().Equal(1);
-            trackedDownload.RemoteIssue.MappedSeasonNumber.Should().Be(1);
         }
 
         [Test]
@@ -575,10 +553,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                     ParsedIssueInfo = new ParsedIssueInfo
                                                         {
                                                             NewspaperTitle = "TV Newspaper",
-                                                            SeasonNumbers = [1],
                                                             IssueNumbers = new[] { 1 }
                                                         },
-                                    MappedSeasonNumber = 1
                                 };
 
             Mocker.GetMock<IParsingService>()

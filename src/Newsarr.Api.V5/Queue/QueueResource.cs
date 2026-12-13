@@ -38,7 +38,6 @@ namespace Newsarr.Api.V5.Queue
         public string? Indexer { get; set; }
         public string? OutputPath { get; set; }
         public int IssuesWithFilesCount { get; set; }
-        public bool IsFullSeason { get; set; }
     }
 
     public static class QueueResourceMapper
@@ -76,8 +75,7 @@ namespace Newsarr.Api.V5.Queue
                 DownloadClientHasPostImportCategory = model.DownloadClientHasPostImportCategory,
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
-                IssuesWithFilesCount = model.Issues?.Count(e => e.HasFile) ?? 0,
-                IsFullSeason = model.RemoteIssue?.ParsedIssueInfo?.FullSeason ?? false
+                IssuesWithFilesCount = model.Issues?.Count(e => e.HasFile) ?? 0
             };
         }
 

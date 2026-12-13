@@ -146,10 +146,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteIssueNumbers.Single().Should().Be(absoluteIssueNumber);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
             result.IssueNumbers.SingleOrDefault().Should().Be(issueNumber);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("[DeadFish] Another Anime Show - 01 - Special [BD][720p][AAC]", "Another Anime Show", 1)]
@@ -160,10 +158,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteIssueNumbers.Single().Should().Be(absoluteIssueNumber);
-            result.SeasonNumbers.Should().Equal(0);
             result.IssueNumbers.SingleOrDefault().Should().Be(0);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
             result.Special.Should().BeTrue();
         }
 
@@ -175,10 +171,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.SeasonNumbers.Should().Equal(0);
             result.IssueNumbers.Should().BeEmpty();
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
             result.Special.Should().BeTrue();
         }
 
@@ -215,7 +209,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().NotBeNull();
             result.AbsoluteIssueNumbers.Should().BeEquivalentTo(absoluteIssueNumbers);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("[Vivid] Some Anime Show S01 [Web][MKV][h264 10-bit][1080p][AAC 2.0]", "Some Anime Show", 1)]
@@ -231,8 +224,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().NotBeNull();
             result.AbsoluteIssueNumbers.Should().BeEmpty();
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeTrue();
-            result.SeasonNumbers.Should().Equal(seasonNumber);
         }
 
         [TestCase("[Anime Time] Newspaper no Mayo - 12.5.mkv", "Newspaper no Mayo", 12.5)]
@@ -246,7 +237,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteIssueNumbers.Should().BeEmpty();
             result.SpecialAbsoluteIssueNumbers.Should().NotBeEmpty();
             result.SpecialAbsoluteIssueNumbers.Should().BeEquivalentTo(new[] { (decimal)specialIssueNumber });
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("Newspaper Title 921-928 [English Dub][1080p][onepiecedubb]", "921.mkv", "Newspaper Title", 921)]
@@ -255,10 +245,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParsePath(Path.Combine(@"C:\Test".AsOsAgnostic(), releaseName, filename));
             result.Should().NotBeNull();
             result.AbsoluteIssueNumbers.Single().Should().Be(absoluteIssueNumber);
-            result.SeasonNumbers.Should().Equal(0);
             result.IssueNumbers.Should().BeEmpty();
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("[Dae-P9] Anime Newspaper - 05.5 - S00E01 - Marrying by Contesting (BD 1080p HEVC FLAC AAC) [Dual Audio] [5BCD56B8]",  "Anime Newspaper", 5.5, 0, 1)]
@@ -271,13 +259,11 @@ namespace NzbDrone.Core.Test.ParserTests
 
             result.Should().NotBeNull();
             result.IssueNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
             result.IssueNumbers.First().Should().Be(issueNumber);
             result.NewspaperTitle.Should().Be(title);
             result.SpecialAbsoluteIssueNumbers.Should().HaveCount(1);
             result.SpecialAbsoluteIssueNumbers.First().Should().Be(specialIssueNumber);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
     }
 }

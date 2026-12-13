@@ -66,13 +66,6 @@ namespace NzbDrone.Core.Notifications
             return $"{newspaper.Title} - {issues.First().AirDate} - {issueTitles} [{qualityString}]";
         }
 
-        private string GetFullSeasonMessage(Newspaper newspaper, List<Issue> issues, QualityModel quality)
-        {
-            var qualityString = GetQualityString(newspaper, quality);
-
-            return $"{newspaper.Title} - {issues.First().AirDate} [{qualityString}]";
-        }
-
         private string GetQualityString(Newspaper newspaper, QualityModel quality)
         {
             var qualityString = quality.Quality.ToString();
@@ -213,9 +206,7 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedIssueInfo.FullSeason
-                    ? GetFullSeasonMessage(newspaper, issues, parsedIssueInfo.Quality)
-                    : GetMessage(newspaper, issues, parsedIssueInfo.Quality),
+                Message = GetMessage(newspaper, issues, parsedIssueInfo.Quality),
                 Newspaper = newspaper,
                 Issues = issues,
                 IssueFiles = message.IssueFiles,
@@ -257,9 +248,7 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedIssueInfo.FullSeason
-                    ? GetFullSeasonMessage(newspaper, issues, parsedIssueInfo.Quality)
-                    : GetMessage(newspaper, issues, parsedIssueInfo.Quality),
+                Message = GetMessage(newspaper, issues, parsedIssueInfo.Quality),
                 Newspaper = newspaper,
                 Issues = issues,
                 IssueFiles = message.IssueFiles,

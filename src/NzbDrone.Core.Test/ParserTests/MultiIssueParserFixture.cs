@@ -92,11 +92,9 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_multiple_issues(string postTitle, string title, int season, int[] issues)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.SeasonNumbers.Should().Equal(season);
             result.IssueNumbers.Should().BeEquivalentTo(issues);
             result.NewspaperTitle.Should().Be(title);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
     }
 }

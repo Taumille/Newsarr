@@ -29,8 +29,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Aggregation.Aggregators
 
         private string GetReleaseHash(ParsedIssueInfo issueInfo)
         {
-            // ReleaseHash doesn't make sense for a FullSeason, since hashes should be specific to a file
-            if (issueInfo == null || issueInfo.FullSeason)
+            if (issueInfo == null)
             {
                 return null;
             }

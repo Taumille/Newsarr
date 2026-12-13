@@ -144,7 +144,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithSecondIssueUnmonitored();
             _parseResultMulti.ParsedIssueInfo = new ParsedIssueInfo
                                                   {
-                                                    FullSeason = true
                                                   };
 
             _monitoredIssueSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();

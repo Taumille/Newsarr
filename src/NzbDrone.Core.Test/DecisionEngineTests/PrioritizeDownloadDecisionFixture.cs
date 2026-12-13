@@ -304,22 +304,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_prefer_season_pack_above_single_issue()
-        {
-            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1), GivenIssue(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-
-            remoteIssue1.ParsedIssueInfo.FullSeason = true;
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteIssue1));
-            decisions.Add(new DownloadDecision(remoteIssue2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.FullSeason.Should().BeTrue();
-        }
-
-        [Test]
         public void should_prefer_multiissue_over_single_issue_for_anime()
         {
             var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1), GivenIssue(2) }, new QualityModel(Quality.HDTV720p), Language.English);

@@ -14,7 +14,6 @@ namespace NzbDrone.Core.Parser.Model
         public ReleaseInfo Release { get; set; }
         public ParsedIssueInfo ParsedIssueInfo { get; set; }
         public SceneMapping SceneMapping { get; set; }
-        public int? MappedSeasonNumber { get; set; }
         public Newspaper Newspaper { get; set; }
         public List<Newspaper> AmbiguousNewspaper { get; set; } = new List<Newspaper>();
         public List<Issue> Issues { get; set; }

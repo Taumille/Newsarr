@@ -1,6 +1,5 @@
 using NLog;
 using NzbDrone.Core.Download;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
@@ -25,22 +24,15 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            try
-            {
-                var sample = _detectSample.IsSample(localIssue);
+            var sample = _detectSample.IsSample(localIssue);
 
-                if (sample == DetectSampleResult.Sample)
-                {
-                    return ImportSpecDecision.Reject(ImportRejectionReason.Sample, "Sample");
-                }
-                else if (sample == DetectSampleResult.Indeterminate)
-                {
-                    return ImportSpecDecision.Reject(ImportRejectionReason.SampleIndeterminate, "Unable to determine if file is a sample");
-                }
-            }
-            catch (InvalidSeasonException e)
+            if (sample == DetectSampleResult.Sample)
             {
-                _logger.Warn(e, "Invalid season detected during sample check");
+                return ImportSpecDecision.Reject(ImportRejectionReason.Sample, "Sample");
+            }
+            else if (sample == DetectSampleResult.Indeterminate)
+            {
+                return ImportSpecDecision.Reject(ImportRejectionReason.SampleIndeterminate, "Unable to determine if file is a sample");
             }
 
             return ImportSpecDecision.Accept();

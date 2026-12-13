@@ -40,18 +40,9 @@ namespace NzbDrone.Core.Datastore.Migration
 
                         if (parsedIssueInfo["seasonNumbers"] == null)
                         {
-                            var parsedSeasonNumbers = Parser.Parser.ParseTitle(title)?.SeasonNumbers;
-
-                            if (parsedSeasonNumbers is { Count: > 0 } && parsedSeasonNumbers[0] == seasonNumber.Value<int?>())
-                            {
-                                parsedIssueInfo["seasonNumbers"] = new JArray(parsedSeasonNumbers);
-                            }
-                            else
-                            {
-                                parsedIssueInfo["seasonNumbers"] = seasonNumber.Type == JTokenType.Integer
-                                    ? new JArray(seasonNumber.Value<int>())
-                                    : new JArray();
-                            }
+                            parsedIssueInfo["seasonNumbers"] = seasonNumber.Type == JTokenType.Integer
+                                ? new JArray(seasonNumber.Value<int>())
+                                : new JArray();
                         }
 
                         parsedIssueInfo.Remove("seasonNumber");

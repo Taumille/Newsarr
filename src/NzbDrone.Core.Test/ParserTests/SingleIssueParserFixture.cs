@@ -198,11 +198,9 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.IssueNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
             result.IssueNumbers.First().Should().Be(issueNumber);
             result.NewspaperTitle.Should().Be(title);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("221208 ABC123 Newspaper Title Season 39 ep11.mp4", "ABC123 Newspaper Title", 39, 11)]
@@ -217,11 +215,9 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.IssueNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
             result.IssueNumbers.First().Should().Be(issueNumber);
             result.NewspaperTitle.Should().Be(title);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("Newspaper Title S01E11.5 [SP]-The Poppies Bloom Red on the Battlefield", "Newspaper Title", 1, 11)]
@@ -230,11 +226,9 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.IssueNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
             result.IssueNumbers.First().Should().Be(issueNumber);
             result.NewspaperTitle.Should().Be(title);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
             result.Special.Should().BeTrue();
         }
 
@@ -244,11 +238,9 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
             result.IssueNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
             result.IssueNumbers.First().Should().Be(issueNumber);
             result.NewspaperTitle.Should().Be(title);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
             result.IsSplitIssue.Should().BeTrue();
         }
     }

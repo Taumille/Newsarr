@@ -30,16 +30,6 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
             var fileInfo = localIssue.FileIssueInfo;
             var folderInfo = localIssue.FolderIssueInfo;
 
-            if (fileInfo != null && fileInfo.IsPossibleSceneSeasonSpecial)
-            {
-                fileInfo = _parsingService.ParseSpecialIssueTitle(fileInfo, fileInfo.ReleaseTitle, localIssue.Newspaper.TvdbId, 0, null, 0);
-            }
-
-            if (folderInfo != null && folderInfo.IsPossibleSceneSeasonSpecial)
-            {
-                folderInfo = _parsingService.ParseSpecialIssueTitle(folderInfo, folderInfo.ReleaseTitle, localIssue.Newspaper.TvdbId, 0, null, 0);
-            }
-
             if (folderInfo == null)
             {
                 _logger.Debug("No folder ParsedIssueInfo, skipping check");

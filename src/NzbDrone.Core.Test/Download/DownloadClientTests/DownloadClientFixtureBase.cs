@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using FluentAssertions;
@@ -55,7 +55,6 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             remoteIssue.Release.DownloadProtocol = Subject.Protocol;
 
             remoteIssue.ParsedIssueInfo = new ParsedIssueInfo();
-            remoteIssue.ParsedIssueInfo.FullSeason = false;
 
             remoteIssue.Issues = new List<Issue>();
 

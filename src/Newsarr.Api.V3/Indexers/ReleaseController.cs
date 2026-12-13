@@ -95,7 +95,6 @@ namespace Newsarr.Api.V3.Indexers
                         Release = remoteIssue.Release,
                         ParsedIssueInfo = remoteIssue.ParsedIssueInfo.JsonClone(),
                         SceneMapping = remoteIssue.SceneMapping,
-                        MappedSeasonNumber = remoteIssue.MappedSeasonNumber,
                         IssueRequested = remoteIssue.IssueRequested,
                         DownloadAllowed = remoteIssue.DownloadAllowed,
                         SeedConfiguration = remoteIssue.SeedConfiguration,

@@ -53,7 +53,6 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
                                                  .With(l => l.Path = Path.Combine(_issueFolder, "Newspaper.Title.S01E01.mkv").AsOsAgnostic())
                                                  .With(l => l.FileIssueInfo = new ParsedIssueInfo
                                                  {
-                                                     SeasonNumbers = [1],
                                                      IssueNumbers = new[] { 1 }
                                                  })
                                                  .Build();

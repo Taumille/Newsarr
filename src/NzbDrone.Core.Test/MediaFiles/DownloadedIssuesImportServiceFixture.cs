@@ -505,46 +505,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.First().Result.Should().Be(ImportResultType.Rejected);
         }
 
-        [Test]
-        public void should_import_all_video_files_if_download_is_multi_season()
-        {
-            GivenValidNewspaper();
-
-            var videoFiles = new[]
-            {
-                @"C:\media\Newspaper.Title.S01-S03\Season 1\Newspaper.Title.S01E01.mkv".AsOsAgnostic(),
-                @"C:\media\Newspaper.Title.S01-S03\Season 2\Newspaper.Title.S02E01.mkv".AsOsAgnostic(),
-                @"C:\media\Newspaper.Title.S01-S03\Newspaper.Title.S03E01.mkv".AsOsAgnostic()
-            };
-
-            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetVideoFiles(It.IsAny<string>(), It.IsAny<bool>()))
-                  .Returns(videoFiles);
-
-            Mocker.GetMock<IImportApprovedIssues>()
-                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), true, It.IsAny<DownloadClientItem>(), ImportMode.Auto))
-                  .Returns(new List<ImportResult>());
-
-            _trackedDownload.DownloadItem.Title = "Newspaper.Title.S01-S03.1080p.BluRay.x264-RlsGrp";
-
-            var folderName = @"C:\media\Newspaper.Title.S01-S03".AsOsAgnostic();
-
-            Subject.ProcessPath(folderName, ImportMode.Auto, _trackedDownload.RemoteIssue.Newspaper, _trackedDownload.DownloadItem);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                .Verify(c => c.GetImportDecisions(
-                        It.Is<List<string>>(l => l.SequenceEqual(videoFiles)),
-                        _trackedDownload.RemoteIssue.Newspaper,
-                        _trackedDownload.DownloadItem,
-                        It.Is<ParsedIssueInfo>(p => p.IsMultiSeason && p.SeasonNumbers.SequenceEqual(new[] { 1, 2, 3 })),
-                        It.IsAny<ParsedIssueInfo>(),
-                        true),
-                    Times.Once());
-
-            Mocker.GetMock<IImportApprovedIssues>()
-                .Verify(c => c.Import(It.IsAny<List<ImportDecision>>(), true, _trackedDownload.DownloadItem, ImportMode.Auto),
-                    Times.Once());
-        }
-
         private void VerifyNoImport()
         {
             Mocker.GetMock<IImportApprovedIssues>().Verify(c => c.Import(It.IsAny<List<ImportDecision>>(), true, null, ImportMode.Auto),

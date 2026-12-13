@@ -63,29 +63,12 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
         }
 
         [Test]
-        public void should_not_use_download_client_item_title_as_scene_name_if_full_season()
-        {
-            _localIssue.DownloadClientIssueInfo = new ParsedIssueInfo
-                                                      {
-                                                          ReleaseTitle = _seasonName,
-                                                          FullSeason = true
-                                                      };
-
-            _localIssue.Path = Path.Combine(@"C:\Test\Unsorted TV", _seasonName, _issueName)
-                                     .AsOsAgnostic();
-
-            SceneNameCalculator.GetSceneName(_localIssue).Should()
-                               .BeNull();
-        }
-
-        [Test]
         public void should_not_use_download_client_item_title_as_scene_name_if_there_are_other_video_files()
         {
             _localIssue.OtherVideoFiles = true;
             _localIssue.DownloadClientIssueInfo = new ParsedIssueInfo
                                                       {
                                                           ReleaseTitle = _seasonName,
-                                                          FullSeason = false
                                                       };
 
             _localIssue.Path = Path.Combine(@"C:\Test\Unsorted TV", _seasonName, _issueName)
@@ -143,29 +126,12 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
         }
 
         [Test]
-        public void should_not_use_folder_name_as_scenename_if_it_is_for_a_full_season()
-        {
-            _localIssue.Path = Path.Combine(@"C:\Test\Unsorted TV", _issueName, "aaaaa.mkv")
-                                     .AsOsAgnostic();
-
-            _localIssue.FolderIssueInfo = new ParsedIssueInfo
-                                              {
-                                                  ReleaseTitle = _seasonName,
-                                                  FullSeason = true
-                                              };
-
-            SceneNameCalculator.GetSceneName(_localIssue).Should()
-                               .BeNull();
-        }
-
-        [Test]
         public void should_not_use_folder_name_as_scenename_if_it_is_for_batch()
         {
             var batchName = "[HorribleSubs] Newspaper Title (01-62) [1080p] (Batch)";
 
             _localIssue.DownloadClientIssueInfo = new ParsedIssueInfo
                                                       {
-                                                          FullSeason = false,
                                                           ReleaseTitle = batchName
                                                       };
 
@@ -177,7 +143,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
             _localIssue.FolderIssueInfo = new ParsedIssueInfo
                                               {
                                                   ReleaseTitle = _seasonName,
-                                                  FullSeason = false
                                               };
 
             SceneNameCalculator.GetSceneName(_localIssue).Should()
@@ -194,7 +159,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
             _localIssue.FolderIssueInfo = new ParsedIssueInfo
                                               {
                                                   ReleaseTitle = _seasonName,
-                                                  FullSeason = false
                                               };
 
             SceneNameCalculator.GetSceneName(_localIssue).Should()

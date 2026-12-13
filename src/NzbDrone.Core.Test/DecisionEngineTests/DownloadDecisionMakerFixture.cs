@@ -166,17 +166,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_map_a_title_the_regexes_cannot_parse()
-        {
-            GivenSpecifications(_pass1, _pass2, _pass3);
-            _reports[0].Title = "Not parsable";
-
-            Subject.GetRssDecision(_reports).ToList();
-
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedIssueInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>()), Times.Once());
-        }
-
-        [Test]
         public void should_not_attempt_to_map_issue_if_newspaper_title_is_blank()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);

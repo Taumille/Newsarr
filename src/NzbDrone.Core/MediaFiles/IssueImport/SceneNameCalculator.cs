@@ -12,7 +12,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport
             var otherVideoFiles = localIssue.OtherVideoFiles;
             var downloadClientInfo = localIssue.DownloadClientIssueInfo;
 
-            if (!otherVideoFiles && downloadClientInfo != null && !downloadClientInfo.FullSeason)
+            if (!otherVideoFiles && downloadClientInfo != null)
             {
                 return FileExtensions.RemoveFileExtension(downloadClientInfo.ReleaseTitle);
             }
@@ -27,7 +27,6 @@ namespace NzbDrone.Core.MediaFiles.IssueImport
             var folderTitle = localIssue.FolderIssueInfo?.ReleaseTitle;
 
             if (!otherVideoFiles &&
-                localIssue.FolderIssueInfo?.FullSeason == false &&
                 folderTitle.IsNotNullOrWhiteSpace() &&
                 SceneChecker.IsSceneTitle(folderTitle))
             {

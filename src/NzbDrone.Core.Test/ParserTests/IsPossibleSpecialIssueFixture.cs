@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Parser.Model;
 
@@ -13,7 +13,6 @@ namespace NzbDrone.Core.Test.ParserTests
             var parsedIssueInfo = new ParsedIssueInfo
                                     {
                                         IssueNumbers = [7],
-                                        SeasonNumbers = [1],
                                         NewspaperTitle = ""
                                     };
 
@@ -25,19 +24,10 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var parsedIssueInfo = new ParsedIssueInfo
             {
-                SeasonNumbers = [1],
                 NewspaperTitle = ""
             };
 
             parsedIssueInfo.IsPossibleSpecialIssue.Should().BeTrue();
-        }
-
-        [TestCase("Title.the.Newspaper.S02.Special-Inside.Chesters.Mill.HDTV.x264-BAJSKORV")]
-        [TestCase("Title.the.Newspaper.S02.Special-Inside.Chesters.Mill.720p.HDTV.x264-BAJSKORV")]
-        [TestCase("Title.the.Newspaper.S05.Special.HDTV.x264-2HD")]
-        public void IsPossibleSpecialIssue_should_be_true(string title)
-        {
-            Parser.Parser.ParseTitle(title).IsPossibleSpecialIssue.Should().BeTrue();
         }
 
         [TestCase("Title.the.Newspaper.S11E00.A.Christmas.Carol.Special.720p.HDTV-FieldOfView")]

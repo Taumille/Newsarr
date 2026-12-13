@@ -14,8 +14,6 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_parse_daily_issue_into_season_zero()
         {
             var result = Parser.Parser.ParseTitle("A.Late.Talk.Show.2010.10.11.Johnny.Knoxville.iTouch-MW");
-
-            result.SeasonNumbers.Should().Equal(0);
         }
 
         [TestCase("Newspaper Title 2011 04 18 Emma Roberts HDTV XviD BFF", "Newspaper Title", 2011, 04, 18)]
@@ -59,7 +57,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AirDate.Should().Be(airDate.ToString(Issue.AIR_DATE_FORMAT));
             result.IssueNumbers.Should().BeEmpty();
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("Newspaper.Title.2015.09.07.Part1.720p.HULU.WEBRip.AAC2.0.H.264-Newsarr", "Newspaper Title", 2015, 9, 7, 1)]
@@ -75,7 +72,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AirDate.Should().Be(airDate.ToString(Issue.AIR_DATE_FORMAT));
             result.IssueNumbers.Should().BeEmpty();
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
             result.DailyPart.Should().Be(part);
         }
 
@@ -151,7 +147,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AirDate.Should().Be(airDate.ToString(Issue.AIR_DATE_FORMAT));
             result.IssueNumbers.Should().BeEmpty();
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
     }
 }

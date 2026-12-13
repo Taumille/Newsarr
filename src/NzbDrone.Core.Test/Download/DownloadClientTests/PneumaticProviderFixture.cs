@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using System.Threading.Tasks;
@@ -46,7 +46,6 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             _remoteIssue.Release.DownloadUrl = _nzbUrl;
 
             _remoteIssue.ParsedIssueInfo = new ParsedIssueInfo();
-            _remoteIssue.ParsedIssueInfo.FullSeason = false;
 
             _indexer = new TestIndexer(Mocker.Resolve<IHttpClient>(),
                 Mocker.Resolve<IIndexerStatusService>(),
@@ -86,15 +85,6 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             WithFailedDownload();
 
             Assert.ThrowsAsync<WebException>(async () => await Subject.Download(_remoteIssue, _indexer));
-        }
-
-        [Test]
-        public void should_throw_if_full_season_download()
-        {
-            _remoteIssue.Release.Title = "30 Rock - Season 1";
-            _remoteIssue.ParsedIssueInfo.FullSeason = true;
-
-            Assert.ThrowsAsync<NotSupportedException>(async () => await Subject.Download(_remoteIssue, _indexer));
         }
 
         [Test]

@@ -53,13 +53,13 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Issue> { _issue });
         }
 
-        private void AddPending(int id, int seasonNumber, int[] issues)
+        private void AddPending(int id, int[] issues)
         {
             _pending.Add(new PendingRelease
              {
                  Id = id,
                  Title = "Newspaper.Title.S01E05.abc-Newsarr",
-                 ParsedIssueInfo = new ParsedIssueInfo { SeasonNumbers = [seasonNumber], IssueNumbers = issues },
+                 ParsedIssueInfo = new ParsedIssueInfo { IssueNumbers = issues },
                  Release = Builder<ReleaseInfo>.CreateNew().Build()
              });
         }
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_same_release()
         {
-            AddPending(id: 1, seasonNumber: 2, issues: new[] { 3 });
+            AddPending(id: 1, issues: new[] { 3 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -85,10 +85,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_multiple_releases_release()
         {
-            AddPending(id: 1, seasonNumber: 2, issues: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, issues: new[] { 2 });
-            AddPending(id: 3, seasonNumber: 2, issues: new[] { 3 });
-            AddPending(id: 4, seasonNumber: 2, issues: new[] { 3 });
+            AddPending(id: 1, issues: new[] { 1 });
+            AddPending(id: 2, issues: new[] { 2 });
+            AddPending(id: 3, issues: new[] { 3 });
+            AddPending(id: 4, issues: new[] { 3 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{3}");
 
@@ -99,28 +99,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_remove_different_season()
-        {
-            AddPending(id: 1, seasonNumber: 2, issues: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, issues: new[] { 1 });
-            AddPending(id: 3, seasonNumber: 3, issues: new[] { 1 });
-            AddPending(id: 4, seasonNumber: 3, issues: new[] { 1 });
-
-            var queueId = HashConverter.GetHashInt31($"pending-{1}");
-
-            InitializeReleases();
-            Subject.RemovePendingQueueItems(queueId);
-
-            AssertRemoved(1, 2);
-        }
-
-        [Test]
         public void should_not_remove_different_issues()
         {
-            AddPending(id: 1, seasonNumber: 2, issues: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, issues: new[] { 1 });
-            AddPending(id: 3, seasonNumber: 2, issues: new[] { 2 });
-            AddPending(id: 4, seasonNumber: 2, issues: new[] { 3 });
+            AddPending(id: 1, issues: new[] { 1 });
+            AddPending(id: 2, issues: new[] { 1 });
+            AddPending(id: 3, issues: new[] { 2 });
+            AddPending(id: 4, issues: new[] { 3 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -133,8 +117,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_not_remove_multiissues()
         {
-            AddPending(id: 1, seasonNumber: 2, issues: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, issues: new[] { 1, 2 });
+            AddPending(id: 1, issues: new[] { 1 });
+            AddPending(id: 2, issues: new[] { 1, 2 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -147,8 +131,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_not_remove_singleissues()
         {
-            AddPending(id: 1, seasonNumber: 2, issues: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, issues: new[] { 1, 2 });
+            AddPending(id: 1, issues: new[] { 1 });
+            AddPending(id: 2, issues: new[] { 1, 2 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{2}");
 

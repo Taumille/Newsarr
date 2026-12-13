@@ -37,12 +37,6 @@ namespace Newsarr.Api.V3.Parse
 
             var parsedIssueInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
 
-            // Try to parse a season title if previous parsing failed and we're not dealing with a path.
-            if (parsedIssueInfo == null && path.IsNullOrWhiteSpace())
-            {
-                parsedIssueInfo = Parser.ParseSeasonTitle(title);
-            }
-
             if (parsedIssueInfo == null)
             {
                 return new ParseResource

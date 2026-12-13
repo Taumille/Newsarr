@@ -21,14 +21,6 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         }
 
         [Test]
-        public void should_match_multi_season_pack()
-        {
-            Subject.Value = (int)ReleaseType.MultiSeasonPack;
-
-            Subject.IsSatisfiedBy(GivenRelease("Newspaper.Title.S01-S03.1080p.BluRay.x264-RlsGrp")).Should().BeTrue();
-        }
-
-        [Test]
         public void should_not_match_single_season_pack_as_multi_season_pack()
         {
             Subject.Value = (int)ReleaseType.MultiSeasonPack;
@@ -42,14 +34,6 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
             Subject.Value = (int)ReleaseType.SeasonPack;
 
             Subject.IsSatisfiedBy(GivenRelease("Newspaper.Title.S01-S03.1080p.BluRay.x264-RlsGrp")).Should().BeFalse();
-        }
-
-        [Test]
-        public void should_match_single_season_pack_as_season_pack()
-        {
-            Subject.Value = (int)ReleaseType.SeasonPack;
-
-            Subject.IsSatisfiedBy(GivenRelease("Newspaper.Title.S01.1080p.BluRay.x264-RlsGrp")).Should().BeTrue();
         }
 
         [Test]

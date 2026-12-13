@@ -8,8 +8,6 @@ public class ParsedIssueInfoResource
     public QualityModel? Quality { get; set; }
     public string? ReleaseGroup { get; set; }
     public string? ReleaseHash { get; set; }
-    public bool FullSeason { get; set; }
-    public List<int> SeasonNumbers { get; set; } = [];
     public string? AirDate { get; set; }
     public string? NewspaperTitle { get; set; }
     public int[] IssueNumbers { get; set; } = [];
@@ -29,8 +27,6 @@ public static class ParsedIssueInfoResourceMapper
             Quality = parsedIssueInfo.Quality,
             ReleaseGroup = parsedIssueInfo.ReleaseGroup,
             ReleaseHash = parsedIssueInfo.ReleaseHash,
-            FullSeason = parsedIssueInfo.FullSeason,
-            SeasonNumbers = parsedIssueInfo.SeasonNumbers,
             AirDate = parsedIssueInfo.AirDate,
             NewspaperTitle = parsedIssueInfo.NewspaperTitle,
             IssueNumbers = parsedIssueInfo.IssueNumbers,

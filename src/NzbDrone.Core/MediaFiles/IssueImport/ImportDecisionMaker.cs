@@ -125,18 +125,7 @@ namespace NzbDrone.Core.MediaFiles.IssueImport
 
                 if (localIssue.Issues.Empty())
                 {
-                    if (IsPartialSeason(localIssue))
-                    {
-                        decision = new ImportDecision(localIssue, new ImportRejection(ImportRejectionReason.PartialSeason, "Partial season packs are not supported"));
-                    }
-                    else if (IsSeasonExtra(localIssue))
-                    {
-                        decision = new ImportDecision(localIssue, new ImportRejection(ImportRejectionReason.SeasonExtra, "Extras are not supported"));
-                    }
-                    else
-                    {
-                        decision = new ImportDecision(localIssue, new ImportRejection(ImportRejectionReason.InvalidSeasonOrIssue, "Invalid season or issue"));
-                    }
+                    decision = new ImportDecision(localIssue, new ImportRejection(ImportRejectionReason.InvalidSeasonOrIssue, "Invalid season or issue"));
                 }
                 else
                 {
@@ -222,54 +211,6 @@ namespace NzbDrone.Core.MediaFiles.IssueImport
 
                 return true;
             });
-        }
-
-        private bool IsPartialSeason(LocalIssue localIssue)
-        {
-            var downloadClientIssueInfo = localIssue.DownloadClientIssueInfo;
-            var folderIssueInfo = localIssue.FolderIssueInfo;
-            var fileIssueInfo = localIssue.FileIssueInfo;
-
-            if (downloadClientIssueInfo != null && downloadClientIssueInfo.IsPartialSeason)
-            {
-                return true;
-            }
-
-            if (folderIssueInfo != null && folderIssueInfo.IsPartialSeason)
-            {
-                return true;
-            }
-
-            if (fileIssueInfo != null && fileIssueInfo.IsPartialSeason)
-            {
-                return true;
-            }
-
-            return false;
-        }
-
-        private bool IsSeasonExtra(LocalIssue localIssue)
-        {
-            var downloadClientIssueInfo = localIssue.DownloadClientIssueInfo;
-            var folderIssueInfo = localIssue.FolderIssueInfo;
-            var fileIssueInfo = localIssue.FileIssueInfo;
-
-            if (downloadClientIssueInfo != null && downloadClientIssueInfo.IsSeasonExtra)
-            {
-                return true;
-            }
-
-            if (folderIssueInfo != null && folderIssueInfo.IsSeasonExtra)
-            {
-                return true;
-            }
-
-            if (fileIssueInfo != null && fileIssueInfo.IsSeasonExtra)
-            {
-                return true;
-            }
-
-            return false;
         }
     }
 }

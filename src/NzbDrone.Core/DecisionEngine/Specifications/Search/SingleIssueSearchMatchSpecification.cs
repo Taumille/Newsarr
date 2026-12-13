@@ -61,12 +61,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
         private DownloadSpecDecision IsSatisfiedBy(RemoteIssue remoteIssue, AnimeIssueSearchCriteria animeIssueSpec)
         {
-            if (remoteIssue.ParsedIssueInfo.FullSeason)
-            {
-                _logger.Debug("Full season result during single issue search, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");
-            }
-
             return DownloadSpecDecision.Accept();
         }
     }

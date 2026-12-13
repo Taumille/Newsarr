@@ -29,17 +29,13 @@ namespace Newsarr.Api.V3.Indexers
         public string SubGroup { get; set; }
         public string ReleaseHash { get; set; }
         public string Title { get; set; }
-        public bool FullSeason { get; set; }
         public bool SceneSource { get; set; }
-        public int SeasonNumber { get; set; }
-        public List<int> SeasonNumbers { get; set; }
         public List<Language> Languages { get; set; }
         public int LanguageWeight { get; set; }
         public string AirDate { get; set; }
         public string NewspaperTitle { get; set; }
         public int[] IssueNumbers { get; set; }
         public int[] AbsoluteIssueNumbers { get; set; }
-        public int? MappedSeasonNumber { get; set; }
         public int[] MappedIssueNumbers { get; set; }
         public int[] MappedAbsoluteIssueNumbers { get; set; }
         public int? MappedNewspaperId { get; set; }
@@ -121,9 +117,6 @@ namespace Newsarr.Api.V3.Indexers
                 ReleaseGroup = parsedIssueInfo.ReleaseGroup,
                 ReleaseHash = parsedIssueInfo.ReleaseHash,
                 Title = releaseInfo.Title,
-                FullSeason = parsedIssueInfo.FullSeason,
-                SeasonNumber = parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1),
-                SeasonNumbers = parsedIssueInfo.SeasonNumbers,
                 Languages = remoteIssue.Languages,
                 AirDate = parsedIssueInfo.AirDate,
                 NewspaperTitle = parsedIssueInfo.NewspaperTitle,
@@ -209,7 +202,6 @@ namespace Newsarr.Api.V3.Indexers
     public class ReleaseIssueResource
     {
         public int Id { get; set; }
-        public int SeasonNumber { get; set; }
         public int IssueNumber { get; set; }
         public int? AbsoluteIssueNumber { get; set; }
         public string Title { get; set; }

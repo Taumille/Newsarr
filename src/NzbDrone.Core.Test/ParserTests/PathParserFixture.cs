@@ -46,10 +46,8 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
 
             result.IssueNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(season);
             result.IssueNumbers[0].Should().Be(issue);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
 
             ExceptionVerification.IgnoreWarns();
         }
@@ -62,10 +60,8 @@ namespace NzbDrone.Core.Test.ParserTests
 
             result.NewspaperTitle.Should().Be(title);
             result.IssueNumbers.Should().HaveCount(issues.Length);
-            result.SeasonNumbers.Should().Equal(season);
             result.IssueNumbers.Should().BeEquivalentTo(issues);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
 
             ExceptionVerification.IgnoreWarns();
         }

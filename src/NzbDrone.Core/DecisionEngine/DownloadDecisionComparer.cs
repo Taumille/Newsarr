@@ -99,15 +99,6 @@ namespace NzbDrone.Core.DecisionEngine
 
         private int CompareIssueCount(DownloadDecision x, DownloadDecision y)
         {
-            var seasonPackCompare = CompareBy(x.RemoteIssue,
-                y.RemoteIssue,
-                remoteIssue => remoteIssue.ParsedIssueInfo.FullSeason);
-
-            if (seasonPackCompare != 0)
-            {
-                return seasonPackCompare;
-            }
-
             if (x.RemoteIssue.Newspaper.NewspaperType == NewspaperTypes.Anime &&
                 y.RemoteIssue.Newspaper.NewspaperType == NewspaperTypes.Anime)
             {

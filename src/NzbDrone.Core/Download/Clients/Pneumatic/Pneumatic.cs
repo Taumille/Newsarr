@@ -40,11 +40,6 @@ namespace NzbDrone.Core.Download.Clients.Pneumatic
             var url = remoteIssue.Release.DownloadUrl;
             var title = remoteIssue.Release.Title;
 
-            if (remoteIssue.ParsedIssueInfo.FullSeason)
-            {
-                throw new NotSupportedException("Full season releases are not supported with Pneumatic.");
-            }
-
             title = FileNameBuilder.CleanFileName(title);
 
             // Save to the Pneumatic directory (The user will need to ensure its accessible by XBMC)

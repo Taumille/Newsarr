@@ -145,20 +145,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
         }
 
         [Test]
-        public void should_use_multi_season_pack_release_type_from_download_client_item()
-        {
-            GivenAugmentationSuccess();
-            GivenSpecifications(_pass1);
-
-            var downloadClientItemInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01-S03.1080p.BluRay.x264-RlsGrp");
-
-            var result = Subject.GetImportDecisions(_videoFiles, _newspaper, new DownloadClientItem(), downloadClientItemInfo, null, true);
-
-            result.Single().LocalIssue.ReleaseType.Should().Be(ReleaseType.MultiSeasonPack);
-            result.Single().LocalIssue.ToIssueFile().ReleaseType.Should().Be(ReleaseType.MultiSeasonPack);
-        }
-
-        [Test]
         public void should_have_same_number_of_rejections_as_specs_that_failed()
         {
             GivenAugmentationSuccess();

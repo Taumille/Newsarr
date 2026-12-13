@@ -34,7 +34,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ReleaseGroup.Should().Be(subgroup);
             result.AbsoluteIssueNumbers.Single().Should().Be(absoluteIssueNumber);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("[Lilith-Raws] 在地下城尋求邂逅是否搞錯了什麼 / Anime-Newspaper Title S04 - 12 [Baha][WEB-DL][1080p][AVC AAC][CHT][MP4]", "Anime-Newspaper Title S4", "Lilith-Raws", 12)]
@@ -64,7 +63,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ReleaseGroup.Should().Be(subgroup);
             result.AbsoluteIssueNumbers.Single().Should().Be(absoluteIssueNumber);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("[喵萌奶茶屋&LoliHouse]玛娜利亚魔法学院/巴哈姆特之怒Anime Newspaper Title - 03 [WebRip 1080p HEVC-10bit AAC][简繁内封字幕]", "巴哈姆特之怒Anime Newspaper Title", "喵萌奶茶屋&LoliHouse", 3)]
@@ -85,7 +83,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ReleaseGroup.Should().Be(subgroup);
             result.AbsoluteIssueNumbers.Single().Should().Be(absoluteIssueNumber);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("[YMDR][慕留人 -火影忍者新時代-][Anime Newspaper Title-][2017][88-91][1080p][AVC][JAP][BIG5][MP4-AAC][繁中]", "Anime Newspaper Title", "YMDR", new[] { 88, 89, 90, 91 })]
@@ -102,8 +99,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ReleaseGroup.Should().Be(subgroup);
             result.AbsoluteIssueNumbers.Should().BeEquivalentTo(absoluteIssueNumbers);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("[GM-Team][国漫][斗罗大陆][Anime Title][Douro Mainland][2019][215][AVC][GB][1080P]", "Anime Title", 215)]
@@ -119,7 +114,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Should().NotBeNull();
             result.AbsoluteIssueNumbers.Single().Should().Be(absoluteIssueNumber);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
             result.ReleaseGroup.Should().Be("GM-Team");
         }
 
@@ -132,7 +126,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AbsoluteIssueNumbers.Should().NotBeEmpty();
             result.AbsoluteIssueNumbers.Should().BeEquivalentTo(new[] { absoluteIssueNumber });
             result.SpecialAbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("[BeanSub][Anime_Newspaper_Title][01][GB][1080P][x264_AAC]", "Anime Newspaper Title", "BeanSub", 1)]
@@ -145,7 +138,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ReleaseGroup.Should().Be(subgroup);
             result.AbsoluteIssueNumbers.Single().Should().Be(absoluteIssueNumber);
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
         }
 
         [TestCase("【高清剧集网发布 www.DDHDTV.com】当我飞奔向你[全24集][国语音轨+简繁英字幕].Newspaper.Towards.You.S01.2023.1080p.NF.WEB-DL.H264.DDP2.0-SeeWEB", "Newspaper Towards You", "SeeWEB", 1)]
@@ -159,8 +151,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.IssueNumbers.Should().BeEmpty();
             result.AbsoluteIssueNumbers.Should().BeEmpty();
             result.NewspaperTitle.Should().Be(title);
-            result.FullSeason.Should().BeTrue();
-            result.SeasonNumbers.Should().Equal(season);
         }
 
         [TestCase("【高清剧集网发布 www.DDHDTV.com】当我飞奔向你[第01-15集][国语配音+中文字幕].Newspaper.Towards.You.S01.2023.2160p.YK.WEB-DL.H265.AAC-BlackTV", "Newspaper Towards You", "BlackTV", 1, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 })]
@@ -169,11 +159,9 @@ namespace NzbDrone.Core.Test.ParserTests
             postTitle = XmlCleaner.ReplaceUnicode(postTitle);
 
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.SeasonNumbers.Should().Equal(season);
             result.IssueNumbers.Should().BeEquivalentTo(issues);
             result.NewspaperTitle.Should().Be(title);
             result.AbsoluteIssueNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
         }
     }
 }

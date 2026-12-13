@@ -283,8 +283,7 @@ namespace NzbDrone.Core.Download.Pending
             var newspaperReleases = _repository.AllByNewspaperId(targetItem.NewspaperId);
 
             var releasesToRemove = newspaperReleases.Where(
-                c => c.ParsedIssueInfo.SeasonNumbers.SequenceEqual(targetItem.ParsedIssueInfo.SeasonNumbers) &&
-                     c.ParsedIssueInfo.IssueNumbers.SequenceEqual(targetItem.ParsedIssueInfo.IssueNumbers));
+                c => c.ParsedIssueInfo.IssueNumbers.SequenceEqual(targetItem.ParsedIssueInfo.IssueNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
 
@@ -297,8 +296,7 @@ namespace NzbDrone.Core.Download.Pending
             var newspaperReleases = _repository.AllByNewspaperId(targetItem.NewspaperId);
 
             var releasesToRemove = newspaperReleases.Where(
-                c => c.ParsedIssueInfo.SeasonNumbers.SequenceEqual(targetItem.ParsedIssueInfo.SeasonNumbers) &&
-                     c.ParsedIssueInfo.IssueNumbers.SequenceEqual(targetItem.ParsedIssueInfo.IssueNumbers));
+                c => c.ParsedIssueInfo.IssueNumbers.SequenceEqual(targetItem.ParsedIssueInfo.IssueNumbers));
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
 
@@ -380,13 +378,11 @@ namespace NzbDrone.Core.Download.Pending
                     ReleaseSource = release.AdditionalInfo?.ReleaseSource ?? ReleaseSourceType.Unknown,
                     ParsedIssueInfo = release.ParsedIssueInfo,
                     Release = release.Release,
-                    MappedSeasonNumber = release.ParsedIssueInfo.SeasonNumbers.Any() ? release.ParsedIssueInfo.SeasonNumbers.First() : null,
                     Issues = new List<Issue>()
                 };
 
                 if (knownRemoteIssues != null && knownRemoteIssues.TryGetValue(release.Release.Title, out var knownRemoteIssue))
                 {
-                    release.RemoteIssue.MappedSeasonNumber = knownRemoteIssue.MappedSeasonNumber;
                     release.RemoteIssue.Issues = knownRemoteIssue.Issues;
                 }
                 else if (ValidateParsedIssueInfo.ValidateForNewspaperType(release.ParsedIssueInfo, newspaper))
@@ -395,7 +391,6 @@ namespace NzbDrone.Core.Download.Pending
                     {
                         var remoteIssue = _parsingService.Map(release.ParsedIssueInfo, newspaper);
 
-                        release.RemoteIssue.MappedSeasonNumber = remoteIssue.MappedSeasonNumber;
                         release.RemoteIssue.Issues = remoteIssue.Issues;
                     }
                     catch (InvalidOperationException ex)
