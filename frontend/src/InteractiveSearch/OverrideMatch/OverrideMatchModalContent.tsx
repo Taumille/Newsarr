@@ -8,23 +8,20 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
-import IssueLanguages from 'Issue/IssueLanguages';
-import IssueQuality from 'Issue/IssueQuality';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import SelectIssueModal from 'InteractiveImport/Issue/SelectIssueModal';
 import { SelectedIssue } from 'InteractiveImport/Issue/SelectIssueModalContent';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
-import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
-import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
 import SelectNewspaperModal from 'InteractiveImport/Newspaper/SelectNewspaperModal';
+import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import { ReleaseIssue, useGrabRelease } from 'InteractiveSearch/useReleases';
+import IssueLanguages from 'Issue/IssueLanguages';
+import IssueQuality from 'Issue/IssueQuality';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
-import formatSeasonNumbers from 'Season/formatSeasonNumbers';
 import Newspaper from 'Newspaper/Newspaper';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
+import { QualityModel } from 'Quality/Quality';
 import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import SelectDownloadClientModal from './DownloadClient/SelectDownloadClientModal';
 import OverrideMatchData from './OverrideMatchData';
@@ -33,7 +30,6 @@ import styles from './OverrideMatchModalContent.module.css';
 type SelectType =
   | 'select'
   | 'newspaper'
-  | 'season'
   | 'issue'
   | 'quality'
   | 'language'
@@ -68,11 +64,6 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   } = props;
 
   const [newspaperId, setNewspaperId] = useState(props.newspaperId);
-  const [seasonNumbers, setSeasonNumbers] = useState(() =>
-    [...new Set(props.issues.map((e) => e.seasonNumber))].sort(
-      (a, b) => a - b
-    )
-  );
   const [issues, setIssues] = useState(props.issues);
   const [languages, setLanguages] = useState(props.languages);
   const [quality, setQuality] = useState(props.quality);
@@ -90,7 +81,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     return issues.map((issue) => {
       return (
         <div key={issue.id}>
-          {issue.seasonNumber}x{padNumber(issue.issueNumber, 2)}
+          {issue.issueNumber}
           {newspaper?.newspaperType === 'anime' &&
           issue.absoluteIssueNumber != null
             ? ` (${issue.absoluteIssueNumber})`
@@ -112,24 +103,10 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const onNewspaperSelect = useCallback(
     (s: Newspaper) => {
       setNewspaperId(s.id);
-      setSeasonNumbers([]);
       setIssues([]);
       setSelectModalOpen(null);
     },
-    [setNewspaperId, setSeasonNumbers, setIssues, setSelectModalOpen]
-  );
-
-  const onSelectSeasonPress = useCallback(() => {
-    setSelectModalOpen('season');
-  }, [setSelectModalOpen]);
-
-  const onSeasonsSelect = useCallback(
-    (s: number[]) => {
-      setSeasonNumbers(s);
-      setIssues([]);
-      setSelectModalOpen(null);
-    },
-    [setSeasonNumbers, setIssues, setSelectModalOpen]
+    [setNewspaperId, setIssues, setSelectModalOpen]
   );
 
   const onSelectIssuePress = useCallback(() => {
@@ -245,27 +222,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('SeasonNumber')}
-            data={
-              <OverrideMatchData
-                value={
-                  seasonNumbers.length > 1
-                    ? formatSeasonNumbers(seasonNumbers)
-                    : seasonNumbers[0]
-                }
-                isDisabled={!newspaper}
-                onPress={onSelectSeasonPress}
-              />
-            }
-          />
-
-          <DescriptionListItem
-            className={styles.item}
             title={translate('Issues')}
             data={
               <OverrideMatchData
                 value={issueInfo}
-                isDisabled={!newspaper || !seasonNumbers.length}
+                isDisabled={!newspaper}
                 onPress={onSelectIssuePress}
               />
             }
@@ -342,21 +303,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         onModalClose={onSelectModalClose}
       />
 
-      <SelectSeasonModal
-        isOpen={selectModalOpen === 'season'}
-        modalTitle={modalTitle}
-        newspaperId={newspaperId}
-        selectedSeasonNumbers={seasonNumbers}
-        onSeasonsSelect={onSeasonsSelect}
-        onModalClose={onSelectModalClose}
-      />
-
       <SelectIssueModal
         isOpen={selectModalOpen === 'issue'}
         selectedIds={[guid]}
         newspaperId={newspaperId}
         isAnime={newspaper?.newspaperType === 'anime'}
-        seasonNumbers={seasonNumbers}
         selectedDetails={title}
         modalTitle={modalTitle}
         onIssuesSelect={onIssuesSelect}

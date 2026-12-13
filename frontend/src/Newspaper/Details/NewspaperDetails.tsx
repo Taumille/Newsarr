@@ -25,16 +25,25 @@ import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
+import Table from 'Components/Table/Table';
+import TableBody from 'Components/Table/TableBody';
 import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import useIssues from 'Issue/useIssues';
-import useIssueFiles from 'IssueFile/useIssueFiles';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
+import { SortDirection } from 'Helpers/Props/sortDirections';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageIssuesOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import useCountryName from 'Internationalization/useCountryName';
-import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
+import Issue from 'Issue/Issue';
+import {
+  setIssueOptions,
+  setIssueSort,
+  useIssueOptions,
+} from 'Issue/issueOptionsStore';
+import { getQueryKey, useToggleIssuesMonitored } from 'Issue/useIssue';
+import useIssues from 'Issue/useIssues';
+import useIssueFiles from 'IssueFile/useIssueFiles';
 import DeleteNewspaperModal from 'Newspaper/Delete/DeleteNewspaperModal';
 import EditNewspaperModal from 'Newspaper/Edit/EditNewspaperModal';
 import NewspaperHistoryModal from 'Newspaper/History/NewspaperHistoryModal';
@@ -48,22 +57,25 @@ import {
   useSingleNewspaper,
   useToggleNewspaperMonitored,
 } from 'Newspaper/useNewspaper';
+import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
+import { TableOptionsChangePayload } from 'typings/Table';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
+import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
+import filterAlternateTitles from 'Utilities/Newspaper/filterAlternateTitles';
+import getNewspaperPath from 'Utilities/Newspaper/getNewspaperPath';
 import formatBytes from 'Utilities/Number/formatBytes';
 import {
   registerPagePopulator,
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
-import filterAlternateTitles from 'Utilities/Newspaper/filterAlternateTitles';
-import getNewspaperPath from 'Utilities/Newspaper/getNewspaperPath';
 import translate from 'Utilities/String/translate';
-import toggleSelected from 'Utilities/Table/toggleSelected';
+import getToggledRange from 'Utilities/Table/getToggledRange';
+import IssueRow from './IssueRow';
 import NewspaperAlternateTitles from './NewspaperAlternateTitles';
 import NewspaperDetailsLinks from './NewspaperDetailsLinks';
 import NewspaperDetailsPath from './NewspaperDetailsPath';
 import NewspaperDetailsProvider from './NewspaperDetailsProvider';
-import NewspaperDetailsSeason from './NewspaperDetailsSeason';
 import NewspaperProgressLabel from './NewspaperProgressLabel';
 import NewspaperTags from './NewspaperTags';
 import styles from './NewspaperDetails.module.css';
@@ -90,12 +102,6 @@ function getRunningYears(
     : `${year}-`;
 }
 
-interface ExpandedState {
-  allExpanded: boolean;
-  allCollapsed: boolean;
-  seasons: Record<number, boolean>;
-}
-
 interface NewspaperDetailsProps {
   newspaperId: number;
 }
@@ -117,6 +123,17 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
     data,
     refetch: refetchIssues,
   } = useIssues({ newspaperId });
+
+  const { columns, sortKey, sortDirection } = useIssueOptions();
+
+  const items = useMemo(() => {
+    const { data: sorted } = clientSideFilterAndSort<Issue>(data, {
+      sortKey,
+      sortDirection,
+    });
+
+    return sorted;
+  }, [data, sortKey, sortDirection]);
 
   const { hasIssues, hasMonitoredIssues } = useMemo(() => {
     return {
@@ -188,7 +205,9 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
   }, [newspaperId, commands]);
 
   const { nextNewspaper, previousNewspaper } = useMemo(() => {
-    const newspaperIndex = allNewspaper.findIndex((newspaper) => newspaper.id === newspaperId);
+    const newspaperIndex = allNewspaper.findIndex(
+      (newspaper) => newspaper.id === newspaperId
+    );
 
     if (newspaperIndex === -1) {
       return {
@@ -217,8 +236,10 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
 
   const [isOrganizeModalOpen, setIsOrganizeModalOpen] = useState(false);
   const [isManageIssuesOpen, setIsManageIssuesOpen] = useState(false);
-  const [isEditNewspaperModalOpen, setIsEditNewspaperModalOpen] = useState(false);
-  const [isDeleteNewspaperModalOpen, setIsDeleteNewspaperModalOpen] = useState(false);
+  const [isEditNewspaperModalOpen, setIsEditNewspaperModalOpen] =
+    useState(false);
+  const [isDeleteNewspaperModalOpen, setIsDeleteNewspaperModalOpen] =
+    useState(false);
   const [isOverviewExpanded, setIsOverviewExpanded] = useState(false);
 
   const handleToggleOverview = useCallback(() => {
@@ -228,13 +249,13 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
     useState(false);
   const [isMonitorOptionsModalOpen, setIsMonitorOptionsModalOpen] =
     useState(false);
-  const [expandedState, setExpandedState] = useState<ExpandedState>({
-    allExpanded: false,
-    allCollapsed: false,
-    seasons: {},
-  });
   const wasRefreshing = usePrevious(isRefreshing);
   const wasRenaming = usePrevious(isRenaming);
+
+  const { toggleIssuesMonitored, isToggling, togglingIssueIds } =
+    useToggleIssuesMonitored(getQueryKey('issues')!);
+
+  const lastToggledIssue = useRef<number | null>(null);
 
   const alternateTitles = useMemo(() => {
     if (!newspaper) {
@@ -297,58 +318,51 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
     setIsMonitorOptionsModalOpen(false);
   }, []);
 
-  const handleExpandAllPress = useCallback(() => {
-    const expandAll = !expandedState.allExpanded;
-
-    const newSeasons = Object.keys(expandedState.seasons).reduce<
-      Record<number | string, boolean>
-    >((acc, item) => {
-      acc[item] = expandAll;
-      return acc;
-    }, {});
-
-    setExpandedState({
-      allExpanded: expandAll,
-      allCollapsed: !expandAll,
-      seasons: newSeasons,
-    });
-  }, [expandedState]);
-
-  const handleExpandPress = useCallback(
-    (seasonNumber: number, isExpanded: boolean) => {
-      setExpandedState((state) => {
-        const { allExpanded, allCollapsed } = state;
-
-        const convertedState = {
-          allSelected: allExpanded,
-          allUnselected: allCollapsed,
-          selectedState: state.seasons,
-          lastToggled: null,
-        };
-
-        const newState = toggleSelected(
-          convertedState,
-          [],
-          seasonNumber,
-          isExpanded,
-          false
-        );
-
-        return {
-          allExpanded: newState.allSelected,
-          allCollapsed: newState.allUnselected,
-          seasons: newState.selectedState,
-        };
-      });
-    },
-    []
-  );
-
   const handleMonitorToggle = useCallback(() => {
     toggleNewspaperMonitored({
       monitored: !monitored,
     });
   }, [toggleNewspaperMonitored, monitored]);
+
+  const handleMonitorIssuePress = useCallback(
+    (issueId: number, value: boolean, { shiftKey }: { shiftKey: boolean }) => {
+      const lastToggled = lastToggledIssue.current;
+      const issueIds = new Set([issueId]);
+
+      if (shiftKey && lastToggled) {
+        const { lower, upper } = getToggledRange(items, issueId, lastToggled);
+
+        for (let i = lower; i < upper; i++) {
+          issueIds.add(items[i].id);
+        }
+      }
+
+      lastToggledIssue.current = issueId;
+
+      toggleIssuesMonitored({
+        issueIds: Array.from(issueIds),
+        monitored: value,
+      });
+    },
+    [items, toggleIssuesMonitored]
+  );
+
+  const handleSortPress = useCallback(
+    (sortKey: string, sortDirection?: SortDirection) => {
+      setIssueSort({
+        sortKey,
+        sortDirection,
+      });
+    },
+    []
+  );
+
+  const handleTableOptionChange = useCallback(
+    (payload: TableOptionsChangePayload) => {
+      setIssueOptions(payload);
+    },
+    []
+  );
 
   const handleRefreshPress = useCallback(() => {
     executeCommand({
@@ -412,14 +426,6 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
     return () => observer.disconnect();
   }, [newspaper?.overview, isOverviewExpanded]);
 
-  let expandIcon = icons.EXPAND_INDETERMINATE;
-
-  if (expandedState.allExpanded) {
-    expandIcon = icons.COLLAPSE;
-  } else if (expandedState.allCollapsed) {
-    expandIcon = icons.EXPAND;
-  }
-
   if (!newspaper) {
     return null;
   }
@@ -442,9 +448,6 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
     originalLanguage,
     overview,
     images,
-    seasons,
-    seasonType,
-    seasonTypes,
     genres,
     tags,
     year,
@@ -495,9 +498,7 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
             isDisabled={!monitored || !hasMonitoredIssues || !hasIssues}
             isSpinning={isSearching}
             title={
-              hasMonitoredIssues
-                ? undefined
-                : translate('NoMonitoredIssues')
+              hasMonitoredIssues ? undefined : translate('NoMonitoredIssues')
             }
             onPress={handleSearchPress}
           />
@@ -567,19 +568,6 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
           />
 
           <PageToolbarSpacer />
-
-          <ToolbarItem
-            id="expand-all"
-            priority={2}
-            groupId="right"
-            label={
-              expandedState.allExpanded
-                ? translate('CollapseAll')
-                : translate('ExpandAll')
-            }
-            iconName={expandIcon}
-            onPress={handleExpandAllPress}
-          />
         </PageToolbar>
 
         <PageContentBody innerClassName={styles.innerContentBody}>
@@ -670,7 +658,10 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
                   ) : null}
 
                   {genres.length ? (
-                    <NewspaperGenres className={styles.genres} genres={genres} />
+                    <NewspaperGenres
+                      className={styles.genres}
+                      genres={genres}
+                    />
                   ) : null}
 
                   {runningYears ? <span>{runningYears}</span> : null}
@@ -788,18 +779,6 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
 
                     <Label
                       className={styles.detailsLabel}
-                      title={translate('SeasonType')}
-                      size={sizes.LARGE}
-                      icon={icons.SEASON_TYPE}
-                    >
-                      <span className={styles.seasonTypeName}>
-                        {seasonTypes.find((s) => s.type === seasonType)?.name ??
-                          seasonType}
-                      </span>
-                    </Label>
-
-                    <Label
-                      className={styles.detailsLabel}
                       title={translate('Language')}
                       size={sizes.LARGE}
                       icon={icons.LANGUAGE}
@@ -904,9 +883,7 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
             ) : null}
 
             {!isFetching && issuesError ? (
-              <Alert kind={kinds.DANGER}>
-                {translate('IssuesLoadError')}
-              </Alert>
+              <Alert kind={kinds.DANGER}>{translate('IssuesLoadError')}</Alert>
             ) : null}
 
             {!isFetching && issueFilesError ? (
@@ -915,26 +892,35 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
               </Alert>
             ) : null}
 
-            {isPopulated && !!seasons.length ? (
+            {isPopulated && !!items.length ? (
               <div>
-                {seasons
-                  .slice(0)
-                  .reverse()
-                  .map((season) => {
-                    return (
-                      <NewspaperDetailsSeason
-                        key={season.seasonNumber}
-                        newspaperId={newspaperId}
-                        {...season}
-                        isExpanded={expandedState.seasons[season.seasonNumber]}
-                        onExpandPress={handleExpandPress}
-                      />
-                    );
-                  })}
+                <Table
+                  columns={columns}
+                  sortKey={sortKey}
+                  sortDirection={sortDirection}
+                  onSortPress={handleSortPress}
+                  onTableOptionChange={handleTableOptionChange}
+                >
+                  <TableBody>
+                    {items.map((item) => {
+                      return (
+                        <IssueRow
+                          key={item.id}
+                          columns={columns}
+                          {...item}
+                          isSaving={
+                            isToggling && togglingIssueIds.includes(item.id)
+                          }
+                          onMonitorIssuePress={handleMonitorIssuePress}
+                        />
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               </div>
             ) : null}
 
-            {isPopulated && !seasons.length ? (
+            {isPopulated && !items.length ? (
               <Alert kind={kinds.WARNING}>
                 {translate('NoIssueInformation')}
               </Alert>

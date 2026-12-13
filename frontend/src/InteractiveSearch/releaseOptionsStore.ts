@@ -5,7 +5,6 @@ import InteractiveSearchPayload from './InteractiveSearchPayload';
 
 export interface ReleaseOptions {
   issueSelectedFilterKey: SelectedFilterKey;
-  seasonSelectedFilterKey: SelectedFilterKey;
   rejectionFilterTags: FilterBuilderTag<string, string>[];
 }
 
@@ -15,12 +14,11 @@ const { useOption, getOptions, getOption, setOptions, setOption } =
     () => {
       return {
         issueSelectedFilterKey: 'all',
-        seasonSelectedFilterKey: 'season-pack',
         rejectionFilterTags: [],
       };
     },
     {
-      version: 1,
+      version: 2,
       migrate: (persistedState) => {
         const { columns: _columns, ...options } =
           persistedState as ReleaseOptions & { columns?: unknown };
@@ -36,7 +34,6 @@ export const useReleaseOption = useOption;
 export const getReleaseOption = getOption;
 export const setReleaseOption = setOption;
 
-export const getSelectedFilterKeyOption = (payload: InteractiveSearchPayload) =>
-  'newspaperId' in payload
-    ? ('seasonSelectedFilterKey' as const)
-    : ('issueSelectedFilterKey' as const);
+export const getSelectedFilterKeyOption = (
+  _payload: InteractiveSearchPayload
+) => 'issueSelectedFilterKey' as const;

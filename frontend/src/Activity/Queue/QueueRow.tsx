@@ -11,21 +11,20 @@ import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
+import { icons, kinds, tooltipPositions } from 'Helpers/Props';
+import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import IssueFormats from 'Issue/IssueFormats';
 import IssueLanguages from 'Issue/IssueLanguages';
 import IssueQuality from 'Issue/IssueQuality';
 import { useIssuesWithIds } from 'Issue/useIssue';
-import { icons, kinds, tooltipPositions } from 'Helpers/Props';
-import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
+import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { SelectStateInputProps } from 'typings/props';
 import Queue, {
-  QueueSeason,
   QueueTrackedDownloadState,
   QueueTrackedDownloadStatus,
   StatusMessage,
@@ -60,8 +59,6 @@ interface QueueRowProps {
   customFormatScore: number;
   protocol: DownloadProtocol;
   indexer?: string;
-  isFullSeason: boolean;
-  seasons: QueueSeason[];
   outputPath?: string;
   downloadClient?: string;
   downloadClientHasPostImportCategory?: boolean;
@@ -97,8 +94,6 @@ function QueueRow(props: QueueRowProps) {
     downloadClient,
     downloadClientHasPostImportCategory,
     estimatedCompletionTime,
-    isFullSeason,
-    seasons,
     added,
     timeLeft,
     size,
@@ -226,12 +221,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'issue') {
           return (
             <TableRowCell key={name}>
-              <IssueCellContent
-                issues={issues}
-                isFullSeason={isFullSeason}
-                seasonNumbers={seasons.map((s) => s.seasonNumber)}
-                newspaper={newspaper}
-              />
+              <IssueCellContent issues={issues} newspaper={newspaper} />
             </TableRowCell>
           );
         }
@@ -239,11 +229,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'issues.title') {
           return (
             <TableRowCell key={name}>
-              <IssueTitleCellContent
-                issues={issues}
-                isMultiSeason={seasons.length > 1}
-                newspaper={newspaper}
-              />
+              <IssueTitleCellContent issues={issues} newspaper={newspaper} />
             </TableRowCell>
           );
         }
@@ -254,9 +240,7 @@ function QueueRow(props: QueueRowProps) {
           }
 
           if (issues.length === 1) {
-            return (
-              <RelativeDateCell key={name} date={issues[0].airDateUtc} />
-            );
+            return <RelativeDateCell key={name} date={issues[0].airDateUtc} />;
           }
 
           return (

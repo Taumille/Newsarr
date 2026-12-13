@@ -7,8 +7,11 @@ import {
 } from 'AddNewspaper/addNewspaperOptionsStore';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import Language from 'Language/Language';
+import Newspaper, {
+  NewspaperMonitor,
+  NewspaperType,
+} from 'Newspaper/Newspaper';
 import { UnmappedFolder } from 'RootFolder/useRootFolders';
-import Newspaper, { NewspaperMonitor, NewspaperType } from 'Newspaper/Newspaper';
 
 interface ImportNewspaperViewOptions {
   compactRows: boolean;
@@ -37,8 +40,6 @@ export interface ImportNewspaperItem {
   path: string;
   qualityProfileId: number;
   relativePath: string;
-  seasonFolder: boolean;
-  seasonType: string;
   selectedNewspaper?: Newspaper;
   newspaperType: NewspaperType;
   name: string;
@@ -62,8 +63,7 @@ const importNewspaperStore = create<ImportNewspaperState>()(() => defaultState);
 export const useEnsureImportNewspaperItems = (
   unmappedFolders: UnamppedFolderItem[]
 ) => {
-  const { monitor, qualityProfileId, newspaperType, seasonFolder } =
-    useAddNewspaperOptions();
+  const { monitor, qualityProfileId, newspaperType } = useAddNewspaperOptions();
   const language = useAddNewspaperLanguage();
 
   useEffect(() => {
@@ -81,8 +81,6 @@ export const useEnsureImportNewspaperItems = (
         monitor,
         qualityProfileId,
         newspaperType,
-        seasonFolder,
-        seasonType: 'official',
         hasSearched: false,
       };
 
@@ -93,14 +91,7 @@ export const useEnsureImportNewspaperItems = (
         },
       }));
     });
-  }, [
-    unmappedFolders,
-    language,
-    monitor,
-    qualityProfileId,
-    newspaperType,
-    seasonFolder,
-  ]);
+  }, [unmappedFolders, language, monitor, qualityProfileId, newspaperType]);
 };
 
 export const updateImportNewspaperItem = (
@@ -204,7 +195,9 @@ export const useImportNewspaperItem = (id: string) => {
 };
 
 export const useImportNewspaperItems = () => {
-  return importNewspaperStore(useShallow((state) => Object.values(state.items)));
+  return importNewspaperStore(
+    useShallow((state) => Object.values(state.items))
+  );
 };
 
 export const getImportNewspaperItems = (ids: string[]) => {

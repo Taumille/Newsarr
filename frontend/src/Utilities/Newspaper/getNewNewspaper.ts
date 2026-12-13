@@ -12,8 +12,6 @@ interface NewNewspaperPayload {
   monitorNewItems: MonitorNewItems;
   qualityProfileId: number;
   newspaperType: NewspaperType;
-  seasonFolder: boolean;
-  seasonType: string;
   tags: number[];
   searchForMissingIssues?: boolean;
   searchForCutoffUnmetIssues?: boolean;
@@ -26,9 +24,7 @@ function getNewNewspaper(newspaper: Newspaper, payload: NewNewspaperPayload) {
     monitorNewItems,
     qualityProfileId,
     newspaperType,
-    seasonType,
     language,
-    seasonFolder,
     tags,
     searchForMissingIssues = false,
     searchForCutoffUnmetIssues = false,
@@ -46,9 +42,7 @@ function getNewNewspaper(newspaper: Newspaper, payload: NewNewspaperPayload) {
   newspaper.qualityProfileId = qualityProfileId;
   newspaper.rootFolderPath = rootFolderPath;
   newspaper.newspaperType = newspaperType;
-  newspaper.seasonType = seasonType;
   newspaper.language = language;
-  newspaper.seasonFolder = seasonFolder;
   newspaper.tags = tags;
 
   return newspaper;

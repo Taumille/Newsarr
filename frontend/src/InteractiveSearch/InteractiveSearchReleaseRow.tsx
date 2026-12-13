@@ -1,11 +1,11 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import ProtocolLabel from 'Activity/Queue/ProtocolLabel';
 import Link from 'Components/Link/Link';
 import Tooltip from 'Components/Tooltip/Tooltip';
+import { tooltipPositions } from 'Helpers/Props';
 import IssueFormats from 'Issue/IssueFormats';
 import IssueLanguages from 'Issue/IssueLanguages';
 import IssueQuality from 'Issue/IssueQuality';
-import { tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatAge from 'Utilities/Number/formatAge';
@@ -34,18 +34,11 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
     sceneMapping,
     mappedIssueNumbers,
     mappedAbsoluteIssueNumbers,
-    mappedIssueInfo,
     issueRequested,
     actions,
   } = props;
 
-  const {
-    absoluteIssueNumbers,
-    issueNumbers,
-    isDaily,
-    seasonNumbers,
-    quality,
-  } = parsedInfo;
+  const { absoluteIssueNumbers, issueNumbers, isDaily, quality } = parsedInfo;
 
   const {
     age,
@@ -68,12 +61,6 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
     customFormats.length
   );
 
-  const mappedSeasonNumbers = useMemo(() => {
-    return [...new Set(mappedIssueInfo.map((e) => e.seasonNumber))].sort(
-      (a, b) => a - b
-    );
-  }, [mappedIssueInfo]);
-
   return (
     <div className={styles.row}>
       <div className={styles.release}>
@@ -83,10 +70,8 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
           </Link>
           <ReleaseSceneIndicator
             className={styles.sceneMapping}
-            seasonNumbers={mappedSeasonNumbers}
             issueNumbers={mappedIssueNumbers}
             absoluteIssueNumbers={mappedAbsoluteIssueNumbers}
-            sceneSeasonNumbers={seasonNumbers}
             sceneIssueNumbers={issueNumbers}
             sceneAbsoluteIssueNumbers={absoluteIssueNumbers}
             sceneMapping={sceneMapping}

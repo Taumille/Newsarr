@@ -11,7 +11,6 @@ export interface CalendarEvent extends CalendarItem {
 export interface CalendarEventGroup {
   isGroup: true;
   newspaperId: number;
-  seasonNumber: number;
   issueIds: number[];
   events: CalendarItem[];
 }

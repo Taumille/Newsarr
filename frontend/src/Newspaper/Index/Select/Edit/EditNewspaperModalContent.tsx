@@ -23,7 +23,6 @@ interface SavePayload {
   monitorNewItems?: string;
   qualityProfileId?: number;
   newspaperType?: string;
-  seasonFolder?: boolean;
   rootFolderPath?: string;
   moveFiles?: boolean;
 }
@@ -57,28 +56,6 @@ const monitoredOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-const seasonFolderOptions: EnhancedSelectInputValue<string>[] = [
-  {
-    key: NO_CHANGE,
-    get value() {
-      return translate('NoChange');
-    },
-    isDisabled: true,
-  },
-  {
-    key: 'yes',
-    get value() {
-      return translate('Yes');
-    },
-  },
-  {
-    key: 'no',
-    get value() {
-      return translate('No');
-    },
-  },
-];
-
 function EditNewspaperModalContent(props: EditNewspaperModalContentProps) {
   const { onSavePress, onModalClose } = props;
 
@@ -89,7 +66,6 @@ function EditNewspaperModalContent(props: EditNewspaperModalContentProps) {
     NO_CHANGE
   );
   const [newspaperType, setNewspaperType] = useState(NO_CHANGE);
-  const [seasonFolder, setSeasonFolder] = useState(NO_CHANGE);
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
   const [isConfirmMoveModalOpen, setIsConfirmMoveModalOpen] = useState(false);
   const { selectedCount } = useSelect();
@@ -124,11 +100,6 @@ function EditNewspaperModalContent(props: EditNewspaperModalContentProps) {
         payload.newspaperType = newspaperType;
       }
 
-      if (seasonFolder !== NO_CHANGE) {
-        hasChanges = true;
-        payload.seasonFolder = seasonFolder === 'yes';
-      }
-
       if (rootFolderPath !== NO_CHANGE) {
         hasChanges = true;
         payload.rootFolderPath = rootFolderPath;
@@ -147,7 +118,6 @@ function EditNewspaperModalContent(props: EditNewspaperModalContentProps) {
       monitorNewItems,
       qualityProfileId,
       newspaperType,
-      seasonFolder,
       rootFolderPath,
       onSavePress,
       onModalClose,
@@ -171,9 +141,6 @@ function EditNewspaperModalContent(props: EditNewspaperModalContentProps) {
           break;
         case 'newspaperType':
           setNewspaperType(value as string);
-          break;
-        case 'seasonFolder':
-          setSeasonFolder(value as string);
           break;
         case 'rootFolderPath':
           setRootFolderPath(value as string);
@@ -277,20 +244,10 @@ function EditNewspaperModalContent(props: EditNewspaperModalContentProps) {
         </FormRow>
 
         <FormRow>
-          <FormLabel>{translate('SeasonFolder')}</FormLabel>
-
-          <FormInput
-            type={inputTypes.SELECT}
-            name="seasonFolder"
-            value={seasonFolder}
-            values={seasonFolderOptions}
-            onChange={onInputChange}
-          />
-        </FormRow>
-
-        <FormRow>
           <FormLabel>{translate('RootFolder')}</FormLabel>
-          <FormInputHelpText text={translate('NewspaperEditRootFolderHelpText')} />
+          <FormInputHelpText
+            text={translate('NewspaperEditRootFolderHelpText')}
+          />
           <FormInput
             type={inputTypes.ROOT_FOLDER_SELECT}
             name="rootFolderPath"

@@ -19,7 +19,6 @@ enum CommandNames {
   ResetApiKey = 'ResetApiKey',
   ResetQualityDefinitions = 'ResetQualityDefinitions',
   RssSync = 'RssSync',
-  SeasonSearch = 'SeasonSearch',
   NewspaperSearch = 'NewspaperSearch',
 }
 

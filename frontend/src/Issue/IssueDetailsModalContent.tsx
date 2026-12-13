@@ -8,28 +8,28 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import SpinnerIcon from 'Components/SpinnerIcon';
-import Issue from 'Issue/Issue';
-import IssueDetailsTab from 'Issue/IssueDetailsTab';
-import issueEntities from 'Issue/issueEntities';
-import IssueStatusLabel from 'Issue/IssueStatusLabel';
-import useIssue, {
-  IssueEntity,
-  getQueryKey,
-  useToggleIssuesMonitored,
-} from 'Issue/useIssue';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import InteractiveSearchFilters from 'InteractiveSearch/InteractiveSearchFilters';
 import {
   hasFetchedReleases,
   useClearReleasesOnUnmount,
 } from 'InteractiveSearch/useReleases';
+import Issue from 'Issue/Issue';
+import IssueDetailsTab from 'Issue/IssueDetailsTab';
+import issueEntities from 'Issue/issueEntities';
+import IssueStatusLabel from 'Issue/IssueStatusLabel';
+import useIssue, {
+  getQueryKey,
+  IssueEntity,
+  useToggleIssuesMonitored,
+} from 'Issue/useIssue';
 import Newspaper from 'Newspaper/Newspaper';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import getNewspaperPath from 'Utilities/Newspaper/getNewspaperPath';
 import translate from 'Utilities/String/translate';
 import IssueHistory from './History/IssueHistory';
+import IssueNumber from './IssueNumber';
 import IssueSearch from './Search/IssueSearch';
-import SeasonIssueNumber from './SeasonIssueNumber';
 import IssueSummary from './Summary/IssueSummary';
 import styles from './IssueDetailsModalContent.module.css';
 
@@ -63,8 +63,7 @@ function IssueDetailsModalContent({
   const queryClient = useQueryClient();
 
   const [isInteractiveSearchOpen, setIsInteractiveSearchOpen] = useState(
-    () =>
-      startInteractiveSearch || hasFetchedReleases(queryClient, { issueId })
+    () => startInteractiveSearch || hasFetchedReleases(queryClient, { issueId })
   );
 
   const {
@@ -77,14 +76,8 @@ function IssueDetailsModalContent({
 
   const issue = useIssue(issueId, issueEntity) as Issue;
 
-  const {
-    issueFileId,
-    seasonNumber,
-    issueNumber,
-    absoluteIssueNumber,
-    airDate,
-    monitored,
-  } = issue;
+  const { issueFileId, issueNumber, absoluteIssueNumber, airDate, monitored } =
+    issue;
 
   const { toggleIssuesMonitored, isToggling } = useToggleIssuesMonitored(
     getQueryKey(issueEntity)!
@@ -143,8 +136,7 @@ function IssueDetailsModalContent({
           <span className={styles.scopeSeparator}>/</span>
 
           <span className={styles.scopeIssue}>
-            <SeasonIssueNumber
-              seasonNumber={seasonNumber}
+            <IssueNumber
               issueNumber={issueNumber}
               absoluteIssueNumber={absoluteIssueNumber}
               airDate={airDate}

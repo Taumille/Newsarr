@@ -1,9 +1,9 @@
 import ModelBase from 'App/ModelBase';
-import Issue from 'Issue/Issue';
 import ReleaseType from 'InteractiveImport/ReleaseType';
+import Issue from 'Issue/Issue';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import Newspaper from 'Newspaper/Newspaper';
+import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Rejection from 'typings/Rejection';
 
@@ -31,7 +31,6 @@ interface InteractiveImport extends ModelBase {
   quality: QualityModel;
   languages: Language[];
   newspaper?: Newspaper;
-  seasonNumber: number;
   issues: Issue[];
   qualityWeight: number;
   customFormats: CustomFormat[];

@@ -1,9 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
-import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import Issue from './Issue';
-import { useIssueOptions } from './issueOptionsStore';
 import { setIssueQueryKey } from './useIssue';
 
 const DEFAULT_EPISODES: Issue[] = [];
@@ -12,9 +10,8 @@ interface NewspaperIssues {
   newspaperId: number;
 }
 
-interface SeasonIssues {
+interface SelectionIssues {
   newspaperId: number | undefined;
-  seasonNumber: number | undefined;
   isSelection: boolean;
 }
 
@@ -28,7 +25,7 @@ interface IssueFileId {
 
 export type IssueFilter =
   | NewspaperIssues
-  | SeasonIssues
+  | SelectionIssues
   | IssueIds
   | IssueFileId;
 
@@ -36,10 +33,7 @@ interface UseIssuesOptions {
   keepPreviousData?: boolean;
 }
 
-const useIssues = (
-  params: IssueFilter,
-  options: UseIssuesOptions = {}
-) => {
+const useIssues = (params: IssueFilter, options: UseIssuesOptions = {}) => {
   const setQueryKey = !('isSelection' in params);
 
   const { isPlaceholderData, queryKey, ...result } = useApiQuery<Issue[]>({
@@ -48,7 +42,6 @@ const useIssues = (
       'isSelection' in params
         ? {
             newspaperId: params.newspaperId,
-            seasonNumber: params.seasonNumber,
           }
         : { ...params },
     queryOptions: {
@@ -75,25 +68,3 @@ const useIssues = (
 };
 
 export default useIssues;
-
-export const useSeasonIssues = (newspaperId: number, seasonNumber: number) => {
-  const { data, ...result } = useIssues({ newspaperId });
-  const { sortKey, sortDirection } = useIssueOptions();
-
-  const seasonIssues = useMemo(() => {
-    const { data: seasonIssues } = clientSideFilterAndSort(
-      data.filter((issue) => issue.seasonNumber === seasonNumber),
-      {
-        sortKey,
-        sortDirection,
-      }
-    );
-
-    return seasonIssues;
-  }, [data, seasonNumber, sortKey, sortDirection]);
-
-  return {
-    ...result,
-    data: seasonIssues,
-  };
-};

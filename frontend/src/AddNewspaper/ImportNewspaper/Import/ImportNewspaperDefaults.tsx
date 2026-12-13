@@ -1,17 +1,14 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import {
   AddNewspaperOptions,
   setAddNewspaperOption,
   useAddNewspaperLanguage,
   useAddNewspaperOptions,
 } from 'AddNewspaper/addNewspaperOptionsStore';
-import EnhancedSelectInput, {
-  EnhancedSelectInputValue,
-} from 'Components/Form/Select/EnhancedSelectInput';
 import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorIssuesSelectInput from 'Components/Form/Select/MonitorIssuesSelectInput';
-import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import NewspaperTypeSelectInput from 'Components/Form/Select/NewspaperTypeSelectInput';
+import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Button from 'Components/Link/Button';
 import { kinds } from 'Helpers/Props';
 import Language from 'Language/Language';
@@ -30,17 +27,8 @@ function ImportNewspaperDefaults({
   isApplyDisabled,
   onApplyDefaults,
 }: ImportNewspaperDefaultsProps) {
-  const { monitor, qualityProfileId, seasonFolder, newspaperType } =
-    useAddNewspaperOptions();
+  const { monitor, qualityProfileId, newspaperType } = useAddNewspaperOptions();
   const language = useAddNewspaperLanguage();
-
-  const seasonFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
-    () => [
-      { key: true, value: translate('Yes') },
-      { key: false, value: translate('No') },
-    ],
-    []
-  );
 
   const handleInputChange = useCallback(
     ({
@@ -82,7 +70,9 @@ function ImportNewspaperDefaults({
         </div>
 
         <div className={styles.setting}>
-          <div className={styles.settingLabel}>{translate('NewspaperType')}</div>
+          <div className={styles.settingLabel}>
+            {translate('NewspaperType')}
+          </div>
           <NewspaperTypeSelectInput
             name="newspaperType"
             value={newspaperType}
@@ -101,17 +91,6 @@ function ImportNewspaperDefaults({
             value={language}
             modalTitle={translate('MetadataLanguage')}
             includeAny={false}
-            onChange={handleInputChange}
-          />
-        </div>
-
-        <div className={styles.setting}>
-          <div className={styles.settingLabel}>{translate('SeasonFolder')}</div>
-          <EnhancedSelectInput
-            name="seasonFolder"
-            value={seasonFolder}
-            modalTitle={translate('SeasonFolder')}
-            values={seasonFolderOptions}
             onChange={handleInputChange}
           />
         </div>

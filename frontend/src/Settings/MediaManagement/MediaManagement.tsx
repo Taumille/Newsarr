@@ -111,54 +111,6 @@ const fileDateOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-const seasonPackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
-  {
-    key: 'all',
-    get value() {
-      return translate('All');
-    },
-  },
-  {
-    key: 'threshold',
-    get value() {
-      return translate('Threshold');
-    },
-  },
-  {
-    key: 'any',
-    get value() {
-      return translate('Any');
-    },
-  },
-];
-
-const seasonPackUpgradeThresholdExampleTotals = [8, 12, 24];
-
-function getSeasonPackUpgradeThresholdExamples(threshold: number) {
-  if (typeof threshold !== 'number' || threshold < 0 || threshold > 100) {
-    return undefined;
-  }
-
-  const examples = seasonPackUpgradeThresholdExampleTotals.map(
-    (totalIssues) => {
-      let numberIssues = 0;
-
-      while ((numberIssues / totalIssues) * 100 < threshold) {
-        numberIssues++;
-      }
-
-      return translate('SeasonPackUpgradeThresholdHelpTextExample', {
-        numberIssues,
-        totalIssues,
-      });
-    }
-  );
-
-  return translate('SeasonPackUpgradeThresholdHelpTextExamples', {
-    examples: examples.join(', '),
-  });
-}
-
 function MediaManagement() {
   const showAdvancedSettings = useShowAdvancedSettings();
   const isWindows = useIsWindows();
@@ -251,7 +203,9 @@ function MediaManagement() {
                 caption={translate('FoldersCaption')}
               >
                 <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('CreateEmptyNewspaperFolders')}</FormLabel>
+                  <FormLabel>
+                    {translate('CreateEmptyNewspaperFolders')}
+                  </FormLabel>
                   <FormInputHelpText
                     text={translate('CreateEmptyNewspaperFoldersHelpText')}
                   />
@@ -448,56 +402,6 @@ function MediaManagement() {
                     {...settings.userRejectedExtensions}
                   />
                 </FormRow>
-
-                <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>
-                    {translate('SeasonPackUpgradeAllowLabel')}
-                  </FormLabel>
-                  <FormInputHelpText
-                    text={translate('SeasonPackUpgradeAllowHelpText')}
-                  />
-                  <FormInputHelpText
-                    text={
-                      settings.seasonPackUpgrade.value === 'any'
-                        ? translate('SeasonPackUpgradeAllowAnyWarning')
-                        : undefined
-                    }
-                    isWarning={true}
-                  />
-                  <FormInput
-                    type={inputTypes.SELECT}
-                    name="seasonPackUpgrade"
-                    values={seasonPackUpgradeOptions}
-                    onChange={handleInputChange}
-                    {...settings.seasonPackUpgrade}
-                  />
-                </FormRow>
-
-                {settings.seasonPackUpgrade.value === 'threshold' ? (
-                  <FormRow size={sizes.MEDIUM}>
-                    <FormLabel>
-                      {translate('SeasonPackUpgradeThresholdLabel')}
-                    </FormLabel>
-                    <FormInputHelpText
-                      text={translate('SeasonPackUpgradeThresholdHelpText')}
-                    />
-                    <FormInputHelpText
-                      text={getSeasonPackUpgradeThresholdExamples(
-                        settings.seasonPackUpgradeThreshold.value
-                      )}
-                    />
-                    <FormInput
-                      type={inputTypes.FLOAT}
-                      name="seasonPackUpgradeThreshold"
-                      unit="%"
-                      step={0.01}
-                      min={0}
-                      max={100}
-                      onChange={handleInputChange}
-                      {...settings.seasonPackUpgradeThreshold}
-                    />
-                  </FormRow>
-                ) : null}
               </FieldSet>
 
               <FieldSet

@@ -9,16 +9,15 @@ import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
+import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import IssueFormats from 'Issue/IssueFormats';
 import IssueLanguages from 'Issue/IssueLanguages';
 import IssueNumber from 'Issue/IssueNumber';
 import IssueQuality from 'Issue/IssueQuality';
-import SeasonIssueNumber from 'Issue/SeasonIssueNumber';
 import useIssue from 'Issue/useIssue';
-import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
+import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { HistoryData, HistoryEventType } from 'typings/History';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
@@ -38,7 +37,6 @@ interface NewspaperHistoryRowProps {
   date: string;
   data: HistoryData;
   downloadId?: string;
-  fullNewspaper: boolean;
   customFormatScore: number;
 }
 
@@ -55,15 +53,12 @@ function NewspaperHistoryRow({
   date,
   data,
   downloadId,
-  fullNewspaper,
   customFormatScore,
 }: NewspaperHistoryRowProps) {
   const newspaper = useSingleNewspaper(newspaperId);
   const issue = useIssue(issueId, 'issues');
   const { markAsFailed } = useMarkAsFailed(id, 'newspaper');
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
-
-  const IssueComponent = fullNewspaper ? SeasonIssueNumber : IssueNumber;
 
   const title = useMemo(() => {
     switch (eventType) {
@@ -111,13 +106,12 @@ function NewspaperHistoryRow({
       <HistoryEventTypeCell eventType={eventType} data={data} />
 
       <TableRowCell>
-        <IssueComponent
-          seasonNumber={issue.seasonNumber}
+        <IssueNumber
           issueNumber={issue.issueNumber}
+          airDate={issue.airDate}
           absoluteIssueNumber={issue.absoluteIssueNumber}
           newspaperType={newspaper.newspaperType}
           alternateTitles={newspaper.alternateTitles}
-          sceneSeasonNumber={issue.sceneSeasonNumber}
           sceneIssueNumber={issue.sceneIssueNumber}
           sceneAbsoluteIssueNumber={issue.sceneAbsoluteIssueNumber}
         />
@@ -130,10 +124,7 @@ function NewspaperHistoryRow({
       </TableRowCell>
 
       <TableRowCell>
-        <IssueQuality
-          quality={quality}
-          isCutoffNotMet={qualityCutoffNotMet}
-        />
+        <IssueQuality quality={quality} isCutoffNotMet={qualityCutoffNotMet} />
       </TableRowCell>
 
       <TableRowCell>

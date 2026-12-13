@@ -7,7 +7,6 @@ import MediaInfo from 'typings/MediaInfo';
 
 export interface IssueFile extends ModelBase {
   newspaperId: number;
-  seasonNumber: number;
   relativePath: string;
   path: string;
   size: number;

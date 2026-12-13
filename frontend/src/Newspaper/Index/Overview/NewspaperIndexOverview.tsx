@@ -6,17 +6,17 @@ import Link from 'Components/Link/Link';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import DeleteNewspaperModal from 'Newspaper/Delete/DeleteNewspaperModal';
 import EditNewspaperModal from 'Newspaper/Edit/EditNewspaperModal';
+import NewspaperIndexActions from 'Newspaper/Index/NewspaperIndexActions';
 import NewspaperIndexProgressBar from 'Newspaper/Index/ProgressBar/NewspaperIndexProgressBar';
 import NewspaperIndexPosterSelect from 'Newspaper/Index/Select/NewspaperIndexPosterSelect';
-import NewspaperIndexActions from 'Newspaper/Index/NewspaperIndexActions';
 import { NewspaperStatus, Statistics } from 'Newspaper/Newspaper';
 import { useNewspaperOverviewOptions } from 'Newspaper/newspaperOptionsStore';
 import NewspaperPoster from 'Newspaper/NewspaperPoster';
 import getNewspaperPath from 'Utilities/Newspaper/getNewspaperPath';
 import translate from 'Utilities/String/translate';
 import useNewspaperIndexItem from '../useNewspaperIndexItem';
-import { ROW_BORDER, ROW_VERTICAL_PADDING } from './overviewLayout';
 import NewspaperIndexOverviewInfo from './NewspaperIndexOverviewInfo';
+import { ROW_BORDER, ROW_VERTICAL_PADDING } from './overviewLayout';
 import styles from './NewspaperIndexOverview.module.css';
 
 // Mirrors .synopsis font-size/line-height in NewspaperIndexOverview.css.
@@ -60,14 +60,20 @@ function NewspaperIndexOverview(props: NewspaperIndexOverviewProps) {
     isSelectMode,
   } = props;
 
-  const { newspaper, qualityProfile, isRefreshingNewspaper, isSearchingNewspaper } =
-    useNewspaperIndexItem(newspaperId);
+  const {
+    newspaper,
+    qualityProfile,
+    isRefreshingNewspaper,
+    isSearchingNewspaper,
+  } = useNewspaperIndexItem(newspaperId);
 
   const overviewOptions = useNewspaperOverviewOptions();
 
   const executeCommand = useExecuteCommand();
-  const [isEditNewspaperModalOpen, setIsEditNewspaperModalOpen] = useState(false);
-  const [isDeleteNewspaperModalOpen, setIsDeleteNewspaperModalOpen] = useState(false);
+  const [isEditNewspaperModalOpen, setIsEditNewspaperModalOpen] =
+    useState(false);
+  const [isDeleteNewspaperModalOpen, setIsDeleteNewspaperModalOpen] =
+    useState(false);
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
@@ -136,7 +142,6 @@ function NewspaperIndexOverview(props: NewspaperIndexOverviewProps) {
   } = newspaper;
 
   const {
-    seasonCount = 0,
     issueCount = 0,
     issueFileCount = 0,
     totalIssueCount = 0,
@@ -236,7 +241,6 @@ function NewspaperIndexOverview(props: NewspaperIndexOverviewProps) {
             nextAiring={nextAiring}
             previousAiring={previousAiring}
             added={added}
-            seasonCount={seasonCount}
             qualityProfile={qualityProfile}
             sizeOnDisk={sizeOnDisk}
             path={path}
@@ -246,7 +250,6 @@ function NewspaperIndexOverview(props: NewspaperIndexOverviewProps) {
             showQualityProfile={overviewOptions.showQualityProfile}
             showPreviousAiring={overviewOptions.showPreviousAiring}
             showAdded={overviewOptions.showAdded}
-            showSeasonCount={overviewOptions.showSeasonCount}
             showPath={overviewOptions.showPath}
             showSizeOnDisk={overviewOptions.showSizeOnDisk}
             showTags={overviewOptions.showTags}

@@ -10,14 +10,14 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Scroller from 'Components/Scroller/Scroller';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
+import { kinds, scrollDirections } from 'Helpers/Props';
+import { SortDirection } from 'Helpers/Props/sortDirections';
 import Issue from 'Issue/Issue';
 import {
   setIssueSelectionSort,
   useIssueSelectionOptions,
 } from 'Issue/issueSelectionOptionsStore';
 import useIssues from 'Issue/useIssues';
-import { kinds, scrollDirections } from 'Helpers/Props';
-import { SortDirection } from 'Helpers/Props/sortDirections';
 import { CheckInputChanged, InputChanged } from 'typings/inputs';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
@@ -52,7 +52,6 @@ export interface SelectedIssue {
 interface SelectIssueModalContentProps {
   selectedIds: number[] | string[];
   newspaperId?: number;
-  seasonNumbers?: number[];
   selectedDetails?: string;
   isAnime: boolean;
   modalTitle: string;
@@ -60,32 +59,17 @@ interface SelectIssueModalContentProps {
   onModalClose(): unknown;
 }
 
-function useSelectableIssues(
-  newspaperId: number | undefined,
-  seasonNumbers: number[] = []
-) {
-  const isMultiSeason = seasonNumbers.length > 1;
-
-  const result = useIssues({
+function useSelectableIssues(newspaperId: number | undefined) {
+  return useIssues({
     newspaperId,
-    seasonNumber: isMultiSeason ? undefined : seasonNumbers[0],
     isSelection: true,
   });
-
-  const data = useMemo(() => {
-    return isMultiSeason
-      ? result.data.filter((e) => seasonNumbers.includes(e.seasonNumber))
-      : result.data;
-  }, [result.data, isMultiSeason, seasonNumbers]);
-
-  return { ...result, data };
 }
 
 function SelectIssueModalContentInner(props: SelectIssueModalContentProps) {
   const {
     selectedIds,
     newspaperId,
-    seasonNumbers,
     selectedDetails,
     isAnime,
     modalTitle,
@@ -95,11 +79,8 @@ function SelectIssueModalContentInner(props: SelectIssueModalContentProps) {
 
   const [filter, setFilter] = useState('');
 
-  const { isFetching, isFetched, data, error } = useSelectableIssues(
-    newspaperId,
-    seasonNumbers
-  );
-  const isMultiSeason = (seasonNumbers?.length ?? 0) > 1;
+  const { isFetching, isFetched, data, error } =
+    useSelectableIssues(newspaperId);
 
   const { sortKey, sortDirection } = useIssueSelectionOptions();
 
@@ -159,7 +140,7 @@ function SelectIssueModalContentInner(props: SelectIssueModalContentProps) {
 
     const issuesPerFile = selectedIssues.length / selectedIds.length;
     const sortedIssues = selectedIssues.sort((a, b) => {
-      return a.seasonNumber - b.seasonNumber;
+      return a.issueNumber - b.issueNumber;
     });
 
     const mappedIssues = selectedIds.map((id, index): SelectedIssue => {
@@ -193,10 +174,8 @@ function SelectIssueModalContentInner(props: SelectIssueModalContentProps) {
       sortDirection,
     });
 
-    return isMultiSeason
-      ? [...sorted].sort((a, b) => a.seasonNumber - b.seasonNumber)
-      : sorted;
-  }, [data, sortKey, sortDirection, isMultiSeason]);
+    return sorted;
+  }, [data, sortKey, sortDirection]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -240,9 +219,6 @@ function SelectIssueModalContentInner(props: SelectIssueModalContentProps) {
                     <SelectIssueRow
                       key={item.id}
                       id={item.id}
-                      seasonNumber={
-                        isMultiSeason ? item.seasonNumber : undefined
-                      }
                       issueNumber={item.issueNumber}
                       absoluteIssueNumber={item.absoluteIssueNumber}
                       title={item.title}
@@ -282,7 +258,7 @@ function SelectIssueModalContentInner(props: SelectIssueModalContentProps) {
 }
 
 function SelectIssueModalContent(props: SelectIssueModalContentProps) {
-  const { data } = useSelectableIssues(props.newspaperId, props.seasonNumbers);
+  const { data } = useSelectableIssues(props.newspaperId);
 
   return (
     <SelectProvider items={data}>

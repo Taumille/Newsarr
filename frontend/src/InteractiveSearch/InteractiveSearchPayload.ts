@@ -2,11 +2,10 @@ interface IssueSearchPayload {
   issueId: number;
 }
 
-interface SeasonSearchPayload {
+interface NewspaperSearchPayload {
   newspaperId: number;
-  seasonNumber: number;
 }
 
-type InteractiveSearchPayload = IssueSearchPayload | SeasonSearchPayload;
+type InteractiveSearchPayload = IssueSearchPayload | NewspaperSearchPayload;
 
 export default InteractiveSearchPayload;

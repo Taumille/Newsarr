@@ -6,23 +6,19 @@ import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem'
 import Icon from 'Components/Icon';
 import Popover from 'Components/Tooltip/Popover';
 import { icons, tooltipPositions } from 'Helpers/Props';
-import formatSeasonNumbers from 'Season/formatSeasonNumbers';
 import translate from 'Utilities/String/translate';
 import styles from './ReleaseSceneIndicator.module.css';
 
 function formatReleaseNumber(
-  seasonNumbers: number[],
   issueNumbers: number[] | undefined,
   absoluteIssueNumbers: number[] | undefined
 ) {
   if (issueNumbers && issueNumbers.length) {
     if (issueNumbers.length > 1) {
-      return `${seasonNumbers[0]}x${issueNumbers[0]}-${
-        issueNumbers[issueNumbers.length - 1]
-      }`;
+      return `${issueNumbers[0]}-${issueNumbers[issueNumbers.length - 1]}`;
     }
 
-    return `${seasonNumbers[0]}x${issueNumbers[0]}`;
+    return `${issueNumbers[0]}`;
   }
 
   if (absoluteIssueNumbers && absoluteIssueNumbers.length) {
@@ -35,23 +31,13 @@ function formatReleaseNumber(
     return absoluteIssueNumbers[0];
   }
 
-  if (seasonNumbers.length > 1) {
-    return formatSeasonNumbers(seasonNumbers);
-  }
-
-  if (seasonNumbers.length === 1) {
-    return translate('SeasonNumberToken', { seasonNumber: seasonNumbers[0] });
-  }
-
   return null;
 }
 
 interface ReleaseSceneIndicatorProps {
   className: string;
-  seasonNumbers: number[];
   issueNumbers?: number[];
   absoluteIssueNumbers?: number[];
-  sceneSeasonNumbers: number[];
   sceneIssueNumbers?: number[];
   sceneAbsoluteIssueNumbers?: number[];
   sceneMapping?: {
@@ -66,10 +52,8 @@ interface ReleaseSceneIndicatorProps {
 function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
   const {
     className,
-    seasonNumbers,
     issueNumbers,
     absoluteIssueNumbers,
-    sceneSeasonNumbers,
     sceneIssueNumbers,
     sceneAbsoluteIssueNumbers,
     sceneMapping = {},
@@ -83,15 +67,15 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
     return null;
   }
 
-  let mappingDifferent = !_.isEqual(sceneSeasonNumbers, seasonNumbers);
+  let mappingDifferent = false;
 
   if (sceneIssueNumbers !== undefined) {
-    mappingDifferent =
-      mappingDifferent || !_.isEqual(sceneIssueNumbers, issueNumbers);
+    mappingDifferent = !_.isEqual(sceneIssueNumbers, issueNumbers);
   } else if (sceneAbsoluteIssueNumbers !== undefined) {
-    mappingDifferent =
-      mappingDifferent ||
-      !_.isEqual(sceneAbsoluteIssueNumbers, absoluteIssueNumbers);
+    mappingDifferent = !_.isEqual(
+      sceneAbsoluteIssueNumbers,
+      absoluteIssueNumbers
+    );
   }
 
   if (!sceneMapping && !mappingDifferent) {
@@ -99,15 +83,10 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
   }
 
   const releaseNumber = formatReleaseNumber(
-    sceneSeasonNumbers,
     sceneIssueNumbers,
     sceneAbsoluteIssueNumbers
   );
-  const mappedNumber = formatReleaseNumber(
-    seasonNumbers,
-    issueNumbers,
-    absoluteIssueNumbers
-  );
+  const mappedNumber = formatReleaseNumber(issueNumbers, absoluteIssueNumbers);
   const messages = [];
 
   const isMixed = sceneOrigin === 'mixed';

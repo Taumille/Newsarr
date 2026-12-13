@@ -53,7 +53,6 @@ function NewspaperIndexOverviewOptionsModalContent({
     showQualityProfile,
     showPreviousAiring,
     showAdded,
-    showSeasonCount,
     showPath,
     showSizeOnDisk,
     showTags,
@@ -148,17 +147,6 @@ function NewspaperIndexOverviewOptionsModalContent({
               type={inputTypes.CHECK}
               name="showAdded"
               value={showAdded}
-              onChange={onOverviewOptionChange}
-            />
-          </FormRow>
-
-          <FormRow>
-            <FormLabel>{translate('ShowSeasonCount')}</FormLabel>
-            <FormInputHelpText text={translate('ShowSeasonCountHelpText')} />
-            <FormInput
-              type={inputTypes.CHECK}
-              name="showSeasonCount"
-              value={showSeasonCount}
               onChange={onOverviewOptionChange}
             />
           </FormRow>

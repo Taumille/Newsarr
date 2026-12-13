@@ -197,7 +197,6 @@ function ImportNewspaperFooter() {
         language: defaultLanguage,
         monitor: defaults.monitor,
         qualityProfileId: defaults.qualityProfileId,
-        seasonFolder: defaults.seasonFolder,
         newspaperType: defaults.newspaperType,
       });
     });

@@ -78,13 +78,6 @@ const COLUMNS: Column[] = [
     isVisible: true,
   },
   {
-    name: 'seasonSearchMaximumSingleIssueAge',
-    label: () => translate('MaxIssueAge'),
-    columnLabel: () => translate('MaximumSingleIssueAge'),
-    isSortable: true,
-    isVisible: true,
-  },
-  {
     name: 'tags',
     label: () => translate('Tags'),
     isSortable: true,

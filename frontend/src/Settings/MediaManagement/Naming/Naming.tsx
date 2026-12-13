@@ -65,7 +65,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
     setNamingModalOptions({
       name: 'standardIssueFormat',
-      season: true,
       issue: true,
       additional: true,
     });
@@ -76,7 +75,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
     setNamingModalOptions({
       name: 'dailyIssueFormat',
-      season: true,
       issue: true,
       daily: true,
       additional: true,
@@ -88,7 +86,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
     setNamingModalOptions({
       name: 'animeIssueFormat',
-      season: true,
       issue: true,
       anime: true,
       additional: true,
@@ -364,7 +361,9 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('NewspaperFolderFormat')}</FormLabel>
 
-            <FormInputHelpText text={translate('NewspaperFolderFormatHelpText')} />
+            <FormInputHelpText
+              text={translate('NewspaperFolderFormatHelpText')}
+            />
 
             {newspaperFolderFormatHelpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />

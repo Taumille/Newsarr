@@ -19,7 +19,6 @@ interface NewspaperIndexPosterInfoProps {
   qualityProfile?: QualityProfileModel;
   previousAiring?: string;
   added?: string;
-  seasonCount: number;
   path: string;
   sizeOnDisk?: number;
   ratings: Ratings;
@@ -41,7 +40,6 @@ function NewspaperIndexPosterInfo(props: NewspaperIndexPosterInfoProps) {
     showQualityProfile,
     previousAiring,
     added,
-    seasonCount,
     path,
     sizeOnDisk = 0,
     ratings,
@@ -130,18 +128,6 @@ function NewspaperIndexPosterInfo(props: NewspaperIndexPosterInfoProps) {
         {translate('Added')}: {addedDate}
       </div>
     );
-  }
-
-  if (sortKey === 'seasonCount') {
-    let seasons = translate('OneSeason');
-
-    if (seasonCount === 0) {
-      seasons = translate('NoSeasons');
-    } else if (seasonCount > 1) {
-      seasons = translate('CountSeasons', { count: seasonCount });
-    }
-
-    return <div className={styles.info}>{seasons}</div>;
   }
 
   if (!showTags && sortKey === 'tags' && tags.length) {

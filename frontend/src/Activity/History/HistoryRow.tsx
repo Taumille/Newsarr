@@ -5,18 +5,18 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
+import { icons, tooltipPositions } from 'Helpers/Props';
 import issueEntities from 'Issue/issueEntities';
 import IssueFormats from 'Issue/IssueFormats';
 import IssueLanguages from 'Issue/IssueLanguages';
+import IssueNumber from 'Issue/IssueNumber';
 import IssueQuality from 'Issue/IssueQuality';
 import IssueTitleLink from 'Issue/IssueTitleLink';
-import SeasonIssueNumber from 'Issue/SeasonIssueNumber';
 import useIssue from 'Issue/useIssue';
-import { icons, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
+import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { HistoryData, HistoryEventType } from 'typings/History';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
@@ -115,13 +115,12 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'issue') {
           return (
             <TableRowCell key={name}>
-              <SeasonIssueNumber
-                seasonNumber={issue.seasonNumber}
+              <IssueNumber
                 issueNumber={issue.issueNumber}
+                airDate={issue.airDate}
                 absoluteIssueNumber={issue.absoluteIssueNumber}
                 newspaperType={newspaper.newspaperType}
                 alternateTitles={newspaper.alternateTitles}
-                sceneSeasonNumber={issue.sceneSeasonNumber}
                 sceneIssueNumber={issue.sceneIssueNumber}
                 sceneAbsoluteIssueNumber={issue.sceneAbsoluteIssueNumber}
               />

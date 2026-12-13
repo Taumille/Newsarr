@@ -5,14 +5,12 @@ interface Issue extends ModelBase {
   newspaperId: number;
   tvdbId: number;
   issueFileId: number;
-  seasonNumber: number;
   issueNumber: number;
   airDate: string;
   airDateUtc?: string;
   lastSearchTime?: string;
   runtime: number;
   absoluteIssueNumber?: number;
-  sceneSeasonNumber?: number;
   sceneIssueNumber?: number;
   sceneAbsoluteIssueNumber?: number;
   overview: string;

@@ -11,7 +11,6 @@ import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { icons } from 'Helpers/Props';
-import formatSeason from 'Season/formatSeason';
 import translate from 'Utilities/String/translate';
 import NewspaperHistoryRow from './NewspaperHistoryRow';
 import styles from './NewspaperHistoryModalContent.module.css';
@@ -71,32 +70,21 @@ const columns: Column[] = [
 
 export interface NewspaperHistoryModalContentProps {
   newspaperId: number;
-  seasonNumber?: number;
   onModalClose: () => void;
 }
 
 function NewspaperHistoryModalContent({
   newspaperId,
-  seasonNumber,
   onModalClose,
 }: NewspaperHistoryModalContentProps) {
-  const { isFetching, isFetched, error, data } = useNewspaperHistory(
-    newspaperId,
-    seasonNumber
-  );
+  const { isFetching, isFetched, error, data } =
+    useNewspaperHistory(newspaperId);
 
-  const fullNewspaper = seasonNumber == null;
   const hasItems = !!data.length;
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>
-        {seasonNumber == null
-          ? translate('History')
-          : translate('HistoryModalHeaderSeason', {
-              season: formatSeason(seasonNumber)!,
-            })}
-      </ModalHeader>
+      <ModalHeader>{translate('History')}</ModalHeader>
 
       <ModalBody>
         {isFetching && !isFetched ? <LoadingIndicator /> : null}
@@ -113,13 +101,7 @@ function NewspaperHistoryModalContent({
           <Table columns={columns}>
             <TableBody>
               {data.map((item) => {
-                return (
-                  <NewspaperHistoryRow
-                    key={item.id}
-                    fullNewspaper={fullNewspaper}
-                    {...item}
-                  />
-                );
+                return <NewspaperHistoryRow key={item.id} {...item} />;
               })}
             </TableBody>
           </Table>

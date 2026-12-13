@@ -16,7 +16,6 @@ interface NewspaperIndexOverviewInfoProps {
   showQualityProfile: boolean;
   showPreviousAiring: boolean;
   showAdded: boolean;
-  showSeasonCount: boolean;
   showPath: boolean;
   showSizeOnDisk: boolean;
   showTags: boolean;
@@ -26,7 +25,6 @@ interface NewspaperIndexOverviewInfoProps {
   qualityProfile?: QualityProfileModel;
   previousAiring?: string;
   added?: string;
-  seasonCount: number;
   path: string;
   sizeOnDisk?: number;
   tags: number[];
@@ -43,7 +41,6 @@ const NewspaperIndexOverviewInfo = forwardRef<
     showQualityProfile,
     showPreviousAiring,
     showAdded,
-    showSeasonCount,
     showPath,
     showSizeOnDisk,
     showTags,
@@ -53,7 +50,6 @@ const NewspaperIndexOverviewInfo = forwardRef<
     qualityProfile,
     previousAiring,
     added,
-    seasonCount,
     path,
     sizeOnDisk = 0,
     tags,
@@ -146,22 +142,6 @@ const NewspaperIndexOverviewInfo = forwardRef<
           timeFormat,
           timeForToday: true,
         })}
-      </span>
-    );
-  }
-
-  if (showSeasonCount || sortKey === 'seasonCount') {
-    let seasons = translate('OneSeason');
-
-    if (seasonCount === 0) {
-      seasons = translate('NoSeasons');
-    } else if (seasonCount > 1) {
-      seasons = translate('CountSeasons', { count: seasonCount });
-    }
-
-    chips.push(
-      <span key="seasonCount" className={styles.chip}>
-        {seasons}
       </span>
     );
   }

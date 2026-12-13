@@ -11,8 +11,6 @@ export type NewspaperMonitor =
   | 'existing'
   | 'recent'
   | 'pilot'
-  | 'firstSeason'
-  | 'lastSeason'
   | 'monitorSpecials'
   | 'unmonitorSpecials'
   | 'none';
@@ -30,7 +28,6 @@ export interface Image {
 }
 
 export interface Statistics {
-  seasonCount: number;
   issueCount: number;
   issueFileCount: number;
   percentOfIssues: number;
@@ -43,21 +40,12 @@ export interface Statistics {
   monitoredIssueCount: number;
 }
 
-export interface Season {
-  monitored: boolean;
-  seasonNumber: number;
-  statistics: Statistics;
-  title?: string;
-}
-
 export interface Ratings {
   votes: number;
   value: number;
 }
 
 export interface AlternateTitle {
-  seasonNumber: number;
-  sceneSeasonNumber?: number;
   title: string;
   sceneOrigin: 'unknown' | 'unknown:tvdb' | 'mixed' | 'tvdb';
   comment?: string;
@@ -73,13 +61,6 @@ export interface Translation {
   language: Language;
   title: string;
   overview: string;
-}
-
-export interface SeasonType {
-  name: string;
-  type: string;
-  seasonNumbers: number[];
-  issueCount: number;
 }
 
 interface Newspaper extends ModelBase {
@@ -108,8 +89,6 @@ interface Newspaper extends ModelBase {
   ratings: Ratings;
   rootFolderPath: string;
   runtime: number;
-  seasonFolder: boolean;
-  seasons: Season[];
   newspaperType: NewspaperType;
   sortTitle: string;
   statistics?: Statistics;
@@ -123,8 +102,6 @@ interface Newspaper extends ModelBase {
   tvRageId: number;
   tmdbId: number;
   useSceneNumbering: boolean;
-  seasonType: string;
-  seasonTypes: SeasonType[];
   translations: Translation[];
   year: number;
   addOptions: NewspaperAddOptions;

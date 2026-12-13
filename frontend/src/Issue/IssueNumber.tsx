@@ -3,7 +3,6 @@ import Icon from 'Components/Icon';
 import Popover from 'Components/Tooltip/Popover';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import { AlternateTitle, NewspaperType } from 'Newspaper/Newspaper';
-import padNumber from 'Utilities/Number/padNumber';
 import filterAlternateTitles from 'Utilities/Newspaper/filterAlternateTitles';
 import translate from 'Utilities/String/translate';
 import SceneInfo from './SceneInfo';
@@ -28,44 +27,37 @@ function getWarningMessage(
 }
 
 export interface IssueNumberProps {
-  seasonNumber: number;
   issueNumber: number;
+  airDate?: string;
   absoluteIssueNumber?: number;
-  sceneSeasonNumber?: number;
   sceneIssueNumber?: number;
   sceneAbsoluteIssueNumber?: number;
   useSceneNumbering?: boolean;
   unverifiedSceneNumbering?: boolean;
   alternateTitles?: AlternateTitle[];
   newspaperType?: NewspaperType;
-  showSeasonNumber?: boolean;
 }
 
 function IssueNumber(props: IssueNumberProps) {
   const {
-    seasonNumber,
     issueNumber,
+    airDate,
     absoluteIssueNumber,
-    sceneSeasonNumber,
     sceneIssueNumber,
     sceneAbsoluteIssueNumber,
     useSceneNumbering = false,
     unverifiedSceneNumbering = false,
     alternateTitles: newspaperAlternateTitles = [],
     newspaperType,
-    showSeasonNumber = false,
   } = props;
 
   const alternateTitles = filterAlternateTitles(
     newspaperAlternateTitles,
     null,
-    useSceneNumbering,
-    seasonNumber,
-    sceneSeasonNumber
+    useSceneNumbering
   );
 
   const hasSceneInformation =
-    sceneSeasonNumber !== undefined ||
     sceneIssueNumber !== undefined ||
     (newspaperType === 'anime' && sceneAbsoluteIssueNumber !== undefined) ||
     !!alternateTitles.length;
@@ -76,34 +68,30 @@ function IssueNumber(props: IssueNumberProps) {
     absoluteIssueNumber
   );
 
+  const isDaily = newspaperType === 'daily';
+  const display = isDaily && airDate ? airDate : issueNumber;
+
+  const number = (
+    <span>
+      {display}
+
+      {newspaperType === 'anime' && !!absoluteIssueNumber && (
+        <span className={styles.absoluteIssueNumber}>
+          ({absoluteIssueNumber})
+        </span>
+      )}
+    </span>
+  );
+
   return (
     <span className={styles.issueNumber}>
       {hasSceneInformation ? (
         <Popover
-          anchor={
-            <span>
-              {showSeasonNumber && seasonNumber != null && (
-                <>
-                  {seasonNumber}
-                  <span className={styles.separator}>x</span>
-                </>
-              )}
-
-              {showSeasonNumber ? padNumber(issueNumber, 2) : issueNumber}
-
-              {newspaperType === 'anime' && !!absoluteIssueNumber && (
-                <span className={styles.absoluteIssueNumber}>
-                  ({absoluteIssueNumber})
-                </span>
-              )}
-            </span>
-          }
+          anchor={number}
           title={translate('SceneInformation')}
           body={
             <SceneInfo
-              seasonNumber={seasonNumber}
               issueNumber={issueNumber}
-              sceneSeasonNumber={sceneSeasonNumber}
               sceneIssueNumber={sceneIssueNumber}
               sceneAbsoluteIssueNumber={sceneAbsoluteIssueNumber}
               alternateTitles={alternateTitles}
@@ -113,22 +101,7 @@ function IssueNumber(props: IssueNumberProps) {
           position={tooltipPositions.RIGHT}
         />
       ) : (
-        <span>
-          {showSeasonNumber && seasonNumber != null && (
-            <>
-              {seasonNumber}
-              <span className={styles.separator}>x</span>
-            </>
-          )}
-
-          {showSeasonNumber ? padNumber(issueNumber, 2) : issueNumber}
-
-          {newspaperType === 'anime' && !!absoluteIssueNumber && (
-            <span className={styles.absoluteIssueNumber}>
-              ({absoluteIssueNumber})
-            </span>
-          )}
-        </span>
+        number
       )}
 
       {warningMessage ? (

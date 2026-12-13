@@ -9,7 +9,6 @@ import styles from './NewspaperIndexProgressBar.module.css';
 
 interface NewspaperIndexProgressBarProps {
   newspaperId: number;
-  seasonNumber?: number;
   monitored: boolean;
   status: NewspaperStatus;
   issueCount: number;
@@ -23,7 +22,6 @@ interface NewspaperIndexProgressBarProps {
 function NewspaperIndexProgressBar(props: NewspaperIndexProgressBarProps) {
   const {
     newspaperId,
-    seasonNumber,
     monitored,
     status,
     issueCount,
@@ -34,7 +32,7 @@ function NewspaperIndexProgressBar(props: NewspaperIndexProgressBarProps) {
     isStandalone,
   } = props;
 
-  const queueDetails = useQueueDetailsForNewspaper(newspaperId, seasonNumber);
+  const queueDetails = useQueueDetailsForNewspaper(newspaperId);
 
   const containerClassName = useMemo(() => {
     if (isStandalone) {

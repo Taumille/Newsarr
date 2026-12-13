@@ -5,10 +5,10 @@ import { useExecuteCommand } from 'Commands/useCommands';
 import Link from 'Components/Link/Link';
 import DeleteNewspaperModal from 'Newspaper/Delete/DeleteNewspaperModal';
 import EditNewspaperModal from 'Newspaper/Edit/EditNewspaperModal';
-import NewspaperIndexProgressBar from 'Newspaper/Index/ProgressBar/NewspaperIndexProgressBar';
-import NewspaperIndexPosterSelect from 'Newspaper/Index/Select/NewspaperIndexPosterSelect';
 import NewspaperIndexActions from 'Newspaper/Index/NewspaperIndexActions';
 import NewspaperIndexTags from 'Newspaper/Index/NewspaperIndexTags';
+import NewspaperIndexProgressBar from 'Newspaper/Index/ProgressBar/NewspaperIndexProgressBar';
+import NewspaperIndexPosterSelect from 'Newspaper/Index/Select/NewspaperIndexPosterSelect';
 import { NewspaperStatus, Statistics } from 'Newspaper/Newspaper';
 import {
   ShowStatusMode,
@@ -32,7 +32,10 @@ interface NewspaperIndexPosterProps {
   posterHeight: number;
 }
 
-function getStatusBadge(status: NewspaperStatus, showStatuses: ShowStatusMode[]) {
+function getStatusBadge(
+  status: NewspaperStatus,
+  showStatuses: ShowStatusMode[]
+) {
   if (status === 'deleted' && showStatuses.includes('deleted')) {
     return { label: translate('Deleted'), statusClass: styles.deleted };
   }
@@ -53,10 +56,15 @@ function getStatusBadge(status: NewspaperStatus, showStatuses: ShowStatusMode[])
 }
 
 function NewspaperIndexPoster(props: NewspaperIndexPosterProps) {
-  const { newspaperId, sortKey, isSelectMode, posterWidth, posterHeight } = props;
+  const { newspaperId, sortKey, isSelectMode, posterWidth, posterHeight } =
+    props;
 
-  const { newspaper, qualityProfile, isRefreshingNewspaper, isSearchingNewspaper } =
-    useNewspaperIndexItem(newspaperId);
+  const {
+    newspaper,
+    qualityProfile,
+    isRefreshingNewspaper,
+    isSearchingNewspaper,
+  } = useNewspaperIndexItem(newspaperId);
 
   const {
     detailedProgressBar,
@@ -73,8 +81,10 @@ function NewspaperIndexPoster(props: NewspaperIndexPosterProps) {
 
   const executeCommand = useExecuteCommand();
   const [hasPosterError, setHasPosterError] = useState(false);
-  const [isEditNewspaperModalOpen, setIsEditNewspaperModalOpen] = useState(false);
-  const [isDeleteNewspaperModalOpen, setIsDeleteNewspaperModalOpen] = useState(false);
+  const [isEditNewspaperModalOpen, setIsEditNewspaperModalOpen] =
+    useState(false);
+  const [isDeleteNewspaperModalOpen, setIsDeleteNewspaperModalOpen] =
+    useState(false);
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
@@ -138,7 +148,6 @@ function NewspaperIndexPoster(props: NewspaperIndexPosterProps) {
   } = newspaper;
 
   const {
-    seasonCount = 0,
     issueCount = 0,
     issueFileCount = 0,
     totalIssueCount = 0,
@@ -162,7 +171,10 @@ function NewspaperIndexPoster(props: NewspaperIndexPosterProps) {
     <div className={styles.content}>
       <div className={styles.posterContainer} title={title}>
         {isSelectMode ? (
-          <NewspaperIndexPosterSelect newspaperId={newspaperId} titleSlug={titleSlug} />
+          <NewspaperIndexPosterSelect
+            newspaperId={newspaperId}
+            titleSlug={titleSlug}
+          />
         ) : null}
 
         <div className={styles.controls}>
@@ -268,7 +280,6 @@ function NewspaperIndexPoster(props: NewspaperIndexPosterProps) {
         network={network}
         previousAiring={previousAiring}
         added={added}
-        seasonCount={seasonCount}
         sizeOnDisk={sizeOnDisk}
         path={path}
         qualityProfile={qualityProfile}

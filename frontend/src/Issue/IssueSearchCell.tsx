@@ -4,10 +4,9 @@ import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
 import IconButton from 'Components/Link/IconButton';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
-import { IssueEntity } from 'Issue/useIssue';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons } from 'Helpers/Props';
-import padNumber from 'Utilities/Number/padNumber';
+import { IssueEntity } from 'Issue/useIssue';
 import translate from 'Utilities/String/translate';
 import IssueDetailsModal from './IssueDetailsModal';
 import styles from './IssueSearchCell.module.css';
@@ -17,7 +16,6 @@ interface IssueSearchCellProps {
   issueEntity: IssueEntity;
   newspaperId: number;
   newspaperTitle: string;
-  seasonNumber: number;
   issueNumber: number;
   issueTitle: string;
 }
@@ -27,7 +25,6 @@ function IssueSearchCell({
   issueEntity,
   newspaperId,
   newspaperTitle,
-  seasonNumber,
   issueNumber,
   issueTitle,
 }: IssueSearchCellProps) {
@@ -40,7 +37,7 @@ function IssueSearchCell({
   const [isDetailsModalOpen, setDetailsModalOpen, setDetailsModalClosed] =
     useModalOpenState(false);
 
-  const issue = `${seasonNumber}x${padNumber(issueNumber, 2)}`;
+  const issue = `${issueNumber}`;
   const automaticSearchLabel = translate('AutomaticSearchForIssue', {
     newspaperTitle,
     issue,

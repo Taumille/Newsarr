@@ -7,16 +7,16 @@ import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
+import { icons } from 'Helpers/Props';
+import IndexerFlags from 'Issue/IndexerFlags';
 import IssueFormats from 'Issue/IssueFormats';
 import IssueNumber from 'Issue/IssueNumber';
 import IssueSearchCell from 'Issue/IssueSearchCell';
 import IssueStatus from 'Issue/IssueStatus';
 import IssueTitleLink from 'Issue/IssueTitleLink';
-import IndexerFlags from 'Issue/IndexerFlags';
 import IssueFileLanguages from 'IssueFile/IssueFileLanguages';
 import { useIssueFile } from 'IssueFile/IssueFileProvider';
 import MediaInfo from 'IssueFile/MediaInfo';
-import { icons } from 'Helpers/Props';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import MediaInfoModel from 'typings/MediaInfo';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -30,12 +30,11 @@ interface IssueRowProps {
   newspaperId: number;
   issueFileId?: number;
   monitored: boolean;
-  seasonNumber: number;
   issueNumber: number;
   absoluteIssueNumber?: number;
-  sceneSeasonNumber?: number;
   sceneIssueNumber?: number;
   sceneAbsoluteIssueNumber?: number;
+  airDate?: string;
   airDateUtc?: string;
   runtime?: number;
   finaleType?: string;
@@ -63,12 +62,11 @@ function IssueRow({
   newspaperId,
   issueFileId,
   monitored,
-  seasonNumber,
   issueNumber,
   absoluteIssueNumber,
-  sceneSeasonNumber,
   sceneIssueNumber,
   sceneAbsoluteIssueNumber,
+  airDate,
   airDateUtc,
   runtime,
   finaleType,
@@ -137,13 +135,12 @@ function IssueRow({
               }
             >
               <IssueNumber
-                seasonNumber={seasonNumber}
                 issueNumber={issueNumber}
+                airDate={airDate}
                 absoluteIssueNumber={absoluteIssueNumber}
                 useSceneNumbering={useSceneNumbering}
                 unverifiedSceneNumbering={unverifiedSceneNumbering}
                 newspaperType={newspaperType}
-                sceneSeasonNumber={sceneSeasonNumber}
                 sceneIssueNumber={sceneIssueNumber}
                 sceneAbsoluteIssueNumber={sceneAbsoluteIssueNumber}
                 alternateTitles={alternateTitles}
@@ -285,9 +282,7 @@ function IssueRow({
                 <Popover
                   anchor={<Icon name={icons.FLAG} kind="default" />}
                   title={translate('IndexerFlags')}
-                  body={
-                    <IndexerFlags indexerFlags={issueFile?.indexerFlags} />
-                  }
+                  body={<IndexerFlags indexerFlags={issueFile?.indexerFlags} />}
                   position="left"
                 />
               ) : null}
@@ -311,7 +306,6 @@ function IssueRow({
               issueEntity="issues"
               newspaperId={newspaperId}
               newspaperTitle={newspaperTitle}
-              seasonNumber={seasonNumber}
               issueNumber={issueNumber}
               issueTitle={title}
             />

@@ -8,17 +8,16 @@ import getCalendarStatusLabel from 'Calendar/Events/getCalendarStatusLabel';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
+import { icons, kinds } from 'Helpers/Props';
+import getFinaleTypeName from 'Issue/getFinaleTypeName';
 import IssueDetailsModal from 'Issue/IssueDetailsModal';
 import issueEntities from 'Issue/issueEntities';
-import getFinaleTypeName from 'Issue/getFinaleTypeName';
 import { useIssueFile } from 'IssueFile/IssueFileProvider';
-import { icons, kinds } from 'Helpers/Props';
 import NewspaperPoster from 'Newspaper/NewspaperPoster';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatTime from 'Utilities/Date/formatTime';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import styles from './AgendaEvent.module.css';
 
@@ -27,7 +26,6 @@ interface AgendaEventProps {
   newspaperId: number;
   issueFileId: number;
   title: string;
-  seasonNumber: number;
   issueNumber: number;
   absoluteIssueNumber?: number;
   airDateUtc: string;
@@ -44,7 +42,6 @@ function AgendaEvent(props: AgendaEventProps) {
     newspaperId,
     issueFileId,
     title,
-    seasonNumber,
     issueNumber,
     absoluteIssueNumber,
     airDateUtc,
@@ -82,10 +79,10 @@ function AgendaEvent(props: AgendaEventProps) {
     isMonitored
   );
   const missingAbsoluteNumber =
-    newspaper.newspaperType === 'anime' && seasonNumber > 0 && !absoluteIssueNumber;
+    newspaper.newspaperType === 'anime' && !absoluteIssueNumber;
   const eventLabel = translate('CalendarOpenIssueDetails', {
     newspaper: newspaper.title,
-    issue: `${seasonNumber}x${padNumber(issueNumber, 2)}`,
+    issue: `${issueNumber}`,
     title,
     airDate: formatDateTime(airDateUtc, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
@@ -130,7 +127,7 @@ function AgendaEvent(props: AgendaEventProps) {
 
           {showIssueInformation ? (
             <div className={styles.seasonIssueNumber}>
-              {seasonNumber}x{padNumber(issueNumber, 2)}
+              {issueNumber}
               {newspaper.newspaperType === 'anime' && absoluteIssueNumber && (
                 <span className={styles.absoluteIssueNumber}>
                   ({absoluteIssueNumber})
@@ -176,9 +173,7 @@ function AgendaEvent(props: AgendaEventProps) {
             />
           ) : null}
 
-          {showCutoffUnmetIcon &&
-          issueFile &&
-          issueFile.qualityCutoffNotMet ? (
+          {showCutoffUnmetIcon && issueFile && issueFile.qualityCutoffNotMet ? (
             <Icon
               className={styles.statusIcon}
               name={icons.CUTOFF_NOT_MET}
@@ -187,16 +182,12 @@ function AgendaEvent(props: AgendaEventProps) {
             />
           ) : null}
 
-          {issueNumber === 1 && seasonNumber > 0 && (
+          {issueNumber === 1 && (
             <Icon
               className={styles.statusIcon}
               name={icons.PREMIERE}
               kind={kinds.INFO}
-              title={
-                seasonNumber === 1
-                  ? translate('NewspaperPremiere')
-                  : translate('SeasonPremiere')
-              }
+              title={translate('NewspaperPremiere')}
             />
           )}
 
@@ -213,7 +204,7 @@ function AgendaEvent(props: AgendaEventProps) {
             />
           ) : null}
 
-          {showSpecialIcon && (issueNumber === 0 || seasonNumber === 0) ? (
+          {showSpecialIcon && issueNumber === 0 ? (
             <Icon
               className={styles.statusIcon}
               name={icons.SPECIAL}

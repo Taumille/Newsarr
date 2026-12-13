@@ -10,26 +10,31 @@ import {
 export const useImportNewspaper = () => {
   const queryClient = useQueryClient();
 
-  const { isPending, error, mutate } = useApiMutation<Newspaper[], Newspaper[]>({
-    path: '/newspaper/import',
-    method: 'POST',
-    mutationOptions: {
-      onSuccess: (data, newNewspaper) => {
-        queryClient.invalidateQueries({ queryKey: ['/rootFolder'] });
-        queryClient.setQueryData<Newspaper[]>(['/newspaper'], (oldNewspaper) => {
-          if (!oldNewspaper) {
-            return data;
-          }
+  const { isPending, error, mutate } = useApiMutation<Newspaper[], Newspaper[]>(
+    {
+      path: '/newspaper/import',
+      method: 'POST',
+      mutationOptions: {
+        onSuccess: (data, newNewspaper) => {
+          queryClient.invalidateQueries({ queryKey: ['/rootFolder'] });
+          queryClient.setQueryData<Newspaper[]>(
+            ['/newspaper'],
+            (oldNewspaper) => {
+              if (!oldNewspaper) {
+                return data;
+              }
 
-          return [...oldNewspaper, ...data];
-        });
+              return [...oldNewspaper, ...data];
+            }
+          );
 
-        newNewspaper.forEach((newspaper) => {
-          removeImportNewspaperItemByPath(newspaper.path);
-        });
+          newNewspaper.forEach((newspaper) => {
+            removeImportNewspaperItemByPath(newspaper.path);
+          });
+        },
       },
-    },
-  });
+    }
+  );
 
   const importNewspaper = useCallback(
     (ids: string[]) => {
@@ -53,8 +58,6 @@ export const useImportNewspaper = () => {
             path: item.path,
             newspaperType: item.newspaperType,
             language: item.language,
-            seasonType: item.seasonType,
-            seasonFolder: item.seasonFolder,
             addOptions: {
               monitor: item.monitor,
               searchForMissingIssues: false,

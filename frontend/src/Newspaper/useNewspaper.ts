@@ -18,7 +18,7 @@ import sortByProp from 'Utilities/Array/sortByProp';
 import dateFilterPredicate from 'Utilities/Date/dateFilterPredicate';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import translate from 'Utilities/String/translate';
-import Newspaper, { Season, Statistics } from './Newspaper';
+import Newspaper, { Statistics } from './Newspaper';
 import { useNewspaperOptions } from './newspaperOptionsStore';
 
 export const FILTERS: Filter[] = [
@@ -145,19 +145,13 @@ const SORT_PREDICATES = {
     const issueCount = statistics?.issueCount ?? 0;
     const issueFileCount = statistics?.issueFileCount ?? 0;
 
-    const progress = issueCount
-      ? (issueFileCount / issueCount) * 100
-      : 100;
+    const progress = issueCount ? (issueFileCount / issueCount) * 100 : 100;
 
     return progress + issueCount / 1000000;
   },
 
   issueCount: (item: Newspaper, _: SortDirection) => {
     return item.statistics?.totalIssueCount ?? 0;
-  },
-
-  seasonCount: (item: Newspaper, _: SortDirection) => {
-    return item.statistics?.seasonCount ?? 0;
   },
 
   originalLanguage: (item: Newspaper, _: SortDirection) => {
@@ -170,12 +164,6 @@ const SORT_PREDICATES = {
     const { language } = item;
 
     return language?.name ?? '';
-  },
-
-  seasonType: (item: Newspaper, _: SortDirection) => {
-    const { seasonType, seasonTypes } = item;
-
-    return seasonTypes?.find((s) => s.type === seasonType)?.name ?? seasonType;
   },
 
   ratings: (item: Newspaper, _: SortDirection) => {
@@ -195,9 +183,7 @@ const FILTER_PREDICATES = {
     const issueCount = statistics?.issueCount ?? 0;
     const issueFileCount = statistics?.issueFileCount ?? 0;
 
-    const progress = issueCount
-      ? (issueFileCount / issueCount) * 100
-      : 100;
+    const progress = issueCount ? (issueFileCount / issueCount) * 100 : 100;
 
     const predicate = getFilterTypePredicate(type);
     return predicate(progress, filterValue);
@@ -246,7 +232,11 @@ const FILTER_PREDICATES = {
     return predicate(votes, filterValue);
   },
 
-  originalLanguage: (item: Newspaper, filterValue: string, type: FilterType) => {
+  originalLanguage: (
+    item: Newspaper,
+    filterValue: string,
+    type: FilterType
+  ) => {
     const predicate = getFilterTypePredicate(type);
     const languageName = item.originalLanguage?.name ?? '';
     return predicate(languageName, filterValue);
@@ -269,17 +259,11 @@ const FILTER_PREDICATES = {
     filterValue: number[],
     type: FilterType
   ) => {
-    const issueFileQualities = (
-      item.statistics?.issueFileQualities ?? []
-    ).map((q) => q.id);
+    const issueFileQualities = (item.statistics?.issueFileQualities ?? []).map(
+      (q) => q.id
+    );
     const predicate = getFilterTypePredicate(type);
     return predicate(issueFileQualities, filterValue);
-  },
-
-  seasonCount: (item: Newspaper, filterValue: number, type: FilterType) => {
-    const predicate = getFilterTypePredicate(type);
-    const seasonCount = item.statistics?.seasonCount ?? 0;
-    return predicate(seasonCount, filterValue);
   },
 
   sizeOnDisk: (item: Newspaper, filterValue: number, type: FilterType) => {
@@ -302,89 +286,20 @@ const FILTER_PREDICATES = {
     return predicate(averageSize, filterValue);
   },
 
-  hasMissingSeason: (item: Newspaper, filterValue: boolean, type: FilterType) => {
-    const predicate = getFilterTypePredicate(type);
-    const { seasons = [] } = item;
-
-    const hasMissingSeason = seasons.some((season) => {
-      const { seasonNumber } = season;
-      const statistics = season.statistics;
-      const issueFileCount = statistics?.issueFileCount ?? 0;
-      const issueCount = statistics?.issueCount ?? 0;
-      const totalIssueCount = statistics?.totalIssueCount ?? 0;
-
-      return (
-        seasonNumber > 0 &&
-        totalIssueCount > 0 &&
-        issueCount === totalIssueCount &&
-        issueFileCount === 0
-      );
-    });
-
-    return predicate(hasMissingSeason, filterValue);
-  },
-
-  seasonsMonitoredStatus: (
-    item: Newspaper,
-    filterValue: string,
-    type: FilterType
-  ) => {
-    const predicate = getFilterTypePredicate(type);
-    const { seasons = [] } = item;
-
-    const { monitoredCount, unmonitoredCount } = seasons.reduce(
-      (acc, { seasonNumber, monitored }) => {
-        if (seasonNumber <= 0) {
-          return acc;
-        }
-
-        if (monitored) {
-          acc.monitoredCount++;
-        } else {
-          acc.unmonitoredCount++;
-        }
-
-        return acc;
-      },
-      { monitoredCount: 0, unmonitoredCount: 0 }
-    );
-
-    let seasonsMonitoredStatus = 'partial';
-
-    if (monitoredCount === 0) {
-      seasonsMonitoredStatus = 'none';
-    } else if (unmonitoredCount === 0) {
-      seasonsMonitoredStatus = 'all';
-    }
-
-    return predicate(seasonsMonitoredStatus, filterValue);
-  },
-
   issuesMonitoredStatus: (
     item: Newspaper,
     filterValue: string,
     type: FilterType
   ) => {
     const predicate = getFilterTypePredicate(type);
-    const { seasons, statistics = {} as Statistics } = item;
+    const { statistics = {} as Statistics } = item;
     const { monitoredIssueCount = 0, totalIssueCount = 0 } = statistics;
-    const specials = seasons?.find((s) => s.seasonNumber === 0);
-
-    // The monitored count and total count include specials, but those areskipped
-    // for seasons monitored status so we should to exclude them here too.
-
-    const monitoredCount =
-      monitoredIssueCount -
-      (specials?.statistics?.monitoredIssueCount ?? 0);
-
-    const totalCount =
-      totalIssueCount - (specials?.statistics?.totalIssueCount ?? 0);
 
     let issuesMonitoredStatus = 'partial';
 
-    if (monitoredCount === 0) {
+    if (monitoredIssueCount === 0) {
       issuesMonitoredStatus = 'none';
-    } else if (totalCount - monitoredCount === 0) {
+    } else if (totalIssueCount - monitoredIssueCount === 0) {
       issuesMonitoredStatus = 'all';
     }
 
@@ -461,11 +376,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Newspaper>[] = [
     label: () => translate('Added'),
     type: filterBuilderTypes.DATE,
     valueType: filterBuilderValueTypes.DATE,
-  },
-  {
-    name: 'seasonCount',
-    label: () => translate('SeasonCount'),
-    type: filterBuilderTypes.NUMBER,
   },
   {
     name: 'issueProgress',
@@ -582,18 +492,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Newspaper>[] = [
     type: filterBuilderTypes.EXACT,
   },
   {
-    name: 'hasMissingSeason',
-    label: () => translate('HasMissingSeason'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.BOOL,
-  },
-  {
-    name: 'seasonsMonitoredStatus',
-    label: () => translate('SeasonsMonitoredStatus'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.MONITORED_STATUS,
-  },
-  {
     name: 'issuesMonitoredStatus',
     label: () => translate('IssuesMonitoredStatus'),
     type: filterBuilderTypes.EXACT,
@@ -622,7 +520,9 @@ const useNewspaper = () => {
       return new Map<number, Newspaper>();
     }
 
-    return new Map<number, Newspaper>(data.map((newspaper) => [newspaper.id, newspaper]));
+    return new Map<number, Newspaper>(
+      data.map((newspaper) => [newspaper.id, newspaper])
+    );
   }, [data]);
 
   return {
@@ -708,10 +608,6 @@ interface SaveNewspaperPayload extends Partial<Newspaper> {
   id: number;
 }
 
-interface SaveNewspaperRequest extends Omit<SaveNewspaperPayload, 'seasons'> {
-  seasons?: Omit<Season, 'statistics'>[];
-}
-
 interface DeleteNewspaperPayload {
   deleteFiles?: boolean;
   addImportListExclusion?: boolean;
@@ -721,19 +617,10 @@ interface ToggleNewspaperMonitoredPayload {
   monitored: boolean;
 }
 
-interface ToggleSeasonMonitoredPayload {
-  seasonNumber: number;
-  monitored: boolean;
-}
-
 interface UpdateNewspaperMonitorPayload {
   newspaper: {
     id: number;
     monitored?: boolean;
-    seasons?: {
-      seasonNumber: number;
-      monitored: boolean;
-    }[];
   }[];
   monitoringOptions?: {
     monitor: string;
@@ -751,7 +638,6 @@ interface SaveNewspaperEditorPayload {
   monitored?: boolean;
   qualityProfileId?: number;
   newspaperType?: string;
-  seasonFolder?: boolean;
   rootFolderPath?: string;
   tags?: number[];
   applyTags?: string;
@@ -762,8 +648,8 @@ export const useSaveNewspaper = () => {
 
   const { mutate, isPending, error } = useApiMutation<
     Newspaper,
-    SaveNewspaperRequest,
-    { data: SaveNewspaperRequest; moveFiles: boolean }
+    SaveNewspaperPayload,
+    { data: SaveNewspaperPayload; moveFiles: boolean }
   >({
     path: '/newspaper',
     method: 'PUT',
@@ -773,22 +659,25 @@ export const useSaveNewspaper = () => {
     }),
     mutationOptions: {
       onSuccess: (updatedNewspaper) => {
-        queryClient.setQueryData<Newspaper[]>(['/newspaper'], (oldNewspaper) => {
-          if (!oldNewspaper) {
-            return oldNewspaper;
-          }
-
-          return oldNewspaper.map((newspaper) => {
-            if (newspaper.id === updatedNewspaper.id) {
-              return {
-                ...newspaper,
-                ...updatedNewspaper,
-              };
+        queryClient.setQueryData<Newspaper[]>(
+          ['/newspaper'],
+          (oldNewspaper) => {
+            if (!oldNewspaper) {
+              return oldNewspaper;
             }
 
-            return newspaper;
-          });
-        });
+            return oldNewspaper.map((newspaper) => {
+              if (newspaper.id === updatedNewspaper.id) {
+                return {
+                  ...newspaper,
+                  ...updatedNewspaper,
+                };
+              }
+
+              return newspaper;
+            });
+          }
+        );
       },
     },
   });
@@ -798,8 +687,6 @@ export const useSaveNewspaper = () => {
       {
         alternateTitles,
         images,
-        seasons,
-        seasonTypes,
         statistics,
         translations,
         ...payload
@@ -809,7 +696,6 @@ export const useSaveNewspaper = () => {
       mutate({
         data: {
           ...payload,
-          seasons: seasons?.map(({ statistics, ...season }) => season),
         },
         moveFiles,
       });
@@ -838,13 +724,18 @@ export const useDeleteNewspaper = (
     method: 'DELETE',
     mutationOptions: {
       onSuccess: () => {
-        queryClient.setQueryData<Newspaper[]>(['/newspaper'], (oldNewspaper) => {
-          if (!oldNewspaper) {
-            return oldNewspaper;
-          }
+        queryClient.setQueryData<Newspaper[]>(
+          ['/newspaper'],
+          (oldNewspaper) => {
+            if (!oldNewspaper) {
+              return oldNewspaper;
+            }
 
-          return oldNewspaper.filter((newspaper) => newspaper.id !== newspaperId);
-        });
+            return oldNewspaper.filter(
+              (newspaper) => newspaper.id !== newspaperId
+            );
+          }
+        );
       },
     },
   });
@@ -868,15 +759,20 @@ export const useToggleNewspaperMonitored = (newspaperId: number) => {
     method: 'PUT',
     mutationOptions: {
       onSuccess: (updatedNewspaper) => {
-        queryClient.setQueryData<Newspaper[]>(['/newspaper'], (oldNewspaper) => {
-          if (!oldNewspaper) {
-            return oldNewspaper;
-          }
+        queryClient.setQueryData<Newspaper[]>(
+          ['/newspaper'],
+          (oldNewspaper) => {
+            if (!oldNewspaper) {
+              return oldNewspaper;
+            }
 
-          return oldNewspaper.map((newspaper) =>
-            newspaper.id === updatedNewspaper.id ? updatedNewspaper : newspaper
-          );
-        });
+            return oldNewspaper.map((newspaper) =>
+              newspaper.id === updatedNewspaper.id
+                ? updatedNewspaper
+                : newspaper
+            );
+          }
+        );
       },
     },
   });
@@ -891,57 +787,6 @@ export const useToggleNewspaperMonitored = (newspaperId: number) => {
     toggleNewspaperMonitored,
     isTogglingNewspaperMonitored: isPending,
     toggleNewspaperMonitoredError: error,
-  };
-};
-
-export const useToggleSeasonMonitored = (newspaperId: number) => {
-  const queryClient = useQueryClient();
-
-  const { mutate, isPending, error } = useApiMutation<
-    Newspaper,
-    ToggleSeasonMonitoredPayload
-  >({
-    path: `/newspaper/${newspaperId}/season`,
-    method: 'PUT',
-    mutationOptions: {
-      onSuccess: (updatedNewspaper) => {
-        queryClient.setQueryData<Newspaper[]>(['/newspaper'], (oldNewspaper) => {
-          if (!oldNewspaper) {
-            return oldNewspaper;
-          }
-
-          return oldNewspaper.map((newspaper) => {
-            if (newspaper.id === updatedNewspaper.id) {
-              return {
-                ...newspaper,
-                seasons: newspaper.seasons.map((season) => {
-                  const updatedSeason = updatedNewspaper.seasons.find(
-                    (s) => s.seasonNumber === season.seasonNumber
-                  );
-
-                  if (updatedSeason) {
-                    return {
-                      ...season,
-                      ...updatedSeason,
-                    };
-                  }
-
-                  return season;
-                }),
-              };
-            }
-
-            return newspaper;
-          });
-        });
-      },
-    },
-  });
-
-  return {
-    toggleSeasonMonitored: mutate,
-    isTogglingSeasonMonitored: isPending,
-    toggleSeasonMonitoredError: error,
   };
 };
 
@@ -966,42 +811,31 @@ export const useUpdateNewspaperMonitor = (
           });
         }
 
-        queryClient.setQueryData<Newspaper[]>(['/newspaper'], (oldNewspaper) => {
-          if (!oldNewspaper) {
-            return oldNewspaper;
-          }
-
-          const updatedNewspaperById = new Map(
-            variables.newspaper.map((s) => [s.id, s])
-          );
-
-          return oldNewspaper.map((newspaper) => {
-            const updatedNewspaper = updatedNewspaperById.get(newspaper.id);
-
-            if (!updatedNewspaper) {
-              return newspaper;
+        queryClient.setQueryData<Newspaper[]>(
+          ['/newspaper'],
+          (oldNewspaper) => {
+            if (!oldNewspaper) {
+              return oldNewspaper;
             }
 
-            return {
-              ...newspaper,
-              monitored: updatedNewspaper.monitored ?? newspaper.monitored,
-              seasons: newspaper.seasons.map((season) => {
-                const updatedSeason = updatedNewspaper.seasons?.find(
-                  (s) => s.seasonNumber === season.seasonNumber
-                );
+            const updatedNewspaperById = new Map(
+              variables.newspaper.map((s) => [s.id, s])
+            );
 
-                if (updatedSeason) {
-                  return {
-                    ...season,
-                    monitored: updatedSeason.monitored,
-                  };
-                }
+            return oldNewspaper.map((newspaper) => {
+              const updatedNewspaper = updatedNewspaperById.get(newspaper.id);
 
-                return season;
-              }),
-            };
-          });
-        });
+              if (!updatedNewspaper) {
+                return newspaper;
+              }
+
+              return {
+                ...newspaper,
+                monitored: updatedNewspaper.monitored ?? newspaper.monitored,
+              };
+            });
+          }
+        );
       },
     },
   });
@@ -1024,33 +858,38 @@ export const useSaveNewspaperEditor = () => {
     method: 'PUT',
     mutationOptions: {
       onSuccess: (updatedNewspaper) => {
-        queryClient.setQueryData<Newspaper[]>(['/newspaper'], (oldNewspaper) => {
-          if (!oldNewspaper) {
-            return oldNewspaper;
-          }
-
-          const updatedNewspaperById = new Map(
-            updatedNewspaper.map((updated) => [updated.id, updated])
-          );
-
-          return oldNewspaper.map((newspaper) => {
-            const updatedNewspaperData = updatedNewspaperById.get(newspaper.id);
-
-            if (updatedNewspaperData) {
-              const {
-                alternateTitles,
-                images,
-                rootFolderPath,
-                statistics,
-                ...propsToUpdate
-              } = updatedNewspaperData;
-
-              return { ...newspaper, ...propsToUpdate };
+        queryClient.setQueryData<Newspaper[]>(
+          ['/newspaper'],
+          (oldNewspaper) => {
+            if (!oldNewspaper) {
+              return oldNewspaper;
             }
 
-            return newspaper;
-          });
-        });
+            const updatedNewspaperById = new Map(
+              updatedNewspaper.map((updated) => [updated.id, updated])
+            );
+
+            return oldNewspaper.map((newspaper) => {
+              const updatedNewspaperData = updatedNewspaperById.get(
+                newspaper.id
+              );
+
+              if (updatedNewspaperData) {
+                const {
+                  alternateTitles,
+                  images,
+                  rootFolderPath,
+                  statistics,
+                  ...propsToUpdate
+                } = updatedNewspaperData;
+
+                return { ...newspaper, ...propsToUpdate };
+              }
+
+              return newspaper;
+            });
+          }
+        );
       },
     },
   });
@@ -1075,13 +914,18 @@ export const useBulkDeleteNewspaper = () => {
       onSuccess: (_, variables) => {
         const newspaperIds = new Set(variables.newspaperIds);
 
-        queryClient.setQueryData<Newspaper[]>(['/newspaper'], (oldNewspaper) => {
-          if (!oldNewspaper) {
-            return oldNewspaper;
-          }
+        queryClient.setQueryData<Newspaper[]>(
+          ['/newspaper'],
+          (oldNewspaper) => {
+            if (!oldNewspaper) {
+              return oldNewspaper;
+            }
 
-          return oldNewspaper.filter((newspaper) => !newspaperIds.has(newspaper.id));
-        });
+            return oldNewspaper.filter(
+              (newspaper) => !newspaperIds.has(newspaper.id)
+            );
+          }
+        );
       },
     },
   });

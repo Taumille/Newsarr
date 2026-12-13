@@ -13,12 +13,12 @@ import {
   useUpdateNewspaperMonitor,
 } from 'Newspaper/useNewspaper';
 import translate from 'Utilities/String/translate';
+import ChangeMonitoringModal from './ChangeMonitoring/ChangeMonitoringModal';
 import DeleteNewspaperModal from './Delete/DeleteNewspaperModal';
 import { DeleteNewspaperPayload } from './Delete/DeleteNewspaperModalContent';
 import DeleteNewspaperFilesModal from './Delete/Files/DeleteNewspaperFilesModal';
 import EditNewspaperModal from './Edit/EditNewspaperModal';
 import OrganizeNewspaperModal from './Organize/OrganizeNewspaperModal';
-import ChangeMonitoringModal from './SeasonPass/ChangeMonitoringModal';
 import TagsModal from './Tags/TagsModal';
 import styles from './NewspaperIndexSelectFooter.module.css';
 
@@ -26,13 +26,13 @@ interface SavePayload {
   monitored?: boolean;
   qualityProfileId?: number;
   newspaperType?: string;
-  seasonFolder?: boolean;
   rootFolderPath?: string;
   moveFiles?: boolean;
 }
 
 function NewspaperIndexSelectFooter() {
-  const { saveNewspaperEditor, isSavingNewspaperEditor } = useSaveNewspaperEditor();
+  const { saveNewspaperEditor, isSavingNewspaperEditor } =
+    useSaveNewspaperEditor();
   const { updateNewspaperMonitor, isUpdatingNewspaperMonitor } =
     useUpdateNewspaperMonitor();
   const { bulkDeleteNewspaper, isBulkDeleting, bulkDeleteError } =
@@ -41,7 +41,9 @@ function NewspaperIndexSelectFooter() {
     CommandNames.DeleteNewspaperFiles
   );
 
-  const isOrganizingNewspaper = useCommandExecuting(CommandNames.RenameNewspaper);
+  const isOrganizingNewspaper = useCommandExecuting(
+    CommandNames.RenameNewspaper
+  );
 
   const isSaving = isSavingNewspaperEditor || isUpdatingNewspaperMonitor;
   const isDeleting = isBulkDeleting;

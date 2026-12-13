@@ -53,7 +53,6 @@ function AddNewNewspaperModalContent({
     year,
     overview: lookupOverview,
     images,
-    seasonTypes,
     translations,
     folder: originalFolder,
     folders,
@@ -92,12 +91,6 @@ function AddNewNewspaperModalContent({
       ? settings.newspaperType.value
       : initialNewspaperType
   );
-  const [seasonType, setSeasonType] = useState(
-    () =>
-      seasonTypes.find((s) => s.type === 'official')?.type ??
-      seasonTypes[0]?.type ??
-      'official'
-  );
 
   const {
     monitor,
@@ -105,7 +98,6 @@ function AddNewNewspaperModalContent({
     rootFolderPath,
     searchForCutoffUnmetIssues,
     searchForMissingIssues,
-    seasonFolder,
     newspaperType: newspaperTypeSetting,
     tags,
   } = settings;
@@ -120,13 +112,6 @@ function AddNewNewspaperModalContent({
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged<string | number | boolean | number[]>) => {
       setAddNewspaperOption(name as keyof AddNewspaperOptions, value);
-    },
-    []
-  );
-
-  const handleSeasonTypeChange = useCallback(
-    ({ value }: InputChanged<string>) => {
-      setSeasonType(value);
     },
     []
   );
@@ -149,20 +134,16 @@ function AddNewNewspaperModalContent({
       },
       qualityProfileId: qualityProfileId.value,
       newspaperType,
-      seasonType,
       language,
-      seasonFolder: seasonFolder.value,
       tags: tags.value,
     });
   }, [
     newspaper,
     newspaperType,
-    seasonType,
     rootFolderPath,
     language,
     monitor,
     qualityProfileId,
-    seasonFolder,
     searchForMissingIssues,
     searchForCutoffUnmetIssues,
     tags,
@@ -259,17 +240,6 @@ function AddNewNewspaperModalContent({
               </FormRow>
 
               <FormRow>
-                <FormLabel>{translate('SeasonFolder')}</FormLabel>
-
-                <FormInput
-                  type={inputTypes.CHECK}
-                  name="seasonFolder"
-                  onChange={handleInputChange}
-                  {...seasonFolder}
-                />
-              </FormRow>
-
-              <FormRow>
                 <FormLabel>{translate('QualityProfile')}</FormLabel>
 
                 <FormInput
@@ -306,28 +276,15 @@ function AddNewNewspaperModalContent({
               <FormRow>
                 <FormLabel>{translate('Language')}</FormLabel>
 
-                <FormInputHelpText text={translate('NewspaperLanguageHelpText')} />
+                <FormInputHelpText
+                  text={translate('NewspaperLanguageHelpText')}
+                />
                 <FormInput
                   type={inputTypes.LANGUAGE_SELECT}
                   name="language"
                   value={language}
                   includeAny={false}
                   onChange={handleLanguageChange}
-                />
-              </FormRow>
-
-              <FormRow>
-                <FormLabel>{translate('SeasonType')}</FormLabel>
-
-                <FormInputHelpText text={translate('SeasonTypeHelpText')} />
-                <FormInput
-                  type={inputTypes.SEASON_TYPE_SELECT}
-                  name="seasonType"
-                  value={seasonType}
-                  seasonTypes={seasonTypes}
-                  includeNoChange={false}
-                  includeMixed={false}
-                  onChange={handleSeasonTypeChange}
                 />
               </FormRow>
             </Form>

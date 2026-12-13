@@ -3,10 +3,9 @@ import { useSelect } from 'App/Select/SelectContext';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import TableRowButton from 'Components/Table/TableRowButton';
-import Issue from 'Issue/Issue';
 import { icons, kinds } from 'Helpers/Props';
+import Issue from 'Issue/Issue';
 import { SelectStateInputProps } from 'typings/props';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import Icon from '../../Components/Icon';
 import styles from './SelectIssueRow.module.css';
@@ -31,7 +30,6 @@ function getWarningMessage(
 
 interface SelectIssueRowProps {
   id: number;
-  seasonNumber?: number;
   issueNumber: number;
   absoluteIssueNumber: number | undefined;
   title: string;
@@ -43,7 +41,6 @@ interface SelectIssueRowProps {
 
 function SelectIssueRow({
   id,
-  seasonNumber,
   issueNumber,
   absoluteIssueNumber,
   title,
@@ -84,12 +81,8 @@ function SelectIssueRow({
       />
 
       <TableRowCell>
-        {seasonNumber === undefined
-          ? issueNumber
-          : `${seasonNumber}x${padNumber(issueNumber, 2)}`}
-        {isAnime && !!absoluteIssueNumber
-          ? ` (${absoluteIssueNumber})`
-          : ''}
+        {issueNumber}
+        {isAnime && !!absoluteIssueNumber ? ` (${absoluteIssueNumber})` : ''}
         {warningMessage ? (
           <Icon
             className={styles.warning}

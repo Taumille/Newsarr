@@ -24,11 +24,6 @@ export const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'season',
-    label: 'Season',
-    isVisible: true,
-  },
-  {
     name: 'issues',
     label: 'Issues',
     isVisible: true,

@@ -21,15 +21,8 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
-import { IssueFile } from 'IssueFile/IssueFile';
-import {
-  useDeleteIssueFiles,
-  useUpdateIssueFiles,
-} from 'IssueFile/useIssueFiles';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { align, icons, kinds, scrollDirections } from 'Helpers/Props';
-import SelectIssueModal from 'InteractiveImport/Issue/SelectIssueModal';
-import { SelectedIssue } from 'InteractiveImport/Issue/SelectIssueModalContent';
 import ImportMode from 'InteractiveImport/ImportMode';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import InteractiveImport, {
@@ -39,21 +32,27 @@ import {
   InteractiveImportOptionsStore,
   interactiveImportOptionsStore,
 } from 'InteractiveImport/interactiveImportOptionsStore';
+import SelectIssueModal from 'InteractiveImport/Issue/SelectIssueModal';
+import { SelectedIssue } from 'InteractiveImport/Issue/SelectIssueModalContent';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
+import SelectNewspaperModal from 'InteractiveImport/Newspaper/SelectNewspaperModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import SelectReleaseTypeModal from 'InteractiveImport/ReleaseType/SelectReleaseTypeModal';
-import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
-import SelectNewspaperModal from 'InteractiveImport/Newspaper/SelectNewspaperModal';
 import useInteractiveImport, {
   useReprocessInteractiveImportItems,
   useUpdateInteractiveImportItem,
   useUpdateInteractiveImportItems,
 } from 'InteractiveImport/useInteractiveImport';
+import { IssueFile } from 'IssueFile/IssueFile';
+import {
+  useDeleteIssueFiles,
+  useUpdateIssueFiles,
+} from 'IssueFile/useIssueFiles';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import Newspaper from 'Newspaper/Newspaper';
+import { QualityModel } from 'Quality/Quality';
 import { SortCallback } from 'typings/callbacks';
 import { CheckInputChanged } from 'typings/inputs';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -66,7 +65,6 @@ import styles from './InteractiveImportModalContent.module.css';
 type SelectType =
   | 'select'
   | 'newspaper'
-  | 'season'
   | 'issue'
   | 'releaseGroup'
   | 'quality'
@@ -90,11 +88,6 @@ const COLUMNS = [
     name: 'newspaper',
     label: () => translate('NewspaperSingular'),
     isSortable: true,
-    isVisible: true,
-  },
-  {
-    name: 'season',
-    label: () => translate('Season'),
     isVisible: true,
   },
   {
@@ -181,17 +174,13 @@ function isSameIssueFile(
   file: InteractiveImport,
   originalFile?: InteractiveImport
 ) {
-  const { newspaper, seasonNumber, issues } = file;
+  const { newspaper, issues } = file;
 
   if (!originalFile) {
     return false;
   }
 
   if (!originalFile.newspaper || newspaper?.id !== originalFile.newspaper.id) {
-    return false;
-  }
-
-  if (seasonNumber !== originalFile.seasonNumber) {
     return false;
   }
 
@@ -203,7 +192,6 @@ const filterExistingFilesStore = create<boolean>(() => false);
 export interface InteractiveImportModalContentProps {
   downloadIds?: string[];
   newspaperId?: number;
-  seasonNumber?: number;
   showNewspaper?: boolean;
   allowNewspaperChange?: boolean;
   showDelete?: boolean;
@@ -224,7 +212,6 @@ function InteractiveImportModalContentInner(
   const {
     downloadIds,
     newspaperId,
-    seasonNumber,
     allowNewspaperChange = true,
     showNewspaper = true,
     showFilterExistingFiles = false,
@@ -252,7 +239,6 @@ function InteractiveImportModalContentInner(
     {
       downloadIds,
       newspaperId,
-      seasonNumber,
       folder,
       filterExistingFiles,
     },
@@ -271,16 +257,13 @@ function InteractiveImportModalContentInner(
 
   const items = data;
 
-  const { isDeleting, deleteIssueFiles, deleteError } =
-    useDeleteIssueFiles();
+  const { isDeleting, deleteIssueFiles, deleteError } = useDeleteIssueFiles();
 
   const { updateIssueFiles } = useUpdateIssueFiles();
 
   const [invalidRowsSelected, setInvalidRowsSelected] = useState<number[]>([]);
-  const [
-    withoutIssueFileIdRowsSelected,
-    setWithoutIssueFileIdRowsSelected,
-  ] = useState<number[]>([]);
+  const [withoutIssueFileIdRowsSelected, setWithoutIssueFileIdRowsSelected] =
+    useState<number[]>([]);
   const [selectModalOpen, setSelectModalOpen] = useState<SelectType | null>(
     null
   );
@@ -327,26 +310,18 @@ function InteractiveImportModalContentInner(
   const selectedIds = useSelectedIds();
 
   const bulkSelectOptions = useMemo(() => {
-    const { seasonSelectDisabled, issueSelectDisabled } = items.reduce(
+    const { issueSelectDisabled } = items.reduce(
       (acc, item) => {
         if (!selectedIds.includes(item.id)) {
           return acc;
         }
 
-        const lastSelectedSeason = acc.lastSelectedSeason;
-
-        acc.seasonSelectDisabled ||= !item.newspaper;
-        acc.issueSelectDisabled ||=
-          item.seasonNumber === undefined ||
-          (lastSelectedSeason >= 0 && item.seasonNumber !== lastSelectedSeason);
-        acc.lastSelectedSeason = item.seasonNumber ?? -1;
+        acc.issueSelectDisabled ||= !item.newspaper;
 
         return acc;
       },
       {
-        seasonSelectDisabled: false,
         issueSelectDisabled: false,
-        lastSelectedSeason: -1,
       }
     );
 
@@ -355,11 +330,6 @@ function InteractiveImportModalContentInner(
         key: 'select',
         value: translate('SelectDropdown'),
         disabled: true,
-      },
-      {
-        key: 'season',
-        value: translate('SelectSeason'),
-        disabled: seasonSelectDisabled,
       },
       {
         key: 'issue',
@@ -512,7 +482,6 @@ function InteractiveImportModalContentInner(
         const {
           downloadId,
           newspaper,
-          seasonNumber,
           issues,
           releaseGroup,
           quality,
@@ -525,13 +494,6 @@ function InteractiveImportModalContentInner(
         if (!newspaper) {
           setInteractiveImportErrorMessage(
             translate('InteractiveImportNoNewspaper')
-          );
-          return;
-        }
-
-        if (isNaN(seasonNumber)) {
-          setInteractiveImportErrorMessage(
-            translate('InteractiveImportNoSeason')
           );
           return;
         }
@@ -710,7 +672,6 @@ function InteractiveImportModalContentInner(
     (newspaper: Newspaper) => {
       const updates = {
         newspaper,
-        seasonNumber: undefined,
         issues: [],
       };
 
@@ -723,26 +684,6 @@ function InteractiveImportModalContentInner(
       selectedIds,
       updateInteractiveImportItems,
       setSelectModalOpen,
-      handleReprocessItems,
-    ]
-  );
-
-  const handleSeasonSelect = useCallback(
-    (seasonNumber: number) => {
-      const updates = {
-        seasonNumber,
-        issues: [],
-      };
-
-      updateInteractiveImportItems(selectedIds, updates);
-      handleReprocessItems(selectedIds);
-
-      setSelectModalOpen(null);
-    },
-    [
-      selectedIds,
-      setSelectModalOpen,
-      updateInteractiveImportItems,
       handleReprocessItems,
     ]
   );
@@ -1004,23 +945,10 @@ function InteractiveImportModalContentInner(
         onModalClose={handleSelectModalClose}
       />
 
-      <SelectSeasonModal
-        isOpen={selectModalOpen === 'season'}
-        newspaperId={selectedItem?.newspaper?.id}
-        modalTitle={modalTitle}
-        onSeasonSelect={handleSeasonSelect}
-        onModalClose={handleSelectModalClose}
-      />
-
       <SelectIssueModal
         isOpen={selectModalOpen === 'issue'}
         selectedIds={orderedSelectedIds}
         newspaperId={selectedItem?.newspaper?.id}
-        seasonNumbers={
-          selectedItem?.seasonNumber == null
-            ? undefined
-            : [selectedItem.seasonNumber]
-        }
         isAnime={selectedItem?.newspaper?.newspaperType === 'anime'}
         modalTitle={modalTitle}
         onIssuesSelect={handleIssuesSelect}
@@ -1101,7 +1029,6 @@ function InteractiveImportModalContent(
   const {
     downloadIds,
     newspaperId,
-    seasonNumber,
     folder,
     optionsStore = interactiveImportOptionsStore,
   } = props;
@@ -1110,7 +1037,6 @@ function InteractiveImportModalContent(
     {
       downloadIds,
       newspaperId,
-      seasonNumber,
       folder,
       filterExistingFiles,
     },

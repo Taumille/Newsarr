@@ -15,7 +15,6 @@ const DEFAULT_ITEMS: InteractiveImport[] = [];
 interface InteractiveImportParams {
   downloadIds?: string[];
   newspaperId?: number;
-  seasonNumber?: number;
   folder?: string;
   filterExistingFiles?: boolean;
 }
@@ -121,7 +120,6 @@ interface ReprocessInteractiveImportItem extends ModelBase {
   path: string;
   relativePath: string;
   newspaperId: number | undefined;
-  seasonNumber: number | undefined;
   issueIds: number[] | undefined;
   quality: QualityModel | undefined;
   languages: Language[];
@@ -185,7 +183,6 @@ export const useReprocessInteractiveImportItems = () => {
             path: item.path,
             relativePath: item.relativePath,
             newspaperId: item.newspaper ? item.newspaper.id : undefined,
-            seasonNumber: item.seasonNumber,
             issueIds: (item.issues || []).map((e) => e.id),
             quality: item.quality,
             languages: item.languages,

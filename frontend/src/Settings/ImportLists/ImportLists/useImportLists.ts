@@ -4,7 +4,11 @@ import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
-import { MonitorNewItems, NewspaperMonitor, NewspaperType } from 'Newspaper/Newspaper';
+import {
+  MonitorNewItems,
+  NewspaperMonitor,
+  NewspaperType,
+} from 'Newspaper/Newspaper';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import {
   getProviderTestAllResults,
@@ -36,7 +40,6 @@ export interface ImportListModel extends Provider {
   qualityProfileId: number;
   newspaperType: NewspaperType;
   language: Language;
-  seasonFolder: boolean;
   listType: string;
   listOrder: number;
   minRefreshInterval: string;
@@ -177,7 +180,6 @@ export const useManageImportList = (
         shouldMonitor: 'all' as NewspaperMonitor,
         newspaperType: 'standard' as NewspaperType,
         language: preferredLanguage,
-        seasonFolder: true,
         rootFolderPath: '',
       };
     }

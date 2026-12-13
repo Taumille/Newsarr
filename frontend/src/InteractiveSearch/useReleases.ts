@@ -14,8 +14,8 @@ import { FilterType } from 'Helpers/Props/filterTypes';
 import getFilterTypePredicate from 'Helpers/Props/getFilterTypePredicate';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { AlternateTitle } from 'Newspaper/Newspaper';
+import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Rejection from 'typings/Rejection';
 import sortByProp from 'Utilities/Array/sortByProp';
@@ -33,7 +33,6 @@ import {
 export interface ReleaseIssue {
   id: number;
   issueFileId: number;
-  seasonNumber: number;
   issueNumber: number;
   absoluteIssueNumber?: number;
   title: string;
@@ -47,7 +46,6 @@ export interface Release extends ModelBase {
   qualityWeight: number;
   languages: Language[];
   mappedNewspaperId?: number;
-  mappedSeasonNumber?: number;
   mappedIssueNumbers?: number[];
   mappedAbsoluteIssueNumbers?: number[];
   mappedIssueInfo: ReleaseIssue[];
@@ -63,8 +61,6 @@ export interface ParsedInfo {
   quality: QualityModel;
   releaseGroup: string;
   releaseHash: string;
-  fullSeason: boolean;
-  seasonNumbers: number[];
   newspaperTitle: string;
   issueNumbers: number[];
   absoluteIssueNumbers?: number[];
@@ -114,28 +110,6 @@ export const FILTERS: Filter[] = [
     key: 'all',
     label: () => translate('All'),
     filters: [],
-  },
-  {
-    key: 'season-pack',
-    label: () => translate('SeasonPack'),
-    filters: [
-      {
-        key: 'fullSeason',
-        value: [true],
-        type: 'equal',
-      },
-    ],
-  },
-  {
-    key: 'not-season-pack',
-    label: () => translate('NotSeasonPack'),
-    filters: [
-      {
-        key: 'fullSeason',
-        value: [false],
-        type: 'equal',
-      },
-    ],
   },
 ];
 
@@ -227,18 +201,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
     },
   },
   {
-    name: 'fullSeason',
-    label: () => translate('SeasonPack'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.BOOL,
-  },
-  {
-    name: 'multiSeason',
-    label: () => translate('MultiSeasonPack'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.BOOL,
-  },
-  {
     name: 'issueRequested',
     label: () => translate('IssueRequested'),
     type: filterBuilderTypes.EXACT,
@@ -253,18 +215,6 @@ const FILTER_PREDICATES = {
 
   issueRequested: (item: Release, value: boolean, type: FilterType) => {
     return applyFilterPredicate(item.issueRequested, value, type);
-  },
-
-  fullSeason: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(item.parsedInfo.fullSeason, value, type);
-  },
-
-  multiSeason: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(
-      item.parsedInfo.fullSeason && item.parsedInfo.seasonNumbers.length > 1,
-      value,
-      type
-    );
   },
 
   indexerId: (item: Release, value: number, type: FilterType) => {

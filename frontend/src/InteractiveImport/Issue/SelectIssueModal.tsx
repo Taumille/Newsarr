@@ -8,7 +8,6 @@ interface SelectIssueModalProps {
   isOpen: boolean;
   selectedIds: number[] | string[];
   newspaperId?: number;
-  seasonNumbers?: number[];
   selectedDetails?: string;
   isAnime: boolean;
   modalTitle: string;
@@ -21,7 +20,6 @@ function SelectIssueModal(props: SelectIssueModalProps) {
     isOpen,
     selectedIds,
     newspaperId,
-    seasonNumbers,
     selectedDetails,
     isAnime,
     modalTitle,
@@ -34,7 +32,6 @@ function SelectIssueModal(props: SelectIssueModalProps) {
       <SelectIssueModalContent
         selectedIds={selectedIds}
         newspaperId={newspaperId}
-        seasonNumbers={seasonNumbers}
         selectedDetails={selectedDetails}
         isAnime={isAnime}
         modalTitle={modalTitle}

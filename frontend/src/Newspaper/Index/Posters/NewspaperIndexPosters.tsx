@@ -11,7 +11,8 @@ import getIndexOfFirstCharacter from 'Utilities/Array/getIndexOfFirstCharacter';
 
 const bodyPaddingSmallScreen = dimensions.pageContentBodyPaddingSmallScreen;
 const columnPadding = dimensions.newspaperIndexColumnPadding;
-const columnPaddingSmallScreen = dimensions.newspaperIndexColumnPaddingSmallScreen;
+const columnPaddingSmallScreen =
+  dimensions.newspaperIndexColumnPaddingSmallScreen;
 const progressBarHeight = dimensions.progressBarSmallHeight;
 const detailedProgressBarHeight = dimensions.progressBarMediumHeight;
 
@@ -151,7 +152,6 @@ export default function NewspaperIndexPosters({
 
     switch (sortKey) {
       case 'network':
-      case 'seasons':
       case 'previousAiring':
       case 'added':
       case 'path':

@@ -48,7 +48,6 @@ function EditReleaseProfileModalContent({
     ignored,
     airDateRestriction,
     airDateGracePeriod,
-    allowSeasonPackWithoutAllIssuesAired,
     indexerIds,
     tags,
     excludedTags,
@@ -168,29 +167,6 @@ function EditReleaseProfileModalContent({
                 />
               </FormRow>
             ) : null}
-
-            <FormRow>
-              <FormLabel>
-                {translate('AllowSeasonPackWithoutAllIssuesAired')}
-              </FormLabel>
-              <FormInputHelpText
-                text={translate(
-                  'AllowSeasonPackWithoutAllIssuesAiredHelpText'
-                )}
-              />
-              <FormInputHelpText
-                text={translate(
-                  'AllowSeasonPackWithoutAllIssuesAiredHelpTextWarning'
-                )}
-                isWarning={true}
-              />
-              <FormInput
-                {...allowSeasonPackWithoutAllIssuesAired}
-                type={inputTypes.CHECK}
-                name="allowSeasonPackWithoutAllIssuesAired"
-                onChange={handleInputChange}
-              />
-            </FormRow>
           </ModalSection>
 
           <ModalSection title={translate('ProfileSectionScope')}>

@@ -9,7 +9,6 @@ export interface AddNewspaperOptions {
   monitor: NewspaperMonitor;
   qualityProfileId: number;
   newspaperType: NewspaperType;
-  seasonFolder: boolean;
   searchForMissingIssues: boolean;
   searchForCutoffUnmetIssues: boolean;
   tags: number[];
@@ -23,7 +22,6 @@ const { useOptions, useOption, setOption } =
       monitor: 'all',
       qualityProfileId: 0,
       newspaperType: 'standard',
-      seasonFolder: true,
       searchForMissingIssues: false,
       searchForCutoffUnmetIssues: false,
       tags: [],

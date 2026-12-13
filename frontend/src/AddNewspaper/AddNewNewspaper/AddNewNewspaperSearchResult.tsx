@@ -8,7 +8,6 @@ import Link from 'Components/Link/Link';
 import MetadataAttribution from 'Components/MetadataAttribution';
 import { icons } from 'Helpers/Props';
 import { useLanguageById } from 'Language/useLanguages';
-import { Statistics } from 'Newspaper/Newspaper';
 import NewspaperGenres from 'Newspaper/NewspaperGenres';
 import NewspaperPoster from 'Newspaper/NewspaperPoster';
 import useExistingNewspaper from 'Newspaper/useExistingNewspaper';
@@ -37,7 +36,9 @@ interface AddNewNewspaperSearchResultProps {
   newspaper: AddNewspaper;
 }
 
-function AddNewNewspaperSearchResult({ newspaper }: AddNewNewspaperSearchResultProps) {
+function AddNewNewspaperSearchResult({
+  newspaper,
+}: AddNewNewspaperSearchResultProps) {
   const {
     tvdbId,
     title: lookupTitle,
@@ -47,7 +48,6 @@ function AddNewNewspaperSearchResult({ newspaper }: AddNewNewspaperSearchResultP
     originalLanguage,
     genres = [],
     status,
-    statistics = {} as Statistics,
     ratings,
     overview: lookupOverview,
     newspaperType,
@@ -60,9 +60,9 @@ function AddNewNewspaperSearchResult({ newspaper }: AddNewNewspaperSearchResultP
   const language = useLanguageById(preferredMetadataLanguage);
   const existingNewspaper = useExistingNewspaper(tvdbId);
   const isSmallScreen = useAppDimension('isSmallScreen');
-  const [isNewAddNewspaperModalOpen, setIsNewAddNewspaperModalOpen] = useState(false);
+  const [isNewAddNewspaperModalOpen, setIsNewAddNewspaperModalOpen] =
+    useState(false);
 
-  const seasonCount = statistics.seasonCount;
   const translation = translations.find((t) => t.language.id === language?.id);
   const title = translation?.title ?? originalTitle ?? lookupTitle;
   const overview = translation?.overview ?? lookupOverview;
@@ -82,11 +82,6 @@ function AddNewNewspaperSearchResult({ newspaper }: AddNewNewspaperSearchResultP
   const linkProps = existingNewspaper
     ? { to: getNewspaperPath(existingNewspaper) }
     : { onPress: handlePress };
-  let seasons = translate('OneSeason');
-
-  if (seasonCount > 1) {
-    seasons = translate('CountSeasons', { count: seasonCount });
-  }
 
   const statusChip = getStatusChip(status);
 
@@ -100,7 +95,9 @@ function AddNewNewspaperSearchResult({ newspaper }: AddNewNewspaperSearchResultP
       <Link
         className={styles.underlay}
         aria-label={
-          existingNewspaper ? title : translate('AddNewspaperWithTitle', { title })
+          existingNewspaper
+            ? title
+            : translate('AddNewspaperWithTitle', { title })
         }
         {...linkProps}
       />
@@ -187,10 +184,6 @@ function AddNewNewspaperSearchResult({ newspaper }: AddNewNewspaperSearchResultP
               <span className={styles.chip}>
                 <NewspaperGenres className={styles.genres} genres={genres} />
               </span>
-            ) : null}
-
-            {seasonCount ? (
-              <span className={styles.chip}>{seasons}</span>
             ) : null}
           </div>
 

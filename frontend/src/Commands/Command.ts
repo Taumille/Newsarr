@@ -37,11 +37,6 @@ export interface MultipleNewspaperCommandBody extends BaseCommandBody {
   newspaperIds: number[];
 }
 
-export interface SeasonCommandBody extends BaseCommandBody {
-  newspaperId: number;
-  seasonNumber: number;
-}
-
 export interface IssueCommandBody extends BaseCommandBody {
   issueIds: number[];
 }
@@ -75,7 +70,6 @@ export interface ManualImportCommandBody extends BaseCommandBody {
 export type CommandBody =
   | NewspaperCommandBody
   | MultipleNewspaperCommandBody
-  | SeasonCommandBody
   | IssueCommandBody
   | NewspaperIssueCommandBody
   | RenameFilesCommandBody
@@ -89,7 +83,6 @@ export interface NewCommandBody {
   priority?: CommandPriority;
   newspaperId?: number;
   newspaperIds?: number[];
-  seasonNumber?: number;
   issueIds?: number[];
   files?: number[] | InteractiveImportCommandOptions[];
   destinationPath?: string;
@@ -99,7 +92,6 @@ export interface NewCommandBody {
 export interface CommandBodyMap {
   RefreshNewspaper: NewspaperCommandBody | MultipleNewspaperCommandBody;
   NewspaperSearch: NewspaperCommandBody;
-  SeasonSearch: SeasonCommandBody;
   IssueSearch: IssueCommandBody | NewspaperIssueCommandBody;
   MissingIssueSearch: BaseCommandBody;
   CutoffUnmetIssueSearch: BaseCommandBody;

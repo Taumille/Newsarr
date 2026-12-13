@@ -27,7 +27,7 @@ import {
   tooltipPositions,
 } from 'Helpers/Props';
 import MoveNewspaperModal from 'Newspaper/MoveNewspaper/MoveNewspaperModal';
-import Newspaper, { Statistics } from 'Newspaper/Newspaper';
+import Newspaper from 'Newspaper/Newspaper';
 import NewspaperMovePending from 'Newspaper/NewspaperMovePending';
 import { useSaveNewspaper, useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { InputChanged } from 'typings/inputs';
@@ -54,20 +54,14 @@ function EditNewspaperModalContent({
     title,
     monitored,
     monitorNewItems,
-    seasonFolder,
     qualityProfileId,
     newspaperType,
-    seasonType,
-    seasonTypes,
     language,
     path,
     pendingPath,
     tags,
     rootFolderPath: initialRootFolderPath,
-    statistics = {} as Statistics,
   } = newspaper;
-
-  const { issueFileCount = 0 } = statistics;
 
   const { pendingChanges, setPendingChange, hasPendingChanges } =
     usePendingChangesStore<Newspaper>({}, newspaper);
@@ -93,10 +87,8 @@ function EditNewspaperModalContent({
       {
         monitored,
         monitorNewItems,
-        seasonFolder,
         qualityProfileId,
         newspaperType,
-        seasonType,
         language,
         path,
         tags,
@@ -107,10 +99,8 @@ function EditNewspaperModalContent({
   }, [
     monitored,
     monitorNewItems,
-    seasonFolder,
     qualityProfileId,
     newspaperType,
-    seasonType,
     language,
     path,
     tags,
@@ -189,7 +179,9 @@ function EditNewspaperModalContent({
 
   return (
     <ModalContent onModalClose={onClose}>
-      <ModalHeader>{translate('EditNewspaperModalHeader', { title })}</ModalHeader>
+      <ModalHeader>
+        {translate('EditNewspaperModalHeader', { title })}
+      </ModalHeader>
 
       <ModalBody>
         <Form {...otherSettings}>
@@ -226,18 +218,6 @@ function EditNewspaperModalContent({
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('UseSeasonFolder')}</FormLabel>
-
-            <FormInputHelpText text={translate('UseSeasonFolderHelpText')} />
-            <FormInput
-              type={inputTypes.CHECK}
-              name="seasonFolder"
-              {...settings.seasonFolder}
-              onChange={handleInputChange}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('QualityProfile')}</FormLabel>
 
             <FormInput
@@ -268,30 +248,6 @@ function EditNewspaperModalContent({
               type={inputTypes.LANGUAGE_SELECT}
               name="language"
               {...settings.language}
-              onChange={handleInputChange}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SeasonType')}</FormLabel>
-
-            <FormInputHelpText text={translate('SeasonTypeHelpText')} />
-            <FormInputHelpText
-              text={
-                !seasonTypes.length || issueFileCount > 0
-                  ? translate('SeasonTypeHelpTextWarning')
-                  : undefined
-              }
-              isWarning={true}
-            />
-            <FormInput
-              type={inputTypes.SEASON_TYPE_SELECT}
-              name="seasonType"
-              {...settings.seasonType}
-              seasonTypes={seasonTypes}
-              isDisabled={!seasonTypes.length || issueFileCount > 0}
-              includeNoChange={false}
-              includeMixed={false}
               onChange={handleInputChange}
             />
           </FormRow>

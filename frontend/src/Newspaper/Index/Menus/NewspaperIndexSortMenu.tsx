@@ -101,15 +101,6 @@ function NewspaperIndexSortMenu(props: NewspaperIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
-          name="seasonCount"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('Seasons')}
-        </SortMenuItem>
-
-        <SortMenuItem
           name="issueProgress"
           sortKey={sortKey}
           sortDirection={sortDirection}
@@ -125,15 +116,6 @@ function NewspaperIndexSortMenu(props: NewspaperIndexSortMenuProps) {
           onPress={onSortSelect}
         >
           {translate('IssueCount')}
-        </SortMenuItem>
-
-        <SortMenuItem
-          name="latestSeason"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('LatestSeason')}
         </SortMenuItem>
 
         <SortMenuItem

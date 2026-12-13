@@ -28,7 +28,6 @@ export interface NewspaperOptions {
     showQualityProfile: boolean;
     showPreviousAiring: boolean;
     showAdded: boolean;
-    showSeasonCount: boolean;
     showPath: boolean;
     showSizeOnDisk: boolean;
     showTags: boolean;
@@ -70,7 +69,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         showQualityProfile: true,
         showPreviousAiring: false,
         showAdded: false,
-        showSeasonCount: true,
         showPath: false,
         showSizeOnDisk: false,
         showTags: false,
@@ -148,18 +146,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'seasonCount',
-          label: () => translate('Seasons'),
-          isSortable: true,
-          isVisible: true,
-        },
-        {
-          name: 'seasonFolder',
-          label: () => translate('SeasonFolder'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
           name: 'issueProgress',
           label: () => translate('Issues'),
           isSortable: true,
@@ -168,12 +154,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         {
           name: 'issueCount',
           label: () => translate('IssueCount'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
-          name: 'latestSeason',
-          label: () => translate('LatestSeason'),
           isSortable: true,
           isVisible: false,
         },
@@ -258,12 +238,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         {
           name: 'language',
           label: () => translate('Language'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
-          name: 'seasonType',
-          label: () => translate('SeasonType'),
           isSortable: true,
           isVisible: false,
         },

@@ -37,6 +37,9 @@ import MonitorIssuesSelectInput, {
 import MonitorNewItemsSelectInput, {
   MonitorNewItemsSelectInputProps,
 } from './Select/MonitorNewItemsSelectInput';
+import NewspaperTypeSelectInput, {
+  NewspaperTypeSelectInputProps,
+} from './Select/NewspaperTypeSelectInput';
 import ProviderDataSelectInput, {
   ProviderOptionSelectInputProps,
 } from './Select/ProviderOptionSelectInput';
@@ -46,15 +49,11 @@ import QualityProfileSelectInput, {
 import RootFolderSelectInput, {
   RootFolderSelectInputProps,
 } from './Select/RootFolderSelectInput';
-import SeasonTypeSelectInput, {
-  SeasonTypeSelectInputProps,
-} from './Select/SeasonTypeSelectInput';
-import NewspaperTypeSelectInput, {
-  NewspaperTypeSelectInputProps,
-} from './Select/NewspaperTypeSelectInput';
 import UMaskInput, { UMaskInputProps } from './Select/UMaskInput';
 import DeviceInput, { DeviceInputProps } from './Tag/DeviceInput';
-import NewspaperTagInput, { NewspaperTagInputProps } from './Tag/NewspaperTagInput';
+import NewspaperTagInput, {
+  NewspaperTagInputProps,
+} from './Tag/NewspaperTagInput';
 import TagSelectInput, { TagSelectInputProps } from './Tag/TagSelectInput';
 import TextTagInput, { TextTagInputProps } from './Tag/TextTagInput';
 import TextArea, { TextAreaProps } from './TextArea';
@@ -83,7 +82,6 @@ const componentMap: Record<InputType, ElementType> = {
   path: PathInput,
   qualityProfileSelect: QualityProfileSelectInput,
   rootFolderSelect: RootFolderSelectInput,
-  seasonTypeSelect: SeasonTypeSelectInput,
   select: EnhancedSelectInput,
   newspaperTag: NewspaperTagInput,
   newspaperTypeSelect: NewspaperTypeSelectInput,
@@ -137,8 +135,6 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? QualityProfileSelectInputProps
   : C extends 'rootFolderSelect'
   ? RootFolderSelectInputProps
-  : C extends 'seasonTypeSelect'
-  ? SeasonTypeSelectInputProps
   : C extends 'select'
   ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
     EnhancedSelectInputProps<any, V>

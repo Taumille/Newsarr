@@ -63,11 +63,6 @@ export function appRouteElements() {
       />
 
       <Route
-        path="/seasonpass"
-        element={<Navigate to="/newspaper" replace={true} />}
-      />
-
-      <Route
         path="/newspaper/:titleSlug/:newspaperId"
         element={<NewspaperDetailsPage />}
       />

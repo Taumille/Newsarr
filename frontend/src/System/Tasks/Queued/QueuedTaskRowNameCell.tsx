@@ -48,14 +48,6 @@ export default function QueuedTaskRowNameCell(
         {sortedNewspaper.length ? (
           <span> - {formatTitles(sortedNewspaper.map((s) => s.title))}</span>
         ) : null}
-        {'seasonNumber' in body && body.seasonNumber ? (
-          <span>
-            {' '}
-            {translate('SeasonNumberToken', {
-              seasonNumber: body.seasonNumber,
-            })}
-          </span>
-        ) : null}
       </span>
 
       {clientUserAgent ? (

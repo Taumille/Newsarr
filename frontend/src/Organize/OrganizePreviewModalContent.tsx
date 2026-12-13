@@ -12,7 +12,6 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
-import formatSeason from 'Season/formatSeason';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { useNamingSettings } from 'Settings/MediaManagement/Naming/useNamingSettings';
 import { CheckInputChanged } from 'typings/inputs';
@@ -33,13 +32,11 @@ function getValue(allSelected: boolean, allUnselected: boolean) {
 
 export interface OrganizePreviewModalContentProps {
   newspaperId: number;
-  seasonNumber?: number;
   onModalClose: () => void;
 }
 
 function OrganizePreviewModalContentInner({
   newspaperId,
-  seasonNumber,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
   const executeCommand = useExecuteCommand();
@@ -48,7 +45,7 @@ function OrganizePreviewModalContentInner({
     isFetching: isPreviewFetching,
     isFetched: isPreviewFetched,
     error: previewError,
-  } = useOrganizePreview(newspaperId, seasonNumber);
+  } = useOrganizePreview(newspaperId);
 
   const {
     isFetching: isNamingFetching,
@@ -95,13 +92,7 @@ function OrganizePreviewModalContentInner({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>
-        {seasonNumber == null
-          ? translate('OrganizeModalHeader')
-          : translate('OrganizeModalHeaderSeason', {
-              season: formatSeason(seasonNumber) ?? '',
-            })}
-      </ModalHeader>
+      <ModalHeader>{translate('OrganizeModalHeader')}</ModalHeader>
 
       <ModalBody>
         {isFetching ? <LoadingIndicator /> : null}
@@ -180,16 +171,14 @@ function OrganizePreviewModalContentInner({
 
 function OrganizePreviewModalContent({
   newspaperId,
-  seasonNumber,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
-  const { items } = useOrganizePreview(newspaperId, seasonNumber);
+  const { items } = useOrganizePreview(newspaperId);
 
   return (
     <SelectProvider<OrganizePreviewModel> items={items}>
       <OrganizePreviewModalContentInner
         newspaperId={newspaperId}
-        seasonNumber={seasonNumber}
         onModalClose={onModalClose}
       />
     </SelectProvider>

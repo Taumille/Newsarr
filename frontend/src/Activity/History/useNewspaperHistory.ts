@@ -3,15 +3,11 @@ import History from 'typings/History';
 
 const DEFAULT_HISTORY: History[] = [];
 
-const useNewspaperHistory = (
-  newspaperId: number,
-  seasonNumber: number | undefined
-) => {
+const useNewspaperHistory = (newspaperId: number) => {
   const { data, ...result } = useApiQuery<History[]>({
-    path: seasonNumber === undefined ? '/history/newspaper' : '/history/season',
+    path: '/history/newspaper',
     queryParams: {
       newspaperId,
-      seasonNumber,
     },
   });
 

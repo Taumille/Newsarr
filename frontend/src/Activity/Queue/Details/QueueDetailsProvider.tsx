@@ -59,9 +59,7 @@ export function IssueQueueDetailsProvider({
   }
 
   return (
-    <QueueDetailsProvider issueIds={issueIds}>
-      {children}
-    </QueueDetailsProvider>
+    <QueueDetailsProvider issueIds={issueIds}>{children}</QueueDetailsProvider>
   );
 }
 
@@ -96,10 +94,7 @@ export interface NewspaperQueueDetails {
   issuesWithFiles: number;
 }
 
-export function useQueueDetailsForNewspaper(
-  newspaperId: number,
-  seasonNumber?: number
-) {
+export function useQueueDetailsForNewspaper(newspaperId: number) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo<NewspaperQueueDetails>(() => {
@@ -116,17 +111,6 @@ export function useQueueDetailsForNewspaper(
           return acc;
         }
 
-        if (seasonNumber != null) {
-          const season = item.seasons?.find(
-            (s) => s.seasonNumber === seasonNumber
-          );
-
-          acc.count += season?.issueCount ?? 0;
-          acc.issuesWithFiles += season?.issuesWithFilesCount ?? 0;
-
-          return acc;
-        }
-
         acc.count += item.issueIds.length;
         acc.issuesWithFiles += item.issuesWithFilesCount;
 
@@ -137,7 +121,7 @@ export function useQueueDetailsForNewspaper(
         issuesWithFiles: 0,
       }
     );
-  }, [newspaperId, seasonNumber, queue]);
+  }, [newspaperId, queue]);
 }
 
 export const useQueueDetails = () => {

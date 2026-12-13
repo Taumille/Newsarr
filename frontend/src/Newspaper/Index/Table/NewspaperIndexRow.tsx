@@ -10,8 +10,8 @@ import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
 import VirtualTableSelectCell from 'Components/Table/Cells/VirtualTableSelectCell';
 import Column from 'Components/Table/Column';
-import getReleaseTypeName from 'Issue/getReleaseTypeName';
 import useCountryName from 'Internationalization/useCountryName';
+import getReleaseTypeName from 'Issue/getReleaseTypeName';
 import DeleteNewspaperModal from 'Newspaper/Delete/DeleteNewspaperModal';
 import EditNewspaperModal from 'Newspaper/Edit/EditNewspaperModal';
 import { Statistics } from 'Newspaper/Newspaper';
@@ -20,15 +20,14 @@ import NewspaperMovePending from 'Newspaper/NewspaperMovePending';
 import { useNewspaperTableOptions } from 'Newspaper/newspaperOptionsStore';
 import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
 import { SelectStateInputProps } from 'typings/props';
-import formatBytes from 'Utilities/Number/formatBytes';
 import getNewspaperPath from 'Utilities/Newspaper/getNewspaperPath';
+import formatBytes from 'Utilities/Number/formatBytes';
 import titleCase from 'Utilities/String/titleCase';
 import translate from 'Utilities/String/translate';
-import NewspaperIndexProgressBar from '../ProgressBar/NewspaperIndexProgressBar';
 import NewspaperIndexActions from '../NewspaperIndexActions';
+import NewspaperIndexProgressBar from '../ProgressBar/NewspaperIndexProgressBar';
 import useNewspaperIndexItem from '../useNewspaperIndexItem';
 import hasGrowableColumns from './hasGrowableColumns';
-import SeasonsCell from './SeasonsCell';
 import NewspaperStatusCell from './NewspaperStatusCell';
 import TagsCell from './TagsCell';
 import styles from './NewspaperIndexRow.module.css';
@@ -46,7 +45,6 @@ function NewspaperIndexRow(props: NewspaperIndexRowProps) {
   const {
     newspaper,
     qualityProfile,
-    latestSeason,
     isRefreshingNewspaper,
     isSearchingNewspaper,
   } = useNewspaperIndexItem(newspaperId);
@@ -55,8 +53,10 @@ function NewspaperIndexRow(props: NewspaperIndexRowProps) {
 
   const executeCommand = useExecuteCommand();
   const [hasBannerError, setHasBannerError] = useState(false);
-  const [isEditNewspaperModalOpen, setIsEditNewspaperModalOpen] = useState(false);
-  const [isDeleteNewspaperModalOpen, setIsDeleteNewspaperModalOpen] = useState(false);
+  const [isEditNewspaperModalOpen, setIsEditNewspaperModalOpen] =
+    useState(false);
+  const [isDeleteNewspaperModalOpen, setIsDeleteNewspaperModalOpen] =
+    useState(false);
   const { getIsSelected, toggleSelected } = useSelect();
   const originalCountryName = useCountryName(newspaper?.originalCountry);
 
@@ -131,7 +131,6 @@ function NewspaperIndexRow(props: NewspaperIndexRowProps) {
     previousAiring,
     added,
     statistics = {} as Statistics,
-    seasonFolder,
     images,
     newspaperType,
     network,
@@ -140,16 +139,12 @@ function NewspaperIndexRow(props: NewspaperIndexRowProps) {
     year,
     useSceneNumbering,
     language,
-    seasonType,
-    seasonTypes,
     genres = [],
     ratings,
-    seasons = [],
     tags = [],
   } = newspaper;
 
   const {
-    seasonCount = 0,
     issueCount = 0,
     issueFileCount = 0,
     totalIssueCount = 0,
@@ -320,32 +315,6 @@ function NewspaperIndexRow(props: NewspaperIndexRowProps) {
           );
         }
 
-        if (name === 'seasonCount') {
-          return (
-            <SeasonsCell
-              key={name}
-              className={styles[name]}
-              newspaperId={newspaperId}
-              seasonCount={seasonCount}
-              seasons={seasons}
-              isSelectMode={isSelectMode}
-            />
-          );
-        }
-
-        if (name === 'seasonFolder') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <CheckInput
-                name="seasonFolder"
-                value={seasonFolder}
-                isDisabled={true}
-                onChange={checkInputCallback}
-              />
-            </VirtualTableRowCell>
-          );
-        }
-
         if (name === 'issueProgress') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
@@ -356,31 +325,6 @@ function NewspaperIndexRow(props: NewspaperIndexRowProps) {
                 issueCount={issueCount}
                 issueFileCount={issueFileCount}
                 totalIssueCount={totalIssueCount}
-                width={125}
-                detailedProgressBar={true}
-                isStandalone={true}
-              />
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'latestSeason') {
-          if (!latestSeason) {
-            return <VirtualTableRowCell key={name} className={styles[name]} />;
-          }
-
-          const seasonStatistics = latestSeason.statistics || {};
-
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <NewspaperIndexProgressBar
-                newspaperId={newspaperId}
-                seasonNumber={latestSeason.seasonNumber}
-                monitored={monitored}
-                status={status}
-                issueCount={seasonStatistics.issueCount}
-                issueFileCount={seasonStatistics.issueFileCount}
-                totalIssueCount={seasonStatistics.totalIssueCount}
                 width={125}
                 detailedProgressBar={true}
                 isStandalone={true}
@@ -567,15 +511,6 @@ function NewspaperIndexRow(props: NewspaperIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {language.name}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'seasonType') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {seasonTypes.find((s) => s.type === seasonType)?.name ??
-                seasonType}
             </VirtualTableRowCell>
           );
         }

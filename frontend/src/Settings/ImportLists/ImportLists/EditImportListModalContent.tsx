@@ -74,7 +74,6 @@ function EditImportListModalContent({
     qualityProfileId,
     newspaperType,
     language,
-    seasonFolder,
     tags,
     tagExisting,
     fields,
@@ -272,17 +271,6 @@ function EditImportListModalContent({
                 name="newspaperType"
                 onChange={handleInputChange}
                 {...newspaperType}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>{translate('SeasonFolder')}</FormLabel>
-
-              <FormInput
-                type={inputTypes.CHECK}
-                name="seasonFolder"
-                onChange={handleInputChange}
-                {...seasonFolder}
               />
             </FormRow>
           </ModalSection>

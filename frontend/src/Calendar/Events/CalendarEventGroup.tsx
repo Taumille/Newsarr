@@ -13,13 +13,12 @@ import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import getFinaleTypeName from 'Issue/getFinaleTypeName';
 import { icons, kinds } from 'Helpers/Props';
+import getFinaleTypeName from 'Issue/getFinaleTypeName';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { CalendarItem } from 'typings/Calendar';
 import formatTime from 'Utilities/Date/formatTime';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import CalendarEvent from './CalendarEvent';
 import getCalendarStatusLabel from './getCalendarStatusLabel';
@@ -55,8 +54,10 @@ function CalendarEventGroup({
   const lastIssue = events[events.length - 1];
   const airDateUtc = firstIssue.airDateUtc;
   const startTime = moment(airDateUtc);
-  const endTime = moment(lastIssue.airDateUtc).add(newspaper.runtime, 'minutes');
-  const seasonNumber = firstIssue.seasonNumber;
+  const endTime = moment(lastIssue.airDateUtc).add(
+    newspaper.runtime,
+    'minutes'
+  );
 
   const { allDownloaded, anyGrabbed, anyMonitored, allAbsoluteIssueNumbers } =
     useMemo(() => {
@@ -101,18 +102,14 @@ function CalendarEventGroup({
     anyMonitored
   );
   const isMissingAbsoluteNumber =
-    newspaper.newspaperType === 'anime' &&
-    seasonNumber > 0 &&
-    !allAbsoluteIssueNumbers;
+    newspaper.newspaperType === 'anime' && !allAbsoluteIssueNumbers;
   const expandLabel = translate('CalendarExpandIssueGroup', {
     count: events.length,
     newspaper: newspaper.title,
-    season: seasonNumber,
     status: getCalendarStatusLabel(statusStyle),
   });
   const collapseLabel = translate('CalendarCollapseIssueGroup', {
     newspaper: newspaper.title,
-    season: seasonNumber,
   });
 
   const handleExpandPress = useCallback(() => {
@@ -196,16 +193,12 @@ function CalendarEventGroup({
             />
           ) : null}
 
-          {firstIssue.issueNumber === 1 && seasonNumber > 0 ? (
+          {firstIssue.issueNumber === 1 ? (
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={icons.PREMIERE}
               kind={kinds.INFO}
-              title={
-                seasonNumber === 1
-                  ? translate('NewspaperPremiere')
-                  : translate('SeasonPremiere')
-              }
+              title={translate('NewspaperPremiere')}
             />
           ) : null}
 
@@ -238,8 +231,7 @@ function CalendarEventGroup({
 
         {showIssueInformation ? (
           <div className={styles.issueInfo}>
-            {seasonNumber}x{padNumber(firstIssue.issueNumber, 2)}-
-            {padNumber(lastIssue.issueNumber, 2)}
+            {firstIssue.issueNumber}-{lastIssue.issueNumber}
             {newspaper.newspaperType === 'anime' &&
             firstIssue.absoluteIssueNumber &&
             lastIssue.absoluteIssueNumber ? (

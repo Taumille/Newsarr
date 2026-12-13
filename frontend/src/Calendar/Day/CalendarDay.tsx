@@ -31,9 +31,7 @@ function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
 
 const useCalendarEvents = (date: string) => {
   const { data } = useCalendar();
-  const collapseMultipleIssues = useCalendarOption(
-    'collapseMultipleIssues'
-  );
+  const collapseMultipleIssues = useCalendarOption('collapseMultipleIssues');
 
   const momentDate = moment(date);
 
@@ -52,7 +50,7 @@ const useCalendarEvents = (date: string) => {
 
   const groupedObject = Object.groupBy(
     filtered,
-    (item: CalendarItem) => `${item.newspaperId}-${item.seasonNumber}`
+    (item: CalendarItem) => `${item.newspaperId}`
   );
 
   const grouped = Object.entries(groupedObject).reduce<
@@ -71,7 +69,6 @@ const useCalendarEvents = (date: string) => {
       acc.push({
         isGroup: true,
         newspaperId: events[0].newspaperId,
-        seasonNumber: events[0].seasonNumber,
         issueIds: events.map((event) => event.id),
         events: events.sort(
           (a, b) => moment(a.airDateUtc).unix() - moment(b.airDateUtc).unix()

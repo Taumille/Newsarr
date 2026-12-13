@@ -65,7 +65,6 @@ function EditIndexerModalContent({
     tags,
     fields,
     priority,
-    seasonSearchMaximumSingleIssueAge,
     protocol,
     downloadClientId,
   } = item;
@@ -226,23 +225,6 @@ function EditIndexerModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>{translate('MaximumSingleIssueAge')}</FormLabel>
-
-            <FormInputHelpText
-              text={translate('MaximumSingleIssueAgeHelpText')}
-            />
-
-            <FormInput
-              type={inputTypes.NUMBER}
-              name="seasonSearchMaximumSingleIssueAge"
-              min={0}
-              unit="days"
-              {...seasonSearchMaximumSingleIssueAge}
-              onChange={handleInputChange}
-            />
-          </FormRow>
-
-          <FormRow>
             <FormLabel>{translate('DownloadClient')}</FormLabel>
 
             <FormInputHelpText
@@ -262,7 +244,9 @@ function EditIndexerModalContent({
           <FormRow>
             <FormLabel>{translate('Tags')}</FormLabel>
 
-            <FormInputHelpText text={translate('IndexerTagNewspaperHelpText')} />
+            <FormInputHelpText
+              text={translate('IndexerTagNewspaperHelpText')}
+            />
 
             <FormInput
               type={inputTypes.TAG}

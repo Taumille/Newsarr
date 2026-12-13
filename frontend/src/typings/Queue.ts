@@ -22,12 +22,6 @@ export interface StatusMessage {
   messages: string[];
 }
 
-export interface QueueSeason {
-  seasonNumber: number;
-  issueCount: number;
-  issuesWithFilesCount: number;
-}
-
 interface Queue extends ModelBase {
   languages: Language[];
   quality: QualityModel;
@@ -51,9 +45,7 @@ interface Queue extends ModelBase {
   issuesWithFilesCount: number;
   newspaperId?: number;
   issueIds: number[];
-  seasons: QueueSeason[];
   downloadClientHasPostImportCategory: boolean;
-  isFullSeason: boolean;
   issues?: Issue[];
 }
 

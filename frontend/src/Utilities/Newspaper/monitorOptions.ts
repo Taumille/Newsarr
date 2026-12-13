@@ -44,18 +44,6 @@ const monitorOptions: MonitorOption[] = [
     },
   },
   {
-    key: 'firstSeason',
-    get value() {
-      return translate('MonitorFirstSeason');
-    },
-  },
-  {
-    key: 'lastSeason',
-    get value() {
-      return translate('MonitorLastSeason');
-    },
-  },
-  {
     key: 'monitorSpecials',
     get value() {
       return translate('MonitorSpecialIssues');

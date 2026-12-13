@@ -3,12 +3,9 @@ import { AlternateTitle } from 'Newspaper/Newspaper';
 function filterAlternateTitles(
   alternateTitles: AlternateTitle[],
   newspaperTitle: string | null,
-  useSceneNumbering: boolean,
-  seasonNumber?: number,
-  sceneSeasonNumber?: number
+  useSceneNumbering: boolean
 ) {
-  const globalTitles: AlternateTitle[] = [];
-  const seasonTitles: AlternateTitle[] = [];
+  const titles: AlternateTitle[] = [];
 
   if (alternateTitles) {
     alternateTitles.forEach((alternateTitle) => {
@@ -20,64 +17,24 @@ function filterAlternateTitles(
       }
 
       if (alternateTitle.sceneOrigin === 'mixed') {
-        // For now filter out 'mixed' from the UI, the user will get an rejection during manual search.
+        // For now filter out 'mixed' from the UI, the user will get a rejection
+        // during a manual search.
         return;
       }
 
-      const hasAltSeasonNumber =
-        alternateTitle.seasonNumber !== -1 &&
-        alternateTitle.seasonNumber !== undefined;
-      const hasAltSceneSeasonNumber =
-        alternateTitle.sceneSeasonNumber !== -1 &&
-        alternateTitle.sceneSeasonNumber !== undefined;
-
-      // Global alias that should be displayed global
-      if (
-        !hasAltSeasonNumber &&
-        !hasAltSceneSeasonNumber &&
-        alternateTitle.title !== newspaperTitle &&
-        (!alternateTitle.sceneOrigin || !useSceneNumbering)
-      ) {
-        globalTitles.push(alternateTitle);
+      if (alternateTitle.title === newspaperTitle) {
         return;
       }
 
-      // Global alias that should be displayed per issue
-      if (
-        !hasAltSeasonNumber &&
-        !hasAltSceneSeasonNumber &&
-        alternateTitle.sceneOrigin &&
-        useSceneNumbering
-      ) {
-        seasonTitles.push(alternateTitle);
+      if (alternateTitle.sceneOrigin && !useSceneNumbering) {
         return;
       }
 
-      // Apply the alternative mapping (release to scene)
-      const mappedAltSeasonNumber = hasAltSeasonNumber
-        ? alternateTitle.seasonNumber
-        : alternateTitle.sceneSeasonNumber;
-      // Select scene or tvdb on the issue
-      const mappedSeasonNumber =
-        alternateTitle.sceneOrigin !== 'tvdb' && sceneSeasonNumber !== undefined
-          ? sceneSeasonNumber
-          : seasonNumber;
-
-      if (
-        mappedSeasonNumber !== undefined &&
-        mappedSeasonNumber === mappedAltSeasonNumber
-      ) {
-        seasonTitles.push(alternateTitle);
-        return;
-      }
+      titles.push(alternateTitle);
     });
   }
 
-  if (seasonNumber === undefined) {
-    return globalTitles;
-  }
-
-  return seasonTitles;
+  return titles;
 }
 
 export default filterAlternateTitles;

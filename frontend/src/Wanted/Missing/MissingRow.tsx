@@ -6,10 +6,10 @@ import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Issue from 'Issue/Issue';
+import IssueNumber from 'Issue/IssueNumber';
 import IssueSearchCell from 'Issue/IssueSearchCell';
 import IssueStatus from 'Issue/IssueStatus';
 import IssueTitleLink from 'Issue/IssueTitleLink';
-import SeasonIssueNumber from 'Issue/SeasonIssueNumber';
 import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
 import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { SelectStateInputProps } from 'typings/props';
@@ -19,13 +19,12 @@ interface MissingRowProps {
   id: number;
   newspaperId: number;
   issueFileId?: number;
-  seasonNumber: number;
   issueNumber: number;
   absoluteIssueNumber?: number;
-  sceneSeasonNumber?: number;
   sceneIssueNumber?: number;
   sceneAbsoluteIssueNumber?: number;
   unverifiedSceneNumbering: boolean;
+  airDate?: string;
   airDateUtc?: string;
   lastSearchTime?: string;
   title: string;
@@ -36,13 +35,12 @@ function MissingRow({
   id,
   newspaperId,
   issueFileId = 0,
-  seasonNumber,
   issueNumber,
   absoluteIssueNumber,
-  sceneSeasonNumber,
   sceneIssueNumber,
   sceneAbsoluteIssueNumber,
   unverifiedSceneNumbering,
+  airDate,
   airDateUtc,
   lastSearchTime,
   title,
@@ -97,13 +95,12 @@ function MissingRow({
         if (name === 'issue') {
           return (
             <TableRowCell key={name} className={styles.issue}>
-              <SeasonIssueNumber
-                seasonNumber={seasonNumber}
+              <IssueNumber
                 issueNumber={issueNumber}
+                airDate={airDate}
                 absoluteIssueNumber={absoluteIssueNumber}
                 newspaperType={newspaper.newspaperType}
                 alternateTitles={newspaper.alternateTitles}
-                sceneSeasonNumber={sceneSeasonNumber}
                 sceneIssueNumber={sceneIssueNumber}
                 sceneAbsoluteIssueNumber={sceneAbsoluteIssueNumber}
                 unverifiedSceneNumbering={unverifiedSceneNumbering}
@@ -158,7 +155,6 @@ function MissingRow({
               issueId={id}
               newspaperId={newspaper.id}
               newspaperTitle={newspaper.title}
-              seasonNumber={seasonNumber}
               issueNumber={issueNumber}
               issueTitle={title}
               issueEntity="wanted.missing"

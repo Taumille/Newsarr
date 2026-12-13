@@ -1,15 +1,11 @@
 import classNames from 'classnames';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
-import EnhancedSelectInput, {
-  EnhancedSelectInputValue,
-} from 'Components/Form/Select/EnhancedSelectInput';
 import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorIssuesSelectInput from 'Components/Form/Select/MonitorIssuesSelectInput';
-import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
-import SeasonTypeSelectInput from 'Components/Form/Select/SeasonTypeSelectInput';
 import NewspaperTypeSelectInput from 'Components/Form/Select/NewspaperTypeSelectInput';
+import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Label from 'Components/Label';
 import { kinds } from 'Helpers/Props';
 import NewspaperPoster from 'Newspaper/NewspaperPoster';
@@ -65,8 +61,6 @@ function ImportNewspaperCard({
     language,
     monitor,
     qualityProfileId,
-    seasonFolder,
-    seasonType,
     newspaperType,
     selectedNewspaper,
   } = item ?? {};
@@ -111,39 +105,6 @@ function ImportNewspaperCard({
   );
 
   const [isSearching, setIsSearching] = useState(false);
-
-  const seasonTypes = useMemo(
-    () =>
-      selectedNewspaper?.seasonTypes?.length
-        ? selectedNewspaper.seasonTypes
-        : [
-            {
-              type: 'official',
-              name: translate('AiredOrder'),
-              seasonNumbers: [],
-              issueCount: 0,
-            },
-          ],
-    [selectedNewspaper]
-  );
-
-  useEffect(() => {
-    if (
-      selectedNewspaper &&
-      seasonType &&
-      !seasonTypes.some((s) => s.type === seasonType)
-    ) {
-      updateImportNewspaperItem({ id, seasonType: 'official' });
-    }
-  }, [id, selectedNewspaper, seasonType, seasonTypes]);
-
-  const seasonFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
-    () => [
-      { key: true, value: translate('Yes') },
-      { key: false, value: translate('No') },
-    ],
-    []
-  );
 
   return (
     <div
@@ -199,7 +160,9 @@ function ImportNewspaperCard({
 
               <div className={styles.source}>
                 <span className={styles.folder}>{relativePath}</span>
-                {selectedNewspaper.network ? ` · ${selectedNewspaper.network}` : null}
+                {selectedNewspaper.network
+                  ? ` · ${selectedNewspaper.network}`
+                  : null}
               </div>
             </>
           ) : (
@@ -279,23 +242,6 @@ function ImportNewspaperCard({
 
             <div className={styles.setting}>
               <div className={styles.settingLabel}>
-                {translate('SeasonType')}
-              </div>
-
-              <SeasonTypeSelectInput
-                name="seasonType"
-                value={seasonType}
-                seasonTypes={seasonTypes}
-                modalTitle={translate('SeasonType')}
-                isDisabled={!selectedNewspaper}
-                includeMixed={false}
-                includeNoChange={false}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            <div className={styles.setting}>
-              <div className={styles.settingLabel}>
                 {translate('MetadataLanguage')}
               </div>
 
@@ -305,21 +251,6 @@ function ImportNewspaperCard({
                 modalTitle={translate('MetadataLanguage')}
                 isDisabled={!selectedNewspaper}
                 includeAny={false}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            <div className={styles.setting}>
-              <div className={styles.settingLabel}>
-                {translate('SeasonFolder')}
-              </div>
-
-              <EnhancedSelectInput
-                name="seasonFolder"
-                value={seasonFolder}
-                modalTitle={translate('SeasonFolder')}
-                values={seasonFolderOptions}
-                isDisabled={!selectedNewspaper}
                 onChange={handleInputChange}
               />
             </div>
