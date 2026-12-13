@@ -46,7 +46,7 @@ function ErrorBoundaryError(props: ErrorBoundaryErrorProps) {
         <img
           alt=""
           className={styles.image}
-          src={`${window.Sonarr.urlBase}/Content/Images/error.png`}
+          src={`${window.Newsarr.urlBase}/Content/Images/error.png`}
         />
       </div>
 
@@ -65,7 +65,7 @@ function ErrorBoundaryError(props: ErrorBoundaryErrorProps) {
           <div>{info.componentStack}</div>
         )}
 
-        <div className={styles.version}>Version: {window.Sonarr.version}</div>
+        <div className={styles.version}>Version: {window.Newsarr.version}</div>
       </details>
     </div>
   );

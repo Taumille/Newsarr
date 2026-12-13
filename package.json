@@ -1,7 +1,7 @@
 {
-  "name": "sonarr",
+  "name": "newsarr",
   "version": "4.0.0",
-  "description": "Sonarr is a PVR for Usenet and BitTorrent users",
+  "description": "Newsarr is a PVR for Usenet and BitTorrent users",
   "type": "module",
   "scripts": {
     "build": "vite build",
@@ -16,7 +16,7 @@
     "stylelint": "stylelint \"frontend/**/*.css\" --config frontend/.stylelintrc"
   },
   "repository": "https://github.com/Sonarr/Sonarr",
-  "author": "Team Sonarr",
+  "author": "Team Newsarr",
   "license": "GPL-3.0",
   "readmeFilename": "readme.md",
   "main": "index.ts",

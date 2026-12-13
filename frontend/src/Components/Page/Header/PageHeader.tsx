@@ -50,10 +50,10 @@ function PageHeader() {
         >
           <img
             className={styles.logo}
-            src={`${window.Sonarr.urlBase}/Content/Images/logo.svg`}
+            src={`${window.Newsarr.urlBase}/Content/Images/logo.svg`}
             alt=""
           />
-          <span className={styles.brandName}>Sonarr</span>
+          <span className={styles.brandName}>Newsarr</span>
         </Link>
       </div>
 

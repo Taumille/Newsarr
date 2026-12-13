@@ -115,7 +115,7 @@ function IndexerOptions({
             <FormLabel>{translate('RssSyncInterval')}</FormLabel>
             <FormInputHelpText
               text={translate('RssSyncIntervalHelpText')}
-              link="https://wiki.servarr.com/sonarr/faq#how-does-sonarr-find-episodes"
+              link="https://wiki.servarr.com/sonarr/faq#how-does-newsarr-find-episodes"
             />
             <FormInputHelpText
               text={translate('RssSyncIntervalHelpTextWarning')}
