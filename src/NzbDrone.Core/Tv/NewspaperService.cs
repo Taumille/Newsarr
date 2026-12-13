@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Tv
         Dictionary<int, List<int>> GetAllNewspaperTags();
         List<Newspaper> AllForTag(int tagId);
         Dictionary<int, int> GetAllNewspaperQualityProfiles();
-        Newspaper UpdateNewspaper(Newspaper newspaper, bool updateIssuesToMatchSeason = true, bool publishUpdatedEvent = true);
+        Newspaper UpdateNewspaper(Newspaper newspaper, bool publishUpdatedEvent = true);
         List<Newspaper> UpdateNewspaper(List<Newspaper> newspaper, bool moveFiles);
         Newspaper UpdateNewspaper(Newspaper newspaper, string sourcePath, string destinationPath, bool moveFiles);
         bool NewspaperPathExists(string folder);
@@ -234,9 +234,7 @@ namespace NzbDrone.Core.Tv
                                  .ToList();
         }
 
-        // updateIssuesToMatchSeason is an override for IssueMonitoredService to use so a change via Season pass doesn't get nuked by the seasons loop.
-        // TODO: Remove when seasons are split from newspaper (or we come up with a better way to address this)
-        public Newspaper UpdateNewspaper(Newspaper newspaper, bool updateIssuesToMatchSeason = true, bool publishUpdatedEvent = true)
+        public Newspaper UpdateNewspaper(Newspaper newspaper, bool publishUpdatedEvent = true)
         {
             var storedNewspaper = GetNewspaper(newspaper.Id);
 
@@ -344,7 +342,7 @@ namespace NzbDrone.Core.Tv
                 _logger.Trace("Changing path for {0} to {1}", newspaper.Title, newspaper.Path);
             }
 
-            var updatedNewspaper = UpdateNewspaper(newspaper, true, true);
+            var updatedNewspaper = UpdateNewspaper(newspaper);
 
             if (queueMove)
             {

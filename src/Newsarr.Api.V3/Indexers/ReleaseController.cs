@@ -169,7 +169,7 @@ namespace Newsarr.Api.V3.Indexers
 
         [HttpGet]
         [Produces("application/json")]
-        public async Task<List<ReleaseResource>> GetReleases(int? newspaperId, int? issueId, int? seasonNumber)
+        public async Task<List<ReleaseResource>> GetReleases(int? newspaperId, int? issueId)
         {
             if (issueId.HasValue)
             {

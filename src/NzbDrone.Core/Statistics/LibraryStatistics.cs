@@ -14,8 +14,6 @@ public class LibraryStatistics
     public int StandardNewspaperCount { get; set; }
     public int DailyNewspaperCount { get; set; }
     public int AnimeNewspaperCount { get; set; }
-    public int SeasonCount { get; set; }
-    public int CompletedSeasonCount { get; set; }
     public int TotalIssueCount { get; set; }
     public int MonitoredIssueCount { get; set; }
     public int DownloadedIssueCount { get; set; }

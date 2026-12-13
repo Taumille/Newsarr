@@ -35,7 +35,7 @@ namespace NzbDrone.Api.Test.v5.Issues
                   .Setup(s => s.GetIssueByNewspaper(1))
                   .Returns(new List<Issue> { _issue });
 
-            var result = Subject.GetIssues(1, null, new List<int>(), null, new[] { IssueSubresource.IssueFile });
+            var result = Subject.GetIssues(1, new List<int>(), null, new[] { IssueSubresource.IssueFile });
 
             var issues = result.Result.Should().BeOfType<Ok<List<IssueResource>>>().Subject.Value;
             issues.Should().ContainSingle().Which.IssueFile.Should().BeNull();

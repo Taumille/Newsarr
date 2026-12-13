@@ -25,7 +25,7 @@ public class IssueController : IssueControllerWithSignalR
 
     [HttpGet]
     [Produces("application/json")]
-    public Results<Ok<List<IssueResource>>, BadRequest> GetIssues(int? newspaperId, int? seasonNumber, [FromQuery]List<int> issueIds, int? issueFileId, [FromQuery] IssueSubresource[]? includeSubresources = null)
+    public Results<Ok<List<IssueResource>>, BadRequest> GetIssues(int? newspaperId, [FromQuery]List<int> issueIds, int? issueFileId, [FromQuery] IssueSubresource[]? includeSubresources = null)
     {
         var includeNewspaper = includeSubresources.Contains(IssueSubresource.Newspaper);
         var includeIssueFile = includeSubresources.Contains(IssueSubresource.IssueFile);

@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
 
             Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.TvRageId == newNewspaperInfo.TvRageId), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.TvRageId == newNewspaperInfo.TvRageId), It.IsAny<bool>()));
         }
 
         [Test]
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
 
             Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.TvMazeId == newNewspaperInfo.TvMazeId), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.TvMazeId == newNewspaperInfo.TvMazeId), It.IsAny<bool>()));
         }
 
         [Test]
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
 
             Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.TmdbId == newNewspaperInfo.TmdbId), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.TmdbId == newNewspaperInfo.TmdbId), It.IsAny<bool>()));
         }
 
         [Test]
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
 
             Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Status == NewspaperStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Status == NewspaperStatusType.Deleted), It.IsAny<bool>()), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
 
             Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Status == NewspaperStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.Status == NewspaperStatusType.Deleted), It.IsAny<bool>()), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
 
             Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.IsAny<Newspaper>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                .Verify(v => v.UpdateNewspaper(It.IsAny<Newspaper>(), It.IsAny<bool>()), Times.Never());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -142,7 +142,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshNewspaperCommand(new List<int> { _newspaper.Id }));
 
             Mocker.GetMock<INewspaperService>()
-                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.TvdbId == newNewspaperInfo.TvdbId), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateNewspaper(It.Is<Newspaper>(s => s.TvdbId == newNewspaperInfo.TvdbId), It.IsAny<bool>()));
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Verify(v => v.UpdateAutoTaggingTags(staleNewspaper), Times.Never());
 
             Mocker.GetMock<INewspaperService>()
-                  .Verify(v => v.UpdateNewspaper(staleNewspaper, It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.UpdateNewspaper(staleNewspaper, It.IsAny<bool>()), Times.Never());
         }
     }
 }

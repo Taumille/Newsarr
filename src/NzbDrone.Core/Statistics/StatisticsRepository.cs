@@ -59,8 +59,6 @@ public class StatisticsRepository : IStatisticsRepository
             StandardNewspaperCount = newspaperCounts.StandardNewspaperCount,
             DailyNewspaperCount = newspaperCounts.DailyNewspaperCount,
             AnimeNewspaperCount = newspaperCounts.AnimeNewspaperCount,
-            SeasonCount = 0,
-            CompletedSeasonCount = 0,
             TotalIssueCount = issueCounts.TotalIssueCount,
             MonitoredIssueCount = issueCounts.MonitoredIssueCount,
             DownloadedIssueCount = issueCounts.DownloadedIssueCount,

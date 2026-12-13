@@ -25,7 +25,7 @@ namespace Newsarr.Api.V3.Issues
 
         [HttpGet]
         [Produces("application/json")]
-        public List<IssueResource> GetIssues(int? newspaperId, int? seasonNumber, [FromQuery]List<int> issueIds, int? issueFileId, bool includeNewspaper = false, bool includeIssueFile = false, bool includeImages = false)
+        public List<IssueResource> GetIssues(int? newspaperId, [FromQuery]List<int> issueIds, int? issueFileId, bool includeNewspaper = false, bool includeIssueFile = false, bool includeImages = false)
         {
             if (newspaperId.HasValue)
             {

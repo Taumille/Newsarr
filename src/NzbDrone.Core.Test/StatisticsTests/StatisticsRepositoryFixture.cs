@@ -105,8 +105,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Newspape
         stats.NewspaperCount.Should().Be(0);
         stats.MonitoredNewspaperCount.Should().Be(0);
         stats.CompletedNewspaperCount.Should().Be(0);
-        stats.SeasonCount.Should().Be(0);
-        stats.CompletedSeasonCount.Should().Be(0);
         stats.ContinuingNewspaperCount.Should().Be(0);
         stats.EndedNewspaperCount.Should().Be(0);
         stats.UpcomingNewspaperCount.Should().Be(0);
@@ -313,9 +311,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Newspape
 
         stats.TotalIssueCount.Should().Be(1);
         stats.MissingIssueCount.Should().Be(1);
-        stats.SeasonCount.Should().Be(0);
         stats.CompletedNewspaperCount.Should().Be(0);
-        stats.CompletedSeasonCount.Should().Be(0);
         stats.IssueFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);

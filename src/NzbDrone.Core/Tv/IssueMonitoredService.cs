@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Tv
             // Update the newspaper without changing the issues
             if (monitoringOptions == null)
             {
-                _newspaperService.UpdateNewspaper(newspaper, false);
+                _newspaperService.UpdateNewspaper(newspaper);
                 return;
             }
 
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Tv
 
             _issueService.SetIssueMonitoredByNewspaper(newspaper.Id, monitoringOptions.Monitor);
 
-            _newspaperService.UpdateNewspaper(newspaper, false);
+            _newspaperService.UpdateNewspaper(newspaper);
         }
 
         private void LegacySetIssueMonitoredStatus(Newspaper newspaper, MonitoringOptions monitoringOptions)
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Tv
 
             _issueService.UpdateIssues(issues);
 
-            _newspaperService.UpdateNewspaper(newspaper, false);
+            _newspaperService.UpdateNewspaper(newspaper);
         }
 
         private void ToggleIssuesMonitoredState(IEnumerable<Issue> issues, bool monitored)
