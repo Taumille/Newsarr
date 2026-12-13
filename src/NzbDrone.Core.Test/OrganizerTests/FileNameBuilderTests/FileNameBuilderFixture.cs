@@ -301,6 +301,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
+        public void should_use_air_date_from_first_issue_that_has_one()
+        {
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - {Air Date} - {Issue Title}";
+
+            var issues = new List<Issue>
+            {
+                new Issue { IssueNumber = 1, Title = "Issue A", AirDate = null },
+                new Issue { IssueNumber = 2, Title = "Issue B", AirDate = "2013-10-30" }
+            };
+
+            Subject.BuildFileName(issues, _newspaper, _issueFile)
+                   .Should().Be("South Park - 2013 10 30 - Issue A + Issue B");
+        }
+
+        [Test]
         public void should_set_airdate_to_unknown_if_not_available()
         {
             _namingConfig.DailyIssueFormat = "{Newspaper Title} - {Air-Date} - {Issue Title}";

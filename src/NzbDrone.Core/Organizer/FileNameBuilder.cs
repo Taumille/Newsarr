@@ -604,9 +604,11 @@ namespace NzbDrone.Core.Organizer
 
         private void AddIssueTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Issue> issues)
         {
-            if (!issues.First().AirDate.IsNullOrWhiteSpace())
+            var airDate = issues.Select(e => e.AirDate).FirstOrDefault(a => a.IsNotNullOrWhiteSpace());
+
+            if (airDate.IsNotNullOrWhiteSpace())
             {
-                tokenHandlers["{Air Date}"] = m => issues.First().AirDate.Replace('-', ' ');
+                tokenHandlers["{Air Date}"] = m => airDate.Replace('-', ' ');
             }
             else
             {

@@ -30,6 +30,16 @@ namespace NzbDrone.Core.Organizer
                 return validationFailure;
             }
 
+            if (parsedIssueInfo.IsDaily)
+            {
+                if (!ValidateAirDate(sampleResult.Issues, parsedIssueInfo))
+                {
+                    return validationFailure;
+                }
+
+                return null;
+            }
+
             if (!ValidateSeasonAndIssueNumbers(sampleResult.Issues, parsedIssueInfo))
             {
                 return validationFailure;
@@ -52,7 +62,7 @@ namespace NzbDrone.Core.Organizer
 
             if (parsedIssueInfo.IsDaily)
             {
-                if (!parsedIssueInfo.AirDate.Equals(sampleResult.Issues.Single().AirDate))
+                if (!ValidateAirDate(sampleResult.Issues, parsedIssueInfo))
                 {
                     return validationFailure;
                 }
@@ -78,6 +88,16 @@ namespace NzbDrone.Core.Organizer
             if (parsedIssueInfo == null)
             {
                 return validationFailure;
+            }
+
+            if (parsedIssueInfo.IsDaily)
+            {
+                if (!ValidateAirDate(sampleResult.Issues, parsedIssueInfo))
+                {
+                    return validationFailure;
+                }
+
+                return null;
             }
 
             if (parsedIssueInfo.AbsoluteIssueNumbers.Any())
@@ -106,6 +126,11 @@ namespace NzbDrone.Core.Organizer
             }
 
             return true;
+        }
+
+        private bool ValidateAirDate(List<Issue> issues, ParsedIssueInfo parsedIssueInfo)
+        {
+            return parsedIssueInfo.AirDate.Equals(issues.First().AirDate);
         }
     }
 }

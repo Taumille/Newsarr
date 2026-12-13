@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Organizer
 
     public class ValidStandardIssueFormatValidator : PropertyValidator
     {
-        protected override string GetDefaultMessageTemplate() => "Must contain season and issue numbers OR Original Title";
+        protected override string GetDefaultMessageTemplate() => "Must contain Air Date OR issue number OR Original Title";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {
@@ -86,6 +86,7 @@ namespace NzbDrone.Core.Organizer
 
             return FileNameBuilder.SeasonIssuePatternRegex.IsMatch(value) ||
                    (FileNameBuilder.SeasonRegex.IsMatch(value) && FileNameBuilder.IssueRegex.IsMatch(value)) ||
+                   FileNameBuilder.AirDateRegex.IsMatch(value) ||
                    FileNameValidation.OriginalTokenRegex.IsMatch(value);
         }
     }
@@ -111,7 +112,7 @@ namespace NzbDrone.Core.Organizer
     public class ValidAnimeIssueFormatValidator : PropertyValidator
     {
         protected override string GetDefaultMessageTemplate() =>
-            "Must contain Absolute Issue number OR Season and Issue OR Original Title";
+            "Must contain Air Date OR Absolute Issue number OR issue number OR Original Title";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {
@@ -122,6 +123,7 @@ namespace NzbDrone.Core.Organizer
 
             return FileNameBuilder.SeasonIssuePatternRegex.IsMatch(value) ||
                    (FileNameBuilder.SeasonRegex.IsMatch(value) && FileNameBuilder.IssueRegex.IsMatch(value)) ||
+                   FileNameBuilder.AirDateRegex.IsMatch(value) ||
                    FileNameBuilder.AbsoluteIssuePatternRegex.IsMatch(value) ||
                    FileNameValidation.OriginalTokenRegex.IsMatch(value);
         }
