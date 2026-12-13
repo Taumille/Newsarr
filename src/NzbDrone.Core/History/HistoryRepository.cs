@@ -8,145 +8,145 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.History
 {
-    public interface IHistoryRepository : IBasicRepository<EpisodeHistory>
+    public interface IHistoryRepository : IBasicRepository<IssueHistory>
     {
-        EpisodeHistory MostRecentForEpisode(int episodeId);
-        List<EpisodeHistory> FindByEpisodeId(int episodeId);
-        EpisodeHistory MostRecentForDownloadId(string downloadId);
-        List<EpisodeHistory> FindByDownloadId(string downloadId);
-        List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> FindDownloadHistory(int idSeriesId, QualityModel quality);
-        void DeleteForSeries(List<int> seriesIds);
-        List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType);
-        PagingSpec<EpisodeHistory> GetPaged(PagingSpec<EpisodeHistory> pagingSpec, int[] languages, int[] qualities);
+        IssueHistory MostRecentForIssue(int issueId);
+        List<IssueHistory> FindByIssueId(int issueId);
+        IssueHistory MostRecentForDownloadId(string downloadId);
+        List<IssueHistory> FindByDownloadId(string downloadId);
+        List<IssueHistory> GetByNewspaper(int newspaperId, IssueHistoryEventType? eventType);
+        List<IssueHistory> GetBySeason(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType);
+        List<IssueHistory> GetByIssue(int issueId, IssueHistoryEventType? eventType);
+        List<IssueHistory> FindDownloadHistory(int idNewspaperId, QualityModel quality);
+        void DeleteForNewspaper(List<int> newspaperIds);
+        List<IssueHistory> Since(DateTime date, IssueHistoryEventType? eventType);
+        PagingSpec<IssueHistory> GetPaged(PagingSpec<IssueHistory> pagingSpec, int[] languages, int[] qualities);
     }
 
-    public class HistoryRepository : BasicRepository<EpisodeHistory>, IHistoryRepository
+    public class HistoryRepository : BasicRepository<IssueHistory>, IHistoryRepository
     {
         public HistoryRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
         }
 
-        public EpisodeHistory MostRecentForEpisode(int episodeId)
+        public IssueHistory MostRecentForIssue(int issueId)
         {
-            return Query(h => h.EpisodeId == episodeId).MaxBy(h => h.Date);
+            return Query(h => h.IssueId == issueId).MaxBy(h => h.Date);
         }
 
-        public List<EpisodeHistory> FindByEpisodeId(int episodeId)
+        public List<IssueHistory> FindByIssueId(int issueId)
         {
-            return Query(h => h.EpisodeId == episodeId)
+            return Query(h => h.IssueId == issueId)
                         .OrderByDescending(h => h.Date)
                         .ToList();
         }
 
-        public EpisodeHistory MostRecentForDownloadId(string downloadId)
+        public IssueHistory MostRecentForDownloadId(string downloadId)
         {
             return Query(h => h.DownloadId == downloadId).MaxBy(h => h.Date);
         }
 
-        public List<EpisodeHistory> FindByDownloadId(string downloadId)
+        public List<IssueHistory> FindByDownloadId(string downloadId)
         {
             return Query(h => h.DownloadId == downloadId);
         }
 
-        public List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType)
+        public List<IssueHistory> GetByNewspaper(int newspaperId, IssueHistoryEventType? eventType)
         {
-            var builder = Builder().Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                                   .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
-                                   .Where<EpisodeHistory>(h => h.SeriesId == seriesId);
+            var builder = Builder().Join<IssueHistory, Newspaper>((h, a) => h.NewspaperId == a.Id)
+                                   .Join<IssueHistory, Issue>((h, a) => h.IssueId == a.Id)
+                                   .Where<IssueHistory>(h => h.NewspaperId == newspaperId);
 
             if (eventType.HasValue)
             {
-                builder.Where<EpisodeHistory>(h => h.EventType == eventType);
+                builder.Where<IssueHistory>(h => h.EventType == eventType);
             }
 
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType)
+        public List<IssueHistory> GetBySeason(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
-                .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Where<EpisodeHistory>(h => h.SeriesId == seriesId && h.Episode.SeasonNumber == seasonNumber);
+                .Join<IssueHistory, Issue>((h, a) => h.IssueId == a.Id)
+                .Join<IssueHistory, Newspaper>((h, a) => h.NewspaperId == a.Id)
+                .Where<IssueHistory>(h => h.NewspaperId == newspaperId && h.Issue.SeasonNumber == seasonNumber);
 
             if (eventType.HasValue)
             {
-                builder.Where<EpisodeHistory>(h => h.EventType == eventType);
+                builder.Where<IssueHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<EpisodeHistory, Episode>(
+            return _database.QueryJoined<IssueHistory, Issue>(
                 builder,
-                (history, episode) =>
+                (history, issue) =>
                 {
-                    history.Episode = episode;
+                    history.Issue = issue;
                     return history;
                 }).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType)
+        public List<IssueHistory> GetByIssue(int issueId, IssueHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
-                .Where<EpisodeHistory>(h => h.EpisodeId == episodeId);
+                .Join<IssueHistory, Newspaper>((h, a) => h.NewspaperId == a.Id)
+                .Join<IssueHistory, Issue>((h, a) => h.IssueId == a.Id)
+                .Where<IssueHistory>(h => h.IssueId == issueId);
 
             if (eventType.HasValue)
             {
-                builder.Where<EpisodeHistory>(h => h.EventType == eventType);
+                builder.Where<IssueHistory>(h => h.EventType == eventType);
             }
 
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<EpisodeHistory> FindDownloadHistory(int idSeriesId, QualityModel quality)
+        public List<IssueHistory> FindDownloadHistory(int idNewspaperId, QualityModel quality)
         {
             return Query(h =>
-                 h.SeriesId == idSeriesId &&
+                 h.NewspaperId == idNewspaperId &&
                  h.Quality == quality &&
-                 (h.EventType == EpisodeHistoryEventType.Grabbed ||
-                 h.EventType == EpisodeHistoryEventType.DownloadFailed ||
-                 h.EventType == EpisodeHistoryEventType.DownloadFolderImported))
+                 (h.EventType == IssueHistoryEventType.Grabbed ||
+                 h.EventType == IssueHistoryEventType.DownloadFailed ||
+                 h.EventType == IssueHistoryEventType.DownloadFolderImported))
                  .ToList();
         }
 
-        public void DeleteForSeries(List<int> seriesIds)
+        public void DeleteForNewspaper(List<int> newspaperIds)
         {
-            Delete(c => seriesIds.Contains(c.SeriesId));
+            Delete(c => newspaperIds.Contains(c.NewspaperId));
         }
 
-        public List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType)
+        public List<IssueHistory> Since(DateTime date, IssueHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
-                .Where<EpisodeHistory>(x => x.Date >= date);
+                .Join<IssueHistory, Newspaper>((h, a) => h.NewspaperId == a.Id)
+                .Join<IssueHistory, Issue>((h, a) => h.IssueId == a.Id)
+                .Where<IssueHistory>(x => x.Date >= date);
 
             if (eventType.HasValue)
             {
-                builder.Where<EpisodeHistory>(h => h.EventType == eventType);
+                builder.Where<IssueHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<EpisodeHistory, Series, Episode>(builder, (history, series, episode) =>
+            return _database.QueryJoined<IssueHistory, Newspaper, Issue>(builder, (history, newspaper, issue) =>
             {
-                history.Series = series;
-                history.Episode = episode;
+                history.Newspaper = newspaper;
+                history.Issue = issue;
                 return history;
             }).OrderBy(h => h.Date).ToList();
         }
 
-        public PagingSpec<EpisodeHistory> GetPaged(PagingSpec<EpisodeHistory> pagingSpec, int[] languages, int[] qualities)
+        public PagingSpec<IssueHistory> GetPaged(PagingSpec<IssueHistory> pagingSpec, int[] languages, int[] qualities)
         {
             var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
             var customSortExpression = sortingByQuality ? "COALESCE(\"r\".\"Score\", -1)" : null;
 
             pagingSpec.Records = GetPagedRecords(PagedBuilder(languages, qualities, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
 
-            var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages, qualities, sortingByQuality).Select(typeof(EpisodeHistory)), pagingSpec, countTemplate);
+            var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(IssueHistory))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
+            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages, qualities, sortingByQuality).Select(typeof(IssueHistory)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
@@ -154,8 +154,8 @@ namespace NzbDrone.Core.History
         private SqlBuilder PagedBuilder(int[] languages, int[] qualities, bool joinQualityRanks)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id);
+                .Join<IssueHistory, Newspaper>((h, a) => h.NewspaperId == a.Id)
+                .Join<IssueHistory, Issue>((h, a) => h.IssueId == a.Id);
 
             if (joinQualityRanks)
             {
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.History
 
                 builder.LeftJoin(
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
-                    $"ON \"r\".\"ProfileId\" = \"Series\".\"QualityProfileId\" " +
+                    $"ON \"r\".\"ProfileId\" = \"Newspaper\".\"QualityProfileId\" " +
                     $"AND \"r\".\"QualityId\" = {qualityIdExpr}");
             }
 
@@ -182,11 +182,11 @@ namespace NzbDrone.Core.History
             return builder;
         }
 
-        protected override IEnumerable<EpisodeHistory> PagedQuery(SqlBuilder builder) =>
-            _database.QueryJoined<EpisodeHistory, Series, Episode>(builder, (history, series, episode) =>
+        protected override IEnumerable<IssueHistory> PagedQuery(SqlBuilder builder) =>
+            _database.QueryJoined<IssueHistory, Newspaper, Issue>(builder, (history, newspaper, issue) =>
             {
-                history.Series = series;
-                history.Episode = episode;
+                history.Newspaper = newspaper;
+                history.Issue = issue;
                 return history;
             });
 
@@ -201,10 +201,10 @@ namespace NzbDrone.Core.History
                 // - When it's the last value in the array and on different OSes
                 // - When it was converted from a single language
 
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Languages\" LIKE '[% {language},%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(13) || '%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(10) || '%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Languages\" LIKE '[{language}]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(IssueHistory))}\".\"Languages\" LIKE '[% {language},%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(IssueHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(13) || '%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(IssueHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(10) || '%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(IssueHistory))}\".\"Languages\" LIKE '[{language}]'");
             }
 
             return $"({string.Join(" OR ", clauses)})";
@@ -216,7 +216,7 @@ namespace NzbDrone.Core.History
 
             foreach (var quality in qualities)
             {
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Quality\" LIKE '%_quality_: {quality},%'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(IssueHistory))}\".\"Quality\" LIKE '%_quality_: {quality},%'");
             }
 
             return $"({string.Join(" OR ", clauses)})";

@@ -1,6 +1,6 @@
 namespace NzbDrone.Core.ImportLists.Custom
 {
-    public class CustomSeries
+    public class CustomNewspaper
     {
         public string Title { get; set; }
         public int TvdbId { get; set; }

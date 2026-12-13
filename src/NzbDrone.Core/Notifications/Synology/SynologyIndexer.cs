@@ -29,13 +29,13 @@ namespace NzbDrone.Core.Notifications.Synology
             {
                 foreach (var oldFile in message.OldFiles)
                 {
-                    var fullPath = Path.Combine(message.Series.Path, oldFile.EpisodeFile.RelativePath);
+                    var fullPath = Path.Combine(message.Newspaper.Path, oldFile.IssueFile.RelativePath);
 
                     _indexerProxy.DeleteFile(fullPath);
                 }
 
                 {
-                    var fullPath = Path.Combine(message.Series.Path, message.EpisodeFile.RelativePath);
+                    var fullPath = Path.Combine(message.Newspaper.Path, message.IssueFile.RelativePath);
 
                     _indexerProxy.AddFile(fullPath);
                 }
@@ -46,42 +46,42 @@ namespace NzbDrone.Core.Notifications.Synology
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(message.Series.Path);
+                _indexerProxy.UpdateFolder(message.Newspaper.Path);
             }
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(series.Path);
+                _indexerProxy.UpdateFolder(newspaper.Path);
             }
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
             if (Settings.UpdateLibrary)
             {
-                var fullPath = Path.Combine(deleteMessage.Series.Path, deleteMessage.EpisodeFile.RelativePath);
+                var fullPath = Path.Combine(deleteMessage.Newspaper.Path, deleteMessage.IssueFile.RelativePath);
                 _indexerProxy.DeleteFile(fullPath);
             }
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(message.Series.Path);
+                _indexerProxy.UpdateFolder(message.Newspaper.Path);
             }
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             if (deleteMessage.DeletedFiles)
             {
                 if (Settings.UpdateLibrary)
                 {
-                    _indexerProxy.DeleteFolder(deleteMessage.Series.Path);
+                    _indexerProxy.DeleteFolder(deleteMessage.Newspaper.Path);
                 }
             }
         }

@@ -14,12 +14,12 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
     [TestFixture]
     public class FilterFixture : CoreTest<MediaFileService>
     {
-        private Series _series;
+        private Newspaper _newspaper;
 
         [SetUp]
         public void Setup()
         {
-            _series = new Series
+            _newspaper = new Newspaper
                       {
                           Id = 10,
                           Path = @"C:\".AsOsAgnostic()
@@ -37,10 +37,10 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
             };
 
             Mocker.GetMock<IMediaFileRepository>()
-                .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<EpisodeFile>());
+                .Setup(c => c.GetFilesByNewspaper(It.IsAny<int>()))
+                .Returns(new List<IssueFile>());
 
-            Subject.FilterExistingFiles(files, _series).Should().BeEquivalentTo(files);
+            Subject.FilterExistingFiles(files, _newspaper).Should().BeEquivalentTo(files);
         }
 
         [Test]
@@ -54,10 +54,10 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
             };
 
             Mocker.GetMock<IMediaFileRepository>()
-                .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(files.Select(f => new EpisodeFile { RelativePath = Path.GetFileName(f) }).ToList());
+                .Setup(c => c.GetFilesByNewspaper(It.IsAny<int>()))
+                .Returns(files.Select(f => new IssueFile { RelativePath = Path.GetFileName(f) }).ToList());
 
-            Subject.FilterExistingFiles(files, _series).Should().BeEmpty();
+            Subject.FilterExistingFiles(files, _newspaper).Should().BeEmpty();
         }
 
         [Test]
@@ -71,14 +71,14 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
             };
 
             Mocker.GetMock<IMediaFileRepository>()
-                .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<EpisodeFile>
+                .Setup(c => c.GetFilesByNewspaper(It.IsAny<int>()))
+                .Returns(new List<IssueFile>
                 {
-                    new EpisodeFile { RelativePath = "file2.avi".AsOsAgnostic() }
+                    new IssueFile { RelativePath = "file2.avi".AsOsAgnostic() }
                 });
 
-            Subject.FilterExistingFiles(files, _series).Should().HaveCount(2);
-            Subject.FilterExistingFiles(files, _series).Should().NotContain("C:\\file2.avi".AsOsAgnostic());
+            Subject.FilterExistingFiles(files, _newspaper).Should().HaveCount(2);
+            Subject.FilterExistingFiles(files, _newspaper).Should().NotContain("C:\\file2.avi".AsOsAgnostic());
         }
 
         [Test]
@@ -94,14 +94,14 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
             };
 
             Mocker.GetMock<IMediaFileRepository>()
-                .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<EpisodeFile>
+                .Setup(c => c.GetFilesByNewspaper(It.IsAny<int>()))
+                .Returns(new List<IssueFile>
                 {
-                    new EpisodeFile { RelativePath = "file2.avi".AsOsAgnostic() }
+                    new IssueFile { RelativePath = "file2.avi".AsOsAgnostic() }
                 });
 
-            Subject.FilterExistingFiles(files, _series).Should().HaveCount(2);
-            Subject.FilterExistingFiles(files, _series).Should().NotContain("C:\\file2.avi".AsOsAgnostic());
+            Subject.FilterExistingFiles(files, _newspaper).Should().HaveCount(2);
+            Subject.FilterExistingFiles(files, _newspaper).Should().NotContain("C:\\file2.avi".AsOsAgnostic());
         }
 
         [Test]
@@ -117,13 +117,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
             };
 
             Mocker.GetMock<IMediaFileRepository>()
-                .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<EpisodeFile>
+                .Setup(c => c.GetFilesByNewspaper(It.IsAny<int>()))
+                .Returns(new List<IssueFile>
                 {
-                    new EpisodeFile { RelativePath = "file2.avi".AsOsAgnostic() }
+                    new IssueFile { RelativePath = "file2.avi".AsOsAgnostic() }
                 });
 
-            Subject.FilterExistingFiles(files, _series).Should().HaveCount(3);
+            Subject.FilterExistingFiles(files, _newspaper).Should().HaveCount(3);
         }
 
         [Test]
@@ -135,12 +135,12 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileServiceTests
             };
 
             Mocker.GetMock<IMediaFileRepository>()
-                .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                .Returns(new List<EpisodeFile>());
+                .Setup(c => c.GetFilesByNewspaper(It.IsAny<int>()))
+                .Returns(new List<IssueFile>());
 
-            Subject.FilterExistingFiles(files, _series).Should().HaveCount(1);
-            Subject.FilterExistingFiles(files, _series).Should().NotContain(files.First().ToLower());
-            Subject.FilterExistingFiles(files, _series).Should().Contain(files.First());
+            Subject.FilterExistingFiles(files, _newspaper).Should().HaveCount(1);
+            Subject.FilterExistingFiles(files, _newspaper).Should().NotContain(files.First().ToLower());
+            Subject.FilterExistingFiles(files, _newspaper).Should().Contain(files.First());
         }
     }
 }

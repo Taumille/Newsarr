@@ -14,7 +14,7 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MetadataSource.Wikidata
 {
-    public class WikidataProxy : IProvideSeriesInfo, ISearchForNewSeries
+    public class WikidataProxy : IProvideNewspaperInfo, ISearchForNewNewspaper
     {
         private const string SparqlEndpoint = "https://query.wikidata.org/sparql";
 
@@ -40,24 +40,24 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             _logger = logger;
         }
 
-        public Tuple<Series, List<Episode>> GetSeriesInfo(int seriesId, Language language, string seasonType)
+        public Tuple<Newspaper, List<Issue>> GetNewspaperInfo(int newspaperId, Language language, string seasonType)
         {
-            var series = LookupByQid(seriesId, language);
+            var newspaper = LookupByQid(newspaperId, language);
 
-            if (series == null)
+            if (newspaper == null)
             {
-                throw new SeriesNotFoundException(seriesId);
+                throw new NewspaperNotFoundException(newspaperId);
             }
 
             // Issues are generated from the publication interval, not fetched from the metadata source.
-            return new Tuple<Series, List<Episode>>(series, new List<Episode>());
+            return new Tuple<Newspaper, List<Issue>>(newspaper, new List<Issue>());
         }
 
-        public List<Series> SearchForNewSeries(string title, Language language)
+        public List<Newspaper> SearchForNewNewspaper(string title, Language language)
         {
             if (title.IsNullOrWhiteSpace())
             {
-                return new List<Series>();
+                return new List<Newspaper>();
             }
 
             var term = title.Trim();
@@ -76,11 +76,11 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
 
                     if (int.TryParse(id, out var qid) && qid > 0)
                     {
-                        var series = LookupByQid(qid, language);
-                        return series == null ? new List<Series>() : new List<Series> { series };
+                        var newspaper = LookupByQid(qid, language);
+                        return newspaper == null ? new List<Newspaper>() : new List<Newspaper> { newspaper };
                     }
 
-                    return new List<Series>();
+                    return new List<Newspaper>();
                 }
 
                 return SearchByTitle(term, language);
@@ -92,28 +92,28 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             }
         }
 
-        public List<Series> SearchForNewSeriesByImdbId(string imdbId, Language language)
+        public List<Newspaper> SearchForNewNewspaperByImdbId(string imdbId, Language language)
         {
             // Newspapers have no IMDb id.
-            return new List<Series>();
+            return new List<Newspaper>();
         }
 
-        public List<Series> SearchForNewSeriesByAniListId(int aniListId, Language language)
+        public List<Newspaper> SearchForNewNewspaperByAniListId(int aniListId, Language language)
         {
-            return new List<Series>();
+            return new List<Newspaper>();
         }
 
-        public List<Series> SearchForNewSeriesByTmdbId(int tmdbId, Language language)
+        public List<Newspaper> SearchForNewNewspaperByTmdbId(int tmdbId, Language language)
         {
-            return new List<Series>();
+            return new List<Newspaper>();
         }
 
-        public List<Series> SearchForNewSeriesByMyAnimeListId(int malId, Language language)
+        public List<Newspaper> SearchForNewNewspaperByMyAnimeListId(int malId, Language language)
         {
-            return new List<Series>();
+            return new List<Newspaper>();
         }
 
-        private List<Series> SearchByTitle(string title, Language language)
+        private List<Newspaper> SearchByTitle(string title, Language language)
         {
             var languageCode = GetLanguageCode(language);
 
@@ -135,14 +135,14 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             return MapResults(Execute(query), language);
         }
 
-        private Series LookupByQid(int qid, Language language)
+        private Newspaper LookupByQid(int qid, Language language)
         {
             var query = LookupQuery($"VALUES ?item {{ wd:Q{qid} }}", language);
 
             return MapResults(Execute(query), language).FirstOrDefault();
         }
 
-        private List<Series> LookupByIssn(string issn, Language language)
+        private List<Newspaper> LookupByIssn(string issn, Language language)
         {
             var query = LookupQuery($"?item wdt:P236 \"{EscapeString(issn)}\" .", language);
 
@@ -175,14 +175,14 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             return response.Resource.Results;
         }
 
-        private List<Series> MapResults(SparqlResults results, Language language)
+        private List<Newspaper> MapResults(SparqlResults results, Language language)
         {
             if (results?.Bindings == null)
             {
-                return new List<Series>();
+                return new List<Newspaper>();
             }
 
-            var mapped = new List<Series>();
+            var mapped = new List<Newspaper>();
 
             foreach (var group in results.Bindings.GroupBy(b => GetValue(b, "item")))
             {
@@ -191,18 +191,18 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                     continue;
                 }
 
-                var series = MapSeries(group.Key, group.ToList(), language);
+                var newspaper = MapNewspaper(group.Key, group.ToList(), language);
 
-                if (series != null && mapped.All(s => s.TvdbId != series.TvdbId))
+                if (newspaper != null && mapped.All(s => s.TvdbId != newspaper.TvdbId))
                 {
-                    mapped.Add(series);
+                    mapped.Add(newspaper);
                 }
             }
 
             return mapped;
         }
 
-        private Series MapSeries(string itemUri, List<Dictionary<string, SparqlValue>> rows, Language language)
+        private Newspaper MapNewspaper(string itemUri, List<Dictionary<string, SparqlValue>> rows, Language language)
         {
             var qid = ParseQid(itemUri);
 
@@ -218,21 +218,21 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 return null;
             }
 
-            var series = new Series
+            var newspaper = new Newspaper
             {
                 TvdbId = qid,
                 Title = title,
-                CleanTitle = title.CleanSeriesTitle(),
-                SortTitle = SeriesTitleNormalizer.Normalize(title, qid),
+                CleanTitle = title.CleanNewspaperTitle(),
+                SortTitle = NewspaperTitleNormalizer.Normalize(title, qid),
                 TitleSlug = title.ToUrlSlug(),
                 Monitored = true,
-                Status = SeriesStatusType.Continuing,
+                Status = NewspaperStatusType.Continuing,
                 OriginalLanguage = Language.English,
                 Issn = FirstValue(rows, "issn"),
                 IssnL = FirstValue(rows, "issnL"),
                 Network = FirstValue(rows, "publisherLabel"),
                 OriginalCountry = FirstValue(rows, "countryLabel"),
-                SeriesType = SeriesTypes.Daily
+                NewspaperType = NewspaperTypes.Daily
             };
 
             var inception = FirstValue(rows, "inception");
@@ -240,13 +240,13 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             if (inception.IsNotNullOrWhiteSpace() &&
                 DateTime.TryParse(inception, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var firstAired))
             {
-                series.FirstAired = firstAired;
-                series.Year = firstAired.Year;
+                newspaper.FirstAired = firstAired;
+                newspaper.Year = firstAired.Year;
             }
 
-            series.PublicationInterval = MapPublicationInterval(FirstValue(rows, "intervalAmount"), FirstValue(rows, "intervalUnit"));
+            newspaper.PublicationInterval = MapPublicationInterval(FirstValue(rows, "intervalAmount"), FirstValue(rows, "intervalUnit"));
 
-            series.PublicationDays = rows.Select(r => GetValue(r, "dow"))
+            newspaper.PublicationDays = rows.Select(r => GetValue(r, "dow"))
                                         .Where(v => v.IsNotNullOrWhiteSpace())
                                         .Select(MapDayOfWeek)
                                         .Where(d => d.HasValue)
@@ -259,14 +259,14 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
 
             if (logo.IsNotNullOrWhiteSpace())
             {
-                series.Images.Add(new MediaCover.MediaCover
+                newspaper.Images.Add(new MediaCover.MediaCover
                 {
                     CoverType = MediaCoverTypes.Poster,
                     RemoteUrl = "https://commons.wikimedia.org/wiki/Special:FilePath/" + Uri.EscapeDataString(logo)
                 });
             }
 
-            return series;
+            return newspaper;
         }
 
         private static PublicationIntervalType MapPublicationInterval(string amount, string unitUri)

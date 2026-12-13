@@ -22,12 +22,12 @@ namespace NzbDrone.Core.ImportLists.Plex
         {
             var pageableRequests = new ImportListPageableRequestChain();
 
-            pageableRequests.Add(GetSeriesRequest());
+            pageableRequests.Add(GetNewspaperRequest());
 
             return pageableRequests;
         }
 
-        private IEnumerable<ImportListRequest> GetSeriesRequest()
+        private IEnumerable<ImportListRequest> GetNewspaperRequest()
         {
             for (var page = 0; page < MaxPages; page++)
             {

@@ -3,9 +3,9 @@ import ProtocolLabel from 'Activity/Queue/ProtocolLabel';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
+import IssueFormats from 'Issue/IssueFormats';
+import IssueLanguages from 'Issue/IssueLanguages';
+import IssueQuality from 'Issue/IssueQuality';
 import { kinds, tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -45,16 +45,16 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
     customFormatScore,
     customFormats,
     sceneMapping,
-    mappedEpisodeNumbers,
-    mappedAbsoluteEpisodeNumbers,
-    mappedEpisodeInfo,
-    episodeRequested,
+    mappedIssueNumbers,
+    mappedAbsoluteIssueNumbers,
+    mappedIssueInfo,
+    issueRequested,
     actions,
   } = props;
 
   const {
-    absoluteEpisodeNumbers,
-    episodeNumbers,
+    absoluteIssueNumbers,
+    issueNumbers,
     isDaily,
     seasonNumbers,
     quality,
@@ -82,10 +82,10 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
   );
 
   const mappedSeasonNumbers = useMemo(() => {
-    return [...new Set(mappedEpisodeInfo.map((e) => e.seasonNumber))].sort(
+    return [...new Set(mappedIssueInfo.map((e) => e.seasonNumber))].sort(
       (a, b) => a - b
     );
-  }, [mappedEpisodeInfo]);
+  }, [mappedIssueInfo]);
 
   return (
     <div className={styles.card}>
@@ -96,25 +96,25 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
         <ReleaseSceneIndicator
           className={styles.sceneMapping}
           seasonNumbers={mappedSeasonNumbers}
-          episodeNumbers={mappedEpisodeNumbers}
-          absoluteEpisodeNumbers={mappedAbsoluteEpisodeNumbers}
+          issueNumbers={mappedIssueNumbers}
+          absoluteIssueNumbers={mappedAbsoluteIssueNumbers}
           sceneSeasonNumbers={seasonNumbers}
-          sceneEpisodeNumbers={episodeNumbers}
-          sceneAbsoluteEpisodeNumbers={absoluteEpisodeNumbers}
+          sceneIssueNumbers={issueNumbers}
+          sceneAbsoluteIssueNumbers={absoluteIssueNumbers}
           sceneMapping={sceneMapping}
-          episodeRequested={episodeRequested}
+          issueRequested={issueRequested}
           isDaily={isDaily}
         />
       </div>
 
       <div className={styles.details}>
         <div className={styles.group}>
-          <EpisodeQuality
+          <IssueQuality
             className={styles.qualityLabel}
             quality={quality}
             showRevision={true}
           />
-          <EpisodeLanguages languages={languages} />
+          <IssueLanguages languages={languages} />
 
           {customFormatScoreText ? (
             <Tooltip
@@ -124,7 +124,7 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
                   {customFormatScoreText}
                 </Label>
               }
-              tooltip={<EpisodeFormats formats={customFormats} />}
+              tooltip={<IssueFormats formats={customFormats} />}
               position={tooltipPositions.BOTTOM}
             />
           ) : null}

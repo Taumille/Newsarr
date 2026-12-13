@@ -29,7 +29,7 @@ namespace NzbDrone.Core.ImportLists.Trakt.List
         [FieldDefinition(2, Label = "ImportListsTraktSettingsListName", HelpText = "ImportListsTraktSettingsListNameHelpText")]
         public string Listname { get; set; }
 
-        [FieldDefinition(3, Label = "ImportListsTraktSettingsYears", HelpText = "ImportListsTraktSettingsYearsSeriesHelpText")]
+        [FieldDefinition(3, Label = "ImportListsTraktSettingsYears", HelpText = "ImportListsTraktSettingsYearsNewspaperHelpText")]
         public string Years { get; set; }
 
         public override NzbDroneValidationResult Validate()

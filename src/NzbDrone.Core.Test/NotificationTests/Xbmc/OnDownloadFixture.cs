@@ -19,16 +19,16 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
         [SetUp]
         public void Setup()
         {
-            var series = Builder<Series>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew()
                                         .Build();
 
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var issueFile = Builder<IssueFile>.CreateNew()
                                                    .Build();
 
             _downloadMessage = Builder<DownloadMessage>.CreateNew()
-                                                       .With(d => d.Series = series)
-                                                       .With(d => d.EpisodeFile = episodeFile)
-                                                       .With(d => d.OldFiles = new List<DeletedEpisodeFile>())
+                                                       .With(d => d.Newspaper = newspaper)
+                                                       .With(d => d.IssueFile = issueFile)
+                                                       .With(d => d.OldFiles = new List<DeletedIssueFile>())
                                                        .Build();
 
             Subject.Definition = new NotificationDefinition();
@@ -41,10 +41,10 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
 
         private void GivenOldFiles()
         {
-            _downloadMessage.OldFiles = Builder<DeletedEpisodeFile>
+            _downloadMessage.OldFiles = Builder<DeletedIssueFile>
                 .CreateListOfSize(1)
                 .All()
-                .WithFactory(() => new DeletedEpisodeFile(Builder<EpisodeFile>.CreateNew().Build(), null))
+                .WithFactory(() => new DeletedIssueFile(Builder<IssueFile>.CreateNew().Build(), null))
                 .Build()
                 .ToList();
 
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
         }
 
         [Test]
-        public void should_not_clean_if_no_episode_was_replaced()
+        public void should_not_clean_if_no_issue_was_replaced()
         {
             Subject.OnDownload(_downloadMessage);
             Subject.ProcessQueue();
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc
         }
 
         [Test]
-        public void should_clean_if_episode_was_replaced()
+        public void should_clean_if_issue_was_replaced()
         {
             GivenOldFiles();
             Subject.OnDownload(_downloadMessage);

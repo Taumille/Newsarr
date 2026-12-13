@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Notifications.Xbmc
     public interface IXbmcService
     {
         void Notify(XbmcSettings settings, string title, string message);
-        void Update(XbmcSettings settings, Series series);
+        void Update(XbmcSettings settings, Newspaper newspaper);
         void Clean(XbmcSettings settings);
         ValidationFailure Test(XbmcSettings settings, string message);
     }
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Notifications.Xbmc
             _proxy.Notify(settings, title, message);
         }
 
-        public void Update(XbmcSettings settings, Series series)
+        public void Update(XbmcSettings settings, Newspaper newspaper)
         {
             if (CheckIfVideoPlayerOpen(settings))
             {
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Notifications.Xbmc
                 return;
             }
 
-            UpdateLibrary(settings, series);
+            UpdateLibrary(settings, newspaper);
         }
 
         public void Clean(XbmcSettings settings)
@@ -58,47 +58,47 @@ namespace NzbDrone.Core.Notifications.Xbmc
             _proxy.CleanLibrary(settings);
         }
 
-        public string GetSeriesPath(XbmcSettings settings, Series series)
+        public string GetNewspaperPath(XbmcSettings settings, Newspaper newspaper)
         {
-            var allSeries = _proxy.GetSeries(settings);
+            var allNewspaper = _proxy.GetNewspaper(settings);
 
-            if (!allSeries.Any())
+            if (!allNewspaper.Any())
             {
                 _logger.Debug("No TV shows returned from Kodi");
                 return null;
             }
 
-            var matchingSeries = allSeries.FirstOrDefault(s =>
+            var matchingNewspaper = allNewspaper.FirstOrDefault(s =>
             {
                 int.TryParse(s.ImdbNumber, out var tvdbId);
 
-                return tvdbId == series.TvdbId || s.Label == series.Title;
+                return tvdbId == newspaper.TvdbId || s.Label == newspaper.Title;
             });
 
-            if (matchingSeries != null)
+            if (matchingNewspaper != null)
             {
-                return matchingSeries.File;
+                return matchingNewspaper.File;
             }
 
             return null;
         }
 
-        private void UpdateLibrary(XbmcSettings settings, Series series)
+        private void UpdateLibrary(XbmcSettings settings, Newspaper newspaper)
         {
             try
             {
-                var seriesPath = GetSeriesPath(settings, series);
+                var newspaperPath = GetNewspaperPath(settings, newspaper);
 
-                if (seriesPath != null)
+                if (newspaperPath != null)
                 {
-                    _logger.Debug("Updating series {0} (Kodi path: {1}) on Kodi host: {2}", series, seriesPath, settings.Address);
+                    _logger.Debug("Updating newspaper {0} (Kodi path: {1}) on Kodi host: {2}", newspaper, newspaperPath, settings.Address);
                 }
                 else
                 {
-                    _logger.Debug("Series {0} doesn't exist on Kodi host: {1}, Updating Entire Library", series, settings.Address);
+                    _logger.Debug("Newspaper {0} doesn't exist on Kodi host: {1}, Updating Entire Library", newspaper, settings.Address);
                 }
 
-                var response = _proxy.UpdateLibrary(settings, seriesPath);
+                var response = _proxy.UpdateLibrary(settings, newspaperPath);
 
                 if (!response.Equals("OK", StringComparison.InvariantCultureIgnoreCase))
                 {

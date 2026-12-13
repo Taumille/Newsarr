@@ -15,13 +15,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Doremi].Show.Title.5.Go.Go!.31.[1280x720].[C65D4B1F].mkv", "Doremi", "C65D4B1F")]
         [TestCase("[Doremi].Show.Title.5.Go.Go!.31[1280x720].[C65D4B1F]", "Doremi", "C65D4B1F")]
         [TestCase("[Doremi].Show.Title.5.Go.Go!.31.[1280x720].mkv", "Doremi", "")]
-        [TestCase("[K-F] Series Title 214", "K-F", "")]
-        [TestCase("[K-F] Series Title S10E14 214", "K-F", "")]
-        [TestCase("[K-F] Series Title 10x14 214", "K-F", "")]
-        [TestCase("[K-F] Series Title 214 10x14", "K-F", "")]
-        [TestCase("Series Title - 031 - The Resolution to Kill [Lunar].avi", "Lunar", "")]
-        [TestCase("[ACX]Series Title 01 Episode Name [Kosaka] [9C57891E].mkv", "ACX", "9C57891E")]
-        [TestCase("[S-T-D] Series Title! - 06 (1280x720 10bit AAC) [59B3F2EA].mkv", "S-T-D", "59B3F2EA")]
+        [TestCase("[K-F] Newspaper Title 214", "K-F", "")]
+        [TestCase("[K-F] Newspaper Title S10E14 214", "K-F", "")]
+        [TestCase("[K-F] Newspaper Title 10x14 214", "K-F", "")]
+        [TestCase("[K-F] Newspaper Title 214 10x14", "K-F", "")]
+        [TestCase("Newspaper Title - 031 - The Resolution to Kill [Lunar].avi", "Lunar", "")]
+        [TestCase("[ACX]Newspaper Title 01 Issue Name [Kosaka] [9C57891E].mkv", "ACX", "9C57891E")]
+        [TestCase("[S-T-D] Newspaper Title! - 06 (1280x720 10bit AAC) [59B3F2EA].mkv", "S-T-D", "59B3F2EA")]
 
         // These tests are dupes of the above, except with parenthesized hashes instead of square bracket
         [TestCase("[SubDESU]_Show_Title_DxD_07_(1280x720_x264-AAC)_(6B7FD717)", "SubDESU", "6B7FD717")]
@@ -32,13 +32,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Doremi].Show.Title.5.Go.Go!.31.[1280x720].(C65D4B1F).mkv", "Doremi", "C65D4B1F")]
         [TestCase("[Doremi].Show.Title.5.Go.Go!.31[1280x720].(C65D4B1F)", "Doremi", "C65D4B1F")]
         [TestCase("[Doremi].Show.Title.5.Go.Go!.31.[1280x720].mkv", "Doremi", "")]
-        [TestCase("[K-F] Series Title 214", "K-F", "")]
-        [TestCase("[K-F] Series Title S10E14 214", "K-F", "")]
-        [TestCase("[K-F] Series Title 10x14 214", "K-F", "")]
-        [TestCase("[K-F] Series Title 214 10x14", "K-F", "")]
-        [TestCase("Series Title - 031 - The Resolution to Kill [Lunar].avi", "Lunar", "")]
-        [TestCase("[ACX]Series Title 01 Episode Name [Kosaka] (9C57891E).mkv", "ACX", "9C57891E")]
-        [TestCase("[S-T-D] Series Title! - 06 (1280x720 10bit AAC) (59B3F2EA).mkv", "S-T-D", "59B3F2EA")]
+        [TestCase("[K-F] Newspaper Title 214", "K-F", "")]
+        [TestCase("[K-F] Newspaper Title S10E14 214", "K-F", "")]
+        [TestCase("[K-F] Newspaper Title 10x14 214", "K-F", "")]
+        [TestCase("[K-F] Newspaper Title 214 10x14", "K-F", "")]
+        [TestCase("Newspaper Title - 031 - The Resolution to Kill [Lunar].avi", "Lunar", "")]
+        [TestCase("[ACX]Newspaper Title 01 Issue Name [Kosaka] (9C57891E).mkv", "ACX", "9C57891E")]
+        [TestCase("[S-T-D] Newspaper Title! - 06 (1280x720 10bit AAC) (59B3F2EA).mkv", "S-T-D", "59B3F2EA")]
         public void should_parse_releasegroup_and_hash(string postTitle, string subGroup, string hash)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
@@ -47,12 +47,12 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ReleaseHash.Should().Be(hash);
         }
 
-        [TestCase("[DHD] Series Title! - 08 (1280x720 10bit AAC) [8B00F2EA].mkv", "8B00F2EA")]
-        [TestCase("[DHD] Series Title! - 10 (1280x720 10bit AAC) [10BBF2EA].mkv", "10BBF2EA")]
-        [TestCase("[DHD] Series Title! - 08 (1280x720 10bit AAC) [008BF28B].mkv", "008BF28B")]
-        [TestCase("[DHD] Series Title! - 10 (1280x720 10bit AAC) [000BF10B].mkv", "000BF10B")]
-        [TestCase("[DHD] Series Title! - 08 (1280x720 8bit AAC) [8B8BF2EA].mkv", "8B8BF2EA")]
-        [TestCase("[DHD] Series Title! - 10 (1280x720 8bit AAC) [10B10BEA].mkv", "10B10BEA")]
+        [TestCase("[DHD] Newspaper Title! - 08 (1280x720 10bit AAC) [8B00F2EA].mkv", "8B00F2EA")]
+        [TestCase("[DHD] Newspaper Title! - 10 (1280x720 10bit AAC) [10BBF2EA].mkv", "10BBF2EA")]
+        [TestCase("[DHD] Newspaper Title! - 08 (1280x720 10bit AAC) [008BF28B].mkv", "008BF28B")]
+        [TestCase("[DHD] Newspaper Title! - 10 (1280x720 10bit AAC) [000BF10B].mkv", "000BF10B")]
+        [TestCase("[DHD] Newspaper Title! - 08 (1280x720 8bit AAC) [8B8BF2EA].mkv", "8B8BF2EA")]
+        [TestCase("[DHD] Newspaper Title! - 10 (1280x720 8bit AAC) [10B10BEA].mkv", "10B10BEA")]
         public void should_parse_release_hashes_with_10b_or_8b(string postTitle, string hash)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

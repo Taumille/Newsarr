@@ -1,26 +1,26 @@
 import { useMemo } from 'react';
-import useSeries from 'Series/useSeries';
+import useNewspaper from 'Newspaper/useNewspaper';
 import { useImportListsData } from 'Settings/ImportLists/ImportLists/useImportLists';
 
 function useQualityProfileInUse(id: number | undefined) {
-  const { data: series = [] } = useSeries();
+  const { data: newspaper = [] } = useNewspaper();
   const importLists = useImportListsData();
 
   return useMemo(() => {
     if (!id) {
       return {
-        seriesCount: 0,
+        newspaperCount: 0,
         importsCount: 0,
       };
     }
 
     return {
-      seriesCount: series.filter((s) => s.qualityProfileId === id).length,
+      newspaperCount: newspaper.filter((s) => s.qualityProfileId === id).length,
       importListCount: importLists.filter(
         (list) => list.qualityProfileId === id
       ).length,
     };
-  }, [id, series, importLists]);
+  }, [id, newspaper, importLists]);
 }
 
 export default useQualityProfileInUse;

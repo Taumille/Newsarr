@@ -25,19 +25,19 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isModifiable: 'onlyPosition',
         },
         {
-          name: 'series.sortTitle',
-          label: () => translate('SeriesSingular'),
+          name: 'newspaper.sortTitle',
+          label: () => translate('NewspaperSingular'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'episode',
-          label: () => translate('Episode'),
+          name: 'issue',
+          label: () => translate('Issue'),
           isVisible: true,
         },
         {
-          name: 'episodes.title',
-          label: () => translate('EpisodeTitle'),
+          name: 'issues.title',
+          label: () => translate('IssueTitle'),
           isVisible: true,
         },
         {

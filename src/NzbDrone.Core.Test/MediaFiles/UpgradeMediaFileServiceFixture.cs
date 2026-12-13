@@ -7,7 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.IssueImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -17,24 +17,24 @@ namespace NzbDrone.Core.Test.MediaFiles
 {
     public class UpgradeMediaFileServiceFixture : CoreTest<UpgradeMediaFileService>
     {
-        private EpisodeFile _episodeFile;
-        private LocalEpisode _localEpisode;
+        private IssueFile _issueFile;
+        private LocalIssue _localIssue;
 
         [SetUp]
         public void Setup()
         {
-            _localEpisode = new LocalEpisode();
-            _localEpisode.Series = new Series
+            _localIssue = new LocalIssue();
+            _localIssue.Newspaper = new Newspaper
                                    {
-                                       Path = @"C:\Test\TV\Series".AsOsAgnostic()
+                                       Path = @"C:\Test\TV\Newspaper".AsOsAgnostic()
                                    };
 
-            _episodeFile = Builder<EpisodeFile>
+            _issueFile = Builder<IssueFile>
                 .CreateNew()
                 .Build();
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(c => c.FolderExists(Directory.GetParent(_localEpisode.Series.Path).FullName))
+                  .Setup(c => c.FolderExists(Directory.GetParent(_localIssue.Newspaper.Path).FullName))
                   .Returns(true);
 
             Mocker.GetMock<IDiskProvider>()
@@ -46,12 +46,12 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Returns<string>(c => Path.GetDirectoryName(c));
         }
 
-        private void GivenSingleEpisodeWithSingleEpisodeFile()
+        private void GivenSingleIssueWithSingleIssueFile()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localIssue.Issues = Builder<Issue>.CreateListOfSize(1)
                                                      .All()
-                                                     .With(e => e.EpisodeFileId = 1)
-                                                     .With(e => e.EpisodeFile = new EpisodeFile
+                                                     .With(e => e.IssueFileId = 1)
+                                                     .With(e => e.IssueFile = new IssueFile
                                                                                 {
                                                                                     Id = 1,
                                                                                     RelativePath = @"Season 01\30.rock.s01e01.avi",
@@ -60,12 +60,12 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .ToList();
         }
 
-        private void GivenMultipleEpisodesWithSingleEpisodeFile()
+        private void GivenMultipleIssuesWithSingleIssueFile()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localIssue.Issues = Builder<Issue>.CreateListOfSize(2)
                                                      .All()
-                                                     .With(e => e.EpisodeFileId = 1)
-                                                     .With(e => e.EpisodeFile = new EpisodeFile
+                                                     .With(e => e.IssueFileId = 1)
+                                                     .With(e => e.IssueFile = new IssueFile
                                                                                 {
                                                                                     Id = 1,
                                                                                     RelativePath = @"Season 01\30.rock.s01e01.avi",
@@ -74,17 +74,17 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .ToList();
         }
 
-        private void GivenMultipleEpisodesWithMultipleEpisodeFiles()
+        private void GivenMultipleIssuesWithMultipleIssueFiles()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localIssue.Issues = Builder<Issue>.CreateListOfSize(2)
                                                      .TheFirst(1)
-                                                     .With(e => e.EpisodeFile = new EpisodeFile
+                                                     .With(e => e.IssueFile = new IssueFile
                                                                                 {
                                                                                     Id = 1,
                                                                                     RelativePath = @"Season 01\30.rock.s01e01.avi",
                                                                                 })
                                                      .TheNext(1)
-                                                     .With(e => e.EpisodeFile = new EpisodeFile
+                                                     .With(e => e.IssueFile = new IssueFile
                                                                                 {
                                                                                     Id = 2,
                                                                                     RelativePath = @"Season 01\30.rock.s01e02.avi",
@@ -94,57 +94,57 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_delete_single_episode_file_once()
+        public void should_delete_single_issue_file_once()
         {
-            GivenSingleEpisodeWithSingleEpisodeFile();
+            GivenSingleIssueWithSingleIssueFile();
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
         }
 
         [Test]
-        public void should_delete_the_same_episode_file_only_once()
+        public void should_delete_the_same_issue_file_only_once()
         {
-            GivenMultipleEpisodesWithSingleEpisodeFile();
+            GivenMultipleIssuesWithSingleIssueFile();
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
         }
 
         [Test]
-        public void should_delete_multiple_different_episode_files()
+        public void should_delete_multiple_different_issue_files()
         {
-            GivenMultipleEpisodesWithMultipleEpisodeFiles();
+            GivenMultipleIssuesWithMultipleIssueFiles();
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
         }
 
         [Test]
-        public void should_delete_episode_file_from_database()
+        public void should_delete_issue_file_from_database()
         {
-            GivenSingleEpisodeWithSingleEpisodeFile();
+            GivenSingleIssueWithSingleIssueFile();
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<EpisodeFile>(), DeleteMediaFileReason.Upgrade), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<IssueFile>(), DeleteMediaFileReason.Upgrade), Times.Once());
         }
 
         [Test]
         public void should_delete_existing_file_fromdb_if_file_doesnt_exist()
         {
-            GivenSingleEpisodeWithSingleEpisodeFile();
+            GivenSingleIssueWithSingleIssueFile();
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(c => c.FileExists(It.IsAny<string>()))
                 .Returns(false);
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localEpisode.Episodes.Single().EpisodeFile, DeleteMediaFileReason.Upgrade), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localIssue.Issues.Single().IssueFile, DeleteMediaFileReason.Upgrade), Times.Once());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -152,13 +152,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_not_try_to_recyclebin_existing_file_if_file_doesnt_exist()
         {
-            GivenSingleEpisodeWithSingleEpisodeFile();
+            GivenSingleIssueWithSingleIssueFile();
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(c => c.FileExists(It.IsAny<string>()))
                 .Returns(false);
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
 
@@ -166,48 +166,48 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_return_old_episode_file_in_oldFiles()
+        public void should_return_old_issue_file_in_oldFiles()
         {
-            GivenSingleEpisodeWithSingleEpisodeFile();
+            GivenSingleIssueWithSingleIssueFile();
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode).OldFiles.Count.Should().Be(1);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue).OldFiles.Count.Should().Be(1);
         }
 
         [Test]
-        public void should_return_old_episode_files_in_oldFiles()
+        public void should_return_old_issue_files_in_oldFiles()
         {
-            GivenMultipleEpisodesWithMultipleEpisodeFiles();
+            GivenMultipleIssuesWithMultipleIssueFiles();
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode).OldFiles.Count.Should().Be(2);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue).OldFiles.Count.Should().Be(2);
         }
 
         [Test]
-        public void should_throw_if_there_are_existing_episode_files_and_the_root_folder_is_missing()
+        public void should_throw_if_there_are_existing_issue_files_and_the_root_folder_is_missing()
         {
-            GivenSingleEpisodeWithSingleEpisodeFile();
+            GivenSingleIssueWithSingleIssueFile();
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(c => c.FolderExists(Directory.GetParent(_localEpisode.Series.Path).FullName))
+                  .Setup(c => c.FolderExists(Directory.GetParent(_localIssue.Newspaper.Path).FullName))
                   .Returns(false);
 
-            Assert.Throws<RootFolderNotFoundException>(() => Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode));
+            Assert.Throws<RootFolderNotFoundException>(() => Subject.UpgradeIssueFile(_issueFile, _localIssue));
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localEpisode.Episodes.Single().EpisodeFile, DeleteMediaFileReason.Upgrade), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localIssue.Issues.Single().IssueFile, DeleteMediaFileReason.Upgrade), Times.Never());
         }
 
         [Test]
         public void should_import_if_existing_file_doesnt_exist_in_db()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localIssue.Issues = Builder<Issue>.CreateListOfSize(1)
                                                      .All()
-                                                     .With(e => e.EpisodeFileId = 1)
-                                                     .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(null))
+                                                     .With(e => e.IssueFileId = 1)
+                                                     .With(e => e.IssueFile = new LazyLoaded<IssueFile>(null))
                                                      .Build()
                                                      .ToList();
 
-            Subject.UpgradeEpisodeFile(_episodeFile, _localEpisode);
+            Subject.UpgradeIssueFile(_issueFile, _localIssue);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localEpisode.Episodes.Single().EpisodeFile, It.IsAny<DeleteMediaFileReason>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localIssue.Issues.Single().IssueFile, It.IsAny<DeleteMediaFileReason>()), Times.Never());
         }
     }
 }

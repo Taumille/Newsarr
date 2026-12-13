@@ -10,10 +10,10 @@ namespace Newsarr.Api.V3.Notifications
         public bool OnUpgrade { get; set; }
         public bool OnImportComplete { get; set; }
         public bool OnRename { get; set; }
-        public bool OnSeriesAdd { get; set; }
-        public bool OnSeriesDelete { get; set; }
-        public bool OnEpisodeFileDelete { get; set; }
-        public bool OnEpisodeFileDeleteForUpgrade { get; set; }
+        public bool OnNewspaperAdd { get; set; }
+        public bool OnNewspaperDelete { get; set; }
+        public bool OnIssueFileDelete { get; set; }
+        public bool OnIssueFileDeleteForUpgrade { get; set; }
         public bool OnHealthIssue { get; set; }
         public bool IncludeHealthWarnings { get; set; }
         public bool OnHealthRestored { get; set; }
@@ -24,10 +24,10 @@ namespace Newsarr.Api.V3.Notifications
         public bool SupportsOnUpgrade { get; set; }
         public bool SupportsOnImportComplete { get; set; }
         public bool SupportsOnRename { get; set; }
-        public bool SupportsOnSeriesAdd { get; set; }
-        public bool SupportsOnSeriesDelete { get; set; }
-        public bool SupportsOnEpisodeFileDelete { get; set; }
-        public bool SupportsOnEpisodeFileDeleteForUpgrade { get; set; }
+        public bool SupportsOnNewspaperAdd { get; set; }
+        public bool SupportsOnNewspaperDelete { get; set; }
+        public bool SupportsOnIssueFileDelete { get; set; }
+        public bool SupportsOnIssueFileDeleteForUpgrade { get; set; }
         public bool SupportsOnHealthIssue { get; set; }
         public bool SupportsOnHealthRestored { get; set; }
         public bool SupportsOnApplicationUpdate { get; set; }
@@ -51,10 +51,10 @@ namespace Newsarr.Api.V3.Notifications
             resource.OnUpgrade = definition.OnUpgrade;
             resource.OnImportComplete = definition.OnImportComplete;
             resource.OnRename = definition.OnRename;
-            resource.OnSeriesAdd = definition.OnSeriesAdd;
-            resource.OnSeriesDelete = definition.OnSeriesDelete;
-            resource.OnEpisodeFileDelete = definition.OnEpisodeFileDelete;
-            resource.OnEpisodeFileDeleteForUpgrade = definition.OnEpisodeFileDeleteForUpgrade;
+            resource.OnNewspaperAdd = definition.OnNewspaperAdd;
+            resource.OnNewspaperDelete = definition.OnNewspaperDelete;
+            resource.OnIssueFileDelete = definition.OnIssueFileDelete;
+            resource.OnIssueFileDeleteForUpgrade = definition.OnIssueFileDeleteForUpgrade;
             resource.OnHealthIssue = definition.OnHealthIssue;
             resource.IncludeHealthWarnings = definition.IncludeHealthWarnings;
             resource.OnHealthRestored = definition.OnHealthRestored;
@@ -65,10 +65,10 @@ namespace Newsarr.Api.V3.Notifications
             resource.SupportsOnUpgrade = definition.SupportsOnUpgrade;
             resource.SupportsOnImportComplete = definition.SupportsOnImportComplete;
             resource.SupportsOnRename = definition.SupportsOnRename;
-            resource.SupportsOnSeriesAdd = definition.SupportsOnSeriesAdd;
-            resource.SupportsOnSeriesDelete = definition.SupportsOnSeriesDelete;
-            resource.SupportsOnEpisodeFileDelete = definition.SupportsOnEpisodeFileDelete;
-            resource.SupportsOnEpisodeFileDeleteForUpgrade = definition.SupportsOnEpisodeFileDeleteForUpgrade;
+            resource.SupportsOnNewspaperAdd = definition.SupportsOnNewspaperAdd;
+            resource.SupportsOnNewspaperDelete = definition.SupportsOnNewspaperDelete;
+            resource.SupportsOnIssueFileDelete = definition.SupportsOnIssueFileDelete;
+            resource.SupportsOnIssueFileDeleteForUpgrade = definition.SupportsOnIssueFileDeleteForUpgrade;
             resource.SupportsOnHealthIssue = definition.SupportsOnHealthIssue;
             resource.SupportsOnHealthRestored = definition.SupportsOnHealthRestored;
             resource.SupportsOnApplicationUpdate = definition.SupportsOnApplicationUpdate;
@@ -91,10 +91,10 @@ namespace Newsarr.Api.V3.Notifications
             definition.OnUpgrade = resource.OnUpgrade;
             definition.OnImportComplete = resource.OnImportComplete;
             definition.OnRename = resource.OnRename;
-            definition.OnSeriesAdd = resource.OnSeriesAdd;
-            definition.OnSeriesDelete = resource.OnSeriesDelete;
-            definition.OnEpisodeFileDelete = resource.OnEpisodeFileDelete;
-            definition.OnEpisodeFileDeleteForUpgrade = resource.OnEpisodeFileDeleteForUpgrade;
+            definition.OnNewspaperAdd = resource.OnNewspaperAdd;
+            definition.OnNewspaperDelete = resource.OnNewspaperDelete;
+            definition.OnIssueFileDelete = resource.OnIssueFileDelete;
+            definition.OnIssueFileDeleteForUpgrade = resource.OnIssueFileDeleteForUpgrade;
             definition.OnHealthIssue = resource.OnHealthIssue;
             definition.IncludeHealthWarnings = resource.IncludeHealthWarnings;
             definition.OnHealthRestored = resource.OnHealthRestored;
@@ -105,10 +105,10 @@ namespace Newsarr.Api.V3.Notifications
             definition.SupportsOnUpgrade = resource.SupportsOnUpgrade;
             definition.SupportsOnImportComplete = resource.SupportsOnImportComplete;
             definition.SupportsOnRename = resource.SupportsOnRename;
-            definition.SupportsOnSeriesAdd = resource.SupportsOnSeriesAdd;
-            definition.SupportsOnSeriesDelete = resource.SupportsOnSeriesDelete;
-            definition.SupportsOnEpisodeFileDelete = resource.SupportsOnEpisodeFileDelete;
-            definition.SupportsOnEpisodeFileDeleteForUpgrade = resource.SupportsOnEpisodeFileDeleteForUpgrade;
+            definition.SupportsOnNewspaperAdd = resource.SupportsOnNewspaperAdd;
+            definition.SupportsOnNewspaperDelete = resource.SupportsOnNewspaperDelete;
+            definition.SupportsOnIssueFileDelete = resource.SupportsOnIssueFileDelete;
+            definition.SupportsOnIssueFileDeleteForUpgrade = resource.SupportsOnIssueFileDeleteForUpgrade;
             definition.SupportsOnHealthIssue = resource.SupportsOnHealthIssue;
             definition.SupportsOnHealthRestored = resource.SupportsOnHealthRestored;
             definition.SupportsOnApplicationUpdate = resource.SupportsOnApplicationUpdate;

@@ -5,7 +5,7 @@ namespace Newsarr.Api.V3.SeasonPass
 {
     public class SeasonPassResource
     {
-        public List<SeasonPassSeriesResource> Series { get; set; }
+        public List<SeasonPassNewspaperResource> Newspaper { get; set; }
         public MonitoringOptions MonitoringOptions { get; set; }
     }
 }

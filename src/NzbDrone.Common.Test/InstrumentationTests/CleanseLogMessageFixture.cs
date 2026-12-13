@@ -70,8 +70,8 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         // Internal
         [TestCase(@"OutputPath=/home/mySecret/Downloads")]
         [TestCase(@"OutputPath=/Users/mySecret/Downloads")]
-        [TestCase("Hardlinking episode file: /home/mySecret/Downloads to /media/abc.mkv")]
-        [TestCase("Hardlinking episode file: /Users/mySecret/Downloads to /media/abc.mkv")]
+        [TestCase("Hardlinking issue file: /home/mySecret/Downloads to /media/abc.mkv")]
+        [TestCase("Hardlinking issue file: /Users/mySecret/Downloads to /media/abc.mkv")]
         [TestCase("Hardlink '/home/mySecret/Downloads/abs.mkv' to '/media/abc.mkv' failed.")]
         [TestCase("Hardlink '/Users/mySecret/Downloads/abs.mkv' to '/media/abc.mkv' failed.")]
         [TestCase("/newsarr/signalr/messages/negotiate?access_token=1234530f422f4aacb6b301233210aaaa&negotiateVersion=1")]

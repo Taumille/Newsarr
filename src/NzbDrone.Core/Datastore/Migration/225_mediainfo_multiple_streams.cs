@@ -47,10 +47,10 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
 
         while (true)
         {
-            var files = conn.Query<EpisodeFile225>(
+            var files = conn.Query<IssueFile225>(
                     """
                     SELECT "Id", "MediaInfo"
-                    FROM "EpisodeFiles"
+                    FROM "IssueFiles"
                     WHERE "MediaInfo" IS NOT NULL
                     AND "Id" > @LastId
                     ORDER BY "Id"
@@ -65,7 +65,7 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
                 break;
             }
 
-            var updated = new List<EpisodeFile225>();
+            var updated = new List<IssueFile225>();
 
             foreach (var file in files.Where(file => file.MediaInfo.IsNotNullOrWhiteSpace()))
             {
@@ -77,32 +77,32 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
                 }
                 catch (JsonException ex)
                 {
-                    _logger.Warn(ex, "Episode {EpisodeId} contains invalid JSON data, skipping.", file.Id);
+                    _logger.Warn(ex, "Issue {IssueId} contains invalid JSON data, skipping.", file.Id);
 
-                    updated.Add(new EpisodeFile225 { Id = file.Id, MediaInfo = null });
+                    updated.Add(new IssueFile225 { Id = file.Id, MediaInfo = null });
 
                     continue;
                 }
 
                 if (mediaInfo["audioStreams"] is JsonArray && mediaInfo["subtitleStreams"] is JsonArray)
                 {
-                    _logger.Warn("Episode {EpisodeId} might be already migrated, skipping. Reason: Existing audioStreams and subtitleStreams fields.", file.Id);
+                    _logger.Warn("Issue {IssueId} might be already migrated, skipping. Reason: Existing audioStreams and subtitleStreams fields.", file.Id);
 
                     continue;
                 }
 
                 if (mediaInfo["audioLanguages"] == null && mediaInfo["subtitles"] == null)
                 {
-                    _logger.Warn("Episode {EpisodeId} might be already migrated, skipping. Reason: Missing audioLanguages and subtitles fields.", file.Id);
+                    _logger.Warn("Issue {IssueId} might be already migrated, skipping. Reason: Missing audioLanguages and subtitles fields.", file.Id);
 
                     continue;
                 }
 
                 if (mediaInfo["audioLanguages"] is not JsonArray || mediaInfo["subtitles"] is not JsonArray)
                 {
-                    _logger.Warn("Episode {EpisodeId} contains invalid JSON data for audioLanguages and/or subtitles, skipping.", file.Id);
+                    _logger.Warn("Issue {IssueId} contains invalid JSON data for audioLanguages and/or subtitles, skipping.", file.Id);
 
-                    updated.Add(new EpisodeFile225 { Id = file.Id, MediaInfo = null });
+                    updated.Add(new IssueFile225 { Id = file.Id, MediaInfo = null });
 
                     continue;
                 }
@@ -119,22 +119,22 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
                 mediaInfo.Remove("audioChannelPositions");
                 mediaInfo.Remove("subtitles");
 
-                updated.Add(new EpisodeFile225
+                updated.Add(new IssueFile225
                 {
                     Id = file.Id,
                     MediaInfo = JsonSerializer.Serialize(mediaInfo, _serializerSettings)
                 });
             }
 
-            UpdateMediaInfoForEpisodeFile(conn, tran, updated);
+            UpdateMediaInfoForIssueFile(conn, tran, updated);
 
             lastId = files[^1].Id;
         }
     }
 
-    private static void UpdateMediaInfoForEpisodeFile(IDbConnection conn, IDbTransaction tran, IReadOnlyList<EpisodeFile225> updated)
+    private static void UpdateMediaInfoForIssueFile(IDbConnection conn, IDbTransaction tran, IReadOnlyList<IssueFile225> updated)
     {
-        conn.Execute("UPDATE \"EpisodeFiles\" SET \"MediaInfo\" = @MediaInfo WHERE \"Id\" = @Id", updated, transaction: tran);
+        conn.Execute("UPDATE \"IssueFiles\" SET \"MediaInfo\" = @MediaInfo WHERE \"Id\" = @Id", updated, transaction: tran);
     }
 
     private static JsonArray MigrateAudioStreams(JsonObject mediaInfo)
@@ -176,7 +176,7 @@ public class mediainfo_multiple_streams : NzbDroneMigrationBase
             .ToArray() ?? []);
     }
 
-    internal class EpisodeFile225 : ModelBase
+    internal class IssueFile225 : ModelBase
     {
         public string MediaInfo { get; set; }
     }

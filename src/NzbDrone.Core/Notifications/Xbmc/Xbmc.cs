@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Notifications.Xbmc
             const string header = "Newsarr - Downloaded";
 
             Notify(Settings, header, message.Message);
-            UpdateAndClean(message.Series, message.OldFiles.Any());
+            UpdateAndClean(message.Newspaper, message.OldFiles.Any());
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
@@ -45,38 +45,38 @@ namespace NzbDrone.Core.Notifications.Xbmc
             const string header = "Newsarr - Imported";
 
             Notify(Settings, header, message.Message);
-            UpdateAndClean(message.Series);
+            UpdateAndClean(message.Newspaper);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
-            UpdateAndClean(series);
+            UpdateAndClean(newspaper);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
             const string header = "Newsarr - Deleted";
 
             Notify(Settings, header, deleteMessage.Message);
-            UpdateAndClean(deleteMessage.Series, true);
+            UpdateAndClean(deleteMessage.Newspaper, true);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
             const string header = "Newsarr - Added";
 
             Notify(Settings, header, message.Message);
-            UpdateAndClean(message.Series, true);
+            UpdateAndClean(message.Newspaper, true);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             if (deleteMessage.DeletedFiles)
             {
                 const string header = "Newsarr - Deleted";
 
                 Notify(Settings, header, deleteMessage.Message);
-                UpdateAndClean(deleteMessage.Series, true);
+                UpdateAndClean(deleteMessage.Newspaper, true);
             }
         }
 
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Notifications.Xbmc
         {
             _updateQueue.ProcessQueue(Settings.Host, (items) =>
             {
-                _logger.Debug("Performing library update for {0} series", items.Count);
+                _logger.Debug("Performing library update for {0} newspaper", items.Count);
 
                 items.ForEach(item =>
                 {
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Notifications.Xbmc
                     {
                         if (Settings.UpdateLibrary)
                         {
-                            _xbmcService.Update(Settings, item.Series);
+                            _xbmcService.Update(Settings, item.Newspaper);
                         }
 
                         if (item.Info.Contains(true) && Settings.CleanLibrary)
@@ -156,12 +156,12 @@ namespace NzbDrone.Core.Notifications.Xbmc
             }
         }
 
-        private void UpdateAndClean(Series series, bool clean = true)
+        private void UpdateAndClean(Newspaper newspaper, bool clean = true)
         {
             if (Settings.UpdateLibrary || Settings.CleanLibrary)
             {
-                _logger.Debug("Scheduling library update for series {0} {1}", series.Id, series.Title);
-                _updateQueue.Add(Settings.Host, series, clean);
+                _logger.Debug("Scheduling library update for newspaper {0} {1}", newspaper.Id, newspaper.Title);
+                _updateQueue.Add(Settings.Host, newspaper, clean);
             }
         }
     }

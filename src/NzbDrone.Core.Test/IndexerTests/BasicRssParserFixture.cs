@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.IndexerTests
             var result = Subject.ParseResponse(CreateResponse("http://my.indexer.com/rss", xml));
 
             result.Should().HaveCount(1);
-            result.First().Title.Should().Be("Series.&.Title.S02E19.EAC3.5.1.1080p.WEBRip.x265-iVy");
+            result.First().Title.Should().Be("Newspaper.&.Title.S02E19.EAC3.5.1.1080p.WEBRip.x265-iVy");
         }
     }
 }

@@ -4,7 +4,7 @@ import useCommands from 'Commands/useCommands';
 import useCustomFilters from 'Filters/useCustomFilters';
 import { useInitializeLanguage } from 'Language/useLanguageName';
 import { useLanguages } from 'Language/useLanguages';
-import useSeries from 'Series/useSeries';
+import useNewspaper from 'Newspaper/useNewspaper';
 import useIndexerFlags from 'Settings/Indexers/useIndexerFlags';
 import { useMetadataSourceSettings } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import { useQualityProfiles } from 'Settings/Profiles/Quality/useQualityProfiles';
@@ -20,7 +20,7 @@ const useAppPage = () => {
   const { isFetched: isCustomFiltersFetched, error: customFiltersError } =
     useCustomFilters();
 
-  const { isFetched: isSeriesFetched, error: seriesError } = useSeries();
+  const { isFetched: isNewspaperFetched, error: newspaperError } = useNewspaper();
 
   const { isFetched: isSystemStatusFetched, error: systemStatusError } =
     useSystemStatus();
@@ -51,7 +51,7 @@ const useAppPage = () => {
     isCustomFiltersFetched &&
     isIndexerFlagsFetched &&
     isLanguageInitialized &&
-    isSeriesFetched &&
+    isNewspaperFetched &&
     isSystemStatusFetched &&
     isTagsFetched &&
     isTranslationsFetched &&
@@ -64,7 +64,7 @@ const useAppPage = () => {
     return {
       hasError: !!(
         customFiltersError ||
-        seriesError ||
+        newspaperError ||
         uiSettingsError ||
         qualityProfilesError ||
         languagesError ||
@@ -75,7 +75,7 @@ const useAppPage = () => {
         metadataSourceSettingsError
       ),
       errors: {
-        seriesError,
+        newspaperError,
         customFiltersError,
         tagsError,
         uiSettingsError,
@@ -89,7 +89,7 @@ const useAppPage = () => {
     };
   }, [
     customFiltersError,
-    seriesError,
+    newspaperError,
     uiSettingsError,
     qualityProfilesError,
     languagesError,

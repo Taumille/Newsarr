@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.Download
     [TestFixture]
     public class DownloadServiceFixture : CoreTest<DownloadService>
     {
-        private RemoteEpisode _parseResult;
+        private RemoteIssue _parseResult;
         private List<IDownloadClient> _downloadClients;
 
         [SetUp]
@@ -36,10 +36,10 @@ namespace NzbDrone.Core.Test.Download
                 .Setup(v => v.GetDownloadClient(It.IsAny<DownloadProtocol>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<HashSet<int>>()))
                 .Returns<DownloadProtocol, int, bool, HashSet<int>>((v, i, f, t) => _downloadClients.FirstOrDefault(d => d.Protocol == v));
 
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var issues = Builder<Issue>.CreateListOfSize(2)
                 .TheFirst(1).With(s => s.Id = 12)
                 .TheNext(1).With(s => s.Id = 99)
-                .All().With(s => s.SeriesId = 5)
+                .All().With(s => s.NewspaperId = 5)
                 .Build().ToList();
 
             var releaseInfo = Builder<ReleaseInfo>.CreateNew()
@@ -47,10 +47,10 @@ namespace NzbDrone.Core.Test.Download
                 .With(v => v.DownloadUrl = "http://test.site/download1.ext")
                 .Build();
 
-            _parseResult = Builder<RemoteEpisode>.CreateNew()
-                   .With(c => c.Series = Builder<Series>.CreateNew().Build())
+            _parseResult = Builder<RemoteIssue>.CreateNew()
+                   .With(c => c.Newspaper = Builder<Newspaper>.CreateNew().Build())
                    .With(c => c.Release = releaseInfo)
-                   .With(c => c.Episodes = episodes)
+                   .With(c => c.Issues = issues)
                    .Build();
         }
 
@@ -82,42 +82,42 @@ namespace NzbDrone.Core.Test.Download
         public async Task Download_report_should_publish_on_grab_event()
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()));
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()));
 
             await Subject.DownloadReport(_parseResult, null);
 
-            VerifyEventPublished<EpisodeGrabbedEvent>();
+            VerifyEventPublished<IssueGrabbedEvent>();
         }
 
         [Test]
         public async Task Download_report_should_grab_using_client()
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()));
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()));
 
             await Subject.DownloadReport(_parseResult, null);
 
-            mock.Verify(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Once());
+            mock.Verify(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Once());
         }
 
         [Test]
         public void Download_report_should_not_publish_on_failed_grab_event()
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
                 .Throws(new WebException());
 
             Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
 
-            VerifyEventNotPublished<EpisodeGrabbedEvent>();
+            VerifyEventNotPublished<IssueGrabbedEvent>();
         }
 
         [Test]
         public void Download_report_should_trigger_indexer_backoff_on_indexer_error()
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
-                .Callback<RemoteEpisode, IIndexer>((v, indexer) =>
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteIssue, IIndexer>((v, indexer) =>
                 {
                     throw new ReleaseDownloadException(v.Release, "Error", new WebException());
                 });
@@ -136,8 +136,8 @@ namespace NzbDrone.Core.Test.Download
             response.Headers["Retry-After"] = "300";
 
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
-                .Callback<RemoteEpisode, IIndexer>((v, indexer) =>
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteIssue, IIndexer>((v, indexer) =>
                 {
                     throw new ReleaseDownloadException(v.Release, "Error", new TooManyRequestsException(request, response));
                 });
@@ -156,8 +156,8 @@ namespace NzbDrone.Core.Test.Download
             response.Headers["Retry-After"] = DateTime.UtcNow.AddSeconds(300).ToString("r");
 
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
-                .Callback<RemoteEpisode, IIndexer>((v, indexer) =>
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteIssue, IIndexer>((v, indexer) =>
                 {
                     throw new ReleaseDownloadException(v.Release, "Error", new TooManyRequestsException(request, response));
                 });
@@ -174,7 +174,7 @@ namespace NzbDrone.Core.Test.Download
         public void Download_report_should_not_trigger_indexer_backoff_on_downloadclient_error()
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
                 .Throws(new DownloadClientException("Some Error"));
 
             Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
@@ -187,8 +187,8 @@ namespace NzbDrone.Core.Test.Download
         public void Download_report_should_trigger_download_client_backoff_when_release_rejected()
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
-                .Callback<RemoteEpisode, IIndexer>((v, indexer) =>
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteIssue, IIndexer>((v, indexer) =>
                 {
                     throw new DownloadClientRejectedReleaseException(v.Release, "Rejected");
                 });
@@ -210,7 +210,7 @@ namespace NzbDrone.Core.Test.Download
         public async Task Download_report_should_only_use_blocked_download_clients_for_interactive_search(ReleaseSourceType releaseSource, bool filterBlockedClients)
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()));
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()));
 
             _parseResult.ReleaseSource = releaseSource;
 
@@ -224,8 +224,8 @@ namespace NzbDrone.Core.Test.Download
         public void Download_report_should_trigger_download_client_backoff_when_interactive_release_rejected()
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
-                .Callback<RemoteEpisode, IIndexer>((v, indexer) =>
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteIssue, IIndexer>((v, indexer) =>
                 {
                     throw new DownloadClientRejectedReleaseException(v.Release, "Rejected");
                 });
@@ -242,8 +242,8 @@ namespace NzbDrone.Core.Test.Download
         public void Download_report_should_not_trigger_backoff_when_release_is_duplicate()
         {
             var mock = WithTorrentClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
-                .Callback<RemoteEpisode, IIndexer>((v, indexer) =>
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteIssue, IIndexer>((v, indexer) =>
                 {
                     throw new DownloadClientDuplicateReleaseException(v.Release, "Conflict", new Exception());
                 });
@@ -263,28 +263,28 @@ namespace NzbDrone.Core.Test.Download
         public void Download_report_should_try_next_download_client_when_release_rejected()
         {
             var mock1 = WithUsenetClient();
-            mock1.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
-                .Callback<RemoteEpisode, IIndexer>((v, indexer) =>
+            mock1.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteIssue, IIndexer>((v, indexer) =>
                 {
                     throw new DownloadClientRejectedReleaseException(v.Release, "Rejected");
                 });
 
             var mock2 = WithUsenetClient();
             mock2.SetupGet(s => s.Definition).Returns(Builder<IndexerDefinition>.CreateNew().With(d => d.Id = 2).Build());
-            mock2.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()));
+            mock2.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()));
 
             Assert.DoesNotThrowAsync(async () => await Subject.DownloadReport(_parseResult, null));
 
-            mock2.Verify(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Once());
-            VerifyEventPublished<EpisodeGrabbedEvent>();
+            mock2.Verify(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Once());
+            VerifyEventPublished<IssueGrabbedEvent>();
         }
 
         [Test]
         public void Download_report_should_not_trigger_indexer_backoff_on_indexer_404_error()
         {
             var mock = WithUsenetClient();
-            mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
-                .Callback<RemoteEpisode, IIndexer>((v, indexer) =>
+            mock.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
+                .Callback<RemoteIssue, IIndexer>((v, indexer) =>
                 {
                     throw new ReleaseUnavailableException(v.Release, "Error", new WebException());
                 });
@@ -299,7 +299,7 @@ namespace NzbDrone.Core.Test.Download
         public void Download_report_should_not_report_download_client_unavailable_on_invalid_nzb()
         {
             var mock1 = WithUsenetClient();
-            mock1.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
+            mock1.Setup(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()))
                 .Throws(new InvalidNzbException("Invalid NZB"));
 
             var mock2 = WithUsenetClient();
@@ -307,7 +307,7 @@ namespace NzbDrone.Core.Test.Download
 
             Assert.ThrowsAsync<InvalidNzbException>(async () => await Subject.DownloadReport(_parseResult, null));
 
-            mock2.Verify(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Never());
+            mock2.Verify(s => s.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Never());
 
             Mocker.GetMock<IDownloadClientStatusService>()
                 .Verify(v => v.RecordFailure(It.IsAny<int>(), It.IsAny<TimeSpan>()), Times.Never());
@@ -318,8 +318,8 @@ namespace NzbDrone.Core.Test.Download
         {
             Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
 
-            Mocker.GetMock<IDownloadClient>().Verify(c => c.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Never());
-            VerifyEventNotPublished<EpisodeGrabbedEvent>();
+            Mocker.GetMock<IDownloadClient>().Verify(c => c.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Never());
+            VerifyEventNotPublished<IssueGrabbedEvent>();
         }
 
         [Test]
@@ -341,8 +341,8 @@ namespace NzbDrone.Core.Test.Download
             await Subject.DownloadReport(_parseResult, null);
 
             Mocker.GetMock<IDownloadClientStatusService>().Verify(c => c.GetBlockedProviders(), Times.Never());
-            mockUsenet.Verify(c => c.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Once());
-            VerifyEventPublished<EpisodeGrabbedEvent>();
+            mockUsenet.Verify(c => c.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Once());
+            VerifyEventPublished<IssueGrabbedEvent>();
         }
 
         [Test]
@@ -353,8 +353,8 @@ namespace NzbDrone.Core.Test.Download
 
             await Subject.DownloadReport(_parseResult, null);
 
-            mockTorrent.Verify(c => c.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Never());
-            mockUsenet.Verify(c => c.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Once());
+            mockTorrent.Verify(c => c.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Never());
+            mockUsenet.Verify(c => c.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Once());
         }
 
         [Test]
@@ -367,8 +367,8 @@ namespace NzbDrone.Core.Test.Download
 
             await Subject.DownloadReport(_parseResult, null);
 
-            mockTorrent.Verify(c => c.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Once());
-            mockUsenet.Verify(c => c.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Never());
+            mockTorrent.Verify(c => c.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Once());
+            mockUsenet.Verify(c => c.Download(It.IsAny<RemoteIssue>(), It.IsAny<IIndexer>()), Times.Never());
         }
     }
 }

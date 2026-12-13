@@ -6,16 +6,16 @@ namespace NzbDrone.Core.Download.Pending
 {
     public class PendingRelease : ModelBase
     {
-        public int SeriesId { get; set; }
+        public int NewspaperId { get; set; }
         public string Title { get; set; }
         public DateTime Added { get; set; }
-        public ParsedEpisodeInfo ParsedEpisodeInfo { get; set; }
+        public ParsedIssueInfo ParsedIssueInfo { get; set; }
         public ReleaseInfo Release { get; set; }
         public PendingReleaseReason Reason { get; set; }
         public PendingReleaseAdditionalInfo AdditionalInfo { get; set; }
 
         // Not persisted
-        public RemoteEpisode RemoteEpisode { get; set; }
+        public RemoteIssue RemoteIssue { get; set; }
 
         public PendingRelease Clone()
         {
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Download.Pending
 
     public class PendingReleaseAdditionalInfo
     {
-        public SeriesMatchType SeriesMatchType { get; set; }
+        public NewspaperMatchType NewspaperMatchType { get; set; }
         public ReleaseSourceType ReleaseSource { get; set; }
     }
 }

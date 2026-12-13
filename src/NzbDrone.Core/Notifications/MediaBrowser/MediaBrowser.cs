@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Notifications.Emby
                 _mediaBrowserService.Notify(Settings, EPISODE_DOWNLOADED_TITLE_BRANDED, message.Message);
             }
 
-            UpdateIfEnabled(message.Series, Created);
+            UpdateIfEnabled(message.Newspaper, Created);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
@@ -54,42 +54,42 @@ namespace NzbDrone.Core.Notifications.Emby
                 _mediaBrowserService.Notify(Settings, IMPORT_COMPLETE_TITLE_BRANDED, message.Message);
             }
 
-            UpdateIfEnabled(message.Series, Created);
+            UpdateIfEnabled(message.Newspaper, Created);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
-            UpdateIfEnabled(series, Modified);
+            UpdateIfEnabled(newspaper, Modified);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
             if (Settings.Notify)
             {
                 _mediaBrowserService.Notify(Settings, EPISODE_DELETED_TITLE_BRANDED, deleteMessage.Message);
             }
 
-            UpdateIfEnabled(deleteMessage.Series, Deleted);
+            UpdateIfEnabled(deleteMessage.Newspaper, Deleted);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
             if (Settings.Notify)
             {
                 _mediaBrowserService.Notify(Settings, SERIES_ADDED_TITLE_BRANDED, message.Message);
             }
 
-            UpdateIfEnabled(message.Series, Created);
+            UpdateIfEnabled(message.Newspaper, Created);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             if (Settings.Notify)
             {
                 _mediaBrowserService.Notify(Settings, SERIES_DELETED_TITLE_BRANDED, deleteMessage.Message);
             }
 
-            UpdateIfEnabled(deleteMessage.Series, Deleted);
+            UpdateIfEnabled(deleteMessage.Newspaper, Deleted);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck message)
@@ -122,25 +122,25 @@ namespace NzbDrone.Core.Notifications.Emby
             {
                 if (Settings.UpdateLibrary)
                 {
-                    _logger.Debug("Performing library update for {0} series", items.Count);
+                    _logger.Debug("Performing library update for {0} newspaper", items.Count);
 
                     items.ForEach(item =>
                     {
-                        // If there is only one update type for the series use that, otherwise send null and let Emby decide
+                        // If there is only one update type for the newspaper use that, otherwise send null and let Emby decide
                         var updateType = item.Info.Count == 1 ? item.Info.First() : null;
 
-                        _mediaBrowserService.Update(Settings, item.Series, updateType);
+                        _mediaBrowserService.Update(Settings, item.Newspaper, updateType);
                     });
                 }
             });
         }
 
-        private void UpdateIfEnabled(Series series, string updateType)
+        private void UpdateIfEnabled(Newspaper newspaper, string updateType)
         {
             if (Settings.UpdateLibrary)
             {
-                _logger.Debug("Scheduling library update for series {0} {1}", series.Id, series.Title);
-                _updateQueue.Add(Settings.Host, series, updateType);
+                _logger.Debug("Scheduling library update for newspaper {0} {1}", newspaper.Id, newspaper.Title);
+                _updateQueue.Add(Settings.Host, newspaper, updateType);
             }
         }
 

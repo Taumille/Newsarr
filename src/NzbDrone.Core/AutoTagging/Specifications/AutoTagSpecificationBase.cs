@@ -19,9 +19,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
 
         public abstract NzbDroneValidationResult Validate();
 
-        public bool IsSatisfiedBy(Series series)
+        public bool IsSatisfiedBy(Newspaper newspaper)
         {
-            var match = IsSatisfiedByWithoutNegate(series);
+            var match = IsSatisfiedByWithoutNegate(newspaper);
 
             if (Negate)
             {
@@ -31,6 +31,6 @@ namespace NzbDrone.Core.AutoTagging.Specifications
             return match;
         }
 
-        protected abstract bool IsSatisfiedByWithoutNegate(Series series);
+        protected abstract bool IsSatisfiedByWithoutNegate(Newspaper newspaper);
     }
 }

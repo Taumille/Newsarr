@@ -1,7 +1,7 @@
 type ReleaseType =
   | 'unknown'
-  | 'singleEpisode'
-  | 'multiEpisode'
+  | 'singleIssue'
+  | 'multiIssue'
   | 'seasonPack'
   | 'multiSeasonPack';
 

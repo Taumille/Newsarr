@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Delete.Column("BacklogSetting").FromTable("Series");
+            Delete.Column("BacklogSetting").FromTable("Newspaper");
             Delete.Column("UseSceneName").FromTable("NamingConfig");
         }
     }

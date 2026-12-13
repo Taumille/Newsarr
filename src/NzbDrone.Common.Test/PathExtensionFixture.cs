@@ -337,28 +337,28 @@ namespace NzbDrone.Common.Test
         public void GetAncestorFolders_should_return_all_ancestors_in_path_Windows()
         {
             WindowsOnly();
-            var path = @"C:\Test\TV\Series Title";
+            var path = @"C:\Test\TV\Newspaper Title";
             var result = path.GetAncestorFolders();
 
             result.Count.Should().Be(4);
             result[0].Should().Be(@"C:\");
             result[1].Should().Be(@"Test");
             result[2].Should().Be(@"TV");
-            result[3].Should().Be(@"Series Title");
+            result[3].Should().Be(@"Newspaper Title");
         }
 
         [Test]
         public void GetAncestorFolders_should_return_all_ancestors_in_path_Linux()
         {
             PosixOnly();
-            var path = @"/Test/TV/Series Title";
+            var path = @"/Test/TV/Newspaper Title";
             var result = path.GetAncestorFolders();
 
             result.Count.Should().Be(4);
             result[0].Should().Be(@"/");
             result[1].Should().Be(@"Test");
             result[2].Should().Be(@"TV");
-            result[3].Should().Be(@"Series Title");
+            result[3].Should().Be(@"Newspaper Title");
         }
 
         [TestCase(@"C:\Test\")]
@@ -412,14 +412,14 @@ namespace NzbDrone.Common.Test
         [TestCase(@"C:\Test\TV")]
         [TestCase(@"C:\Test\.hidden\TV")]
         [TestCase(@"C:\Test\..hidden\TV")]
-        [TestCase(@"C:\Test\Series Title (2010)\Season 1")]
+        [TestCase(@"C:\Test\Newspaper Title (2010)\Season 1")]
         public void ContainsPathTraversal_should_be_false(string path)
         {
             path.AsOsAgnostic().ContainsPathTraversal().Should().BeFalse();
         }
 
         [TestCase(@"/Test/TV\ Shows")]
-        [TestCase(@"/Test/TV\ Shows/Series Title\ (2010)")]
+        [TestCase(@"/Test/TV\ Shows/Newspaper Title\ (2010)")]
         [TestCase(@"/Test/TV.")]
         [TestCase(@"/Test/TV /Season 1")]
         public void ContainsPathTraversal_should_be_false_on_unix(string path)
@@ -457,21 +457,21 @@ namespace NzbDrone.Common.Test
             path.GetCleanPath().Should().Be(cleanPath);
         }
 
-        [TestCase(@"C:\Test\", @"C:\Test\Series Title", "Series Title")]
-        [TestCase(@"C:\Test\", @"C:\Test\Collection\Series Title", @"Collection\Series Title")]
-        [TestCase(@"C:\Test\mydir\", @"C:\Test\mydir\Collection\Series Title", @"Collection\Series Title")]
-        [TestCase(@"\\server\share", @"\\server\share\Series Title", "Series Title")]
-        [TestCase(@"\\server\share\mydir\", @"\\server\share\mydir\/Collection\Series Title", @"Collection\Series Title")]
+        [TestCase(@"C:\Test\", @"C:\Test\Newspaper Title", "Newspaper Title")]
+        [TestCase(@"C:\Test\", @"C:\Test\Collection\Newspaper Title", @"Collection\Newspaper Title")]
+        [TestCase(@"C:\Test\mydir\", @"C:\Test\mydir\Collection\Newspaper Title", @"Collection\Newspaper Title")]
+        [TestCase(@"\\server\share", @"\\server\share\Newspaper Title", "Newspaper Title")]
+        [TestCase(@"\\server\share\mydir\", @"\\server\share\mydir\/Collection\Newspaper Title", @"Collection\Newspaper Title")]
         public void windows_path_should_return_relative_path(string parentPath, string childPath, string relativePath)
         {
             parentPath.GetRelativePath(childPath).Should().Be(relativePath);
         }
 
-        [TestCase(@"/test", "/test/Series Title", "Series Title")]
-        [TestCase(@"/test/", "/test/Collection/Series Title", "Collection/Series Title")]
-        [TestCase(@"/test/mydir", "/test/mydir/Series Title", "Series Title")]
-        [TestCase(@"/test/mydir/", "/test/mydir/Collection/Series Title", "Collection/Series Title")]
-        [TestCase(@"/test/mydir/", @"/test/mydir/\Collection/Series Title", "Collection/Series Title")]
+        [TestCase(@"/test", "/test/Newspaper Title", "Newspaper Title")]
+        [TestCase(@"/test/", "/test/Collection/Newspaper Title", "Collection/Newspaper Title")]
+        [TestCase(@"/test/mydir", "/test/mydir/Newspaper Title", "Newspaper Title")]
+        [TestCase(@"/test/mydir/", "/test/mydir/Collection/Newspaper Title", "Collection/Newspaper Title")]
+        [TestCase(@"/test/mydir/", @"/test/mydir/\Collection/Newspaper Title", "Collection/Newspaper Title")]
         public void unix_path_should_return_relative_path(string parentPath, string childPath, string relativePath)
         {
             parentPath.GetRelativePath(childPath).Should().Be(relativePath);

@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.ImportListTests
     public class FetchAndParseImportListServiceFixture : CoreTest<FetchAndParseImportListService>
     {
         private List<IImportList> _importLists;
-        private List<ImportListItemInfo> _listSeries;
+        private List<ImportListItemInfo> _listNewspaper;
 
         [SetUp]
         public void Setup()
@@ -29,12 +29,12 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Setup(v => v.AutomaticAddEnabled(It.IsAny<bool>()))
                   .Returns(_importLists);
 
-            _listSeries = Builder<ImportListItemInfo>.CreateListOfSize(5)
+            _listNewspaper = Builder<ImportListItemInfo>.CreateListOfSize(5)
                 .Build().ToList();
 
-            Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(v => v.SearchForNewSeriesByImdbId(It.IsAny<string>(), It.IsAny<Language>()))
-                .Returns((string value, Language _) => new List<Tv.Series>() { new Tv.Series() { ImdbId = value } });
+            Mocker.GetMock<ISearchForNewNewspaper>()
+                .Setup(v => v.SearchForNewNewspaperByImdbId(It.IsAny<string>(), It.IsAny<Language>()))
+                .Returns((string value, Language _) => new List<Tv.Newspaper>() { new Tv.Newspaper() { ImdbId = value } });
         }
 
         private Mock<IImportList> WithList(int id, bool enabled, bool enabledAuto, ImportListFetchResult fetchResult, TimeSpan? minRefresh = null, int? lastSyncOffset = null, int? syncDeletedCount = null)
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             if (syncDeletedCount.HasValue)
             {
                 Mocker.GetMock<IImportListItemService>()
-                    .Setup(v => v.SyncSeriesForList(It.IsAny<List<ImportListItemInfo>>(), id))
+                    .Setup(v => v.SyncNewspaperForList(It.IsAny<List<ImportListItemInfo>>(), id))
                     .Returns(syncDeletedCount.Value);
             }
 
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             var result = Subject.Fetch();
 
             list.Verify(f => f.Fetch(), Times.Never());
-            result.Series.Count.Should().Be(0);
+            result.Newspaper.Count.Should().Be(0);
             result.AnyFailure.Should().BeFalse();
         }
 
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_return_failure_if_single_list_fails()
         {
-            var fetchResult = new ImportListFetchResult { Series = _listSeries, AnyFailure = true };
+            var fetchResult = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = true };
             WithList(1, true, true, fetchResult);
 
             var listResult = Subject.Fetch();
@@ -112,9 +112,9 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_return_failure_if_any_list_fails()
         {
-            var fetchResult1 = new ImportListFetchResult { Series = _listSeries, AnyFailure = true };
+            var fetchResult1 = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = true };
             WithList(1, true, true, fetchResult1);
-            var fetchResult2 = new ImportListFetchResult { Series = _listSeries, AnyFailure = false };
+            var fetchResult2 = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = false };
             WithList(2, true, true, fetchResult2);
 
             var listResult = Subject.Fetch();
@@ -124,30 +124,30 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_not_deduplicate_items_with_same_title_but_different_tmdb_id()
         {
-            var series = new List<ImportListItemInfo>
+            var newspaper = new List<ImportListItemInfo>
             {
                 new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 1 },
                 new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 2 },
                 new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 3 }
             };
 
-            WithList(1, true, true, new ImportListFetchResult { Series = series });
+            WithList(1, true, true, new ImportListFetchResult { Newspaper = newspaper });
 
-            Subject.Fetch().Series.Should().HaveCount(3);
+            Subject.Fetch().Newspaper.Should().HaveCount(3);
         }
 
         [Test]
         public void should_deduplicate_items_with_same_tmdb_id_and_title()
         {
-            var series = new List<ImportListItemInfo>
+            var newspaper = new List<ImportListItemInfo>
             {
                 new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 1 },
                 new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 1 }
             };
 
-            WithList(1, true, true, new ImportListFetchResult { Series = series });
+            WithList(1, true, true, new ImportListFetchResult { Newspaper = newspaper });
 
-            Subject.Fetch().Series.Should().HaveCount(1);
+            Subject.Fetch().Newspaper.Should().HaveCount(1);
         }
 
         [Test]
@@ -158,15 +158,15 @@ namespace NzbDrone.Core.Test.ImportListTests
             Mocker.GetMock<IImportListStatusService>()
                   .Verify(v => v.GetListStatus(It.IsAny<int>()), Times.Never());
 
-            listResult.Series.Count.Should().Be(0);
+            listResult.Newspaper.Count.Should().Be(0);
             listResult.AnyFailure.Should().BeFalse();
         }
 
         [Test]
-        public void should_store_series_if_list_doesnt_fail()
+        public void should_store_newspaper_if_list_doesnt_fail()
         {
             var listId = 1;
-            var fetchResult = new ImportListFetchResult { Series = _listSeries, AnyFailure = false };
+            var fetchResult = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = false };
             WithList(listId, true, true, fetchResult);
 
             var listResult = Subject.Fetch();
@@ -175,14 +175,14 @@ namespace NzbDrone.Core.Test.ImportListTests
             Mocker.GetMock<IImportListStatusService>()
                 .Verify(v => v.UpdateListSyncStatus(listId, false), Times.Once());
             Mocker.GetMock<IImportListItemService>()
-                .Verify(v => v.SyncSeriesForList(_listSeries, listId), Times.Once());
+                .Verify(v => v.SyncNewspaperForList(_listNewspaper, listId), Times.Once());
         }
 
         [Test]
-        public void should_not_store_series_if_list_fails()
+        public void should_not_store_newspaper_if_list_fails()
         {
             var listId = 1;
-            var fetchResult = new ImportListFetchResult { Series = _listSeries, AnyFailure = true };
+            var fetchResult = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = true };
             WithList(listId, true, true, fetchResult);
 
             var listResult = Subject.Fetch();
@@ -191,17 +191,17 @@ namespace NzbDrone.Core.Test.ImportListTests
             Mocker.GetMock<IImportListStatusService>()
                 .Verify(v => v.UpdateListSyncStatus(listId, false), Times.Never());
             Mocker.GetMock<IImportListItemService>()
-                .Verify(v => v.SyncSeriesForList(It.IsAny<List<ImportListItemInfo>>(), listId), Times.Never());
+                .Verify(v => v.SyncNewspaperForList(It.IsAny<List<ImportListItemInfo>>(), listId), Times.Never());
         }
 
         [Test]
-        public void should_only_store_series_for_lists_that_dont_fail()
+        public void should_only_store_newspaper_for_lists_that_dont_fail()
         {
             var passedListId = 1;
-            var fetchResult1 = new ImportListFetchResult { Series = _listSeries, AnyFailure = false };
+            var fetchResult1 = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = false };
             WithList(passedListId, true, true, fetchResult1);
             var failedListId = 2;
-            var fetchResult2 = new ImportListFetchResult { Series = _listSeries, AnyFailure = true };
+            var fetchResult2 = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = true };
             WithList(failedListId, true, true, fetchResult2);
 
             var listResult = Subject.Fetch();
@@ -210,33 +210,33 @@ namespace NzbDrone.Core.Test.ImportListTests
             Mocker.GetMock<IImportListStatusService>()
                 .Verify(v => v.UpdateListSyncStatus(passedListId, false), Times.Once());
             Mocker.GetMock<IImportListItemService>()
-                .Verify(v => v.SyncSeriesForList(_listSeries, passedListId), Times.Once());
+                .Verify(v => v.SyncNewspaperForList(_listNewspaper, passedListId), Times.Once());
             Mocker.GetMock<IImportListStatusService>()
                 .Verify(v => v.UpdateListSyncStatus(failedListId, false), Times.Never());
             Mocker.GetMock<IImportListItemService>()
-                .Verify(v => v.SyncSeriesForList(It.IsAny<List<ImportListItemInfo>>(), failedListId), Times.Never());
+                .Verify(v => v.SyncNewspaperForList(It.IsAny<List<ImportListItemInfo>>(), failedListId), Times.Never());
         }
 
         [Test]
         public void should_return_all_results_for_all_lists()
         {
             var passedListId = 1;
-            var fetchResult1 = new ImportListFetchResult { Series = _listSeries, AnyFailure = false };
+            var fetchResult1 = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = false };
             WithList(passedListId, true, true, fetchResult1);
             var secondListId = 2;
-            var fetchResult2 = new ImportListFetchResult { Series = _listSeries, AnyFailure = false };
+            var fetchResult2 = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = false };
             WithList(secondListId, true, true, fetchResult2);
 
             var listResult = Subject.Fetch();
             listResult.AnyFailure.Should().BeFalse();
-            listResult.Series.Count.Should().Be(5);
+            listResult.Newspaper.Count.Should().Be(5);
         }
 
         [Test]
         public void should_set_removed_flag_if_list_has_removed_items()
         {
             var listId = 1;
-            var fetchResult = new ImportListFetchResult { Series = _listSeries, AnyFailure = false };
+            var fetchResult = new ImportListFetchResult { Newspaper = _listNewspaper, AnyFailure = false };
             WithList(listId, true, true, fetchResult, syncDeletedCount: 500);
 
             var result = Subject.Fetch();

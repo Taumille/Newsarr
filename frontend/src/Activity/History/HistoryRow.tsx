@@ -5,18 +5,18 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import episodeEntities from 'Episode/episodeEntities';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import useEpisode from 'Episode/useEpisode';
+import issueEntities from 'Issue/issueEntities';
+import IssueFormats from 'Issue/IssueFormats';
+import IssueLanguages from 'Issue/IssueLanguages';
+import IssueQuality from 'Issue/IssueQuality';
+import IssueTitleLink from 'Issue/IssueTitleLink';
+import SeasonIssueNumber from 'Issue/SeasonIssueNumber';
+import useIssue from 'Issue/useIssue';
 import { icons, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
-import { useSingleSeries } from 'Series/useSeries';
+import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { HistoryData, HistoryEventType } from 'typings/History';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
@@ -27,8 +27,8 @@ import styles from './HistoryRow.module.css';
 
 interface HistoryRowProps {
   id: number;
-  episodeId: number;
-  seriesId: number;
+  issueId: number;
+  newspaperId: number;
   languages: Language[];
   quality: QualityModel;
   customFormats?: CustomFormat[];
@@ -47,8 +47,8 @@ interface HistoryRowProps {
 function HistoryRow(props: HistoryRowProps) {
   const {
     id,
-    episodeId,
-    seriesId,
+    issueId,
+    newspaperId,
     languages,
     quality,
     customFormats = [],
@@ -62,8 +62,8 @@ function HistoryRow(props: HistoryRowProps) {
     columns,
   } = props;
 
-  const series = useSingleSeries(seriesId);
-  const episode = useEpisode(episodeId, 'episodes');
+  const newspaper = useSingleNewspaper(newspaperId);
+  const issue = useIssue(issueId, 'issues');
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
@@ -75,7 +75,7 @@ function HistoryRow(props: HistoryRowProps) {
     setIsDetailsModalOpen(false);
   }, [setIsDetailsModalOpen]);
 
-  if (!series || !episode) {
+  if (!newspaper || !issue) {
     return null;
   }
 
@@ -100,43 +100,43 @@ function HistoryRow(props: HistoryRowProps) {
           );
         }
 
-        if (name === 'series.sortTitle') {
+        if (name === 'newspaper.sortTitle') {
           return (
             <TableRowCell key={name}>
-              <SeriesTitleLink
-                seriesId={series.id}
-                titleSlug={series.titleSlug}
-                title={series.title}
+              <NewspaperTitleLink
+                newspaperId={newspaper.id}
+                titleSlug={newspaper.titleSlug}
+                title={newspaper.title}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'issue') {
           return (
             <TableRowCell key={name}>
-              <SeasonEpisodeNumber
-                seasonNumber={episode.seasonNumber}
-                episodeNumber={episode.episodeNumber}
-                absoluteEpisodeNumber={episode.absoluteEpisodeNumber}
-                seriesType={series.seriesType}
-                alternateTitles={series.alternateTitles}
-                sceneSeasonNumber={episode.sceneSeasonNumber}
-                sceneEpisodeNumber={episode.sceneEpisodeNumber}
-                sceneAbsoluteEpisodeNumber={episode.sceneAbsoluteEpisodeNumber}
+              <SeasonIssueNumber
+                seasonNumber={issue.seasonNumber}
+                issueNumber={issue.issueNumber}
+                absoluteIssueNumber={issue.absoluteIssueNumber}
+                newspaperType={newspaper.newspaperType}
+                alternateTitles={newspaper.alternateTitles}
+                sceneSeasonNumber={issue.sceneSeasonNumber}
+                sceneIssueNumber={issue.sceneIssueNumber}
+                sceneAbsoluteIssueNumber={issue.sceneAbsoluteIssueNumber}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'issues.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleLink
-                episodeId={episodeId}
-                episodeEntity={episodeEntities.EPISODES}
-                seriesId={series.id}
-                episodeTitle={episode.title}
+              <IssueTitleLink
+                issueId={issueId}
+                issueEntity={issueEntities.EPISODES}
+                newspaperId={newspaper.id}
+                issueTitle={issue.title}
               />
             </TableRowCell>
           );
@@ -145,7 +145,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'languages') {
           return (
             <TableRowCell key={name}>
-              <EpisodeLanguages languages={languages} />
+              <IssueLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -153,7 +153,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              <EpisodeQuality
+              <IssueQuality
                 quality={quality}
                 isCutoffNotMet={qualityCutoffNotMet}
               />
@@ -164,7 +164,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <IssueFormats formats={customFormats} />
             </TableRowCell>
           );
         }
@@ -202,7 +202,7 @@ function HistoryRow(props: HistoryRowProps) {
                   customFormatScore,
                   customFormats.length
                 )}
-                tooltip={<EpisodeFormats formats={customFormats} />}
+                tooltip={<IssueFormats formats={customFormats} />}
                 position={tooltipPositions.BOTTOM}
               />
             </TableRowCell>

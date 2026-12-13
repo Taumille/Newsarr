@@ -26,14 +26,14 @@ namespace NzbDrone.Core.DecisionEngine
         private readonly IEnumerable<IDownloadDecisionEngineSpecification> _specifications;
         private readonly IParsingService _parsingService;
         private readonly ICustomFormatCalculationService _formatCalculator;
-        private readonly IRemoteEpisodeAggregationService _aggregationService;
+        private readonly IRemoteIssueAggregationService _aggregationService;
         private readonly ISceneMappingService _sceneMappingService;
         private readonly Logger _logger;
 
         public DownloadDecisionMaker(IEnumerable<IDownloadDecisionEngineSpecification> specifications,
                                      IParsingService parsingService,
                                      ICustomFormatCalculationService formatService,
-                                     IRemoteEpisodeAggregationService aggregationService,
+                                     IRemoteIssueAggregationService aggregationService,
                                      ISceneMappingService sceneMappingService,
                                      Logger logger)
         {
@@ -71,93 +71,93 @@ namespace NzbDrone.Core.DecisionEngine
             foreach (var report in reports)
             {
                 DownloadDecision decision = null;
-                ParsedEpisodeInfo parsedEpisodeInfo = null;
+                ParsedIssueInfo parsedIssueInfo = null;
                 _logger.ProgressTrace("Processing release {0}/{1}", reportNumber, reports.Count);
                 _logger.Debug("Processing release '{0}' from '{1}'", report.Title, report.Indexer);
 
                 try
                 {
-                    parsedEpisodeInfo = Parser.Parser.ParseTitle(report.Title);
+                    parsedIssueInfo = Parser.Parser.ParseTitle(report.Title);
 
-                    if (parsedEpisodeInfo == null || parsedEpisodeInfo.IsPossibleSpecialEpisode)
+                    if (parsedIssueInfo == null || parsedIssueInfo.IsPossibleSpecialIssue)
                     {
-                        var specialEpisodeInfo = _parsingService.ParseSpecialEpisodeTitle(parsedEpisodeInfo, report.Title, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);
+                        var specialIssueInfo = _parsingService.ParseSpecialIssueTitle(parsedIssueInfo, report.Title, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);
 
-                        if (specialEpisodeInfo != null)
+                        if (specialIssueInfo != null)
                         {
-                            parsedEpisodeInfo = specialEpisodeInfo;
+                            parsedIssueInfo = specialIssueInfo;
                         }
                     }
 
-                    if (parsedEpisodeInfo == null)
+                    if (parsedIssueInfo == null)
                     {
                         // Attempt to parse as a release that includes the season title without a season number
-                        parsedEpisodeInfo = Parser.Parser.ParseSeasonTitle(report.Title);
+                        parsedIssueInfo = Parser.Parser.ParseSeasonTitle(report.Title);
                     }
 
-                    if (parsedEpisodeInfo != null && !parsedEpisodeInfo.SeriesTitle.IsNullOrWhiteSpace())
+                    if (parsedIssueInfo != null && !parsedIssueInfo.NewspaperTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteEpisode = _parsingService.Map(parsedEpisodeInfo, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);
-                        remoteEpisode.Release = report;
-                        remoteEpisode.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
+                        var remoteIssue = _parsingService.Map(parsedIssueInfo, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);
+                        remoteIssue.Release = report;
+                        remoteIssue.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 
-                        if (remoteEpisode.Series == null)
+                        if (remoteIssue.Newspaper == null)
                         {
-                            var matchingTvdbId = _sceneMappingService.FindTvdbId(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1));
+                            var matchingTvdbId = _sceneMappingService.FindTvdbId(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle, parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1));
 
-                            if (remoteEpisode.AmbiguousSeries.IsAmbiguous())
+                            if (remoteIssue.AmbiguousNewspaper.IsAmbiguous())
                             {
-                                decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.MultipleSeries, remoteEpisode.AmbiguousSeries.ToAmbiguousSeriesMessage()));
+                                decision = new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.MultipleNewspaper, remoteIssue.AmbiguousNewspaper.ToAmbiguousNewspaperMessage()));
                             }
                             else if (matchingTvdbId.HasValue)
                             {
-                                decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.MatchesAnotherSeries, $"{parsedEpisodeInfo.SeriesTitle} matches an alias for series with TVDB ID: {matchingTvdbId}"));
+                                decision = new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.MatchesAnotherNewspaper, $"{parsedIssueInfo.NewspaperTitle} matches an alias for newspaper with TVDB ID: {matchingTvdbId}"));
                             }
                             else
                             {
-                                decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
+                                decision = new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.UnknownNewspaper, "Unknown Newspaper"));
                             }
                         }
-                        else if (remoteEpisode.Episodes.Empty())
+                        else if (remoteIssue.Issues.Empty())
                         {
-                            decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnknownEpisode, "Unable to identify correct episode(s) using release name and scene mappings"));
+                            decision = new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.UnknownIssue, "Unable to identify correct issue(s) using release name and scene mappings"));
                         }
                         else
                         {
-                            _aggregationService.Augment(remoteEpisode);
+                            _aggregationService.Augment(remoteIssue);
 
-                            remoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(remoteEpisode, remoteEpisode.Release.Size);
-                            remoteEpisode.CustomFormatScore = remoteEpisode?.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteEpisode.CustomFormats) ?? 0;
+                            remoteIssue.CustomFormats = _formatCalculator.ParseCustomFormat(remoteIssue, remoteIssue.Release.Size);
+                            remoteIssue.CustomFormatScore = remoteIssue?.Newspaper?.QualityProfile?.Value.CalculateCustomFormatScore(remoteIssue.CustomFormats) ?? 0;
 
-                            _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteEpisode.CustomFormatScore, remoteEpisode.CustomFormats?.ConcatToString(), report.Title);
+                            _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteIssue.CustomFormatScore, remoteIssue.CustomFormats?.ConcatToString(), report.Title);
 
-                            remoteEpisode.DownloadAllowed = remoteEpisode.Episodes.Any();
-                            decision = GetDecisionForReport(remoteEpisode, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
+                            remoteIssue.DownloadAllowed = remoteIssue.Issues.Any();
+                            decision = GetDecisionForReport(remoteIssue, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
                         }
                     }
 
                     if (searchCriteria != null)
                     {
-                        if (parsedEpisodeInfo == null)
+                        if (parsedIssueInfo == null)
                         {
-                            parsedEpisodeInfo = new ParsedEpisodeInfo
+                            parsedIssueInfo = new ParsedIssueInfo
                             {
                                 Languages = LanguageParser.ParseLanguages(report.Title),
                                 Quality = QualityParser.ParseQuality(report.Title)
                             };
                         }
 
-                        if (parsedEpisodeInfo.SeriesTitle.IsNullOrWhiteSpace())
+                        if (parsedIssueInfo.NewspaperTitle.IsNullOrWhiteSpace())
                         {
-                            var remoteEpisode = new RemoteEpisode
+                            var remoteIssue = new RemoteIssue
                             {
                                 Release = report,
                                 ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
-                                ParsedEpisodeInfo = parsedEpisodeInfo,
-                                Languages = parsedEpisodeInfo.Languages,
+                                ParsedIssueInfo = parsedIssueInfo,
+                                Languages = parsedIssueInfo.Languages,
                             };
 
-                            decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
+                            decision = new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
                         }
                     }
                 }
@@ -165,21 +165,21 @@ namespace NzbDrone.Core.DecisionEngine
                 {
                     _logger.Error(e, "Couldn't process release.");
 
-                    parsedEpisodeInfo ??= new ParsedEpisodeInfo
+                    parsedIssueInfo ??= new ParsedIssueInfo
                     {
                         Languages = LanguageParser.ParseLanguages(report.Title),
                         Quality = QualityParser.ParseQuality(report.Title)
                     };
 
-                    var remoteEpisode = new RemoteEpisode
+                    var remoteIssue = new RemoteIssue
                     {
                         Release = report,
                         ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
-                        ParsedEpisodeInfo = parsedEpisodeInfo,
-                        Languages = parsedEpisodeInfo.Languages,
+                        ParsedIssueInfo = parsedIssueInfo,
+                        Languages = parsedIssueInfo.Languages,
                     };
 
-                    decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));
+                    decision = new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));
                 }
 
                 reportNumber++;
@@ -200,13 +200,13 @@ namespace NzbDrone.Core.DecisionEngine
             }
         }
 
-        private DownloadDecision GetDecisionForReport(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        private DownloadDecision GetDecisionForReport(RemoteIssue remoteIssue, ReleaseDecisionInformation information)
         {
             var reasons = Array.Empty<DownloadRejection>();
 
             foreach (var specifications in _specifications.GroupBy(v => v.Priority).OrderBy(v => v.Key))
             {
-                reasons = specifications.Select(c => EvaluateSpec(c, remoteEpisode, information))
+                reasons = specifications.Select(c => EvaluateSpec(c, remoteIssue, information))
                                         .Where(c => c != null)
                                         .ToArray();
 
@@ -216,14 +216,14 @@ namespace NzbDrone.Core.DecisionEngine
                 }
             }
 
-            return new DownloadDecision(remoteEpisode, reasons.ToArray());
+            return new DownloadDecision(remoteIssue, reasons.ToArray());
         }
 
-        private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec, RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec, RemoteIssue remoteIssue, ReleaseDecisionInformation information)
         {
             try
             {
-                var result = spec.IsSatisfiedBy(remoteEpisode, information);
+                var result = spec.IsSatisfiedBy(remoteIssue, information);
 
                 if (!result.Accepted)
                 {
@@ -232,9 +232,9 @@ namespace NzbDrone.Core.DecisionEngine
             }
             catch (Exception e)
             {
-                e.Data.Add("report", remoteEpisode.Release.ToJson());
-                e.Data.Add("parsed", remoteEpisode.ParsedEpisodeInfo.ToJson());
-                _logger.Error(e, "Couldn't evaluate decision on {0}", remoteEpisode.Release.Title);
+                e.Data.Add("report", remoteIssue.Release.ToJson());
+                e.Data.Add("parsed", remoteIssue.ParsedIssueInfo.ToJson());
+                _logger.Error(e, "Couldn't evaluate decision on {0}", remoteIssue.Release.Title);
                 return new DownloadRejection(DownloadRejectionReason.DecisionError, $"{spec.GetType().Name}: {e.Message}");
             }
 

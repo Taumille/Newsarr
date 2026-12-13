@@ -31,8 +31,8 @@ function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
 
 const useCalendarEvents = (date: string) => {
   const { data } = useCalendar();
-  const collapseMultipleEpisodes = useCalendarOption(
-    'collapseMultipleEpisodes'
+  const collapseMultipleIssues = useCalendarOption(
+    'collapseMultipleIssues'
   );
 
   const momentDate = moment(date);
@@ -41,7 +41,7 @@ const useCalendarEvents = (date: string) => {
     return momentDate.isSame(moment(item.airDateUtc), 'day');
   });
 
-  if (!collapseMultipleEpisodes) {
+  if (!collapseMultipleIssues) {
     return sort(
       filtered.map((item) => ({
         isGroup: false,
@@ -52,7 +52,7 @@ const useCalendarEvents = (date: string) => {
 
   const groupedObject = Object.groupBy(
     filtered,
-    (item: CalendarItem) => `${item.seriesId}-${item.seasonNumber}`
+    (item: CalendarItem) => `${item.newspaperId}-${item.seasonNumber}`
   );
 
   const grouped = Object.entries(groupedObject).reduce<
@@ -70,9 +70,9 @@ const useCalendarEvents = (date: string) => {
     } else {
       acc.push({
         isGroup: true,
-        seriesId: events[0].seriesId,
+        newspaperId: events[0].newspaperId,
         seasonNumber: events[0].seasonNumber,
-        episodeIds: events.map((event) => event.id),
+        issueIds: events.map((event) => event.id),
         events: events.sort(
           (a, b) => moment(a.airDateUtc).unix() - moment(b.airDateUtc).unix()
         ),
@@ -140,14 +140,14 @@ function CalendarDay({
         </div>
       )}
       {!events.length && view === calendarViews.DAY ? (
-        <div className={styles.noEvents}>{translate('NoEpisodesAiring')}</div>
+        <div className={styles.noEvents}>{translate('NoIssuesAiring')}</div>
       ) : null}
       <div>
         {events.map((event) => {
           if (event.isGroup) {
             return (
               <CalendarEventGroup
-                key={event.seriesId}
+                key={event.newspaperId}
                 {...event}
                 onEventModalOpenToggle={onEventModalOpenToggle}
               />
@@ -158,8 +158,8 @@ function CalendarDay({
             <CalendarEvent
               key={event.id}
               {...event}
-              episodeId={event.id}
-              seriesId={event.seriesId}
+              issueId={event.id}
+              newspaperId={event.newspaperId}
               airDateUtc={event.airDateUtc as string}
               onEventModalOpenToggle={onEventModalOpenToggle}
             />

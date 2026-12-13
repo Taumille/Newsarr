@@ -11,7 +11,7 @@ namespace Newsarr.Api.V3.Indexers
         public bool SupportsSearch { get; set; }
         public DownloadProtocol Protocol { get; set; }
         public int Priority { get; set; }
-        public int SeasonSearchMaximumSingleEpisodeAge { get; set; }
+        public int SeasonSearchMaximumSingleIssueAge { get; set; }
         public int DownloadClientId { get; set; }
     }
 
@@ -33,7 +33,7 @@ namespace Newsarr.Api.V3.Indexers
             resource.SupportsSearch = definition.SupportsSearch;
             resource.Protocol = definition.Protocol;
             resource.Priority = definition.Priority;
-            resource.SeasonSearchMaximumSingleEpisodeAge = definition.SeasonSearchMaximumSingleEpisodeAge;
+            resource.SeasonSearchMaximumSingleIssueAge = definition.SeasonSearchMaximumSingleIssueAge;
             resource.DownloadClientId = definition.DownloadClientId;
 
             return resource;
@@ -52,7 +52,7 @@ namespace Newsarr.Api.V3.Indexers
             definition.EnableAutomaticSearch = resource.EnableAutomaticSearch;
             definition.EnableInteractiveSearch = resource.EnableInteractiveSearch;
             definition.Priority = resource.Priority;
-            definition.SeasonSearchMaximumSingleEpisodeAge = resource.SeasonSearchMaximumSingleEpisodeAge;
+            definition.SeasonSearchMaximumSingleIssueAge = resource.SeasonSearchMaximumSingleIssueAge;
             definition.DownloadClientId = resource.DownloadClientId;
 
             return definition;

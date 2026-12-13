@@ -2,18 +2,18 @@ import ModelBase from 'App/ModelBase';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 
 export interface OrganizePreviewModel extends ModelBase {
-  seriesId: number;
+  newspaperId: number;
   seasonNumber: number;
-  episodeNumbers: number[];
-  episodeFileId: number;
+  issueNumbers: number[];
+  issueFileId: number;
   existingPath: string;
   newPath: string;
 }
 
 const DEFAULT_ORGANIZE_PREVIEW: OrganizePreviewModel[] = [];
 
-const useOrganizePreview = (seriesId: number, seasonNumber?: number) => {
-  const queryParams: { seriesId: number; seasonNumber?: number } = { seriesId };
+const useOrganizePreview = (newspaperId: number, seasonNumber?: number) => {
+  const queryParams: { newspaperId: number; seasonNumber?: number } = { newspaperId };
 
   if (seasonNumber != null) {
     queryParams.seasonNumber = seasonNumber;

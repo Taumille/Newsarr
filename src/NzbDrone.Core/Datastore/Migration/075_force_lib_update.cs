@@ -11,9 +11,9 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Update.Table("ScheduledTasks")
                 .Set(new { LastExecution = "2014-01-01 00:00:00" })
-                .Where(new { TypeName = "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand" });
+                .Where(new { TypeName = "NzbDrone.Core.Tv.Commands.RefreshNewspaperCommand" });
 
-            Update.Table("Series")
+            Update.Table("Newspaper")
                 .Set(new { LastInfoSync = "2014-01-01 00:00:00" })
                 .AllRows();
         }

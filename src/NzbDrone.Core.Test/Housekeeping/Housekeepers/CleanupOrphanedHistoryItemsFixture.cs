@@ -12,40 +12,40 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
     [TestFixture]
-    public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, EpisodeHistory>
+    public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, IssueHistory>
     {
-        private Series _series;
-        private Episode _episode;
+        private Newspaper _newspaper;
+        private Issue _issue;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _newspaper = Builder<Newspaper>.CreateNew()
                                      .BuildNew();
 
-            _episode = Builder<Episode>.CreateNew()
+            _issue = Builder<Issue>.CreateNew()
                                        .BuildNew();
         }
 
-        private void GivenSeries()
+        private void GivenNewspaper()
         {
-            Db.Insert(_series);
+            Db.Insert(_newspaper);
         }
 
-        private void GivenEpisode()
+        private void GivenIssue()
         {
-            Db.Insert(_episode);
+            Db.Insert(_issue);
         }
 
         [Test]
-        public void should_delete_orphaned_items_by_series()
+        public void should_delete_orphaned_items_by_newspaper()
         {
-            GivenEpisode();
+            GivenIssue();
 
-            var history = Builder<EpisodeHistory>.CreateNew()
+            var history = Builder<IssueHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.EpisodeId = _episode.Id)
+                .With(h => h.IssueId = _issue.Id)
                 .BuildNew();
             Db.Insert(history);
 
@@ -54,14 +54,14 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_orphaned_items_by_episode()
+        public void should_delete_orphaned_items_by_issue()
         {
-            GivenSeries();
+            GivenNewspaper();
 
-            var history = Builder<EpisodeHistory>.CreateNew()
+            var history = Builder<IssueHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.SeriesId = _series.Id)
+                .With(h => h.NewspaperId = _newspaper.Id)
                 .BuildNew();
             Db.Insert(history);
 
@@ -70,47 +70,47 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_unorphaned_data_by_series()
+        public void should_not_delete_unorphaned_data_by_newspaper()
         {
-            GivenSeries();
-            GivenEpisode();
+            GivenNewspaper();
+            GivenIssue();
 
-            var history = Builder<EpisodeHistory>.CreateListOfSize(2)
+            var history = Builder<IssueHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.EpisodeId = _episode.Id)
+                .With(h => h.IssueId = _issue.Id)
                 .TheFirst(1)
-                .With(h => h.SeriesId = _series.Id)
+                .With(h => h.NewspaperId = _newspaper.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(history);
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(h => h.SeriesId == _series.Id);
+            AllStoredModels.Should().Contain(h => h.NewspaperId == _newspaper.Id);
         }
 
         [Test]
-        public void should_not_delete_unorphaned_data_by_episode()
+        public void should_not_delete_unorphaned_data_by_issue()
         {
-            GivenSeries();
-            GivenEpisode();
+            GivenNewspaper();
+            GivenIssue();
 
-            var history = Builder<EpisodeHistory>.CreateListOfSize(2)
+            var history = Builder<IssueHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.SeriesId = _series.Id)
+                .With(h => h.NewspaperId = _newspaper.Id)
                 .TheFirst(1)
-                .With(h => h.EpisodeId = _episode.Id)
+                .With(h => h.IssueId = _issue.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(history);
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(h => h.EpisodeId == _episode.Id);
+            AllStoredModels.Should().Contain(h => h.IssueId == _issue.Id);
         }
     }
 }

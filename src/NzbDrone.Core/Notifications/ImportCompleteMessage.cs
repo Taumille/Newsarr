@@ -10,9 +10,9 @@ namespace NzbDrone.Core.Notifications
     public class ImportCompleteMessage
     {
         public string Message { get; set; }
-        public Series Series { get; set; }
-        public List<Episode> Episodes { get; set; }
-        public List<EpisodeFile> EpisodeFiles { get; set; }
+        public Newspaper Newspaper { get; set; }
+        public List<Issue> Issues { get; set; }
+        public List<IssueFile> IssueFiles { get; set; }
         public string SourcePath { get; set; }
         public string SourceTitle { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }

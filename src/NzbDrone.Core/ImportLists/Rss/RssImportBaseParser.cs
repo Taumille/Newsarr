@@ -25,11 +25,11 @@ namespace NzbDrone.Core.ImportLists.Rss
 
         public virtual IList<ImportListItemInfo> ParseResponse(ImportListResponse importResponse)
         {
-            var series = new List<ImportListItemInfo>();
+            var newspaper = new List<ImportListItemInfo>();
 
             if (!PreProcess(importResponse))
             {
-                return series;
+                return newspaper;
             }
 
             var document = LoadXmlDocument(importResponse);
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.ImportLists.Rss
                 {
                     var itemInfo = ProcessItem(item);
 
-                    series.AddIfNotNull(itemInfo);
+                    newspaper.AddIfNotNull(itemInfo);
                 }
                 catch (UnsupportedFeedException itemEx)
                 {
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.ImportLists.Rss
                 }
             }
 
-            return series;
+            return newspaper;
         }
 
         protected virtual bool PreProcess(ImportListResponse importListResponse)

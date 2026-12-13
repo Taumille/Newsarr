@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Datastore.Migration
         protected override void MainDbUpgrade()
         {
             Delete.Column("Ignored").FromTable("Seasons");
-            Delete.Column("Ignored").FromTable("Episodes");
+            Delete.Column("Ignored").FromTable("Issues");
         }
     }
 }

@@ -8,8 +8,8 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Series").AddColumn("MalIds").AsString().WithDefaultValue("[]");
-            Alter.Table("Series").AddColumn("AniListIds").AsString().WithDefaultValue("[]");
+            Alter.Table("Newspaper").AddColumn("MalIds").AsString().WithDefaultValue("[]");
+            Alter.Table("Newspaper").AddColumn("AniListIds").AsString().WithDefaultValue("[]");
         }
     }
 }

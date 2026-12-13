@@ -12,7 +12,7 @@ public class TmdbDiscoverRequestGenerator(TmdbDiscoverSettings settings, int max
     public ImportListPageableRequestChain GetListItems()
     {
         var pageableRequests = new ImportListPageableRequestChain();
-        pageableRequests.Add(GetSeriesRequests());
+        pageableRequests.Add(GetNewspaperRequests());
         return pageableRequests;
     }
 
@@ -35,9 +35,9 @@ public class TmdbDiscoverRequestGenerator(TmdbDiscoverSettings settings, int max
         }
     }
 
-    private IEnumerable<ImportListRequest> GetSeriesRequests()
+    private IEnumerable<ImportListRequest> GetNewspaperRequests()
     {
-        var builder = CreateSeriesRequestsBuilder();
+        var builder = CreateNewspaperRequestsBuilder();
 
         for (var i = 1; i <= maxPages; i++)
         {
@@ -46,7 +46,7 @@ public class TmdbDiscoverRequestGenerator(TmdbDiscoverSettings settings, int max
         }
     }
 
-    private HttpRequestBuilder CreateSeriesRequestsBuilder()
+    private HttpRequestBuilder CreateNewspaperRequestsBuilder()
     {
         var originalLanguage = (TmdbLanguage)settings.OriginalLanguage;
 

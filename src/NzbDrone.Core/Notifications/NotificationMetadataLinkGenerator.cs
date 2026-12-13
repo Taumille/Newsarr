@@ -6,11 +6,11 @@ namespace NzbDrone.Core.Notifications;
 
 public static class NotificationMetadataLinkGenerator
 {
-    public static List<NotificationMetadataLink> GenerateLinks(Series series, IEnumerable<int> metadataLinks)
+    public static List<NotificationMetadataLink> GenerateLinks(Newspaper newspaper, IEnumerable<int> metadataLinks)
     {
         var links = new List<NotificationMetadataLink>();
 
-        if (series == null)
+        if (newspaper == null)
         {
             return links;
         }
@@ -19,24 +19,24 @@ public static class NotificationMetadataLinkGenerator
         {
             var linkType = (MetadataLinkType)link;
 
-            if (linkType == MetadataLinkType.Imdb && series.ImdbId.IsNotNullOrWhiteSpace())
+            if (linkType == MetadataLinkType.Imdb && newspaper.ImdbId.IsNotNullOrWhiteSpace())
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Imdb, "IMDb", $"https://www.imdb.com/title/{series.ImdbId}"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Imdb, "IMDb", $"https://www.imdb.com/title/{newspaper.ImdbId}"));
             }
 
-            if (linkType == MetadataLinkType.Tvdb && series.TvdbId > 0)
+            if (linkType == MetadataLinkType.Tvdb && newspaper.TvdbId > 0)
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvdb, "TVDb", $"http://www.thetvdb.com/?tab=series&id={series.TvdbId}"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvdb, "TVDb", $"http://www.thetvdb.com/?tab=newspaper&id={newspaper.TvdbId}"));
             }
 
-            if (linkType == MetadataLinkType.Trakt && series.TvdbId > 0)
+            if (linkType == MetadataLinkType.Trakt && newspaper.TvdbId > 0)
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Trakt, "Trakt", $"http://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Trakt, "Trakt", $"http://trakt.tv/search/tvdb/{newspaper.TvdbId}?id_type=show"));
             }
 
-            if (linkType == MetadataLinkType.Tvmaze && series.TvMazeId > 0)
+            if (linkType == MetadataLinkType.Tvmaze && newspaper.TvMazeId > 0)
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvmaze, "TVMaze", $"http://www.tvmaze.com/shows/{series.TvMazeId}/_"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvmaze, "TVMaze", $"http://www.tvmaze.com/shows/{newspaper.TvMazeId}/_"));
             }
         }
 

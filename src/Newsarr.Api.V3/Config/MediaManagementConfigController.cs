@@ -17,7 +17,7 @@ namespace Newsarr.Api.V3.Config
                                            PathExistsValidator pathExistsValidator,
                                            FolderChmodValidator folderChmodValidator,
                                            FolderWritableValidator folderWritableValidator,
-                                           SeriesPathValidator seriesPathValidator,
+                                           NewspaperPathValidator newspaperPathValidator,
                                            StartupFolderValidator startupFolderValidator,
                                            SystemFolderValidator systemFolderValidator,
                                            RootFolderAncestorValidator rootFolderAncestorValidator,
@@ -34,7 +34,7 @@ namespace Newsarr.Api.V3.Config
                                                       .SetValidator(rootFolderAncestorValidator)
                                                       .SetValidator(startupFolderValidator)
                                                       .SetValidator(systemFolderValidator)
-                                                      .SetValidator(seriesPathValidator)
+                                                      .SetValidator(newspaperPathValidator)
                                                       .When(c => !string.IsNullOrWhiteSpace(c.RecycleBin));
 
             SharedValidator.RuleFor(c => c.ScriptImportPath).IsValidPath().When(c => c.UseScriptImport);

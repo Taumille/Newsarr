@@ -23,9 +23,9 @@ namespace NzbDrone.Core.ImportLists
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly IImportListItemService _importListItemService;
         private readonly IFetchAndParseImportList _listFetcherAndParser;
-        private readonly ISearchForNewSeries _seriesSearchService;
-        private readonly ISeriesService _seriesService;
-        private readonly IAddSeriesService _addSeriesService;
+        private readonly ISearchForNewNewspaper _newspaperSearchService;
+        private readonly INewspaperService _newspaperService;
+        private readonly IAddNewspaperService _addNewspaperService;
         private readonly IConfigService _configService;
         private readonly ITaskManager _taskManager;
         private readonly Logger _logger;
@@ -35,9 +35,9 @@ namespace NzbDrone.Core.ImportLists
             IImportListExclusionService importListExclusionService,
             IImportListItemService importListItemService,
             IFetchAndParseImportList listFetcherAndParser,
-            ISearchForNewSeries seriesSearchService,
-            ISeriesService seriesService,
-            IAddSeriesService addSeriesService,
+            ISearchForNewNewspaper newspaperSearchService,
+            INewspaperService newspaperService,
+            IAddNewspaperService addNewspaperService,
             IConfigService configService,
             ITaskManager taskManager,
             Logger logger)
@@ -47,9 +47,9 @@ namespace NzbDrone.Core.ImportLists
             _importListExclusionService = importListExclusionService;
             _importListItemService = importListItemService;
             _listFetcherAndParser = listFetcherAndParser;
-            _seriesSearchService = seriesSearchService;
-            _seriesService = seriesService;
-            _addSeriesService = addSeriesService;
+            _newspaperSearchService = newspaperSearchService;
+            _newspaperService = newspaperService;
+            _addNewspaperService = addNewspaperService;
             _configService = configService;
             _taskManager = taskManager;
             _logger = logger;
@@ -95,11 +95,11 @@ namespace NzbDrone.Core.ImportLists
 
             var result = _listFetcherAndParser.Fetch();
 
-            var listItems = result.Series.ToList();
+            var listItems = result.Newspaper.ToList();
 
             ProcessListItems(listItems);
 
-            RemoveTagsFromSeriesNotOnLists();
+            RemoveTagsFromNewspaperNotOnLists();
 
             TryCleanLibrary();
         }
@@ -110,18 +110,18 @@ namespace NzbDrone.Core.ImportLists
 
             var result = _listFetcherAndParser.FetchSingleList(definition);
 
-            var listItems = result.Series.ToList();
+            var listItems = result.Newspaper.ToList();
 
             ProcessListItems(listItems);
 
-            RemoveTagsFromSeriesNotOnLists();
+            RemoveTagsFromNewspaperNotOnLists();
 
             TryCleanLibrary();
         }
 
         private void ProcessListItems(List<ImportListItemInfo> items)
         {
-            var seriesToAdd = new List<Series>();
+            var newspaperToAdd = new List<Newspaper>();
 
             if (items.Count == 0)
             {
@@ -137,10 +137,10 @@ namespace NzbDrone.Core.ImportLists
             var excludedTvdbIds = _importListExclusionService.All().Select(e => e.TvdbId).ToHashSet();
             var importLists = _importListFactory.All();
 
-            var existingSeriesIds = _seriesService.AllSeriesTvdbIds().ToDictionary(x => x.Value, x => x.Key);
-            var pendingSeriesByTvdbId = new Dictionary<int, Series>();
+            var existingNewspaperIds = _newspaperService.AllNewspaperTvdbIds().ToDictionary(x => x.Value, x => x.Key);
+            var pendingNewspaperByTvdbId = new Dictionary<int, Newspaper>();
 
-            var existingSeriesToUpdate = new Dictionary<int, HashSet<int>>();
+            var existingNewspaperToUpdate = new Dictionary<int, HashSet<int>>();
 
             foreach (var item in items)
             {
@@ -158,61 +158,61 @@ namespace NzbDrone.Core.ImportLists
                 // Map by IMDb ID if we have it
                 if (item.TvdbId <= 0 && item.ImdbId.IsNotNullOrWhiteSpace())
                 {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByImdbId(item.ImdbId, importList.Language)
+                    var mappedNewspaper = _newspaperSearchService.SearchForNewNewspaperByImdbId(item.ImdbId, importList.Language)
                         .FirstOrDefault();
 
-                    if (mappedSeries != null)
+                    if (mappedNewspaper != null)
                     {
-                        item.TvdbId = mappedSeries.TvdbId;
-                        item.Title = mappedSeries?.Title;
+                        item.TvdbId = mappedNewspaper.TvdbId;
+                        item.Title = mappedNewspaper?.Title;
                     }
                 }
 
                 // Map by TMDb ID if we have it
                 if (item.TvdbId <= 0 && item.TmdbId > 0)
                 {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByTmdbId(item.TmdbId, importList.Language)
+                    var mappedNewspaper = _newspaperSearchService.SearchForNewNewspaperByTmdbId(item.TmdbId, importList.Language)
                         .FirstOrDefault();
 
-                    if (mappedSeries != null)
+                    if (mappedNewspaper != null)
                     {
-                        item.TvdbId = mappedSeries.TvdbId;
-                        item.Title = mappedSeries?.Title;
+                        item.TvdbId = mappedNewspaper.TvdbId;
+                        item.Title = mappedNewspaper?.Title;
                     }
                 }
 
                 // Map by AniList ID if we have it
                 if (item.TvdbId <= 0 && item.AniListId > 0)
                 {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByAniListId(item.AniListId, importList.Language)
+                    var mappedNewspaper = _newspaperSearchService.SearchForNewNewspaperByAniListId(item.AniListId, importList.Language)
                         .FirstOrDefault();
 
-                    if (mappedSeries == null)
+                    if (mappedNewspaper == null)
                     {
                         _logger.Debug("Rejected, unable to find matching TVDB ID for Anilist ID: {0} [{1}]", item.AniListId, item.Title);
 
                         continue;
                     }
 
-                    item.TvdbId = mappedSeries.TvdbId;
-                    item.Title = mappedSeries.Title;
+                    item.TvdbId = mappedNewspaper.TvdbId;
+                    item.Title = mappedNewspaper.Title;
                 }
 
                 // Map by MyAniList ID if we have it
                 if (item.TvdbId <= 0 && item.MalId > 0)
                 {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByMyAnimeListId(item.MalId, importList.Language)
+                    var mappedNewspaper = _newspaperSearchService.SearchForNewNewspaperByMyAnimeListId(item.MalId, importList.Language)
                         .FirstOrDefault();
 
-                    if (mappedSeries == null)
+                    if (mappedNewspaper == null)
                     {
                         _logger.Debug("Rejected, unable to find matching TVDB ID for MAL ID: {0} [{1}]", item.MalId, item.Title);
 
                         continue;
                     }
 
-                    item.TvdbId = mappedSeries.TvdbId;
-                    item.Title = mappedSeries.Title;
+                    item.TvdbId = mappedNewspaper.TvdbId;
+                    item.Title = mappedNewspaper.Title;
                 }
 
                 if (item.TvdbId == 0)
@@ -221,28 +221,28 @@ namespace NzbDrone.Core.ImportLists
                     continue;
                 }
 
-                // Check to see if series excluded
+                // Check to see if newspaper excluded
                 if (excludedTvdbIds.Contains(item.TvdbId))
                 {
                     _logger.Debug("{0} [{1}] Rejected due to list exclusion", item.TvdbId, item.Title);
                     continue;
                 }
 
-                // Break if Series Exists in DB, if it exists, update the tags with the tags in the import list and move to the next item
-                if (existingSeriesIds.TryGetValue(item.TvdbId, out var existingSeriesId))
+                // Break if Newspaper Exists in DB, if it exists, update the tags with the tags in the import list and move to the next item
+                if (existingNewspaperIds.TryGetValue(item.TvdbId, out var existingNewspaperId))
                 {
-                    QueueTagsOnPendingSeries(importList, existingSeriesToUpdate, existingSeriesId);
+                    QueueTagsOnPendingNewspaper(importList, existingNewspaperToUpdate, existingNewspaperId);
 
-                    _logger.Debug("{0} [{1}] Rejected, series exists in database", item.TvdbId, item.Title);
+                    _logger.Debug("{0} [{1}] Rejected, newspaper exists in database", item.TvdbId, item.Title);
                     continue;
                 }
 
-                // Append Series if not already in DB or already on add list
-                if (!pendingSeriesByTvdbId.TryGetValue(item.TvdbId, out var pendingSeries))
+                // Append Newspaper if not already in DB or already on add list
+                if (!pendingNewspaperByTvdbId.TryGetValue(item.TvdbId, out var pendingNewspaper))
                 {
                     var monitored = importList.ShouldMonitor != MonitorTypes.None;
 
-                    pendingSeries = new Series
+                    pendingNewspaper = new Newspaper
                     {
                         TvdbId = item.TvdbId,
                         Title = item.Title,
@@ -251,48 +251,48 @@ namespace NzbDrone.Core.ImportLists
                         MonitorNewItems = importList.MonitorNewItems,
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
-                        SeriesType = importList.SeriesType,
+                        NewspaperType = importList.NewspaperType,
                         SeasonType = SeasonType.Official,
                         Language = importList.Language,
                         SeasonFolder = importList.SeasonFolder,
                         Seasons = item.Seasons,
                         Tags = new HashSet<int>(importList.Tags),
-                        AddOptions = new AddSeriesOptions
+                        AddOptions = new AddNewspaperOptions
                         {
-                            SearchForMissingEpisodes = importList.SearchForMissingEpisodes,
+                            SearchForMissingIssues = importList.SearchForMissingIssues,
 
                             // If seasons are provided use them for syncing monitored status, otherwise use the list setting.
                             Monitor = item.Seasons.Any() ? MonitorTypes.Skip : importList.ShouldMonitor
                         }
                     };
 
-                    pendingSeriesByTvdbId.Add(item.TvdbId, pendingSeries);
-                    seriesToAdd.Add(pendingSeries);
+                    pendingNewspaperByTvdbId.Add(item.TvdbId, pendingNewspaper);
+                    newspaperToAdd.Add(pendingNewspaper);
                 }
                 else
                 {
-                    // Add the tags for the current import list to the existing queued series.
+                    // Add the tags for the current import list to the existing queued newspaper.
                     foreach (var tag in importList.Tags)
                     {
-                        pendingSeries.Tags.Add(tag);
+                        pendingNewspaper.Tags.Add(tag);
                     }
                 }
             }
 
-            _addSeriesService.AddSeries(seriesToAdd, true);
-            UpdateTagsOnPendingSeries(existingSeriesToUpdate);
+            _addNewspaperService.AddNewspaper(newspaperToAdd, true);
+            UpdateTagsOnPendingNewspaper(existingNewspaperToUpdate);
 
-            _logger.ProgressInfo("Import List Sync Completed. Items found: {0}, Series added: {1}", items.Count, seriesToAdd.Count);
+            _logger.ProgressInfo("Import List Sync Completed. Items found: {0}, Newspaper added: {1}", items.Count, newspaperToAdd.Count);
         }
 
-        private void QueueTagsOnPendingSeries(ImportListDefinition importList, Dictionary<int, HashSet<int>> existingSeriesToUpdate, int existingSeriesId)
+        private void QueueTagsOnPendingNewspaper(ImportListDefinition importList, Dictionary<int, HashSet<int>> existingNewspaperToUpdate, int existingNewspaperId)
         {
             if (importList.TagExisting == TagExistingType.None || importList.Tags.Count == 0)
             {
                 return;
             }
 
-            if (existingSeriesToUpdate.TryGetValue(existingSeriesId, out var tagsToAdd))
+            if (existingNewspaperToUpdate.TryGetValue(existingNewspaperId, out var tagsToAdd))
             {
                 foreach (var importListTag in importList.Tags)
                 {
@@ -301,41 +301,41 @@ namespace NzbDrone.Core.ImportLists
             }
             else
             {
-                existingSeriesToUpdate.Add(existingSeriesId, new HashSet<int>(importList.Tags));
+                existingNewspaperToUpdate.Add(existingNewspaperId, new HashSet<int>(importList.Tags));
             }
         }
 
-        private void UpdateTagsOnPendingSeries(Dictionary<int, HashSet<int>> existingSeriesToUpdate)
+        private void UpdateTagsOnPendingNewspaper(Dictionary<int, HashSet<int>> existingNewspaperToUpdate)
         {
-            if (existingSeriesToUpdate.Count == 0)
+            if (existingNewspaperToUpdate.Count == 0)
             {
                 return;
             }
 
-            var possibleSeriesToUpdate = _seriesService.GetSeries(existingSeriesToUpdate.Keys);
-            var seriesWithUpdatedTags = new List<Series>();
+            var possibleNewspaperToUpdate = _newspaperService.GetNewspaper(existingNewspaperToUpdate.Keys);
+            var newspaperWithUpdatedTags = new List<Newspaper>();
 
-            foreach (var series in possibleSeriesToUpdate)
+            foreach (var newspaper in possibleNewspaperToUpdate)
             {
-                var tags = existingSeriesToUpdate[series.Id];
-                var currentTagsCount = series.Tags.Count;
+                var tags = existingNewspaperToUpdate[newspaper.Id];
+                var currentTagsCount = newspaper.Tags.Count;
 
                 foreach (var tag in tags)
                 {
-                    series.Tags.Add(tag);
+                    newspaper.Tags.Add(tag);
                 }
 
-                if (currentTagsCount != series.Tags.Count)
+                if (currentTagsCount != newspaper.Tags.Count)
                 {
-                    _logger.Debug("{0} [{1}] tagged existing series", series.TvdbId, series.Title);
-                    seriesWithUpdatedTags.Add(series);
+                    _logger.Debug("{0} [{1}] tagged existing newspaper", newspaper.TvdbId, newspaper.Title);
+                    newspaperWithUpdatedTags.Add(newspaper);
                 }
             }
 
-            _seriesService.UpdateTags(seriesWithUpdatedTags);
+            _newspaperService.UpdateTags(newspaperWithUpdatedTags);
         }
 
-        private void RemoveTagsFromSeriesNotOnLists()
+        private void RemoveTagsFromNewspaperNotOnLists()
         {
             var importLists = _importListFactory.All().Where(l => l.EnableAutomaticAdd).ToList();
 
@@ -373,13 +373,13 @@ namespace NzbDrone.Core.ImportLists
                 .GroupBy(i => i.ImportListId)
                 .ToDictionary(g => g.Key, g => new ListItemIds(g));
 
-            var seriesWithUpdatedTags = new List<Series>();
+            var newspaperWithUpdatedTags = new List<Newspaper>();
 
-            foreach (var series in _seriesService.GetAllSeries())
+            foreach (var newspaper in _newspaperService.GetAllNewspaper())
             {
-                var tagsToRemove = series.Tags
+                var tagsToRemove = newspaper.Tags
                     .Where(tag => tagsToSync.Contains(tag) &&
-                                  !listsByTag[tag].Any(l => itemsByList.TryGetValue(l.Id, out var items) && items.Contains(series)))
+                                  !listsByTag[tag].Any(l => itemsByList.TryGetValue(l.Id, out var items) && items.Contains(newspaper)))
                     .ToList();
 
                 if (tagsToRemove.Empty())
@@ -387,13 +387,13 @@ namespace NzbDrone.Core.ImportLists
                     continue;
                 }
 
-                series.Tags.ExceptWith(tagsToRemove);
+                newspaper.Tags.ExceptWith(tagsToRemove);
 
-                _logger.Debug("{0} [{1}] no longer on import lists, removed tags", series.TvdbId, series.Title);
-                seriesWithUpdatedTags.Add(series);
+                _logger.Debug("{0} [{1}] no longer on import lists, removed tags", newspaper.TvdbId, newspaper.Title);
+                newspaperWithUpdatedTags.Add(newspaper);
             }
 
-            _seriesService.UpdateTags(seriesWithUpdatedTags);
+            _newspaperService.UpdateTags(newspaperWithUpdatedTags);
         }
 
         private bool HasSyncedSuccessfully(int importListId)
@@ -422,13 +422,13 @@ namespace NzbDrone.Core.ImportLists
                 _aniListIds = items.Select(l => l.AniListId).ToHashSet();
             }
 
-            public bool Contains(Series series)
+            public bool Contains(Newspaper newspaper)
             {
-                return _tvdbIds.Contains(series.TvdbId) ||
-                       (series.ImdbId.IsNotNullOrWhiteSpace() && _imdbIds.Contains(series.ImdbId)) ||
-                       _tmdbIds.Contains(series.TmdbId) ||
-                       series.MalIds.Overlaps(_malIds) ||
-                       series.AniListIds.Overlaps(_aniListIds);
+                return _tvdbIds.Contains(newspaper.TvdbId) ||
+                       (newspaper.ImdbId.IsNotNullOrWhiteSpace() && _imdbIds.Contains(newspaper.ImdbId)) ||
+                       _tmdbIds.Contains(newspaper.TmdbId) ||
+                       newspaper.MalIds.Overlaps(_malIds) ||
+                       newspaper.AniListIds.Overlaps(_aniListIds);
             }
         }
 
@@ -464,28 +464,28 @@ namespace NzbDrone.Core.ImportLists
                 return;
             }
 
-            var seriesToUpdate = new List<Series>();
-            var seriesInLibrary = _seriesService.GetAllSeries();
+            var newspaperToUpdate = new List<Newspaper>();
+            var newspaperInLibrary = _newspaperService.GetAllNewspaper();
             var allListItems = new ListItemIds(_importListItemService.All());
 
-            foreach (var series in seriesInLibrary)
+            foreach (var newspaper in newspaperInLibrary)
             {
-                if (!allListItems.Contains(series))
+                if (!allListItems.Contains(newspaper))
                 {
                     switch (_configService.ListSyncLevel)
                     {
                         case ListSyncLevelType.LogOnly:
-                            _logger.Info("{0} was in your library, but not found in your lists --> You might want to unmonitor or remove it", series);
+                            _logger.Info("{0} was in your library, but not found in your lists --> You might want to unmonitor or remove it", newspaper);
                             break;
-                        case ListSyncLevelType.KeepAndUnmonitor when series.Monitored:
-                            _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but unmonitoring it", series);
-                            series.Monitored = false;
-                            seriesToUpdate.Add(series);
+                        case ListSyncLevelType.KeepAndUnmonitor when newspaper.Monitored:
+                            _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but unmonitoring it", newspaper);
+                            newspaper.Monitored = false;
+                            newspaperToUpdate.Add(newspaper);
                             break;
-                        case ListSyncLevelType.KeepAndTag when !series.Tags.Contains(_configService.ListSyncTag):
-                            _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but tagging it", series);
-                            series.Tags.Add(_configService.ListSyncTag);
-                            seriesToUpdate.Add(series);
+                        case ListSyncLevelType.KeepAndTag when !newspaper.Tags.Contains(_configService.ListSyncTag):
+                            _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but tagging it", newspaper);
+                            newspaper.Tags.Add(_configService.ListSyncTag);
+                            newspaperToUpdate.Add(newspaper);
                             break;
                         default:
                             break;
@@ -493,7 +493,7 @@ namespace NzbDrone.Core.ImportLists
                 }
             }
 
-            _seriesService.UpdateSeries(seriesToUpdate, false);
+            _newspaperService.UpdateNewspaper(newspaperToUpdate, false);
             _importListStatusService.MarkListsAsCleaned();
         }
 

@@ -25,17 +25,17 @@ function Message({ id, hideAfter, name, message, type }: MessageProps) {
         return icons.BACKUP;
       case 'CheckHealth':
         return icons.HEALTH;
-      case 'EpisodeSearch':
+      case 'IssueSearch':
         return icons.SEARCH;
       case 'Housekeeping':
         return icons.HOUSEKEEPING;
-      case 'RefreshSeries':
+      case 'RefreshNewspaper':
         return icons.REFRESH;
       case 'RssSync':
         return icons.RSS;
       case 'SeasonSearch':
         return icons.SEARCH;
-      case 'SeriesSearch':
+      case 'NewspaperSearch':
         return icons.SEARCH;
       case 'UpdateSceneMapping':
         return icons.REFRESH;

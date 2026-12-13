@@ -16,9 +16,9 @@ namespace NzbDrone.Core.Extras.Files
     public interface IExtraFileService<TExtraFile>
         where TExtraFile : ExtraFile, new()
     {
-        List<TExtraFile> GetFilesBySeries(int seriesId);
-        List<TExtraFile> GetFilesByEpisodeFile(int episodeFileId);
-        TExtraFile FindByPath(int seriesId, string path);
+        List<TExtraFile> GetFilesByNewspaper(int newspaperId);
+        List<TExtraFile> GetFilesByIssueFile(int issueFileId);
+        TExtraFile FindByPath(int newspaperId, string path);
         void Upsert(TExtraFile extraFile);
         void Upsert(List<TExtraFile> extraFiles);
         void Delete(int id);
@@ -26,42 +26,42 @@ namespace NzbDrone.Core.Extras.Files
     }
 
     public abstract class ExtraFileService<TExtraFile> : IExtraFileService<TExtraFile>,
-                                                         IHandleAsync<SeriesDeletedEvent>,
-                                                         IHandle<EpisodeFileDeletedEvent>
+                                                         IHandleAsync<NewspaperDeletedEvent>,
+                                                         IHandle<IssueFileDeletedEvent>
         where TExtraFile : ExtraFile, new()
     {
         private readonly IExtraFileRepository<TExtraFile> _repository;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly Logger _logger;
 
         public ExtraFileService(IExtraFileRepository<TExtraFile> repository,
-                                ISeriesService seriesService,
+                                INewspaperService newspaperService,
                                 IDiskProvider diskProvider,
                                 IRecycleBinProvider recycleBinProvider,
                                 Logger logger)
         {
             _repository = repository;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _diskProvider = diskProvider;
             _recycleBinProvider = recycleBinProvider;
             _logger = logger;
         }
 
-        public List<TExtraFile> GetFilesBySeries(int seriesId)
+        public List<TExtraFile> GetFilesByNewspaper(int newspaperId)
         {
-            return _repository.GetFilesBySeries(seriesId);
+            return _repository.GetFilesByNewspaper(newspaperId);
         }
 
-        public List<TExtraFile> GetFilesByEpisodeFile(int episodeFileId)
+        public List<TExtraFile> GetFilesByIssueFile(int issueFileId)
         {
-            return _repository.GetFilesByEpisodeFile(episodeFileId);
+            return _repository.GetFilesByIssueFile(issueFileId);
         }
 
-        public TExtraFile FindByPath(int seriesId, string path)
+        public TExtraFile FindByPath(int newspaperId, string path)
         {
-            return _repository.FindByPath(seriesId, path);
+            return _repository.FindByPath(newspaperId, path);
         }
 
         public void Upsert(TExtraFile extraFile)
@@ -95,39 +95,39 @@ namespace NzbDrone.Core.Extras.Files
             _repository.DeleteMany(ids);
         }
 
-        public void HandleAsync(SeriesDeletedEvent message)
+        public void HandleAsync(NewspaperDeletedEvent message)
         {
-            _logger.Debug("Deleting Extra from database for series: {0}", string.Join(',', message.Series));
-            _repository.DeleteForSeriesIds(message.Series.Select(m => m.Id).ToList());
+            _logger.Debug("Deleting Extra from database for newspaper: {0}", string.Join(',', message.Newspaper));
+            _repository.DeleteForNewspaperIds(message.Newspaper.Select(m => m.Id).ToList());
         }
 
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(IssueFileDeletedEvent message)
         {
-            var episodeFile = message.EpisodeFile;
+            var issueFile = message.IssueFile;
 
-            if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
+            if (message.Reason == DeleteMediaFileReason.NoLinkedIssues)
             {
-                _logger.Debug("Removing episode file from DB as part of cleanup routine, not deleting extra files from disk.");
+                _logger.Debug("Removing issue file from DB as part of cleanup routine, not deleting extra files from disk.");
             }
             else
             {
-                var series = _seriesService.GetSeries(message.EpisodeFile.SeriesId);
+                var newspaper = _newspaperService.GetNewspaper(message.IssueFile.NewspaperId);
 
-                foreach (var extra in _repository.GetFilesByEpisodeFile(episodeFile.Id))
+                foreach (var extra in _repository.GetFilesByIssueFile(issueFile.Id))
                 {
-                    var path = Path.Combine(series.Path, extra.RelativePath);
+                    var path = Path.Combine(newspaper.Path, extra.RelativePath);
 
                     if (_diskProvider.FileExists(path))
                     {
                         // Send to the recycling bin so they can be recovered if necessary
-                        var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
+                        var subfolder = _diskProvider.GetParentFolder(newspaper.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
                         _recycleBinProvider.DeleteFile(path, subfolder);
                     }
                 }
             }
 
-            _logger.Debug("Deleting Extra from database for episode file: {0}", episodeFile);
-            _repository.DeleteForEpisodeFile(episodeFile.Id);
+            _logger.Debug("Deleting Extra from database for issue file: {0}", issueFile);
+            _repository.DeleteForIssueFile(issueFile.Id);
         }
     }
 }

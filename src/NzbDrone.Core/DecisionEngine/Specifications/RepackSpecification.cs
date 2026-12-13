@@ -24,9 +24,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
-            if (!subject.ParsedEpisodeInfo.Quality.Revision.IsRepack)
+            if (!subject.ParsedIssueInfo.Quality.Revision.IsRepack)
             {
                 return DownloadSpecDecision.Accept();
             }
@@ -39,9 +39,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            foreach (var file in subject.Episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))
+            foreach (var file in subject.Issues.Where(c => c.IssueFileId != 0).Select(c => c.IssueFile.Value))
             {
-                if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedEpisodeInfo.Quality))
+                if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedIssueInfo.Quality))
                 {
                     if (downloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)
                     {
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                         return DownloadSpecDecision.Reject(DownloadRejectionReason.RepackDisabled, "Repack downloading is disabled");
                     }
 
-                    var releaseGroup = subject.ParsedEpisodeInfo.ReleaseGroup;
+                    var releaseGroup = subject.ParsedIssueInfo.ReleaseGroup;
                     var fileReleaseGroup = file.ReleaseGroup;
 
                     if (fileReleaseGroup.IsNullOrWhiteSpace())

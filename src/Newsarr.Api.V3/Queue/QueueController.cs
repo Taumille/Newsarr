@@ -138,7 +138,7 @@ namespace Newsarr.Api.V3.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public PagingResource<QueueResource> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownSeriesItems = false, bool includeSeries = false, bool includeEpisode = false, [FromQuery] int[] seriesIds = null, DownloadProtocol? protocol = null, [FromQuery] int[] languages = null, [FromQuery] int[] quality = null, [FromQuery] QueueStatus[] status = null)
+        public PagingResource<QueueResource> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownNewspaperItems = false, bool includeNewspaper = false, bool includeIssue = false, [FromQuery] int[] newspaperIds = null, DownloadProtocol? protocol = null, [FromQuery] int[] languages = null, [FromQuery] int[] quality = null, [FromQuery] QueueStatus[] status = null)
         {
             var pagingResource = new PagingResource<QueueResource>(paging);
             var pagingSpec = pagingResource.MapToPagingSpec<QueueResource, NzbDrone.Core.Queue.Queue>(
@@ -146,11 +146,11 @@ namespace Newsarr.Api.V3.Queue
                 {
                     "added",
                     "downloadClient",
-                    "episode",
-                    "episode.airDateUtc",
-                    "episode.title",
-                    "episodes.airDateUtc",
-                    "episodes.title",
+                    "issue",
+                    "issue.airDateUtc",
+                    "issue.title",
+                    "issues.airDateUtc",
+                    "issues.title",
                     "estimatedCompletionTime",
                     "indexer",
                     "language",
@@ -158,7 +158,7 @@ namespace Newsarr.Api.V3.Queue
                     "progress",
                     "protocol",
                     "quality",
-                    "series.sortTitle",
+                    "newspaper.sortTitle",
                     "size",
                     "status",
                     "timeleft",
@@ -167,19 +167,19 @@ namespace Newsarr.Api.V3.Queue
                 "timeleft",
                 SortDirection.Ascending);
 
-            return pagingSpec.ApplyToPage((spec) => GetQueue(spec, seriesIds?.ToHashSet(), protocol, languages?.ToHashSet(), quality?.ToHashSet(), status?.ToHashSet(), includeUnknownSeriesItems), (q) => MapToResource(q, includeSeries, includeEpisode));
+            return pagingSpec.ApplyToPage((spec) => GetQueue(spec, newspaperIds?.ToHashSet(), protocol, languages?.ToHashSet(), quality?.ToHashSet(), status?.ToHashSet(), includeUnknownNewspaperItems), (q) => MapToResource(q, includeNewspaper, includeIssue));
         }
 
-        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> seriesIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownSeriesItems)
+        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> newspaperIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownNewspaperItems)
         {
             var ascending = pagingSpec.SortDirection == SortDirection.Ascending;
             var orderByFunc = GetOrderByFunc(pagingSpec);
 
             var queue = _queueService.GetQueue();
-            var filteredQueue = includeUnknownSeriesItems ? queue : queue.Where(q => q.Series != null);
+            var filteredQueue = includeUnknownNewspaperItems ? queue : queue.Where(q => q.Newspaper != null);
             var pending = _pendingReleaseService.GetPendingQueueObsolete();
 
-            var hasSeriesIdFilter = seriesIds is { Count: > 0 };
+            var hasNewspaperIdFilter = newspaperIds is { Count: > 0 };
             var hasLanguageFilter = languages is { Count: > 0 };
             var hasQualityFilter = quality is { Count: > 0 };
             var hasStatusFilter = status is { Count: > 0 };
@@ -188,9 +188,9 @@ namespace Newsarr.Api.V3.Queue
             {
                 var include = true;
 
-                if (hasSeriesIdFilter)
+                if (hasNewspaperIdFilter)
                 {
-                    include &= q.Series != null && seriesIds.Contains(q.Series.Id);
+                    include &= q.Newspaper != null && newspaperIds.Contains(q.Newspaper.Id);
                 }
 
                 if (include && protocol.HasValue)
@@ -293,18 +293,18 @@ namespace Newsarr.Api.V3.Queue
             {
                 case "status":
                     return q => q.Status.ToString();
-                case "series.sortTitle":
-                    return q => q.Series?.SortTitle ?? q.Title;
+                case "newspaper.sortTitle":
+                    return q => q.Newspaper?.SortTitle ?? q.Title;
                 case "title":
                     return q => q.Title;
-                case "episode":
-                    return q => q.Episode;
-                case "episode.airDateUtc":
-                case "episodes.airDateUtc":
-                    return q => q.Episode?.AirDateUtc ?? DateTime.MinValue;
-                case "episode.title":
-                case "episodes.title":
-                    return q => q.Episode?.Title ?? string.Empty;
+                case "issue":
+                    return q => q.Issue;
+                case "issue.airDateUtc":
+                case "issues.airDateUtc":
+                    return q => q.Issue?.AirDateUtc ?? DateTime.MinValue;
+                case "issue.title":
+                case "issues.title":
+                    return q => q.Issue?.Title ?? string.Empty;
                 case "language":
                 case "languages":
                     return q => q.Languages;
@@ -324,7 +324,7 @@ namespace Newsarr.Api.V3.Queue
         {
             if (blocklist)
             {
-                _blocklistService.Block(pendingRelease.RemoteEpisode, "Pending release manually blocklisted", null);
+                _blocklistService.Block(pendingRelease.RemoteIssue, "Pending release manually blocklisted", null);
             }
 
             _pendingReleaseService.RemovePendingQueueItemsObsolete(pendingRelease.Id);
@@ -395,9 +395,9 @@ namespace Newsarr.Api.V3.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeSeries, bool includeEpisode)
+        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeNewspaper, bool includeIssue)
         {
-            return queueItem.ToResource(includeSeries, includeEpisode);
+            return queueItem.ToResource(includeNewspaper, includeIssue);
         }
 
         [NonAction]

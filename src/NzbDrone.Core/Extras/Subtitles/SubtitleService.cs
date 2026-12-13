@@ -10,7 +10,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.IssueImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
@@ -43,43 +43,43 @@ namespace NzbDrone.Core.Extras.Subtitles
 
         public override int Order => 1;
 
-        public override IEnumerable<ExtraFile> CreateAfterMediaCoverUpdate(Series series)
+        public override IEnumerable<ExtraFile> CreateAfterMediaCoverUpdate(Newspaper newspaper)
         {
             return Enumerable.Empty<SubtitleFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<EpisodeFile> episodeFiles)
+        public override IEnumerable<ExtraFile> CreateAfterNewspaperScan(Newspaper newspaper, List<IssueFile> issueFiles)
         {
             return Enumerable.Empty<SubtitleFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodesImported(Series series)
+        public override IEnumerable<ExtraFile> CreateAfterIssuesImported(Newspaper newspaper)
         {
             return Enumerable.Empty<SubtitleFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodeImport(Series series, EpisodeFile episodeFile)
+        public override IEnumerable<ExtraFile> CreateAfterIssueImport(Newspaper newspaper, IssueFile issueFile)
         {
             return Enumerable.Empty<SubtitleFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodeFolder(Series series, string seriesFolder, string seasonFolder)
+        public override IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder, string seasonFolder)
         {
             return Enumerable.Empty<SubtitleFile>();
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<EpisodeFile> episodeFiles)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Newspaper newspaper, List<IssueFile> issueFiles)
         {
-            var subtitleFiles = _subtitleFileService.GetFilesBySeries(series.Id);
+            var subtitleFiles = _subtitleFileService.GetFilesByNewspaper(newspaper.Id);
 
             var movedFiles = new List<SubtitleFile>();
 
-            foreach (var episodeFile in episodeFiles)
+            foreach (var issueFile in issueFiles)
             {
-                var groupedExtraFilesForEpisodeFile = subtitleFiles.Where(m => m.EpisodeFileId == episodeFile.Id)
+                var groupedExtraFilesForIssueFile = subtitleFiles.Where(m => m.IssueFileId == issueFile.Id)
                                                             .GroupBy(s => s.AggregateString).ToList();
 
-                foreach (var group in groupedExtraFilesForEpisodeFile)
+                foreach (var group in groupedExtraFilesForIssueFile)
                 {
                     var multipleCopies = group.Count() > 1;
                     var orderedGroup = group.OrderBy(s => -s.Copy).ToList();
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Extras.Subtitles
 
                         var suffix = GetSuffix(subtitleFile.Language, subtitleFile.Copy, subtitleFile.LanguageTags, multipleCopies, subtitleFile.Title);
 
-                        movedFiles.AddIfNotNull(MoveFile(series, episodeFile, subtitleFile, suffix));
+                        movedFiles.AddIfNotNull(MoveFile(newspaper, issueFile, subtitleFile, suffix));
                     }
                 }
             }
@@ -104,18 +104,18 @@ namespace NzbDrone.Core.Extras.Subtitles
             return movedFiles;
         }
 
-        public override bool CanImportFile(LocalEpisode localEpisode, EpisodeFile episodeFile, string path, string extension, bool readOnly)
+        public override bool CanImportFile(LocalIssue localIssue, IssueFile issueFile, string path, string extension, bool readOnly)
         {
             return SubtitleFileExtensions.Extensions.Contains(extension.ToLowerInvariant());
         }
 
-        public override IEnumerable<ExtraFile> ImportFiles(LocalEpisode localEpisode, EpisodeFile episodeFile, List<string> files, bool isReadOnly)
+        public override IEnumerable<ExtraFile> ImportFiles(LocalIssue localIssue, IssueFile issueFile, List<string> files, bool isReadOnly)
         {
             var importedFiles = new List<SubtitleFile>();
 
-            var filteredFiles = files.Where(f => CanImportFile(localEpisode, episodeFile, f, Path.GetExtension(f), isReadOnly)).ToList();
+            var filteredFiles = files.Where(f => CanImportFile(localIssue, issueFile, f, Path.GetExtension(f), isReadOnly)).ToList();
 
-            var sourcePath = localEpisode.Path;
+            var sourcePath = localIssue.Path;
             var sourceFolder = _diskProvider.GetParentFolder(sourcePath);
             var sourceFileName = Path.GetFileNameWithoutExtension(sourcePath);
 
@@ -132,16 +132,16 @@ namespace NzbDrone.Core.Extras.Subtitles
                         continue;
                     }
 
-                    // Season and episode match
-                    var fileEpisodeInfo = Parser.Parser.ParsePath(file) ?? new ParsedEpisodeInfo();
+                    // Season and issue match
+                    var fileIssueInfo = Parser.Parser.ParsePath(file) ?? new ParsedIssueInfo();
 
-                    if (fileEpisodeInfo.EpisodeNumbers.Length == 0)
+                    if (fileIssueInfo.IssueNumbers.Length == 0)
                     {
                         continue;
                     }
 
-                    if (fileEpisodeInfo.SeasonNumbers.SequenceEqual(localEpisode.FileEpisodeInfo.SeasonNumbers) &&
-                        fileEpisodeInfo.EpisodeNumbers.SequenceEqual(localEpisode.FileEpisodeInfo.EpisodeNumbers))
+                    if (fileIssueInfo.SeasonNumbers.SequenceEqual(localIssue.FileIssueInfo.SeasonNumbers) &&
+                        fileIssueInfo.IssueNumbers.SequenceEqual(localIssue.FileIssueInfo.IssueNumbers))
                     {
                         matchingFiles.Add(file);
                     }
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                 }
             }
 
-            // Use any sub if only episode in folder
+            // Use any sub if only issue in folder
             if (matchingFiles.Count == 0 && filteredFiles.Count > 0)
             {
                 var videoFiles = _diskProvider.GetFiles(sourceFolder, true)
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                 // Filter out samples
                 videoFiles = videoFiles.Where(file =>
                 {
-                    var sample = _detectSample.IsSample(localEpisode.Series, file, false);
+                    var sample = _detectSample.IsSample(localIssue.Newspaper, file, false);
 
                     if (sample == DetectSampleResult.Sample)
                     {
@@ -181,7 +181,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                 {
                     matchingFiles.AddRange(filteredFiles);
 
-                    _logger.Warn("Imported any available subtitle file for episode: {0}", localEpisode);
+                    _logger.Warn("Imported any available subtitle file for issue: {0}", localIssue);
                 }
             }
 
@@ -217,7 +217,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                     var suffix = GetSuffix(language, copy, file.LanguageTags, groupCount > 1);
                     try
                     {
-                        var subtitleFile = ImportFile(localEpisode.Series, episodeFile, path, isReadOnly, extension, suffix);
+                        var subtitleFile = ImportFile(localIssue.Newspaper, issueFile, path, isReadOnly, extension, suffix);
                         subtitleFile.Language = language;
                         subtitleFile.LanguageTags = file.LanguageTags;
 

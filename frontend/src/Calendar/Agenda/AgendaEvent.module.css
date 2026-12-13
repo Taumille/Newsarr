@@ -84,7 +84,7 @@
     opacity: 0.5;
   }
 
-  &.unmonitored .seriesTitle {
+  &.unmonitored .newspaperTitle {
     color: var(--inkSoft);
   }
 
@@ -113,37 +113,37 @@
   font-family: var(--monoSpaceFontFamily);
 }
 
-.seriesTitle,
-.episodeTitle {
+.newspaperTitle,
+.issueTitle {
   @add-mixin truncate;
 
   flex: 0 1 300px;
   margin-right: 16px;
 }
 
-.seriesTitle {
+.newspaperTitle {
   color: var(--ink);
   letter-spacing: -0.005em;
   font-weight: 500;
 }
 
-.episodeTitle {
+.issueTitle {
   flex: 1 1 1px;
   color: var(--inkSoft);
 }
 
-.seasonEpisodeNumber {
+.seasonIssueNumber {
   flex: 0 0 90px;
   color: var(--inkMuted);
   font-size: 12px;
   font-family: var(--monoSpaceFontFamily);
 }
 
-.episodeSeparator {
+.issueSeparator {
   display: none;
 }
 
-.absoluteEpisodeNumber {
+.absoluteIssueNumber {
   margin-left: 3px;
 }
 
@@ -193,18 +193,18 @@
   }
 
   .time,
-  .seriesTitle,
-  .seasonEpisodeNumber,
-  .episodeTitle {
+  .newspaperTitle,
+  .seasonIssueNumber,
+  .issueTitle {
     flex: 0 0 auto;
     margin: 0;
   }
 
-  .seriesTitle {
+  .newspaperTitle {
     white-space: normal;
   }
 
-  .episodeSeparator {
+  .issueSeparator {
     display: inline-block;
     margin: 0 5px;
   }

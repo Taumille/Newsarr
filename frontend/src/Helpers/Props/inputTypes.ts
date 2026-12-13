@@ -3,7 +3,7 @@ export const CAPTCHA = 'captcha';
 export const CHECK = 'check';
 export const DEVICE = 'device';
 export const KEY_VALUE_LIST = 'keyValueList';
-export const MONITOR_EPISODES_SELECT = 'monitorEpisodesSelect';
+export const MONITOR_EPISODES_SELECT = 'monitorIssuesSelect';
 export const MONITOR_NEW_ITEMS_SELECT = 'monitorNewItemsSelect';
 export const FLOAT = 'float';
 export const NUMBER = 'number';
@@ -17,9 +17,9 @@ export const LANGUAGE_SELECT = 'languageSelect';
 export const DOWNLOAD_CLIENT_SELECT = 'downloadClientSelect';
 export const ROOT_FOLDER_SELECT = 'rootFolderSelect';
 export const SELECT = 'select';
-export const SERIES_TAG = 'seriesTag';
+export const SERIES_TAG = 'newspaperTag';
 export const DYNAMIC_SELECT = 'dynamicSelect';
-export const SERIES_TYPE_SELECT = 'seriesTypeSelect';
+export const SERIES_TYPE_SELECT = 'newspaperTypeSelect';
 export const SEASON_TYPE_SELECT = 'seasonTypeSelect';
 export const TAG = 'tag';
 export const TEXT = 'text';
@@ -65,7 +65,7 @@ export type InputType =
   | 'date'
   | 'device'
   | 'keyValueList'
-  | 'monitorEpisodesSelect'
+  | 'monitorIssuesSelect'
   | 'monitorNewItemsSelect'
   | 'file'
   | 'float'
@@ -80,9 +80,9 @@ export type InputType =
   | 'downloadClientSelect'
   | 'rootFolderSelect'
   | 'select'
-  | 'seriesTag'
+  | 'newspaperTag'
   | 'dynamicSelect'
-  | 'seriesTypeSelect'
+  | 'newspaperTypeSelect'
   | 'tag'
   | 'text'
   | 'textArea'

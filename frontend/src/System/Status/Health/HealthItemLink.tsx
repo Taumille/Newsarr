@@ -48,9 +48,9 @@ function HealthItemLink(props: HealthItemLinkProps) {
       return (
         <IconButton
           name={icons.SERIES_CONTINUING}
-          title={translate('SeriesEditor')}
-          aria-label={translate('SeriesEditor')}
-          to="/serieseditor"
+          title={translate('NewspaperEditor')}
+          aria-label={translate('NewspaperEditor')}
+          to="/newspapereditor"
         />
       );
     case 'UpdateCheck':

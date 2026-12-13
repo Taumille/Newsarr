@@ -1,7 +1,7 @@
 import React from 'react';
 import { CommandBody } from 'Commands/Command';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
-import { useMultipleSeries } from 'Series/useSeries';
+import { useMultipleNewspaper } from 'Newspaper/useNewspaper';
 import sortByProp from 'Utilities/Array/sortByProp';
 import translate from 'Utilities/String/translate';
 import styles from './QueuedTaskRowNameCell.module.css';
@@ -32,21 +32,21 @@ export default function QueuedTaskRowNameCell(
   props: QueuedTaskRowNameCellProps
 ) {
   const { commandName, body, clientUserAgent } = props;
-  const seriesIds = 'seriesIds' in body ? [...body.seriesIds] : [];
+  const newspaperIds = 'newspaperIds' in body ? [...body.newspaperIds] : [];
 
-  if ('seriesId' in body && body.seriesId) {
-    seriesIds.push(body.seriesId);
+  if ('newspaperId' in body && body.newspaperId) {
+    newspaperIds.push(body.newspaperId);
   }
 
-  const series = useMultipleSeries(seriesIds);
-  const sortedSeries = series.sort(sortByProp('sortTitle'));
+  const newspaper = useMultipleNewspaper(newspaperIds);
+  const sortedNewspaper = newspaper.sort(sortByProp('sortTitle'));
 
   return (
     <TableRowCell>
       <span className={styles.commandName}>
         {commandName}
-        {sortedSeries.length ? (
-          <span> - {formatTitles(sortedSeries.map((s) => s.title))}</span>
+        {sortedNewspaper.length ? (
+          <span> - {formatTitles(sortedNewspaper.map((s) => s.title))}</span>
         ) : null}
         {'seasonNumber' in body && body.seasonNumber ? (
           <span>

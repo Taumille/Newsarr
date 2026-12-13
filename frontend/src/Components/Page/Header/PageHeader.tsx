@@ -8,7 +8,7 @@ import translate from 'Utilities/String/translate';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 import PageHeaderActionsMenu from './PageHeaderActionsMenu';
 import PageHeaderToolsMenu from './PageHeaderToolsMenu';
-import SeriesSearchInput from './SeriesSearchInput';
+import NewspaperSearchInput from './NewspaperSearchInput';
 import styles from './PageHeader.module.css';
 
 function PageHeader() {
@@ -45,7 +45,7 @@ function PageHeader() {
       <div className={styles.logoContainer}>
         <Link
           className={styles.logoLink}
-          to="/series"
+          to="/newspaper"
           aria-label={translate('Home')}
         >
           <img
@@ -67,7 +67,7 @@ function PageHeader() {
         />
       </div>
 
-      <SeriesSearchInput />
+      <NewspaperSearchInput />
 
       <div className={styles.right}>
         <IconButton

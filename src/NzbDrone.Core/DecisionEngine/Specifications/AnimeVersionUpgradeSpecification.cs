@@ -24,11 +24,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
-            var releaseGroup = subject.ParsedEpisodeInfo.ReleaseGroup;
+            var releaseGroup = subject.ParsedIssueInfo.ReleaseGroup;
 
-            if (subject.Series.SeriesType != SeriesTypes.Anime)
+            if (subject.Newspaper.NewspaperType != NewspaperTypes.Anime)
             {
                 return DownloadSpecDecision.Accept();
             }
@@ -41,14 +41,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            foreach (var file in subject.Episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))
+            foreach (var file in subject.Issues.Where(c => c.IssueFileId != 0).Select(c => c.IssueFile.Value))
             {
                 if (file == null)
                 {
                     continue;
                 }
 
-                if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedEpisodeInfo.Quality))
+                if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedIssueInfo.Quality))
                 {
                     if (file.ReleaseGroup.IsNullOrWhiteSpace())
                     {

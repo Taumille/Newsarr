@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Notifications.Slack
                 new()
                 {
                     Fallback = message.Message,
-                    Title = message.Series.Title,
+                    Title = message.Newspaper.Title,
                     Text = message.Message,
                     Color = "warning"
                 }
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Notifications.Slack
                 new()
                 {
                     Fallback = message.Message,
-                    Title = message.Series.Title,
+                    Title = message.Newspaper.Title,
                     Text = message.Message,
                     Color = "good"
                 }
@@ -67,23 +67,23 @@ namespace NzbDrone.Core.Notifications.Slack
                 new()
                 {
                     Fallback = message.Message,
-                    Title = message.Series.Title,
+                    Title = message.Newspaper.Title,
                     Text = message.Message,
                     Color = "good"
                 }
             };
-            var payload = CreatePayload($"Imported all expected episodes: {message.Message}", attachments);
+            var payload = CreatePayload($"Imported all expected issues: {message.Message}", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = series.Title,
+                    Title = newspaper.Title,
                 }
             };
 
@@ -92,48 +92,48 @@ namespace NzbDrone.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = GetTitle(deleteMessage.Series, deleteMessage.EpisodeFile.Episodes),
+                    Title = GetTitle(deleteMessage.Newspaper, deleteMessage.IssueFile.Issues),
                 }
             };
 
-            var payload = CreatePayload("Episode Deleted", attachments);
+            var payload = CreatePayload("Issue Deleted", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = message.Series.Title,
+                    Title = message.Newspaper.Title,
                 }
             };
 
-            var payload = CreatePayload("Series Added", attachments);
+            var payload = CreatePayload("Newspaper Added", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = deleteMessage.Series.Title,
+                    Title = deleteMessage.Newspaper.Title,
                     Text = deleteMessage.DeletedFilesMessage
                 }
             };
 
-            var payload = CreatePayload("Series Deleted", attachments);
+            var payload = CreatePayload("Newspaper Deleted", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
@@ -265,37 +265,37 @@ namespace NzbDrone.Core.Notifications.Slack
             return payload;
         }
 
-        private string GetTitle(Series series, List<Episode> episodes)
+        private string GetTitle(Newspaper newspaper, List<Issue> issues)
         {
-            if (series == null)
+            if (newspaper == null)
             {
                 return null;
             }
 
-            if (episodes.Empty())
+            if (issues.Empty())
             {
-                return series.Title;
+                return newspaper.Title;
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (newspaper.NewspaperType == NewspaperTypes.Daily)
             {
-                var episode = episodes.First();
+                var issue = issues.First();
 
-                return $"{series.Title} - {episode.AirDate} - {episode.Title}";
+                return $"{newspaper.Title} - {issue.AirDate} - {issue.Title}";
             }
 
-            var seasonNumbers = episodes.Select(e => e.SeasonNumber).Distinct().Order().ToList();
+            var seasonNumbers = issues.Select(e => e.SeasonNumber).Distinct().Order().ToList();
 
             if (seasonNumbers.Count > 1)
             {
-                return $"{series.Title} - {SeasonNumbersFormatter.Format(seasonNumbers)}";
+                return $"{newspaper.Title} - {SeasonNumbersFormatter.Format(seasonNumbers)}";
             }
 
-            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));
+            var issueNumbers = string.Concat(issues.Select(e => $"x{e.IssueNumber:00}"));
 
-            var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
+            var issueTitles = string.Join(" + ", issues.Select(e => e.Title));
 
-            return $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles}";
+            return $"{newspaper.Title} - {issues.First().SeasonNumber}{issueNumbers} - {issueTitles}";
         }
     }
 }

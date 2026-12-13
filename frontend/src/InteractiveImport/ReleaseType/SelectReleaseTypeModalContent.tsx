@@ -20,15 +20,15 @@ const options = [
     },
   },
   {
-    key: 'singleEpisode',
+    key: 'singleIssue',
     get value() {
-      return translate('SingleEpisode');
+      return translate('SingleIssue');
     },
   },
   {
-    key: 'multiEpisode',
+    key: 'multiIssue',
     get value() {
-      return translate('MultiEpisode');
+      return translate('MultiIssue');
     },
   },
   {

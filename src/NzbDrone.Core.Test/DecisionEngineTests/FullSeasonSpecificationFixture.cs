@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class FullSeasonSpecificationFixture : CoreTest<FullSeasonSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteIssue _remoteIssue;
 
         [SetUp]
         public void Setup()
@@ -25,22 +25,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
                   .Returns(new List<ReleaseProfile>());
 
-            var show = Builder<Series>.CreateNew().With(s => s.Id = 1234).Build();
-            _remoteEpisode = new RemoteEpisode
+            var show = Builder<Newspaper>.CreateNew().With(s => s.Id = 1234).Build();
+            _remoteIssue = new RemoteIssue
             {
-                ParsedEpisodeInfo = new ParsedEpisodeInfo
+                ParsedIssueInfo = new ParsedIssueInfo
                 {
                     FullSeason = true
                 },
-                Episodes = Builder<Episode>.CreateListOfSize(3)
+                Issues = Builder<Issue>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-8))
-                                           .With(s => s.SeriesId = show.Id)
+                                           .With(s => s.NewspaperId = show.Id)
                                            .BuildList(),
-                Series = show,
+                Newspaper = show,
                 Release = new ReleaseInfo
                 {
-                    Title = "Series.Title.S01.720p.BluRay.X264-RlsGrp"
+                    Title = "Newspaper.Title.S01.720p.BluRay.X264-RlsGrp"
                 }
             };
         }
@@ -48,41 +48,41 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_full_season()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = false;
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteIssue.ParsedIssueInfo.FullSeason = false;
+            _remoteIssue.Issues.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_all_episodes_have_aired()
+        public void should_return_true_if_all_issues_have_aired()
         {
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_all_episodes_will_have_aired_in_the_next_24_hours()
+        public void should_return_true_if_all_issues_will_have_aired_in_the_next_24_hours()
         {
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddHours(23);
+            _remoteIssue.Issues.Last().AirDateUtc = DateTime.UtcNow.AddHours(23);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_one_episode_has_not_aired()
+        public void should_return_false_if_one_issue_has_not_aired()
         {
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteIssue.Issues.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_an_episode_does_not_have_an_air_date()
+        public void should_return_false_if_an_issue_does_not_have_an_air_date()
         {
-            _remoteEpisode.Episodes.Last().AirDateUtc = null;
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteIssue.Issues.Last().AirDateUtc = null;
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_one_episode_has_not_aired_and_release_profile_allows_it()
+        public void should_return_true_if_one_issue_has_not_aired_and_release_profile_allows_it()
         {
             Mocker.GetMock<IReleaseProfileService>()
                   .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -90,12 +90,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   {
                       new()
                       {
-                          AllowSeasonPackWithoutAllEpisodesAired = true
+                          AllowSeasonPackWithoutAllIssuesAired = true
                       }
                   });
 
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteIssue.Issues.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -107,16 +107,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   {
                       new()
                       {
-                          AllowSeasonPackWithoutAllEpisodesAired = true
+                          AllowSeasonPackWithoutAllIssuesAired = true
                       },
                       new()
                       {
-                          AllowSeasonPackWithoutAllEpisodesAired = false
+                          AllowSeasonPackWithoutAllIssuesAired = false
                       }
                   });
 
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteIssue.Issues.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
     }
 }

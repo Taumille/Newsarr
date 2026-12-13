@@ -10,11 +10,11 @@ namespace NzbDrone.Core.Organizer
     public interface IFilenameSampleService
     {
         SampleResult GetStandardSample(NamingConfig nameSpec);
-        SampleResult GetMultiEpisodeSample(NamingConfig nameSpec);
+        SampleResult GetMultiIssueSample(NamingConfig nameSpec);
         SampleResult GetDailySample(NamingConfig nameSpec);
         SampleResult GetAnimeSample(NamingConfig nameSpec);
-        SampleResult GetAnimeMultiEpisodeSample(NamingConfig nameSpec);
-        string GetSeriesFolderSample(NamingConfig nameSpec);
+        SampleResult GetAnimeMultiIssueSample(NamingConfig nameSpec);
+        string GetNewspaperFolderSample(NamingConfig nameSpec);
         string GetSeasonFolderSample(NamingConfig nameSpec);
         string GetSpecialsFolderSample(NamingConfig nameSpec);
     }
@@ -22,29 +22,29 @@ namespace NzbDrone.Core.Organizer
     public class FileNameSampleService : IFilenameSampleService
     {
         private readonly IBuildFileNames _buildFileNames;
-        private static Series _standardSeries;
-        private static Series _dailySeries;
-        private static Series _animeSeries;
-        private static Episode _episode1;
-        private static Episode _episode2;
-        private static Episode _episode3;
-        private static List<Episode> _singleEpisode;
-        private static List<Episode> _multiEpisodes;
-        private static EpisodeFile _singleEpisodeFile;
-        private static EpisodeFile _multiEpisodeFile;
-        private static EpisodeFile _dailyEpisodeFile;
-        private static EpisodeFile _animeEpisodeFile;
-        private static EpisodeFile _animeMultiEpisodeFile;
+        private static Newspaper _standardNewspaper;
+        private static Newspaper _dailyNewspaper;
+        private static Newspaper _animeNewspaper;
+        private static Issue _issue1;
+        private static Issue _issue2;
+        private static Issue _issue3;
+        private static List<Issue> _singleIssue;
+        private static List<Issue> _multiIssues;
+        private static IssueFile _singleIssueFile;
+        private static IssueFile _multiIssueFile;
+        private static IssueFile _dailyIssueFile;
+        private static IssueFile _animeIssueFile;
+        private static IssueFile _animeMultiIssueFile;
         private static List<CustomFormat> _customFormats;
 
         public FileNameSampleService(IBuildFileNames buildFileNames)
         {
             _buildFileNames = buildFileNames;
 
-            _standardSeries = new Series
+            _standardNewspaper = new Newspaper
             {
-                SeriesType = SeriesTypes.Standard,
-                Title = "The Series Title's!",
+                NewspaperType = NewspaperTypes.Standard,
+                Title = "The Newspaper Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
                 TvdbId = 12345,
@@ -60,10 +60,10 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _dailySeries = new Series
+            _dailyNewspaper = new Newspaper
             {
-                SeriesType = SeriesTypes.Daily,
-                Title = "The Series Title's!",
+                NewspaperType = NewspaperTypes.Daily,
+                Title = "The Newspaper Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
                 TvdbId = 12345,
@@ -79,10 +79,10 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _animeSeries = new Series
+            _animeNewspaper = new Newspaper
             {
-                SeriesType = SeriesTypes.Anime,
-                Title = "The Series Title's!",
+                NewspaperType = NewspaperTypes.Anime,
+                Title = "The Newspaper Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
                 TvdbId = 12345,
@@ -98,33 +98,33 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _episode1 = new Episode
+            _issue1 = new Issue
             {
                 SeasonNumber = 1,
-                EpisodeNumber = 1,
-                Title = "Episode Title (1)",
+                IssueNumber = 1,
+                Title = "Issue Title (1)",
                 AirDate = "2013-10-30",
-                AbsoluteEpisodeNumber = 1,
+                AbsoluteIssueNumber = 1,
             };
 
-            _episode2 = new Episode
+            _issue2 = new Issue
             {
                 SeasonNumber = 1,
-                EpisodeNumber = 2,
-                Title = "Episode Title (2)",
-                AbsoluteEpisodeNumber = 2
+                IssueNumber = 2,
+                Title = "Issue Title (2)",
+                AbsoluteIssueNumber = 2
             };
 
-            _episode3 = new Episode
+            _issue3 = new Issue
             {
                 SeasonNumber = 1,
-                EpisodeNumber = 3,
-                Title = "Episode Title (3)",
-                AbsoluteEpisodeNumber = 3
+                IssueNumber = 3,
+                Title = "Issue Title (3)",
+                AbsoluteIssueNumber = 3
             };
 
-            _singleEpisode = new List<Episode> { _episode1 };
-            _multiEpisodes = new List<Episode> { _episode1, _episode2, _episode3 };
+            _singleIssue = new List<Issue> { _issue1 };
+            _multiIssues = new List<Issue> { _issue1, _issue2, _issue3 };
 
             var mediaInfo = new MediaInfoModel
             {
@@ -186,47 +186,47 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _singleEpisodeFile = new EpisodeFile
+            _singleIssueFile = new IssueFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE",
+                RelativePath = "The.Newspaper.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE.mkv",
+                SceneName = "The.Newspaper.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo
             };
 
-            _multiEpisodeFile = new EpisodeFile
+            _multiIssueFile = new IssueFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE",
+                RelativePath = "The.Newspaper.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE.mkv",
+                SceneName = "The.Newspaper.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
             };
 
-            _dailyEpisodeFile = new EpisodeFile
+            _dailyIssueFile = new IssueFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE",
+                RelativePath = "The.Newspaper.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE.mkv",
+                SceneName = "The.Newspaper.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo
             };
 
-            _animeEpisodeFile = new EpisodeFile
+            _animeIssueFile = new IssueFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "[RlsGroup] The Series Title's! - 001 [1080P].mkv",
-                SceneName = "[RlsGroup] The Series Title's! - 001 [1080P]",
+                RelativePath = "[RlsGroup] The Newspaper Title's! - 001 [1080P].mkv",
+                SceneName = "[RlsGroup] The Newspaper Title's! - 001 [1080P]",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfoAnime
             };
 
-            _animeMultiEpisodeFile = new EpisodeFile
+            _animeMultiIssueFile = new IssueFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [1080p].mkv",
-                SceneName = "[RlsGroup] The Series Title's! - 001 - 103 [1080p]",
+                RelativePath = "[RlsGroup] The Newspaper Title's! - 001 - 103 [1080p].mkv",
+                SceneName = "[RlsGroup] The Newspaper Title's! - 001 - 103 [1080p]",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfoAnime
             };
@@ -236,23 +236,23 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleEpisode, _standardSeries, _singleEpisodeFile, nameSpec, _customFormats),
-                Series = _standardSeries,
-                Episodes = _singleEpisode,
-                EpisodeFile = _singleEpisodeFile
+                FileName = BuildSample(_singleIssue, _standardNewspaper, _singleIssueFile, nameSpec, _customFormats),
+                Newspaper = _standardNewspaper,
+                Issues = _singleIssue,
+                IssueFile = _singleIssueFile
             };
 
             return result;
         }
 
-        public SampleResult GetMultiEpisodeSample(NamingConfig nameSpec)
+        public SampleResult GetMultiIssueSample(NamingConfig nameSpec)
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_multiEpisodes, _standardSeries, _multiEpisodeFile, nameSpec, _customFormats),
-                Series = _standardSeries,
-                Episodes = _multiEpisodes,
-                EpisodeFile = _multiEpisodeFile
+                FileName = BuildSample(_multiIssues, _standardNewspaper, _multiIssueFile, nameSpec, _customFormats),
+                Newspaper = _standardNewspaper,
+                Issues = _multiIssues,
+                IssueFile = _multiIssueFile
             };
 
             return result;
@@ -262,10 +262,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleEpisode, _dailySeries, _dailyEpisodeFile, nameSpec, _customFormats),
-                Series = _dailySeries,
-                Episodes = _singleEpisode,
-                EpisodeFile = _dailyEpisodeFile
+                FileName = BuildSample(_singleIssue, _dailyNewspaper, _dailyIssueFile, nameSpec, _customFormats),
+                Newspaper = _dailyNewspaper,
+                Issues = _singleIssue,
+                IssueFile = _dailyIssueFile
             };
 
             return result;
@@ -275,48 +275,48 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleEpisode, _animeSeries, _animeEpisodeFile, nameSpec, _customFormats),
-                Series = _animeSeries,
-                Episodes = _singleEpisode,
-                EpisodeFile = _animeEpisodeFile
+                FileName = BuildSample(_singleIssue, _animeNewspaper, _animeIssueFile, nameSpec, _customFormats),
+                Newspaper = _animeNewspaper,
+                Issues = _singleIssue,
+                IssueFile = _animeIssueFile
             };
 
             return result;
         }
 
-        public SampleResult GetAnimeMultiEpisodeSample(NamingConfig nameSpec)
+        public SampleResult GetAnimeMultiIssueSample(NamingConfig nameSpec)
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_multiEpisodes, _animeSeries, _animeMultiEpisodeFile, nameSpec, _customFormats),
-                Series = _animeSeries,
-                Episodes = _multiEpisodes,
-                EpisodeFile = _animeMultiEpisodeFile
+                FileName = BuildSample(_multiIssues, _animeNewspaper, _animeMultiIssueFile, nameSpec, _customFormats),
+                Newspaper = _animeNewspaper,
+                Issues = _multiIssues,
+                IssueFile = _animeMultiIssueFile
             };
 
             return result;
         }
 
-        public string GetSeriesFolderSample(NamingConfig nameSpec)
+        public string GetNewspaperFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetSeriesFolder(_standardSeries, nameSpec);
+            return _buildFileNames.GetNewspaperFolder(_standardNewspaper, nameSpec);
         }
 
         public string GetSeasonFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetSeasonFolder(_standardSeries, _episode1.SeasonNumber, nameSpec);
+            return _buildFileNames.GetSeasonFolder(_standardNewspaper, _issue1.SeasonNumber, nameSpec);
         }
 
         public string GetSpecialsFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetSeasonFolder(_standardSeries, 0, nameSpec);
+            return _buildFileNames.GetSeasonFolder(_standardNewspaper, 0, nameSpec);
         }
 
-        private string BuildSample(List<Episode> episodes, Series series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
+        private string BuildSample(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
         {
             try
             {
-                return _buildFileNames.BuildFileName(episodes, series, episodeFile, "", nameSpec, customFormats);
+                return _buildFileNames.BuildFileName(issues, newspaper, issueFile, "", nameSpec, customFormats);
             }
             catch (NamingFormatException)
             {

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         public void should_delete_orphaned_pending_items()
         {
             var pendingRelease = Builder<PendingRelease>.CreateNew()
-                .With(h => h.ParsedEpisodeInfo = new ParsedEpisodeInfo())
+                .With(h => h.ParsedIssueInfo = new ParsedIssueInfo())
                 .With(h => h.Release = new ReleaseInfo())
                 .BuildNew();
 
@@ -28,13 +28,13 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_not_delete_unorphaned_pending_items()
         {
-            var series = Builder<Series>.CreateNew().BuildNew();
+            var newspaper = Builder<Newspaper>.CreateNew().BuildNew();
 
-            Db.Insert(series);
+            Db.Insert(newspaper);
 
             var pendingRelease = Builder<PendingRelease>.CreateNew()
-                .With(h => h.SeriesId = series.Id)
-                .With(h => h.ParsedEpisodeInfo = new ParsedEpisodeInfo())
+                .With(h => h.NewspaperId = newspaper.Id)
+                .With(h => h.ParsedIssueInfo = new ParsedIssueInfo())
                 .With(h => h.Release = new ReleaseInfo())
                 .BuildNew();
 

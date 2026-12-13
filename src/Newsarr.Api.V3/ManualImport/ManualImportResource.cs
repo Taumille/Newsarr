@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Episodes;
-using Newsarr.Api.V3.Series;
+using Newsarr.Api.V3.Issues;
+using Newsarr.Api.V3.Newspaper;
 using Newsarr.Http.REST;
 using NzbDrone.Common.Crypto;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
+using NzbDrone.Core.MediaFiles.IssueImport;
+using NzbDrone.Core.MediaFiles.IssueImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
@@ -21,10 +21,10 @@ namespace Newsarr.Api.V3.ManualImport
         public string FolderName { get; set; }
         public string Name { get; set; }
         public long Size { get; set; }
-        public SeriesResource Series { get; set; }
+        public NewspaperResource Newspaper { get; set; }
         public int? SeasonNumber { get; set; }
-        public List<EpisodeResource> Episodes { get; set; }
-        public int? EpisodeFileId { get; set; }
+        public List<IssueResource> Issues { get; set; }
+        public int? IssueFileId { get; set; }
         public string ReleaseGroup { get; set; }
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; }
@@ -47,7 +47,7 @@ namespace Newsarr.Api.V3.ManualImport
             }
 
             var customFormats = model.CustomFormats;
-            var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormatScore = model.Newspaper?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new ManualImportResource
             {
@@ -57,10 +57,10 @@ namespace Newsarr.Api.V3.ManualImport
                 FolderName = model.FolderName,
                 Name = model.Name,
                 Size = model.Size,
-                Series = model.Series.ToResource(),
+                Newspaper = model.Newspaper.ToResource(),
                 SeasonNumber = model.SeasonNumber,
-                Episodes = model.Episodes.ToResource(),
-                EpisodeFileId = model.EpisodeFileId,
+                Issues = model.Issues.ToResource(),
+                IssueFileId = model.IssueFileId,
                 ReleaseGroup = model.ReleaseGroup,
                 Quality = model.Quality,
                 Languages = model.Languages,

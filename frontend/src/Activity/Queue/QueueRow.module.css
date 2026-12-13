@@ -1,4 +1,4 @@
-.series {
+.newspaper {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
 
   min-width: 200px;

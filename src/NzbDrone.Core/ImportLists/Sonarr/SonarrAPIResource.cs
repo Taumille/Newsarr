@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace NzbDrone.Core.ImportLists.Sonarr
 {
-    public class SonarrSeries
+    public class SonarrNewspaper
     {
         public string Title { get; set; }
         public string SortTitle { get; set; }

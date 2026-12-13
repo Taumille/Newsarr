@@ -4,7 +4,7 @@ import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import InteractiveSearchPayload from './InteractiveSearchPayload';
 
 export interface ReleaseOptions {
-  episodeSelectedFilterKey: SelectedFilterKey;
+  issueSelectedFilterKey: SelectedFilterKey;
   seasonSelectedFilterKey: SelectedFilterKey;
   rejectionFilterTags: FilterBuilderTag<string, string>[];
 }
@@ -14,7 +14,7 @@ const { useOption, getOptions, getOption, setOptions, setOption } =
     'release_options',
     () => {
       return {
-        episodeSelectedFilterKey: 'all',
+        issueSelectedFilterKey: 'all',
         seasonSelectedFilterKey: 'season-pack',
         rejectionFilterTags: [],
       };
@@ -37,6 +37,6 @@ export const getReleaseOption = getOption;
 export const setReleaseOption = setOption;
 
 export const getSelectedFilterKeyOption = (payload: InteractiveSearchPayload) =>
-  'seriesId' in payload
+  'newspaperId' in payload
     ? ('seasonSelectedFilterKey' as const)
-    : ('episodeSelectedFilterKey' as const);
+    : ('issueSelectedFilterKey' as const);

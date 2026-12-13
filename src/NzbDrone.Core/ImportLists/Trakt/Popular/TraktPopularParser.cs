@@ -23,24 +23,24 @@ namespace NzbDrone.Core.ImportLists.Trakt.Popular
                 return listItems;
             }
 
-            var traktSeries = _settings.TraktListType switch
+            var traktNewspaper = _settings.TraktListType switch
             {
-                (int)TraktPopularListType.Popular => STJson.Deserialize<List<TraktSeriesResource>>(importResponse.HttpResponse.ResponseData),
+                (int)TraktPopularListType.Popular => STJson.Deserialize<List<TraktNewspaperResource>>(importResponse.HttpResponse.ResponseData),
                 _ => STJson.Deserialize<List<TraktResponse>>(importResponse.HttpResponse.ResponseData).SelectList(c => c.Show)
             };
 
-            // no series were returned
-            if (traktSeries == null)
+            // no newspaper were returned
+            if (traktNewspaper == null)
             {
                 return listItems;
             }
 
-            foreach (var series in traktSeries)
+            foreach (var newspaper in traktNewspaper)
             {
                 listItems.AddIfNotNull(new ImportListItemInfo
                 {
-                    Title = series.Title,
-                    TvdbId = series.Ids.Tvdb.GetValueOrDefault(),
+                    Title = newspaper.Title,
+                    TvdbId = newspaper.Ids.Tvdb.GetValueOrDefault(),
                 });
             }
 

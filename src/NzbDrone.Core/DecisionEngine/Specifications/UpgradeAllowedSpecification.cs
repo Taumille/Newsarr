@@ -23,11 +23,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
-            var qualityProfile = subject.Series.QualityProfile.Value;
+            var qualityProfile = subject.Newspaper.QualityProfile.Value;
 
-            foreach (var file in subject.Episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))
+            foreach (var file in subject.Issues.Where(c => c.IssueFileId != 0).Select(c => c.IssueFile.Value))
             {
                 if (file == null)
                 {
@@ -35,14 +35,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                var fileCustomFormats = _formatService.ParseCustomFormat(file, subject.Series);
+                var fileCustomFormats = _formatService.ParseCustomFormat(file, subject.Newspaper);
 
                 _logger.Debug("Comparing file quality with report. Existing file is {0}", file.Quality);
 
                 if (!_upgradableSpecification.IsUpgradeAllowed(qualityProfile,
                                                                file.Quality,
                                                                fileCustomFormats,
-                                                               subject.ParsedEpisodeInfo.Quality,
+                                                               subject.ParsedIssueInfo.Quality,
                                                                subject.CustomFormats))
                 {
                     _logger.Debug("Upgrading is not allowed by the quality profile");

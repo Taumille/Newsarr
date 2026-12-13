@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Newsarr.Api.V5.Episodes;
+using Newsarr.Api.V5.Issues;
 using Newsarr.Http;
 using Newsarr.Http.Extensions;
 using NzbDrone.Core.CustomFormats;
@@ -13,74 +13,74 @@ using NzbDrone.SignalR;
 namespace Newsarr.Api.V5.Wanted;
 
 [V5ApiController("wanted/cutoff")]
-public class CutoffController : EpisodeControllerWithSignalR
+public class CutoffController : IssueControllerWithSignalR
 {
-    private readonly IEpisodeCutoffService _episodeCutoffService;
+    private readonly IIssueCutoffService _issueCutoffService;
 
-    public CutoffController(IEpisodeCutoffService episodeCutoffService,
-                        IEpisodeService episodeService,
-                        ISeriesService seriesService,
+    public CutoffController(IIssueCutoffService issueCutoffService,
+                        IIssueService issueService,
+                        INewspaperService newspaperService,
                         IUpgradableSpecification upgradableSpecification,
                         ICustomFormatCalculationService formatCalculator,
                         IBroadcastSignalRMessage signalRBroadcaster)
-        : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(issueService, newspaperService, upgradableSpecification, formatCalculator, signalRBroadcaster)
     {
-        _episodeCutoffService = episodeCutoffService;
+        _issueCutoffService = issueCutoffService;
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<EpisodeResource>> GetCutoffUnmetEpisodes(
+    public Ok<PagingResource<IssueResource>> GetCutoffUnmetIssues(
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
-        [FromQuery] List<int>? seriesIds = null,
+        [FromQuery] List<int>? newspaperIds = null,
         [FromQuery] List<int>? qualityProfileIds = null,
-        [FromQuery] List<SeriesTypes>? seriesType = null,
-        [FromQuery] HashSet<int>? seriesTags = null,
+        [FromQuery] List<NewspaperTypes>? newspaperType = null,
+        [FromQuery] HashSet<int>? newspaperTags = null,
         [FromQuery] List<int>? quality = null,
         [FromQuery] CutoffSubresource[]? includeSubresources = null)
     {
-        var pagingResource = new PagingResource<EpisodeResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Episode>(
+        var pagingResource = new PagingResource<IssueResource>(paging);
+        var pagingSpec = pagingResource.MapToPagingSpec<IssueResource, Issue>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "episodes.airDateUtc",
-                "episodes.lastSearchTime",
-                "series.sortTitle",
+                "issues.airDateUtc",
+                "issues.lastSearchTime",
+                "newspaper.sortTitle",
                 "quality"
             },
-            "episodes.airDateUtc",
+            "issues.airDateUtc",
             SortDirection.Ascending);
 
         if (monitored)
         {
-            pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Series.Monitored == true);
+            pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Newspaper.Monitored == true);
         }
         else
         {
-            pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Series.Monitored == false);
+            pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Newspaper.Monitored == false);
         }
 
-        if (seriesIds?.Any() == true)
+        if (newspaperIds?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(e => seriesIds.Contains(e.SeriesId));
+            pagingSpec.FilterExpressions.Add(e => newspaperIds.Contains(e.NewspaperId));
         }
 
         if (qualityProfileIds?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(e => qualityProfileIds.Contains(e.Series.QualityProfileId));
+            pagingSpec.FilterExpressions.Add(e => qualityProfileIds.Contains(e.Newspaper.QualityProfileId));
         }
 
-        if (seriesType?.Any() == true)
+        if (newspaperType?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(e => seriesType.Contains(e.Series.SeriesType));
+            pagingSpec.FilterExpressions.Add(e => newspaperType.Contains(e.Newspaper.NewspaperType));
         }
 
-        var includeSeries = includeSubresources.Contains(CutoffSubresource.Series);
-        var includeEpisodeFile = includeSubresources.Contains(CutoffSubresource.EpisodeFile);
+        var includeNewspaper = includeSubresources.Contains(CutoffSubresource.Newspaper);
+        var includeIssueFile = includeSubresources.Contains(CutoffSubresource.IssueFile);
         var includeImages = includeSubresources.Contains(CutoffSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _episodeCutoffService.EpisodesWhereCutoffUnmet(spec, seriesTags, quality), v => MapToResource(v, includeSeries, includeEpisodeFile, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _issueCutoffService.IssuesWhereCutoffUnmet(spec, newspaperTags, quality), v => MapToResource(v, includeNewspaper, includeIssueFile, includeImages));
 
         return TypedResults.Ok(resource);
     }

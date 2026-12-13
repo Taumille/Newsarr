@@ -74,8 +74,8 @@ function EditQualityProfileModalContent({
     [item.items, itemFailures]
   );
 
-  const { seriesCount, importListCount } = useQualityProfileInUse(id);
-  const isInUse = seriesCount !== 0 || importListCount !== 0;
+  const { newspaperCount, importListCount } = useQualityProfileInUse(id);
+  const isInUse = newspaperCount !== 0 || importListCount !== 0;
 
   const [mode, setMode] = useState<EditQualityProfileMode>('default');
 
@@ -401,7 +401,7 @@ function EditQualityProfileModalContent({
                     <FormLabel>{translate('UpgradeUntil')}</FormLabel>
 
                     <FormInputHelpText
-                      text={translate('UpgradeUntilEpisodeHelpText')}
+                      text={translate('UpgradeUntilIssueHelpText')}
                     />
 
                     <FormInput
@@ -441,7 +441,7 @@ function EditQualityProfileModalContent({
 
                     <FormInputHelpText
                       text={translate(
-                        'UpgradeUntilCustomFormatScoreEpisodeHelpText'
+                        'UpgradeUntilCustomFormatScoreIssueHelpText'
                       )}
                     />
 
@@ -534,7 +534,7 @@ function EditQualityProfileModalContent({
             className={styles.deleteButtonContainer}
             title={
               isInUse
-                ? translate('QualityProfileInUseSeriesListCollection')
+                ? translate('QualityProfileInUseNewspaperListCollection')
                 : undefined
             }
           >
@@ -551,10 +551,10 @@ function EditQualityProfileModalContent({
                 title={translate('QualityProfileUsage')}
                 body={
                   <div>
-                    {seriesCount ? (
+                    {newspaperCount ? (
                       <div>
-                        {translate('QualityProfileUsedInCountSeries', {
-                          count: seriesCount,
+                        {translate('QualityProfileUsedInCountNewspaper', {
+                          count: newspaperCount,
                         })}
                       </div>
                     ) : null}

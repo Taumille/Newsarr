@@ -22,11 +22,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
             _logger.Debug("Checking if release meets air date restrictions: {0}", subject);
 
-            var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Series.Tags, subject.Release.IndexerId);
+            var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Newspaper.Tags, subject.Release.IndexerId);
 
             if (releaseProfiles.Empty())
             {
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var releaseDate = subject.Release.PublishDate;
             var gracePeriod = bestProfile.AirDateGracePeriod;
 
-            foreach (var episode in subject.Episodes)
+            foreach (var issue in subject.Issues)
             {
-                var airDate = episode.AirDateUtc;
+                var airDate = issue.AirDateUtc;
 
                 if (!airDate.HasValue)
                 {
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 }
             }
 
-            _logger.Debug("All episodes within air date limitations, allowing");
+            _logger.Debug("All issues within air date limitations, allowing");
             return DownloadSpecDecision.Accept();
         }
     }

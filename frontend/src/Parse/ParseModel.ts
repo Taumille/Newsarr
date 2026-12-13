@@ -1,26 +1,26 @@
 import ModelBase from 'App/ModelBase';
-import Episode from 'Episode/Episode';
+import Issue from 'Issue/Issue';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import Series from 'Series/Series';
+import Newspaper from 'Newspaper/Newspaper';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 
-export interface SeriesTitleInfo {
+export interface NewspaperTitleInfo {
   title: string;
   titleWithoutYear: string;
   year: number;
   allTitles: string[];
 }
 
-export interface ParsedEpisodeInfo {
+export interface ParsedIssueInfo {
   releaseTitle: string;
-  seriesTitle: string;
-  seriesTitleInfo: SeriesTitleInfo;
+  newspaperTitle: string;
+  newspaperTitleInfo: NewspaperTitleInfo;
   quality: QualityModel;
   seasonNumbers: number[] | undefined;
-  episodeNumbers: number[];
-  absoluteEpisodeNumbers: number[];
-  specialAbsoluteEpisodeNumbers: number[];
+  issueNumbers: number[];
+  absoluteIssueNumbers: number[];
+  specialAbsoluteIssueNumbers: number[];
   languages: Language[];
   fullSeason: boolean;
   isPartialSeason: boolean;
@@ -34,15 +34,15 @@ export interface ParsedEpisodeInfo {
   airDate?: string;
   isDaily: boolean;
   isAbsoluteNumbering: boolean;
-  isPossibleSpecialEpisode: boolean;
+  isPossibleSpecialIssue: boolean;
   isPossibleSceneSeasonSpecial: boolean;
 }
 
 export interface ParseModel extends ModelBase {
   title: string;
-  parsedEpisodeInfo: ParsedEpisodeInfo;
-  series?: Series;
-  episodes: Episode[];
+  parsedIssueInfo: ParsedIssueInfo;
+  newspaper?: Newspaper;
+  issues: Issue[];
   languages?: Language[];
   customFormats?: CustomFormat[];
   customFormatScore?: number;

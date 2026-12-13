@@ -18,16 +18,16 @@ namespace NzbDrone.Core.DiskSpace
 
     public class DiskSpaceService : IDiskSpaceService
     {
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         private static readonly Regex _regexSpecialDrive = new Regex(@"^/var/lib/(docker|rancher|kubelet)(/|$)|^/(boot|etc)(/|$)|/docker(/var)?/aufs(/|$)|/\.timemachine", RegexOptions.Compiled);
 
-        public DiskSpaceService(ISeriesService seriesService, IRootFolderService rootFolderService, IDiskProvider diskProvider, Logger logger)
+        public DiskSpaceService(INewspaperService newspaperService, IRootFolderService rootFolderService, IDiskProvider diskProvider, Logger logger)
         {
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _rootFolderService = rootFolderService;
             _diskProvider = diskProvider;
             _logger = logger;
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.DiskSpace
 
         public List<DiskSpace> GetFreeSpace()
         {
-            var importantRootFolders = GetSeriesRootPaths().Distinct().ToList();
+            var importantRootFolders = GetNewspaperRootPaths().Distinct().ToList();
 
             var optionalRootFolders = GetFixedDisksRootPaths().Except(importantRootFolders).Distinct().ToList();
 
@@ -47,12 +47,12 @@ namespace NzbDrone.Core.DiskSpace
             return diskSpace;
         }
 
-        private IEnumerable<string> GetSeriesRootPaths()
+        private IEnumerable<string> GetNewspaperRootPaths()
         {
-            // Get all series paths and find the correct root folder for each. For each unique root folder path,
+            // Get all newspaper paths and find the correct root folder for each. For each unique root folder path,
             // ensure the path exists and get its path root and return all unique path roots.
 
-            return _seriesService.GetAllSeriesPaths()
+            return _newspaperService.GetAllNewspaperPaths()
                 .Where(s => s.Value.IsPathValid(PathValidationType.CurrentOs))
                 .Select(s => _rootFolderService.GetBestRootFolderPath(s.Value))
                 .Distinct()

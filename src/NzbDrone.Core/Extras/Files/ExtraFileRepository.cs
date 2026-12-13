@@ -8,13 +8,13 @@ namespace NzbDrone.Core.Extras.Files
     public interface IExtraFileRepository<TExtraFile> : IBasicRepository<TExtraFile>
         where TExtraFile : ExtraFile, new()
     {
-        void DeleteForSeriesIds(List<int> seriesIds);
-        void DeleteForSeason(int seriesId, int seasonNumber);
-        void DeleteForEpisodeFile(int episodeFileId);
-        List<TExtraFile> GetFilesBySeries(int seriesId);
-        List<TExtraFile> GetFilesBySeason(int seriesId, int seasonNumber);
-        List<TExtraFile> GetFilesByEpisodeFile(int episodeFileId);
-        TExtraFile FindByPath(int seriesId, string path);
+        void DeleteForNewspaperIds(List<int> newspaperIds);
+        void DeleteForSeason(int newspaperId, int seasonNumber);
+        void DeleteForIssueFile(int issueFileId);
+        List<TExtraFile> GetFilesByNewspaper(int newspaperId);
+        List<TExtraFile> GetFilesBySeason(int newspaperId, int seasonNumber);
+        List<TExtraFile> GetFilesByIssueFile(int issueFileId);
+        TExtraFile FindByPath(int newspaperId, string path);
     }
 
     public class ExtraFileRepository<TExtraFile> : BasicRepository<TExtraFile>, IExtraFileRepository<TExtraFile>
@@ -25,39 +25,39 @@ namespace NzbDrone.Core.Extras.Files
         {
         }
 
-        public void DeleteForSeriesIds(List<int> seriesIds)
+        public void DeleteForNewspaperIds(List<int> newspaperIds)
         {
-            Delete(c => seriesIds.Contains(c.SeriesId));
+            Delete(c => newspaperIds.Contains(c.NewspaperId));
         }
 
-        public void DeleteForSeason(int seriesId, int seasonNumber)
+        public void DeleteForSeason(int newspaperId, int seasonNumber)
         {
-            Delete(c => c.SeriesId == seriesId && c.SeasonNumber == seasonNumber);
+            Delete(c => c.NewspaperId == newspaperId && c.SeasonNumber == seasonNumber);
         }
 
-        public void DeleteForEpisodeFile(int episodeFileId)
+        public void DeleteForIssueFile(int issueFileId)
         {
-            Delete(c => c.EpisodeFileId == episodeFileId);
+            Delete(c => c.IssueFileId == issueFileId);
         }
 
-        public List<TExtraFile> GetFilesBySeries(int seriesId)
+        public List<TExtraFile> GetFilesByNewspaper(int newspaperId)
         {
-            return Query(c => c.SeriesId == seriesId);
+            return Query(c => c.NewspaperId == newspaperId);
         }
 
-        public List<TExtraFile> GetFilesBySeason(int seriesId, int seasonNumber)
+        public List<TExtraFile> GetFilesBySeason(int newspaperId, int seasonNumber)
         {
-            return Query(c => c.SeriesId == seriesId && c.SeasonNumber == seasonNumber);
+            return Query(c => c.NewspaperId == newspaperId && c.SeasonNumber == seasonNumber);
         }
 
-        public List<TExtraFile> GetFilesByEpisodeFile(int episodeFileId)
+        public List<TExtraFile> GetFilesByIssueFile(int issueFileId)
         {
-            return Query(c => c.EpisodeFileId == episodeFileId);
+            return Query(c => c.IssueFileId == issueFileId);
         }
 
-        public TExtraFile FindByPath(int seriesId, string path)
+        public TExtraFile FindByPath(int newspaperId, string path)
         {
-            return Query(c => c.SeriesId == seriesId && c.RelativePath == path).SingleOrDefault();
+            return Query(c => c.NewspaperId == newspaperId && c.RelativePath == path).SingleOrDefault();
         }
     }
 }

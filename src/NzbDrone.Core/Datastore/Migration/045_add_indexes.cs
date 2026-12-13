@@ -8,19 +8,19 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Create.Index().OnTable("Blacklist").OnColumn("SeriesId");
+            Create.Index().OnTable("Blacklist").OnColumn("NewspaperId");
 
-            Create.Index().OnTable("EpisodeFiles").OnColumn("SeriesId");
+            Create.Index().OnTable("IssueFiles").OnColumn("NewspaperId");
 
-            Create.Index().OnTable("Episodes").OnColumn("EpisodeFileId");
-            Create.Index().OnTable("Episodes").OnColumn("SeriesId");
+            Create.Index().OnTable("Issues").OnColumn("IssueFileId");
+            Create.Index().OnTable("Issues").OnColumn("NewspaperId");
 
-            Create.Index().OnTable("History").OnColumn("EpisodeId");
+            Create.Index().OnTable("History").OnColumn("IssueId");
             Create.Index().OnTable("History").OnColumn("Date");
 
-            Create.Index().OnTable("Series").OnColumn("Path");
-            Create.Index().OnTable("Series").OnColumn("CleanTitle");
-            Create.Index().OnTable("Series").OnColumn("TvRageId");
+            Create.Index().OnTable("Newspaper").OnColumn("Path");
+            Create.Index().OnTable("Newspaper").OnColumn("CleanTitle");
+            Create.Index().OnTable("Newspaper").OnColumn("TvRageId");
         }
     }
 }

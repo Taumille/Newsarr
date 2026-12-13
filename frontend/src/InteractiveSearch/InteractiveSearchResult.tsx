@@ -30,8 +30,8 @@ function InteractiveSearchResult({
     release,
     parsedInfo,
     languages,
-    mappedSeriesId,
-    mappedEpisodeInfo,
+    mappedNewspaperId,
+    mappedIssueInfo,
     downloadAllowed,
   } = item;
 
@@ -119,7 +119,7 @@ function InteractiveSearchResult({
         isOpen={isConfirmGrabModalOpen}
         kind={kinds.WARNING}
         title={translate('GrabRelease')}
-        message={translate('GrabReleaseUnknownSeriesOrEpisodeMessageText', {
+        message={translate('GrabReleaseUnknownNewspaperOrIssueMessageText', {
           title,
         })}
         confirmLabel={translate('Grab')}
@@ -132,8 +132,8 @@ function InteractiveSearchResult({
         title={title}
         indexerId={indexerId}
         guid={guid}
-        seriesId={mappedSeriesId}
-        episodes={mappedEpisodeInfo}
+        newspaperId={mappedNewspaperId}
+        issues={mappedIssueInfo}
         languages={languages}
         quality={parsedInfo.quality}
         protocol={protocol}

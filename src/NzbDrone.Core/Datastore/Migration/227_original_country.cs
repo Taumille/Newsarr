@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Series")
+            Alter.Table("Newspaper")
                 .AddColumn("OriginalCountry").AsString().Nullable();
         }
     }

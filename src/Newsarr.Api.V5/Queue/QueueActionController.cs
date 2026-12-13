@@ -31,7 +31,7 @@ namespace Newsarr.Api.V5.Queue
                 throw new NotFoundException();
             }
 
-            await _downloadService.DownloadReport(pendingRelease.RemoteEpisode, null);
+            await _downloadService.DownloadReport(pendingRelease.RemoteIssue, null);
 
             return TypedResults.NoContent();
         }
@@ -49,7 +49,7 @@ namespace Newsarr.Api.V5.Queue
                     throw new NotFoundException();
                 }
 
-                await _downloadService.DownloadReport(pendingRelease.RemoteEpisode, null);
+                await _downloadService.DownloadReport(pendingRelease.RemoteIssue, null);
             }
 
             return TypedResults.NoContent();

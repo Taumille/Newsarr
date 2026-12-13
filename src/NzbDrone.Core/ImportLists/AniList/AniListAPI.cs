@@ -34,7 +34,7 @@ namespace NzbDrone.Core.ImportLists.AniList
                                 romaji
                             }
                             status
-                            episodes
+                            issues
                             startDate {
                                 year
                                 month
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.ImportLists.AniList
 
         public string Format { get; set; }
 
-        public int? Episodes { get; set; }
+        public int? Issues { get; set; }
 
         public MediaTitles Title { get; set; }
 

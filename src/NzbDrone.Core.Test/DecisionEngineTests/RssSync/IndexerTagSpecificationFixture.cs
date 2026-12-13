@@ -19,11 +19,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private IndexerTagSpecification _specification;
 
-        private RemoteEpisode _parseResultMulti;
+        private RemoteIssue _parseResultMulti;
         private IndexerDefinition _fakeIndexerDefinition;
-        private Series _fakeSeries;
-        private Episode _firstEpisode;
-        private Episode _secondEpisode;
+        private Newspaper _fakeNewspaper;
+        private Issue _firstIssue;
+        private Issue _secondIssue;
         private ReleaseInfo _fakeRelease;
 
         [SetUp]
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _specification = Mocker.Resolve<IndexerTagSpecification>();
 
-            _fakeSeries = Builder<Series>.CreateNew()
+            _fakeNewspaper = Builder<Newspaper>.CreateNew()
                 .With(c => c.Monitored = true)
                 .With(c => c.Tags = new HashSet<int>())
                 .Build();
@@ -56,82 +56,82 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 IndexerId = 1
             };
 
-            _firstEpisode = new Episode { Monitored = true };
-            _secondEpisode = new Episode { Monitored = true };
+            _firstIssue = new Issue { Monitored = true };
+            _secondIssue = new Issue { Monitored = true };
 
-            var doubleEpisodeList = new List<Episode> { _firstEpisode, _secondEpisode };
+            var doubleIssueList = new List<Issue> { _firstIssue, _secondIssue };
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteIssue
             {
-                Series = _fakeSeries,
-                Episodes = doubleEpisodeList,
+                Newspaper = _fakeNewspaper,
+                Issues = doubleIssueList,
                 Release = _fakeRelease
             };
         }
 
         [Test]
-        public void indexer_and_series_without_tags_should_return_true()
+        public void indexer_and_newspaper_without_tags_should_return_true()
         {
             _fakeIndexerDefinition.Tags = new HashSet<int>();
-            _fakeSeries.Tags = new HashSet<int>();
+            _fakeNewspaper.Tags = new HashSet<int>();
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void indexer_with_tags_series_without_tags_should_return_false()
+        public void indexer_with_tags_newspaper_without_tags_should_return_false()
         {
             _fakeIndexerDefinition.Tags = new HashSet<int> { 123 };
-            _fakeSeries.Tags = new HashSet<int>();
+            _fakeNewspaper.Tags = new HashSet<int>();
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeFalse();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void indexer_without_tags_series_with_tags_should_return_true()
+        public void indexer_without_tags_newspaper_with_tags_should_return_true()
         {
             _fakeIndexerDefinition.Tags = new HashSet<int>();
-            _fakeSeries.Tags = new HashSet<int> { 123 };
+            _fakeNewspaper.Tags = new HashSet<int> { 123 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void indexer_with_tags_series_with_matching_tags_should_return_true()
+        public void indexer_with_tags_newspaper_with_matching_tags_should_return_true()
         {
             _fakeIndexerDefinition.Tags = new HashSet<int> { 123, 456 };
-            _fakeSeries.Tags = new HashSet<int> { 123, 789 };
+            _fakeNewspaper.Tags = new HashSet<int> { 123, 789 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void indexer_with_tags_series_with_different_tags_should_return_false()
+        public void indexer_with_tags_newspaper_with_different_tags_should_return_false()
         {
             _fakeIndexerDefinition.Tags = new HashSet<int> { 456 };
-            _fakeSeries.Tags = new HashSet<int> { 123, 789 };
+            _fakeNewspaper.Tags = new HashSet<int> { 123, 789 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeFalse();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void release_without_indexerid_should_return_true()
         {
             _fakeIndexerDefinition.Tags = new HashSet<int> { 456 };
-            _fakeSeries.Tags = new HashSet<int> { 123, 789 };
+            _fakeNewspaper.Tags = new HashSet<int> { 123, 789 };
             _fakeRelease.IndexerId = 0;
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void release_with_invalid_indexerid_should_return_true()
         {
             _fakeIndexerDefinition.Tags = new HashSet<int> { 456 };
-            _fakeSeries.Tags = new HashSet<int> { 123, 789 };
+            _fakeNewspaper.Tags = new HashSet<int> { 123, 789 };
             _fakeRelease.IndexerId = 2;
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { MonitoredEpisodesOnly = true })).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { MonitoredIssuesOnly = true })).Accepted.Should().BeTrue();
         }
     }
 }

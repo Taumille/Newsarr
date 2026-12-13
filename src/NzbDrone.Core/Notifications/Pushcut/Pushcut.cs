@@ -31,32 +31,32 @@ namespace NzbDrone.Core.Notifications.Pushcut
 
         public override void OnGrab(GrabMessage grabMessage)
         {
-            _proxy.SendNotification(EPISODE_GRABBED_TITLE, grabMessage?.Message, GetPosterUrl(grabMessage.Series), GetLinks(grabMessage.Series), Settings);
+            _proxy.SendNotification(EPISODE_GRABBED_TITLE, grabMessage?.Message, GetPosterUrl(grabMessage.Newspaper), GetLinks(grabMessage.Newspaper), Settings);
         }
 
         public override void OnDownload(DownloadMessage downloadMessage)
         {
-            _proxy.SendNotification(EPISODE_DOWNLOADED_TITLE, downloadMessage.Message, GetPosterUrl(downloadMessage.Series), GetLinks(downloadMessage.Series), Settings);
+            _proxy.SendNotification(EPISODE_DOWNLOADED_TITLE, downloadMessage.Message, GetPosterUrl(downloadMessage.Newspaper), GetLinks(downloadMessage.Newspaper), Settings);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            _proxy.SendNotification(IMPORT_COMPLETE_TITLE, message.Message, GetPosterUrl(message.Series), GetLinks(message.Series), Settings);
+            _proxy.SendNotification(IMPORT_COMPLETE_TITLE, message.Message, GetPosterUrl(message.Newspaper), GetLinks(message.Newspaper), Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(EPISODE_DELETED_TITLE, deleteMessage.Message, GetPosterUrl(deleteMessage.Series), GetLinks(deleteMessage.Series), Settings);
+            _proxy.SendNotification(EPISODE_DELETED_TITLE, deleteMessage.Message, GetPosterUrl(deleteMessage.Newspaper), GetLinks(deleteMessage.Newspaper), Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage seriesAddMessage)
+        public override void OnNewspaperAdd(NewspaperAddMessage newspaperAddMessage)
         {
-            _proxy.SendNotification(SERIES_ADDED_TITLE, $"{seriesAddMessage.Series.Title} added to library", GetPosterUrl(seriesAddMessage.Series), GetLinks(seriesAddMessage.Series), Settings);
+            _proxy.SendNotification(SERIES_ADDED_TITLE, $"{newspaperAddMessage.Newspaper.Title} added to library", GetPosterUrl(newspaperAddMessage.Newspaper), GetLinks(newspaperAddMessage.Newspaper), Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(SERIES_DELETED_TITLE, deleteMessage.Message, GetPosterUrl(deleteMessage.Series), GetLinks(deleteMessage.Series), Settings);
+            _proxy.SendNotification(SERIES_DELETED_TITLE, deleteMessage.Message, GetPosterUrl(deleteMessage.Newspaper), GetLinks(deleteMessage.Newspaper), Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
@@ -79,14 +79,14 @@ namespace NzbDrone.Core.Notifications.Pushcut
             _proxy.SendNotification(MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED, manualInteractionRequiredMessage.Message, null, [], Settings);
         }
 
-        private string GetPosterUrl(Series series)
+        private string GetPosterUrl(Newspaper newspaper)
         {
-            return series.Images.FirstOrDefault(x => x.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
+            return newspaper.Images.FirstOrDefault(x => x.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
         }
 
-        private List<NotificationMetadataLink> GetLinks(Series series)
+        private List<NotificationMetadataLink> GetLinks(Newspaper newspaper)
         {
-            return NotificationMetadataLinkGenerator.GenerateLinks(series, Settings.MetadataLinks);
+            return NotificationMetadataLinkGenerator.GenerateLinks(newspaper, Settings.MetadataLinks);
         }
     }
 }

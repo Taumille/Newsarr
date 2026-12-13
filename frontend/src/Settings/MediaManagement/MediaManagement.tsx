@@ -27,7 +27,7 @@ import {
   useManageMediaManagementSettings,
 } from './useMediaManagementSettings';
 
-const episodeTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
+const issueTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'always',
     get value() {
@@ -140,16 +140,16 @@ function getSeasonPackUpgradeThresholdExamples(threshold: number) {
   }
 
   const examples = seasonPackUpgradeThresholdExampleTotals.map(
-    (totalEpisodes) => {
-      let numberEpisodes = 0;
+    (totalIssues) => {
+      let numberIssues = 0;
 
-      while ((numberEpisodes / totalEpisodes) * 100 < threshold) {
-        numberEpisodes++;
+      while ((numberIssues / totalIssues) * 100 < threshold) {
+        numberIssues++;
       }
 
       return translate('SeasonPackUpgradeThresholdHelpTextExample', {
-        numberEpisodes,
-        totalEpisodes,
+        numberIssues,
+        totalIssues,
       });
     }
   );
@@ -251,22 +251,22 @@ function MediaManagement() {
                 caption={translate('FoldersCaption')}
               >
                 <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('CreateEmptySeriesFolders')}</FormLabel>
+                  <FormLabel>{translate('CreateEmptyNewspaperFolders')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('CreateEmptySeriesFoldersHelpText')}
+                    text={translate('CreateEmptyNewspaperFoldersHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}
-                    name="createEmptySeriesFolders"
+                    name="createEmptyNewspaperFolders"
                     onChange={handleInputChange}
-                    {...settings.createEmptySeriesFolders}
+                    {...settings.createEmptyNewspaperFolders}
                   />
                 </FormRow>
 
                 <FormRow size={sizes.MEDIUM}>
                   <FormLabel>{translate('DeleteEmptyFolders')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('DeleteEmptySeriesFoldersHelpText')}
+                    text={translate('DeleteEmptyNewspaperFoldersHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}
@@ -282,16 +282,16 @@ function MediaManagement() {
                 caption={translate('ImportingCaption')}
               >
                 <FormRow size={sizes.SMALL}>
-                  <FormLabel>{translate('EpisodeTitleRequired')}</FormLabel>
+                  <FormLabel>{translate('IssueTitleRequired')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('EpisodeTitleRequiredHelpText')}
+                    text={translate('IssueTitleRequiredHelpText')}
                   />
                   <FormInput
                     type={inputTypes.SELECT}
-                    name="episodeTitleRequired"
-                    values={episodeTitleRequiredOptions}
+                    name="issueTitleRequired"
+                    values={issueTitleRequiredOptions}
                     onChange={handleInputChange}
-                    {...settings.episodeTitleRequired}
+                    {...settings.issueTitleRequired}
                   />
                 </FormRow>
 
@@ -352,7 +352,7 @@ function MediaManagement() {
                     {translate('UseHardlinksInsteadOfCopy')}
                   </FormLabel>
                   <FormInputHelpText
-                    text={translate('CopyUsingHardlinksSeriesHelpText')}
+                    text={translate('CopyUsingHardlinksNewspaperHelpText')}
                   />
                   <FormInputHelpText
                     text={translate('CopyUsingHardlinksHelpTextWarning')}
@@ -405,7 +405,7 @@ function MediaManagement() {
                 <FormRow size={sizes.MEDIUM}>
                   <FormLabel>{translate('ImportExtraFiles')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('ImportExtraFilesEpisodeHelpText')}
+                    text={translate('ImportExtraFilesIssueHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}
@@ -505,15 +505,15 @@ function MediaManagement() {
                 caption={translate('FileManagementCaption')}
               >
                 <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('UnmonitorDeletedEpisodes')}</FormLabel>
+                  <FormLabel>{translate('UnmonitorDeletedIssues')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('UnmonitorDeletedEpisodesHelpText')}
+                    text={translate('UnmonitorDeletedIssuesHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}
-                    name="autoUnmonitorPreviouslyDownloadedEpisodes"
+                    name="autoUnmonitorPreviouslyDownloadedIssues"
                     onChange={handleInputChange}
-                    {...settings.autoUnmonitorPreviouslyDownloadedEpisodes}
+                    {...settings.autoUnmonitorPreviouslyDownloadedIssues}
                   />
                 </FormRow>
 
@@ -568,10 +568,10 @@ function MediaManagement() {
                   isAdvanced={true}
                 >
                   <FormLabel>
-                    {translate('RescanSeriesFolderAfterRefresh')}
+                    {translate('RescanNewspaperFolderAfterRefresh')}
                   </FormLabel>
                   <FormInputHelpText
-                    text={translate('RescanAfterRefreshSeriesHelpText')}
+                    text={translate('RescanAfterRefreshNewspaperHelpText')}
                   />
                   <FormInputHelpText
                     text={translate('RescanAfterRefreshHelpTextWarning')}

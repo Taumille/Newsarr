@@ -14,7 +14,7 @@ public class TagDetailsResource : RestResource
     public List<int> IndexerIds { get; set; } = [];
     public List<int> DownloadClientIds { get; set; } = [];
     public List<int> AutoTagIds { get; set; } = [];
-    public List<int> SeriesIds { get; set; } = [];
+    public List<int> NewspaperIds { get; set; } = [];
 }
 
 public static class TagDetailsResourceMapper
@@ -33,7 +33,7 @@ public static class TagDetailsResourceMapper
             IndexerIds = model.IndexerIds,
             DownloadClientIds = model.DownloadClientIds,
             AutoTagIds = model.AutoTagIds,
-            SeriesIds = model.SeriesIds
+            NewspaperIds = model.NewspaperIds
         };
     }
 

@@ -14,12 +14,12 @@ namespace NzbDrone.Core.CustomFormats
 {
     public interface ICustomFormatCalculationService
     {
-        List<CustomFormat> ParseCustomFormat(RemoteEpisode remoteEpisode, long size);
-        List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile, Series series);
-        List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile);
-        List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series);
-        List<CustomFormat> ParseCustomFormat(EpisodeHistory history, Series series);
-        List<CustomFormat> ParseCustomFormat(LocalEpisode localEpisode, string fileName);
+        List<CustomFormat> ParseCustomFormat(RemoteIssue remoteIssue, long size);
+        List<CustomFormat> ParseCustomFormat(IssueFile issueFile, Newspaper newspaper);
+        List<CustomFormat> ParseCustomFormat(IssueFile issueFile);
+        List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Newspaper newspaper);
+        List<CustomFormat> ParseCustomFormat(IssueHistory history, Newspaper newspaper);
+        List<CustomFormat> ParseCustomFormat(LocalIssue localIssue, string fileName);
     }
 
     public class CustomFormatCalculationService : ICustomFormatCalculationService
@@ -33,38 +33,38 @@ namespace NzbDrone.Core.CustomFormats
             _logger = logger;
         }
 
-        public List<CustomFormat> ParseCustomFormat(RemoteEpisode remoteEpisode, long size)
+        public List<CustomFormat> ParseCustomFormat(RemoteIssue remoteIssue, long size)
         {
             var input = new CustomFormatInput
             {
-                EpisodeInfo = remoteEpisode.ParsedEpisodeInfo,
-                Series = remoteEpisode.Series,
+                IssueInfo = remoteIssue.ParsedIssueInfo,
+                Newspaper = remoteIssue.Newspaper,
                 Size = size,
-                Languages = remoteEpisode.Languages,
-                IndexerFlags = remoteEpisode.Release?.IndexerFlags ?? 0,
-                ReleaseType = remoteEpisode.ParsedEpisodeInfo.ReleaseType
+                Languages = remoteIssue.Languages,
+                IndexerFlags = remoteIssue.Release?.IndexerFlags ?? 0,
+                ReleaseType = remoteIssue.ParsedIssueInfo.ReleaseType
             };
 
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile, Series series)
+        public List<CustomFormat> ParseCustomFormat(IssueFile issueFile, Newspaper newspaper)
         {
-            return ParseCustomFormat(episodeFile, series, _formatService.All());
+            return ParseCustomFormat(issueFile, newspaper, _formatService.All());
         }
 
-        public List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile)
+        public List<CustomFormat> ParseCustomFormat(IssueFile issueFile)
         {
-            return ParseCustomFormat(episodeFile, episodeFile.Series.Value, _formatService.All());
+            return ParseCustomFormat(issueFile, issueFile.Newspaper.Value, _formatService.All());
         }
 
-        public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Series series)
+        public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Newspaper newspaper)
         {
             var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var issueInfo = new ParsedIssueInfo
             {
-                SeriesTitle = series.Title,
+                NewspaperTitle = newspaper.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
                 Quality = blocklist.Quality,
                 Languages = blocklist.Languages,
@@ -73,8 +73,8 @@ namespace NzbDrone.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
-                Series = series,
+                IssueInfo = issueInfo,
+                Newspaper = newspaper,
                 Size = blocklist.Size ?? 0,
                 Languages = blocklist.Languages,
                 IndexerFlags = blocklist.IndexerFlags,
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(EpisodeHistory history, Series series)
+        public List<CustomFormat> ParseCustomFormat(IssueHistory history, Newspaper newspaper)
         {
             var parsed = Parser.Parser.ParseTitle(history.SourceTitle);
 
@@ -92,9 +92,9 @@ namespace NzbDrone.Core.CustomFormats
             Enum.TryParse(history.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags indexerFlags);
             Enum.TryParse(history.Data.GetValueOrDefault("releaseType"), out ReleaseType releaseType);
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var issueInfo = new ParsedIssueInfo
             {
-                SeriesTitle = series.Title,
+                NewspaperTitle = newspaper.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
                 Quality = history.Quality,
                 Languages = history.Languages,
@@ -103,8 +103,8 @@ namespace NzbDrone.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
-                Series = series,
+                IssueInfo = issueInfo,
+                Newspaper = newspaper,
                 Size = size,
                 Languages = history.Languages,
                 IndexerFlags = indexerFlags,
@@ -114,25 +114,25 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(LocalEpisode localEpisode, string fileName)
+        public List<CustomFormat> ParseCustomFormat(LocalIssue localIssue, string fileName)
         {
-            var episodeInfo = new ParsedEpisodeInfo
+            var issueInfo = new ParsedIssueInfo
             {
-                SeriesTitle = localEpisode.Series.Title,
-                ReleaseTitle = localEpisode.SceneName.IsNotNullOrWhiteSpace() ? localEpisode.SceneName : Path.GetFileName(localEpisode.Path),
-                Quality = localEpisode.Quality,
-                Languages = localEpisode.Languages,
-                ReleaseGroup = localEpisode.ReleaseGroup
+                NewspaperTitle = localIssue.Newspaper.Title,
+                ReleaseTitle = localIssue.SceneName.IsNotNullOrWhiteSpace() ? localIssue.SceneName : Path.GetFileName(localIssue.Path),
+                Quality = localIssue.Quality,
+                Languages = localIssue.Languages,
+                ReleaseGroup = localIssue.ReleaseGroup
             };
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
-                Series = localEpisode.Series,
-                Size = localEpisode.Size,
-                Languages = localEpisode.Languages,
-                IndexerFlags = localEpisode.IndexerFlags,
-                ReleaseType = localEpisode.ReleaseType,
+                IssueInfo = issueInfo,
+                Newspaper = localIssue.Newspaper,
+                Size = localIssue.Size,
+                Languages = localIssue.Languages,
+                IndexerFlags = localIssue.IndexerFlags,
+                ReleaseType = localIssue.ReleaseType,
                 Filename = fileName
             };
 
@@ -167,44 +167,44 @@ namespace NzbDrone.Core.CustomFormats
             return matches.OrderBy(x => x.Name).ToList();
         }
 
-        private List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile, Series series, List<CustomFormat> allCustomFormats)
+        private List<CustomFormat> ParseCustomFormat(IssueFile issueFile, Newspaper newspaper, List<CustomFormat> allCustomFormats)
         {
             var releaseTitle = string.Empty;
 
-            if (episodeFile.SceneName.IsNotNullOrWhiteSpace())
+            if (issueFile.SceneName.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using scene name for release title: {0}", episodeFile.SceneName);
-                releaseTitle = episodeFile.SceneName;
+                _logger.Trace("Using scene name for release title: {0}", issueFile.SceneName);
+                releaseTitle = issueFile.SceneName;
             }
-            else if (episodeFile.OriginalFilePath.IsNotNullOrWhiteSpace())
+            else if (issueFile.OriginalFilePath.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using original file path for release title: {0}", Path.GetFileName(episodeFile.OriginalFilePath));
-                releaseTitle = Path.GetFileName(episodeFile.OriginalFilePath);
+                _logger.Trace("Using original file path for release title: {0}", Path.GetFileName(issueFile.OriginalFilePath));
+                releaseTitle = Path.GetFileName(issueFile.OriginalFilePath);
             }
-            else if (episodeFile.RelativePath.IsNotNullOrWhiteSpace())
+            else if (issueFile.RelativePath.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using relative path for release title: {0}", Path.GetFileName(episodeFile.RelativePath));
-                releaseTitle = Path.GetFileName(episodeFile.RelativePath);
+                _logger.Trace("Using relative path for release title: {0}", Path.GetFileName(issueFile.RelativePath));
+                releaseTitle = Path.GetFileName(issueFile.RelativePath);
             }
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var issueInfo = new ParsedIssueInfo
             {
-                SeriesTitle = series.Title,
+                NewspaperTitle = newspaper.Title,
                 ReleaseTitle = releaseTitle,
-                Quality = episodeFile.Quality,
-                Languages = episodeFile.Languages,
-                ReleaseGroup = episodeFile.ReleaseGroup,
+                Quality = issueFile.Quality,
+                Languages = issueFile.Languages,
+                ReleaseGroup = issueFile.ReleaseGroup,
             };
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
-                Series = series,
-                Size = episodeFile.Size,
-                Languages = episodeFile.Languages,
-                IndexerFlags = episodeFile.IndexerFlags,
-                ReleaseType = episodeFile.ReleaseType,
-                Filename = Path.GetFileName(episodeFile.RelativePath),
+                IssueInfo = issueInfo,
+                Newspaper = newspaper,
+                Size = issueFile.Size,
+                Languages = issueFile.Languages,
+                IndexerFlags = issueFile.IndexerFlags,
+                ReleaseType = issueFile.ReleaseType,
+                Filename = Path.GetFileName(issueFile.RelativePath),
             };
 
             return ParseCustomFormat(input, allCustomFormats);

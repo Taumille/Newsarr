@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Plex
     {
         private const string RootFolderPath = @"C:\Test\TV";
 
-        private Series _series;
+        private Newspaper _newspaper;
         private PlexServerSettings _settings;
 
         [SetUp]
@@ -22,9 +22,9 @@ namespace NzbDrone.Core.Test.NotificationTests.Plex
         {
             Mocker.SetConstant<ICacheManager>(Mocker.Resolve<CacheManager>());
 
-            _series = new Series
+            _newspaper = new Newspaper
             {
-                Path = @"C:\Test\TV\Series Title".AsOsAgnostic()
+                Path = @"C:\Test\TV\Newspaper Title".AsOsAgnostic()
             };
 
             _settings = new PlexServerSettings
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Plex
         }
 
         [Test]
-        public void should_update_all_sections_matching_the_series_path()
+        public void should_update_all_sections_matching_the_newspaper_path()
         {
             var sections = new List<PlexSection>
             {
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Plex
                 .Setup(s => s.GetTvSections(_settings))
                 .Returns(sections);
 
-            Subject.UpdateLibrary(_series, _settings);
+            Subject.UpdateLibrary(_newspaper, _settings);
 
             Mocker.GetMock<IPlexServerProxy>()
                 .Verify(v => v.Update(1, It.IsAny<string>(), _settings), Times.Once());
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Plex
                 .Setup(s => s.GetTvSections(_settings))
                 .Returns(sections);
 
-            Subject.UpdateLibrary(_series, _settings);
+            Subject.UpdateLibrary(_newspaper, _settings);
 
             Mocker.GetMock<IPlexServerProxy>()
                 .Verify(v => v.Update(1, It.IsAny<string>(), _settings), Times.Once());
@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Plex
                 .Setup(s => s.GetTvSections(_settings))
                 .Returns(sections);
 
-            Subject.UpdateLibrary(_series, _settings);
+            Subject.UpdateLibrary(_newspaper, _settings);
 
             Mocker.GetMock<IPlexServerProxy>()
                 .Verify(v => v.Update(1, It.IsAny<string>(), _settings), Times.Once());
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Plex
                 .Setup(s => s.GetTvSections(_settings))
                 .Returns(sections);
 
-            Subject.UpdateLibrary(_series, _settings);
+            Subject.UpdateLibrary(_newspaper, _settings);
 
             Mocker.GetMock<IPlexServerProxy>()
                 .Verify(v => v.Update(1, It.IsAny<string>(), _settings), Times.Once());

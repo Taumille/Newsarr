@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 
 namespace NzbDrone.Core.ImportLists.Simkl
 {
-    public class SimklSeriesIdsResource
+    public class SimklNewspaperIdsResource
     {
         public int Simkl { get; set; }
         public string Slug { get; set; }
@@ -15,16 +15,16 @@ namespace NzbDrone.Core.ImportLists.Simkl
         public string Mal { get; set; }
     }
 
-    public class SimklSeriesPropsResource
+    public class SimklNewspaperPropsResource
     {
         public string Title { get; set; }
         public int? Year { get; set; }
-        public SimklSeriesIdsResource Ids { get; set; }
+        public SimklNewspaperIdsResource Ids { get; set; }
     }
 
-    public class SimklSeriesResource
+    public class SimklNewspaperResource
     {
-        public SimklSeriesPropsResource Show { get; set; }
+        public SimklNewspaperPropsResource Show { get; set; }
 
         [JsonProperty("anime_type")]
         public SimklAnimeType AnimeType { get; set; }
@@ -32,8 +32,8 @@ namespace NzbDrone.Core.ImportLists.Simkl
 
     public class SimklResponse
     {
-        public List<SimklSeriesResource> Shows { get; set; }
-        public List<SimklSeriesResource> Anime { get; set; }
+        public List<SimklNewspaperResource> Shows { get; set; }
+        public List<SimklNewspaperResource> Anime { get; set; }
     }
 
     public class RefreshRequestResponse

@@ -38,9 +38,9 @@ function CalendarOptionsModalContent({
   onModalClose,
 }: CalendarOptionsModalContentProps) {
   const {
-    collapseMultipleEpisodes,
+    collapseMultipleIssues,
     showCoverArt,
-    showEpisodeInformation,
+    showIssueInformation,
     showFinaleIcon,
     showSpecialIcon,
     showCutoffUnmetIcon,
@@ -97,15 +97,15 @@ function CalendarOptionsModalContent({
         <FieldSet legend={translate('Local')}>
           <Form>
             <FormRow>
-              <FormLabel>{translate('CollapseMultipleEpisodes')}</FormLabel>
+              <FormLabel>{translate('CollapseMultipleIssues')}</FormLabel>
 
               <FormInputHelpText
-                text={translate('CollapseMultipleEpisodesHelpText')}
+                text={translate('CollapseMultipleIssuesHelpText')}
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="collapseMultipleEpisodes"
-                value={collapseMultipleEpisodes}
+                name="collapseMultipleIssues"
+                value={collapseMultipleIssues}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />
@@ -125,15 +125,15 @@ function CalendarOptionsModalContent({
             </FormRow>
 
             <FormRow>
-              <FormLabel>{translate('ShowEpisodeInformation')}</FormLabel>
+              <FormLabel>{translate('ShowIssueInformation')}</FormLabel>
 
               <FormInputHelpText
-                text={translate('ShowEpisodeInformationHelpText')}
+                text={translate('ShowIssueInformationHelpText')}
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="showEpisodeInformation"
-                value={showEpisodeInformation}
+                name="showIssueInformation"
+                value={showIssueInformation}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />

@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
     public class FanzubRequestGeneratorFixture : CoreTest<FanzubRequestGenerator>
     {
         private SeasonSearchCriteria _seasonSearchCriteria;
-        private AnimeEpisodeSearchCriteria _animeSearchCriteria;
+        private AnimeIssueSearchCriteria _animeSearchCriteria;
         private AnimeSeasonSearchCriteria _animeSeasonSearchCriteria;
 
         [SetUp]
@@ -28,12 +28,12 @@ namespace NzbDrone.Core.Test.IndexerTests.FanzubTests
                 SeasonNumber = 1,
             };
 
-            _animeSearchCriteria = new AnimeEpisodeSearchCriteria()
+            _animeSearchCriteria = new AnimeIssueSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
-                AbsoluteEpisodeNumber = 9,
+                AbsoluteIssueNumber = 9,
                 SeasonNumber = 1,
-                EpisodeNumber = 9
+                IssueNumber = 9
             };
 
             _animeSeasonSearchCriteria = new AnimeSeasonSearchCriteria()

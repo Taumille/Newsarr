@@ -14,42 +14,42 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
 
         public void Clean()
         {
-            DeleteOrphanedBySeries();
-            DeleteOrphanedByEpisodeFile();
-            DeleteWhereEpisodeFileIsZero();
+            DeleteOrphanedByNewspaper();
+            DeleteOrphanedByIssueFile();
+            DeleteWhereIssueFileIsZero();
         }
 
-        private void DeleteOrphanedBySeries()
+        private void DeleteOrphanedByNewspaper()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""MetadataFiles"".""Id"" FROM ""MetadataFiles""
-                                     LEFT OUTER JOIN ""Series""
-                                     ON ""MetadataFiles"".""SeriesId"" = ""Series"".""Id""
-                                     WHERE ""Series"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""Newspaper""
+                                     ON ""MetadataFiles"".""NewspaperId"" = ""Newspaper"".""Id""
+                                     WHERE ""Newspaper"".""Id"" IS NULL)");
         }
 
-        private void DeleteOrphanedByEpisodeFile()
+        private void DeleteOrphanedByIssueFile()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""MetadataFiles"".""Id"" FROM ""MetadataFiles""
-                                     LEFT OUTER JOIN ""EpisodeFiles""
-                                     ON ""MetadataFiles"".""EpisodeFileId"" = ""EpisodeFiles"".""Id""
-                                     WHERE ""MetadataFiles"".""EpisodeFileId"" > 0
-                                     AND ""EpisodeFiles"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""IssueFiles""
+                                     ON ""MetadataFiles"".""IssueFileId"" = ""IssueFiles"".""Id""
+                                     WHERE ""MetadataFiles"".""IssueFileId"" > 0
+                                     AND ""IssueFiles"".""Id"" IS NULL)");
         }
 
-        private void DeleteWhereEpisodeFileIsZero()
+        private void DeleteWhereIssueFileIsZero()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""Id"" FROM ""MetadataFiles""
                                      WHERE ""Type"" IN (2, 5)
-                                     AND ""EpisodeFileId"" = 0)");
+                                     AND ""IssueFileId"" = 0)");
         }
     }
 }

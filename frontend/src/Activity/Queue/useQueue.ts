@@ -23,11 +23,11 @@ export const FILTERS: Filter[] = [
     filters: [],
   },
   {
-    key: 'excludeUnknownSeriesItems',
-    label: () => translate('ExcludeUnknownSeriesItems'),
+    key: 'excludeUnknownNewspaperItems',
+    label: () => translate('ExcludeUnknownNewspaperItems'),
     filters: [
       {
-        key: 'includeUnknownSeriesItems',
+        key: 'includeUnknownNewspaperItems',
         value: [false],
         type: 'equal',
       },
@@ -37,8 +37,8 @@ export const FILTERS: Filter[] = [
 
 export const FILTER_BUILDER: FilterBuilderProp<Queue>[] = [
   {
-    name: 'seriesIds',
-    label: () => translate('Series'),
+    name: 'newspaperIds',
+    label: () => translate('Newspaper'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES,
   },
@@ -67,8 +67,8 @@ export const FILTER_BUILDER: FilterBuilderProp<Queue>[] = [
     valueType: filterBuilderValueTypes.QUEUE_STATUS,
   },
   {
-    name: 'includeUnknownSeriesItems',
-    label: () => translate('UnknownSeriesItems'),
+    name: 'includeUnknownNewspaperItems',
+    label: () => translate('UnknownNewspaperItems'),
     type: 'equal',
     valueType: filterBuilderValueTypes.BOOL,
   },

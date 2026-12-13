@@ -15,7 +15,7 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
         public IList<ImportListItemInfo> ParseResponse(ImportListResponse importListResponse)
         {
             var jsonResponse = Json.Deserialize<MyAnimeListResponse>(importListResponse.Content);
-            var series = new List<ImportListItemInfo>();
+            var newspaper = new List<ImportListItemInfo>();
 
             foreach (var show in jsonResponse.Animes)
             {
@@ -25,14 +25,14 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
                     continue;
                 }
 
-                series.AddIfNotNull(new ImportListItemInfo
+                newspaper.AddIfNotNull(new ImportListItemInfo
                 {
                     Title = show.AnimeListInfo.Title,
                     MalId = show.AnimeListInfo.Id
                 });
             }
 
-            return series;
+            return newspaper;
         }
     }
 }

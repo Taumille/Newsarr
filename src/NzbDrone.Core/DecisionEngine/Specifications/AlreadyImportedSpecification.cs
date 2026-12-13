@@ -26,7 +26,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
 
@@ -37,24 +37,24 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             _logger.Debug("Performing already imported check on report");
-            foreach (var episode in subject.Episodes)
+            foreach (var issue in subject.Issues)
             {
-                if (!episode.HasFile)
+                if (!issue.HasFile)
                 {
-                    _logger.Debug("Skipping already imported check for episode without file");
+                    _logger.Debug("Skipping already imported check for issue without file");
                     continue;
                 }
 
-                var historyForEpisode = _historyService.FindByEpisodeId(episode.Id);
-                var lastGrabbed = historyForEpisode.FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.Grabbed);
+                var historyForIssue = _historyService.FindByIssueId(issue.Id);
+                var lastGrabbed = historyForIssue.FirstOrDefault(h => h.EventType == IssueHistoryEventType.Grabbed);
 
                 if (lastGrabbed == null)
                 {
                     continue;
                 }
 
-                var imported = historyForEpisode.FirstOrDefault(h =>
-                    h.EventType == EpisodeHistoryEventType.DownloadFolderImported &&
+                var imported = historyForIssue.FirstOrDefault(h =>
+                    h.EventType == IssueHistoryEventType.DownloadFolderImported &&
                     h.DownloadId == lastGrabbed.DownloadId);
 
                 if (imported == null)

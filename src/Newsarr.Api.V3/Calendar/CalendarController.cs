@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using Newsarr.Api.V3.Episodes;
+using Newsarr.Api.V3.Issues;
 using Newsarr.Http;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
@@ -14,55 +14,55 @@ using NzbDrone.SignalR;
 namespace Newsarr.Api.V3.Calendar
 {
     [V3ApiController]
-    public class CalendarController : EpisodeControllerWithSignalR
+    public class CalendarController : IssueControllerWithSignalR
     {
         private readonly ITagService _tagService;
 
         public CalendarController(IBroadcastSignalRMessage signalR,
-                            IEpisodeService episodeService,
-                            ISeriesService seriesService,
+                            IIssueService issueService,
+                            INewspaperService newspaperService,
                             IUpgradableSpecification qualityUpgradableSpecification,
                             ITagService tagService,
                             ICustomFormatCalculationService formatCalculator)
-            : base(episodeService, seriesService, qualityUpgradableSpecification, formatCalculator, signalR)
+            : base(issueService, newspaperService, qualityUpgradableSpecification, formatCalculator, signalR)
         {
             _tagService = tagService;
         }
 
         [HttpGet]
         [Produces("application/json")]
-        public List<EpisodeResource> GetCalendar(DateTime? start, DateTime? end, bool unmonitored = false, bool includeSeries = false, bool includeEpisodeFile = false, bool includeEpisodeImages = false, string tags = "")
+        public List<IssueResource> GetCalendar(DateTime? start, DateTime? end, bool unmonitored = false, bool includeNewspaper = false, bool includeIssueFile = false, bool includeIssueImages = false, string tags = "")
         {
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
-            var episodes = _episodeService.EpisodesBetweenDates(startUse, endUse, unmonitored, true);
-            var seriesById = _seriesService.FindSeries(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
+            var issues = _issueService.IssuesBetweenDates(startUse, endUse, unmonitored, true);
+            var newspaperById = _newspaperService.FindNewspaper(issues.Select(e => e.NewspaperId).Distinct()).ToDictionary(s => s.Id);
             var parsedTags = new List<int>();
-            var result = new List<Episode>();
+            var result = new List<Issue>();
 
             if (tags.IsNotNullOrWhiteSpace())
             {
                 parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
             }
 
-            foreach (var episode in episodes)
+            foreach (var issue in issues)
             {
-                if (!seriesById.TryGetValue(episode.SeriesId, out var series))
+                if (!newspaperById.TryGetValue(issue.NewspaperId, out var newspaper))
                 {
                     continue;
                 }
 
-                if (parsedTags.Any() && parsedTags.None(series.Tags.Contains))
+                if (parsedTags.Any() && parsedTags.None(newspaper.Tags.Contains))
                 {
                     continue;
                 }
 
-                episode.Series = series;
+                issue.Newspaper = newspaper;
 
-                result.Add(episode);
+                result.Add(issue);
             }
 
-            var resources = MapToResource(result, includeSeries, includeEpisodeFile, includeEpisodeImages);
+            var resources = MapToResource(result, includeNewspaper, includeIssueFile, includeIssueImages);
 
             return resources.OrderBy(e => e.AirDateUtc).ToList();
         }

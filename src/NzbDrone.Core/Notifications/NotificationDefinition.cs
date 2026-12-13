@@ -13,10 +13,10 @@ namespace NzbDrone.Core.Notifications
         public bool OnUpgrade { get; set; }
         public bool OnImportComplete { get; set; }
         public bool OnRename { get; set; }
-        public bool OnSeriesAdd { get; set; }
-        public bool OnSeriesDelete { get; set; }
-        public bool OnEpisodeFileDelete { get; set; }
-        public bool OnEpisodeFileDeleteForUpgrade { get; set; }
+        public bool OnNewspaperAdd { get; set; }
+        public bool OnNewspaperDelete { get; set; }
+        public bool OnIssueFileDelete { get; set; }
+        public bool OnIssueFileDeleteForUpgrade { get; set; }
         public bool OnHealthIssue { get; set; }
         public bool IncludeHealthWarnings { get; set; }
         public bool OnHealthRestored { get; set; }
@@ -39,16 +39,16 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnImportComplete { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public bool SupportsOnSeriesAdd { get; set; }
+        public bool SupportsOnNewspaperAdd { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public bool SupportsOnSeriesDelete { get; set; }
+        public bool SupportsOnNewspaperDelete { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public bool SupportsOnEpisodeFileDelete { get; set; }
+        public bool SupportsOnIssueFileDelete { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public bool SupportsOnEpisodeFileDeleteForUpgrade { get; set; }
+        public bool SupportsOnIssueFileDeleteForUpgrade { get; set; }
 
         [MemberwiseEqualityIgnore]
         public bool SupportsOnHealthIssue { get; set; }
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnManualInteractionRequired { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public override bool Enable => OnGrab || OnDownload || (OnDownload && OnUpgrade) || OnImportComplete || OnRename || OnSeriesAdd || OnSeriesDelete || OnEpisodeFileDelete || (OnEpisodeFileDelete && OnEpisodeFileDeleteForUpgrade) || OnHealthIssue || OnHealthRestored || OnApplicationUpdate || OnManualInteractionRequired;
+        public override bool Enable => OnGrab || OnDownload || (OnDownload && OnUpgrade) || OnImportComplete || OnRename || OnNewspaperAdd || OnNewspaperDelete || OnIssueFileDelete || (OnIssueFileDelete && OnIssueFileDeleteForUpgrade) || OnHealthIssue || OnHealthRestored || OnApplicationUpdate || OnManualInteractionRequired;
 
         public bool Equals(NotificationDefinition other)
         {

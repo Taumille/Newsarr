@@ -37,7 +37,7 @@
   gap: 6px;
 }
 
-.seriesTitle {
+.newspaperTitle {
   @add-mixin truncate;
   flex: 1 0 1px;
   color: var(--ink);
@@ -55,12 +55,12 @@
   font-family: var(--monoSpaceFontFamily);
 }
 
-.episodeInfo {
+.issueInfo {
   color: var(--inkMuted);
   font-size: 11px;
 }
 
-.absoluteEpisodeNumber {
+.absoluteIssueNumber {
   margin-left: 3px;
 }
 

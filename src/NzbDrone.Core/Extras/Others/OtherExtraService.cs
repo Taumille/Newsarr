@@ -37,43 +37,43 @@ namespace NzbDrone.Core.Extras.Others
 
         public override int Order => 2;
 
-        public override IEnumerable<ExtraFile> CreateAfterMediaCoverUpdate(Series series)
+        public override IEnumerable<ExtraFile> CreateAfterMediaCoverUpdate(Newspaper newspaper)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterSeriesScan(Series series, List<EpisodeFile> episodeFiles)
+        public override IEnumerable<ExtraFile> CreateAfterNewspaperScan(Newspaper newspaper, List<IssueFile> issueFiles)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodesImported(Series series)
+        public override IEnumerable<ExtraFile> CreateAfterIssuesImported(Newspaper newspaper)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodeImport(Series series, EpisodeFile episodeFile)
+        public override IEnumerable<ExtraFile> CreateAfterIssueImport(Newspaper newspaper, IssueFile issueFile)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterEpisodeFolder(Series series, string seriesFolder, string seasonFolder)
+        public override IEnumerable<ExtraFile> CreateAfterIssueFolder(Newspaper newspaper, string newspaperFolder, string seasonFolder)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Series series, List<EpisodeFile> episodeFiles)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Newspaper newspaper, List<IssueFile> issueFiles)
         {
-            var extraFiles = _otherExtraFileService.GetFilesBySeries(series.Id);
+            var extraFiles = _otherExtraFileService.GetFilesByNewspaper(newspaper.Id);
             var movedFiles = new List<OtherExtraFile>();
 
-            foreach (var episodeFile in episodeFiles)
+            foreach (var issueFile in issueFiles)
             {
-                var extraFilesForEpisodeFile = extraFiles.Where(m => m.EpisodeFileId == episodeFile.Id).ToList();
+                var extraFilesForIssueFile = extraFiles.Where(m => m.IssueFileId == issueFile.Id).ToList();
 
-                foreach (var extraFile in extraFilesForEpisodeFile)
+                foreach (var extraFile in extraFilesForIssueFile)
                 {
-                    movedFiles.AddIfNotNull(MoveFile(series, episodeFile, extraFile));
+                    movedFiles.AddIfNotNull(MoveFile(newspaper, issueFile, extraFile));
                 }
             }
 
@@ -82,16 +82,16 @@ namespace NzbDrone.Core.Extras.Others
             return movedFiles;
         }
 
-        public override bool CanImportFile(LocalEpisode localEpisode, EpisodeFile episodeFile, string path, string extension, bool readOnly)
+        public override bool CanImportFile(LocalIssue localIssue, IssueFile issueFile, string path, string extension, bool readOnly)
         {
             return true;
         }
 
-        public override IEnumerable<ExtraFile> ImportFiles(LocalEpisode localEpisode, EpisodeFile episodeFile, List<string> files, bool isReadOnly)
+        public override IEnumerable<ExtraFile> ImportFiles(LocalIssue localIssue, IssueFile issueFile, List<string> files, bool isReadOnly)
         {
             var importedFiles = new List<ExtraFile>();
-            var filteredFiles = files.Where(f => CanImportFile(localEpisode, episodeFile, f, Path.GetExtension(f), isReadOnly)).ToList();
-            var sourcePath = localEpisode.Path;
+            var filteredFiles = files.Where(f => CanImportFile(localIssue, issueFile, f, Path.GetExtension(f), isReadOnly)).ToList();
+            var sourcePath = localIssue.Path;
             var sourceFolder = _diskProvider.GetParentFolder(sourcePath);
             var sourceFileName = Path.GetFileNameWithoutExtension(sourcePath);
             var matchingFiles = new List<string>();
@@ -119,16 +119,16 @@ namespace NzbDrone.Core.Extras.Others
                         continue;
                     }
 
-                    // Season and episode match
-                    var fileEpisodeInfo = Parser.Parser.ParsePath(file) ?? new ParsedEpisodeInfo();
+                    // Season and issue match
+                    var fileIssueInfo = Parser.Parser.ParsePath(file) ?? new ParsedIssueInfo();
 
-                    if (fileEpisodeInfo.EpisodeNumbers.Length == 0)
+                    if (fileIssueInfo.IssueNumbers.Length == 0)
                     {
                         continue;
                     }
 
-                    if (fileEpisodeInfo.SeasonNumbers.SequenceEqual(localEpisode.FileEpisodeInfo.SeasonNumbers) &&
-                        fileEpisodeInfo.EpisodeNumbers.SequenceEqual(localEpisode.FileEpisodeInfo.EpisodeNumbers))
+                    if (fileIssueInfo.SeasonNumbers.SequenceEqual(localIssue.FileIssueInfo.SeasonNumbers) &&
+                        fileIssueInfo.IssueNumbers.SequenceEqual(localIssue.FileIssueInfo.IssueNumbers))
                     {
                         matchingFiles.Add(file);
                     }
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Extras.Others
                 try
                 {
                     var suffix = GetSuffix(copy, matchingFiles.Count > 1);
-                    var extraFile = ImportFile(localEpisode.Series, episodeFile, file, isReadOnly, Path.GetExtension(file), suffix);
+                    var extraFile = ImportFile(localIssue.Newspaper, issueFile, file, isReadOnly, Path.GetExtension(file), suffix);
                     _mediaFileAttributeService.SetFilePermissions(file);
                     _otherExtraFileService.Upsert(extraFile);
                     importedFiles.Add(extraFile);

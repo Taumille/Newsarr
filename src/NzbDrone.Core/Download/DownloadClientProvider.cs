@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Download
 
             if (availableProviders.Empty())
             {
-                throw new DownloadClientUnavailableException("No download client was found without tags or a matching series tag. Please check your settings.");
+                throw new DownloadClientUnavailableException("No download client was found without tags or a matching newspaper tag. Please check your settings.");
             }
 
             if (indexerId > 0)

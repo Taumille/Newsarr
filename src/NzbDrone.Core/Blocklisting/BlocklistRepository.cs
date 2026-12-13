@@ -8,10 +8,10 @@ namespace NzbDrone.Core.Blocklisting
 {
     public interface IBlocklistRepository : IBasicRepository<Blocklist>
     {
-        List<Blocklist> BlocklistedByTitle(int seriesId, string sourceTitle);
-        List<Blocklist> BlocklistedByTorrentInfoHash(int seriesId, string torrentInfoHash);
-        List<Blocklist> BlocklistedBySeries(int seriesId);
-        void DeleteForSeriesIds(List<int> seriesIds);
+        List<Blocklist> BlocklistedByTitle(int newspaperId, string sourceTitle);
+        List<Blocklist> BlocklistedByTorrentInfoHash(int newspaperId, string torrentInfoHash);
+        List<Blocklist> BlocklistedByNewspaper(int newspaperId);
+        void DeleteForNewspaperIds(List<int> newspaperIds);
     }
 
     public class BlocklistRepository : BasicRepository<Blocklist>, IBlocklistRepository
@@ -21,24 +21,24 @@ namespace NzbDrone.Core.Blocklisting
         {
         }
 
-        public List<Blocklist> BlocklistedByTitle(int seriesId, string sourceTitle)
+        public List<Blocklist> BlocklistedByTitle(int newspaperId, string sourceTitle)
         {
-            return Query(e => e.SeriesId == seriesId && e.SourceTitle.Contains(sourceTitle));
+            return Query(e => e.NewspaperId == newspaperId && e.SourceTitle.Contains(sourceTitle));
         }
 
-        public List<Blocklist> BlocklistedByTorrentInfoHash(int seriesId, string torrentInfoHash)
+        public List<Blocklist> BlocklistedByTorrentInfoHash(int newspaperId, string torrentInfoHash)
         {
-            return Query(e => e.SeriesId == seriesId && e.TorrentInfoHash.Contains(torrentInfoHash));
+            return Query(e => e.NewspaperId == newspaperId && e.TorrentInfoHash.Contains(torrentInfoHash));
         }
 
-        public List<Blocklist> BlocklistedBySeries(int seriesId)
+        public List<Blocklist> BlocklistedByNewspaper(int newspaperId)
         {
-            return Query(b => b.SeriesId == seriesId);
+            return Query(b => b.NewspaperId == newspaperId);
         }
 
-        public void DeleteForSeriesIds(List<int> seriesIds)
+        public void DeleteForNewspaperIds(List<int> newspaperIds)
         {
-            Delete(x => seriesIds.Contains(x.SeriesId));
+            Delete(x => newspaperIds.Contains(x.NewspaperId));
         }
 
         public override PagingSpec<Blocklist> GetPaged(PagingSpec<Blocklist> pagingSpec)
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Blocklisting
         private SqlBuilder PagedBuilder(bool joinQualityRanks)
         {
             var builder = Builder()
-                .Join<Blocklist, Series>((b, m) => b.SeriesId == m.Id);
+                .Join<Blocklist, Newspaper>((b, m) => b.NewspaperId == m.Id);
 
             if (joinQualityRanks)
             {
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Blocklisting
 
                 builder.LeftJoin(
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
-                    $"ON \"r\".\"ProfileId\" = \"Series\".\"QualityProfileId\" " +
+                    $"ON \"r\".\"ProfileId\" = \"Newspaper\".\"QualityProfileId\" " +
                     $"AND \"r\".\"QualityId\" = {qualityIdExpr}");
             }
 
@@ -77,9 +77,9 @@ namespace NzbDrone.Core.Blocklisting
         }
 
         protected override IEnumerable<Blocklist> PagedQuery(SqlBuilder builder) =>
-            _database.QueryJoined<Blocklist, Series>(builder, (blocklist, series) =>
+            _database.QueryJoined<Blocklist, Newspaper>(builder, (blocklist, newspaper) =>
             {
-                blocklist.Series = series;
+                blocklist.Newspaper = newspaper;
                 return blocklist;
             });
     }

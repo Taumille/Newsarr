@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Annotations
         TagSelect,
         RootFolder,
         QualityProfile,
-        SeriesTag,
+        NewspaperTag,
         KeyValueList,
     }
 

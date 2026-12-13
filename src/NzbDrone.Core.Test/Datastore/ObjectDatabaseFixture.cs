@@ -48,9 +48,9 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void should_be_able_to_store_empty_list()
         {
-            var series = new List<ScheduledTask>();
+            var newspaper = new List<ScheduledTask>();
 
-            Subject.InsertMany(series);
+            Subject.InsertMany(newspaper);
         }
 
         [Test]

@@ -140,7 +140,7 @@ namespace Newsarr.Api.V5.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<PagingResource<QueueResource>> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownSeriesItems = true, [FromQuery] int[]? seriesIds = null, DownloadProtocol? protocol = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] QueueStatus[]? status = null, [FromQuery] QueueSubresource[]? includeSubresources = null)
+        public Ok<PagingResource<QueueResource>> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownNewspaperItems = true, [FromQuery] int[]? newspaperIds = null, DownloadProtocol? protocol = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] QueueStatus[]? status = null, [FromQuery] QueueSubresource[]? includeSubresources = null)
         {
             var pagingResource = new PagingResource<QueueResource>(paging);
             var pagingSpec = pagingResource.MapToPagingSpec<QueueResource, NzbDrone.Core.Queue.Queue>(
@@ -148,11 +148,11 @@ namespace Newsarr.Api.V5.Queue
                 {
                     "added",
                     "downloadClient",
-                    "episode",
-                    "episode.airDateUtc",
-                    "episode.title",
-                    "episodes.airDateUtc",
-                    "episodes.title",
+                    "issue",
+                    "issue.airDateUtc",
+                    "issue.title",
+                    "issues.airDateUtc",
+                    "issues.title",
                     "estimatedCompletionTime",
                     "indexer",
                     "language",
@@ -160,7 +160,7 @@ namespace Newsarr.Api.V5.Queue
                     "progress",
                     "protocol",
                     "quality",
-                    "series.sortTitle",
+                    "newspaper.sortTitle",
                     "size",
                     "status",
                     "timeleft",
@@ -169,20 +169,20 @@ namespace Newsarr.Api.V5.Queue
                 "timeleft",
                 SortDirection.Ascending);
 
-            var includeSeries = includeSubresources.Contains(QueueSubresource.Series);
-            var includeEpisodes = includeSubresources.Contains(QueueSubresource.Episodes);
+            var includeNewspaper = includeSubresources.Contains(QueueSubresource.Newspaper);
+            var includeIssues = includeSubresources.Contains(QueueSubresource.Issues);
 
-            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, seriesIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownSeriesItems), (q) => MapToResource(q, includeSeries, includeEpisodes)));
+            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, newspaperIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownNewspaperItems), (q) => MapToResource(q, includeNewspaper, includeIssues)));
         }
 
-        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> seriesIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownSeriesItems)
+        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> newspaperIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownNewspaperItems)
         {
             var ascending = pagingSpec.SortDirection == SortDirection.Ascending;
             var orderByFunc = GetOrderByFunc(pagingSpec);
             var queue = _queueService.GetQueue();
-            var filteredQueue = includeUnknownSeriesItems ? queue : queue.Where(q => q.Series != null);
+            var filteredQueue = includeUnknownNewspaperItems ? queue : queue.Where(q => q.Newspaper != null);
             var pending = _pendingReleaseService.GetPendingQueue();
-            var hasSeriesIdFilter = seriesIds is { Count: > 0 };
+            var hasNewspaperIdFilter = newspaperIds is { Count: > 0 };
             var hasLanguageFilter = languages is { Count: > 0 };
             var hasQualityFilter = quality is { Count: > 0 };
             var hasStatusFilter = status is { Count: > 0 };
@@ -191,9 +191,9 @@ namespace Newsarr.Api.V5.Queue
             {
                 var include = true;
 
-                if (hasSeriesIdFilter)
+                if (hasNewspaperIdFilter)
                 {
-                    include &= q.Series != null && seriesIds.Contains(q.Series.Id);
+                    include &= q.Newspaper != null && newspaperIds.Contains(q.Newspaper.Id);
                 }
 
                 if (include && protocol.HasValue)
@@ -262,7 +262,7 @@ namespace Newsarr.Api.V5.Queue
             else if (pagingSpec.SortKey == "quality")
             {
                 double rankOf(NzbDrone.Core.Queue.Queue q) =>
-                    _rankService.GetRank(q.Series?.QualityProfileId, q.Quality?.Quality?.Id);
+                    _rankService.GetRank(q.Newspaper?.QualityProfileId, q.Quality?.Quality?.Id);
 
                 ordered = ascending
                     ? fullQueue.OrderBy(rankOf)
@@ -298,18 +298,18 @@ namespace Newsarr.Api.V5.Queue
             {
                 case "status":
                     return q => q.Status.ToString();
-                case "series.sortTitle":
-                    return q => q.Series?.SortTitle ?? q.Title;
+                case "newspaper.sortTitle":
+                    return q => q.Newspaper?.SortTitle ?? q.Title;
                 case "title":
                     return q => q.Title;
-                case "episode":
-                    return q => q.Episodes.FirstOrDefault();
-                case "episode.airDateUtc":
-                case "episodes.airDateUtc":
-                    return q => q.Episodes.FirstOrDefault()?.AirDateUtc ?? DateTime.MinValue;
-                case "episode.title":
-                case "episodes.title":
-                    return q => q.Episodes.FirstOrDefault()?.Title ?? string.Empty;
+                case "issue":
+                    return q => q.Issues.FirstOrDefault();
+                case "issue.airDateUtc":
+                case "issues.airDateUtc":
+                    return q => q.Issues.FirstOrDefault()?.AirDateUtc ?? DateTime.MinValue;
+                case "issue.title":
+                case "issues.title":
+                    return q => q.Issues.FirstOrDefault()?.Title ?? string.Empty;
                 case "language":
                 case "languages":
                     return q => q.Languages;
@@ -342,7 +342,7 @@ namespace Newsarr.Api.V5.Queue
         {
             if (blocklistMethod != QueueBlocklistMethod.DoNotBlocklist)
             {
-                _blocklistService.Block(pendingRelease.RemoteEpisode, message ?? "Pending release manually blocklisted", Request.GetSource());
+                _blocklistService.Block(pendingRelease.RemoteIssue, message ?? "Pending release manually blocklisted", Request.GetSource());
             }
 
             _pendingReleaseService.RemovePendingQueueItems(pendingRelease.Id);
@@ -415,9 +415,9 @@ namespace Newsarr.Api.V5.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeSeries, bool includeEpisodes)
+        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeNewspaper, bool includeIssues)
         {
-            return queueItem.ToResource(includeSeries, includeEpisodes);
+            return queueItem.ToResource(includeNewspaper, includeIssues);
         }
 
         [NonAction]

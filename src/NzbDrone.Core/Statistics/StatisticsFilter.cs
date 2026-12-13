@@ -12,6 +12,6 @@ public class StatisticsFilter
     public List<int> QualityProfileIds { get; set; }
     public bool QualityProfileIdsNot { get; set; }
     public bool? Monitored { get; set; }
-    public List<SeriesTypes> SeriesTypes { get; set; }
-    public bool SeriesTypesNot { get; set; }
+    public List<NewspaperTypes> NewspaperTypes { get; set; }
+    public bool NewspaperTypesNot { get; set; }
 }

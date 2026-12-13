@@ -37,32 +37,32 @@ namespace NzbDrone.Core.Notifications.Trakt
         public override void OnDownload(DownloadMessage message)
         {
             RefreshTokenIfNecessary();
-            AddEpisodeToCollection(Settings, message.Series, message.EpisodeFile);
+            AddIssueToCollection(Settings, message.Newspaper, message.IssueFile);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
             RefreshTokenIfNecessary();
 
-            message.EpisodeFiles.ForEach(f => AddEpisodeToCollection(Settings, message.Series, f));
+            message.IssueFiles.ForEach(f => AddIssueToCollection(Settings, message.Newspaper, f));
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
             RefreshTokenIfNecessary();
-            RemoveEpisodeFromCollection(Settings, deleteMessage.Series, deleteMessage.EpisodeFile);
+            RemoveIssueFromCollection(Settings, deleteMessage.Newspaper, deleteMessage.IssueFile);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
             RefreshTokenIfNecessary();
-            AddSeriesToCollection(Settings, message.Series);
+            AddNewspaperToCollection(Settings, message.Newspaper);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             RefreshTokenIfNecessary();
-            RemoveSeriesFromCollection(Settings, deleteMessage.Series);
+            RemoveNewspaperFromCollection(Settings, deleteMessage.Newspaper);
         }
 
         public override ValidationResult Test()
@@ -163,26 +163,26 @@ namespace NzbDrone.Core.Notifications.Trakt
             }
         }
 
-        private void AddEpisodeToCollection(TraktSettings settings, Series series, EpisodeFile episodeFile)
+        private void AddIssueToCollection(TraktSettings settings, Newspaper newspaper, IssueFile issueFile)
         {
             var payload = new TraktCollectShowsResource
             {
                 Shows = new List<TraktCollectShow>()
             };
 
-            var traktResolution = MapResolution(episodeFile.Quality.Quality.Resolution, episodeFile.MediaInfo?.ScanType);
-            var hdr = MapHdr(episodeFile);
-            var mediaType = MapMediaType(episodeFile.Quality.Quality.Source);
-            var audio = MapAudio(episodeFile);
-            var audioChannels = MapAudioChannels(episodeFile, audio);
+            var traktResolution = MapResolution(issueFile.Quality.Quality.Resolution, issueFile.MediaInfo?.ScanType);
+            var hdr = MapHdr(issueFile);
+            var mediaType = MapMediaType(issueFile.Quality.Quality.Source);
+            var audio = MapAudio(issueFile);
+            var audioChannels = MapAudioChannels(issueFile, audio);
 
-            var payloadEpisodes = new List<TraktEpisodeResource>();
+            var payloadIssues = new List<TraktIssueResource>();
 
-            foreach (var episode in episodeFile.Episodes.Value)
+            foreach (var issue in issueFile.Issues.Value)
             {
-                payloadEpisodes.Add(new TraktEpisodeResource
+                payloadIssues.Add(new TraktIssueResource
                 {
-                    Number = episode.EpisodeNumber,
+                    Number = issue.IssueNumber,
                     CollectedAt = DateTime.Now,
                     Resolution = traktResolution,
                     Hdr = hdr,
@@ -195,18 +195,18 @@ namespace NzbDrone.Core.Notifications.Trakt
             var payloadSeasons = new List<TraktSeasonResource>();
             payloadSeasons.Add(new TraktSeasonResource
             {
-                Number = episodeFile.SeasonNumber,
-                Episodes = payloadEpisodes
+                Number = issueFile.SeasonNumber,
+                Issues = payloadIssues
             });
 
             payload.Shows.Add(new TraktCollectShow
             {
-                Title = series.Title,
-                Year = series.Year,
+                Title = newspaper.Title,
+                Year = newspaper.Year,
                 Ids = new TraktShowIdsResource
                 {
-                    Tvdb = series.TvdbId,
-                    Imdb = series.ImdbId ?? "",
+                    Tvdb = newspaper.TvdbId,
+                    Imdb = newspaper.ImdbId ?? "",
                 },
                 Seasons = payloadSeasons,
             });
@@ -214,38 +214,38 @@ namespace NzbDrone.Core.Notifications.Trakt
             _proxy.AddToCollection(payload, settings.AccessToken);
         }
 
-        private void RemoveEpisodeFromCollection(TraktSettings settings, Series series, EpisodeFile episodeFile)
+        private void RemoveIssueFromCollection(TraktSettings settings, Newspaper newspaper, IssueFile issueFile)
         {
             var payload = new TraktCollectShowsResource
             {
                 Shows = new List<TraktCollectShow>()
             };
 
-            var payloadEpisodes = new List<TraktEpisodeResource>();
+            var payloadIssues = new List<TraktIssueResource>();
 
-            foreach (var episode in episodeFile.Episodes.Value)
+            foreach (var issue in issueFile.Issues.Value)
             {
-                payloadEpisodes.Add(new TraktEpisodeResource
+                payloadIssues.Add(new TraktIssueResource
                 {
-                    Number = episode.EpisodeNumber
+                    Number = issue.IssueNumber
                 });
             }
 
             var payloadSeasons = new List<TraktSeasonResource>();
             payloadSeasons.Add(new TraktSeasonResource
             {
-                Number = episodeFile.SeasonNumber,
-                Episodes = payloadEpisodes
+                Number = issueFile.SeasonNumber,
+                Issues = payloadIssues
             });
 
             payload.Shows.Add(new TraktCollectShow
             {
-                Title = series.Title,
-                Year = series.Year,
+                Title = newspaper.Title,
+                Year = newspaper.Year,
                 Ids = new TraktShowIdsResource
                 {
-                    Tvdb = series.TvdbId,
-                    Imdb = series.ImdbId ?? "",
+                    Tvdb = newspaper.TvdbId,
+                    Imdb = newspaper.ImdbId ?? "",
                 },
                 Seasons = payloadSeasons,
             });
@@ -253,7 +253,7 @@ namespace NzbDrone.Core.Notifications.Trakt
             _proxy.RemoveFromCollection(payload, settings.AccessToken);
         }
 
-        private void AddSeriesToCollection(TraktSettings settings, Series series)
+        private void AddNewspaperToCollection(TraktSettings settings, Newspaper newspaper)
         {
             var payload = new TraktCollectShowsResource
             {
@@ -262,19 +262,19 @@ namespace NzbDrone.Core.Notifications.Trakt
 
             payload.Shows.Add(new TraktCollectShow
             {
-                Title = series.Title,
-                Year = series.Year,
+                Title = newspaper.Title,
+                Year = newspaper.Year,
                 Ids = new TraktShowIdsResource
                 {
-                    Tvdb = series.TvdbId,
-                    Imdb = series.ImdbId ?? "",
+                    Tvdb = newspaper.TvdbId,
+                    Imdb = newspaper.ImdbId ?? "",
                 }
             });
 
             _proxy.AddToCollection(payload, settings.AccessToken);
         }
 
-        private void RemoveSeriesFromCollection(TraktSettings settings, Series series)
+        private void RemoveNewspaperFromCollection(TraktSettings settings, Newspaper newspaper)
         {
             var payload = new TraktCollectShowsResource
             {
@@ -283,12 +283,12 @@ namespace NzbDrone.Core.Notifications.Trakt
 
             payload.Shows.Add(new TraktCollectShow
             {
-                Title = series.Title,
-                Year = series.Year,
+                Title = newspaper.Title,
+                Year = newspaper.Year,
                 Ids = new TraktShowIdsResource
                 {
-                    Tvdb = series.TvdbId,
-                    Imdb = series.ImdbId ?? "",
+                    Tvdb = newspaper.TvdbId,
+                    Imdb = newspaper.ImdbId ?? "",
                 },
             });
 
@@ -329,9 +329,9 @@ namespace NzbDrone.Core.Notifications.Trakt
             return traktResolution;
         }
 
-        private string MapHdr(EpisodeFile episodeFile)
+        private string MapHdr(IssueFile issueFile)
         {
-            var traktHdr = episodeFile.MediaInfo?.VideoHdrFormat switch
+            var traktHdr = issueFile.MediaInfo?.VideoHdrFormat switch
             {
                 HdrFormat.DolbyVision or HdrFormat.DolbyVisionSdr => "dolby_vision",
                 HdrFormat.Hdr10 or HdrFormat.DolbyVisionHdr10 => "hdr10",
@@ -343,9 +343,9 @@ namespace NzbDrone.Core.Notifications.Trakt
             return traktHdr;
         }
 
-        private string MapAudio(EpisodeFile episodeFile)
+        private string MapAudio(IssueFile issueFile)
         {
-            var audioCodec = episodeFile.MediaInfo is { PrimaryAudioStream: not null } ? MediaInfoFormatter.FormatAudioCodec(episodeFile.MediaInfo.PrimaryAudioStream, episodeFile.SceneName) : string.Empty;
+            var audioCodec = issueFile.MediaInfo is { PrimaryAudioStream: not null } ? MediaInfoFormatter.FormatAudioCodec(issueFile.MediaInfo.PrimaryAudioStream, issueFile.SceneName) : string.Empty;
 
             var traktAudioFormat = audioCodec switch
             {
@@ -373,14 +373,14 @@ namespace NzbDrone.Core.Notifications.Trakt
             return traktAudioFormat;
         }
 
-        private string MapAudioChannels(EpisodeFile episodeFile, string audioFormat)
+        private string MapAudioChannels(IssueFile issueFile, string audioFormat)
         {
-            if (episodeFile.MediaInfo is not { PrimaryAudioStream: not null })
+            if (issueFile.MediaInfo is not { PrimaryAudioStream: not null })
             {
                 return string.Empty;
             }
 
-            var audioChannels = MediaInfoFormatter.FormatAudioChannels(episodeFile.MediaInfo.PrimaryAudioStream);
+            var audioChannels = MediaInfoFormatter.FormatAudioChannels(issueFile.MediaInfo.PrimaryAudioStream);
 
             return audioChannels == 0 ? string.Empty : audioChannels.ToString("0.0", CultureInfo.InvariantCulture);
         }

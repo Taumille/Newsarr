@@ -108,7 +108,7 @@ import {
   CalendarCutoffNotMet,
   CalendarPremiere,
   CalendarSeasonFinale,
-  CalendarSeriesFinale,
+  CalendarNewspaperFinale,
   CalendarSpecial,
 } from './customIcons';
 
@@ -155,7 +155,7 @@ export const FILE = File;
 export const FILE_MISSING = FileQuestion;
 export const FILTER = ListFilter;
 export const FINALE_SEASON = CalendarSeasonFinale;
-export const FINALE_SERIES = CalendarSeriesFinale;
+export const FINALE_SERIES = CalendarNewspaperFinale;
 export const FLAG = Flag;
 export const FOOTNOTE = Asterisk;
 export const FOLDER = Folder;

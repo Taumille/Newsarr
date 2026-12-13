@@ -18,12 +18,12 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 c.Insert.IntoTable("ImportListExclusions").Row(new
                 {
                     TvdbId = "1",
-                    Title = "Some Series"
+                    Title = "Some Newspaper"
                 });
             });
 
             // Should be able to insert as int after migration
-            db.Execute("INSERT INTO \"ImportListExclusions\" (\"TvdbId\", \"Title\") VALUES (2, 'Some Other Series')");
+            db.Execute("INSERT INTO \"ImportListExclusions\" (\"TvdbId\", \"Title\") VALUES (2, 'Some Other Newspaper')");
 
             var exclusions = db.Query<ImportListExclusions192>("SELECT * FROM \"ImportListExclusions\"");
 

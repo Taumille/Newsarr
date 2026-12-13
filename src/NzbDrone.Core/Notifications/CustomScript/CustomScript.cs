@@ -56,83 +56,83 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
         public override void OnGrab(GrabMessage message)
         {
-            var series = message.Series;
-            var remoteEpisode = message.Episode;
-            var releaseGroup = remoteEpisode.ParsedEpisodeInfo.ReleaseGroup;
+            var newspaper = message.Newspaper;
+            var remoteIssue = message.Issue;
+            var releaseGroup = remoteIssue.ParsedIssueInfo.ReleaseGroup;
             var environmentVariables = new StringDictionary();
 
             AddInstanceVariables(environmentVariables, "Grab");
-            AddSeriesVariables(environmentVariables, series);
+            AddNewspaperVariables(environmentVariables, newspaper);
 
-            environmentVariables.Add("Newsarr_Release_EpisodeCount", remoteEpisode.Episodes.Count.ToString());
-            environmentVariables.Add("Newsarr_Release_SeasonNumber", remoteEpisode.Episodes.First().SeasonNumber.ToString());
-            environmentVariables.Add("Newsarr_Release_EpisodeNumbers", string.Join(",", remoteEpisode.Episodes.Select(e => e.EpisodeNumber)));
-            environmentVariables.Add("Newsarr_Release_AbsoluteEpisodeNumbers", string.Join(",", remoteEpisode.Episodes.Select(e => e.AbsoluteEpisodeNumber)));
-            environmentVariables.Add("Newsarr_Release_EpisodeAirDates", string.Join(",", remoteEpisode.Episodes.Select(e => e.AirDate)));
-            environmentVariables.Add("Newsarr_Release_EpisodeAirDatesUtc", string.Join(",", remoteEpisode.Episodes.Select(e => e.AirDateUtc)));
-            environmentVariables.Add("Newsarr_Release_EpisodeTitles", string.Join("|", remoteEpisode.Episodes.Select(e => e.Title)));
-            environmentVariables.Add("Newsarr_Release_EpisodeOverviews", string.Join("|", remoteEpisode.Episodes.Select(e => e.Overview)));
-            environmentVariables.Add("Newsarr_Release_FinaleTypes", string.Join("|", remoteEpisode.Episodes.Select(e => e.FinaleType)));
-            environmentVariables.Add("Newsarr_Release_Title", remoteEpisode.Release.Title);
-            environmentVariables.Add("Newsarr_Release_Indexer", remoteEpisode.Release.Indexer ?? string.Empty);
-            environmentVariables.Add("Newsarr_Release_Size", remoteEpisode.Release.Size.ToString());
-            environmentVariables.Add("Newsarr_Release_Quality", remoteEpisode.ParsedEpisodeInfo.Quality.Quality.Name);
-            environmentVariables.Add("Newsarr_Release_QualityVersion", remoteEpisode.ParsedEpisodeInfo.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Newsarr_Release_IssueCount", remoteIssue.Issues.Count.ToString());
+            environmentVariables.Add("Newsarr_Release_SeasonNumber", remoteIssue.Issues.First().SeasonNumber.ToString());
+            environmentVariables.Add("Newsarr_Release_IssueNumbers", string.Join(",", remoteIssue.Issues.Select(e => e.IssueNumber)));
+            environmentVariables.Add("Newsarr_Release_AbsoluteIssueNumbers", string.Join(",", remoteIssue.Issues.Select(e => e.AbsoluteIssueNumber)));
+            environmentVariables.Add("Newsarr_Release_IssueAirDates", string.Join(",", remoteIssue.Issues.Select(e => e.AirDate)));
+            environmentVariables.Add("Newsarr_Release_IssueAirDatesUtc", string.Join(",", remoteIssue.Issues.Select(e => e.AirDateUtc)));
+            environmentVariables.Add("Newsarr_Release_IssueTitles", string.Join("|", remoteIssue.Issues.Select(e => e.Title)));
+            environmentVariables.Add("Newsarr_Release_IssueOverviews", string.Join("|", remoteIssue.Issues.Select(e => e.Overview)));
+            environmentVariables.Add("Newsarr_Release_FinaleTypes", string.Join("|", remoteIssue.Issues.Select(e => e.FinaleType)));
+            environmentVariables.Add("Newsarr_Release_Title", remoteIssue.Release.Title);
+            environmentVariables.Add("Newsarr_Release_Indexer", remoteIssue.Release.Indexer ?? string.Empty);
+            environmentVariables.Add("Newsarr_Release_Size", remoteIssue.Release.Size.ToString());
+            environmentVariables.Add("Newsarr_Release_Quality", remoteIssue.ParsedIssueInfo.Quality.Quality.Name);
+            environmentVariables.Add("Newsarr_Release_QualityVersion", remoteIssue.ParsedIssueInfo.Quality.Revision.Version.ToString());
             environmentVariables.Add("Newsarr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
-            environmentVariables.Add("Newsarr_Release_IndexerFlags", remoteEpisode.Release.IndexerFlags.ToString());
+            environmentVariables.Add("Newsarr_Release_IndexerFlags", remoteIssue.Release.IndexerFlags.ToString());
             environmentVariables.Add("Newsarr_Download_Client", message.DownloadClientName ?? string.Empty);
             environmentVariables.Add("Newsarr_Download_Client_Type", message.DownloadClientType ?? string.Empty);
             environmentVariables.Add("Newsarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Newsarr_Release_CustomFormat", string.Join("|", remoteEpisode.CustomFormats));
-            environmentVariables.Add("Newsarr_Release_CustomFormatScore", remoteEpisode.CustomFormatScore.ToString());
-            environmentVariables.Add("Newsarr_Release_ReleaseType", remoteEpisode.ParsedEpisodeInfo.ReleaseType.ToString());
+            environmentVariables.Add("Newsarr_Release_CustomFormat", string.Join("|", remoteIssue.CustomFormats));
+            environmentVariables.Add("Newsarr_Release_CustomFormatScore", remoteIssue.CustomFormatScore.ToString());
+            environmentVariables.Add("Newsarr_Release_ReleaseType", remoteIssue.ParsedIssueInfo.ReleaseType.ToString());
 
             ExecuteScript(environmentVariables);
         }
 
         public override void OnDownload(DownloadMessage message)
         {
-            var series = message.Series;
-            var episodeFile = message.EpisodeFile;
+            var newspaper = message.Newspaper;
+            var issueFile = message.IssueFile;
             var sourcePath = message.SourcePath;
             var environmentVariables = new StringDictionary();
 
             AddInstanceVariables(environmentVariables, "Download");
-            AddSeriesVariables(environmentVariables, series);
+            AddNewspaperVariables(environmentVariables, newspaper);
 
             environmentVariables.Add("Newsarr_IsUpgrade", message.OldFiles.Any().ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_Id", episodeFile.Id.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeCount", episodeFile.Episodes.Value.Count.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_RelativePath", episodeFile.RelativePath);
-            environmentVariables.Add("Newsarr_EpisodeFile_Path", Path.Combine(series.Path, episodeFile.RelativePath));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeIds", string.Join(",", episodeFile.Episodes.Value.Select(e => e.Id)));
-            environmentVariables.Add("Newsarr_EpisodeFile_SeasonNumber", episodeFile.SeasonNumber.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeNumbers", string.Join(",", episodeFile.Episodes.Value.Select(e => e.EpisodeNumber)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeAirDates", string.Join(",", episodeFile.Episodes.Value.Select(e => e.AirDate)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeAirDatesUtc", string.Join(",", episodeFile.Episodes.Value.Select(e => e.AirDateUtc)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeTitles", string.Join("|", episodeFile.Episodes.Value.Select(e => e.Title)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeOverviews", string.Join("|", episodeFile.Episodes.Value.Select(e => e.Overview)));
-            environmentVariables.Add("Newsarr_EpisodeFile_FinaleTypes", string.Join("|", episodeFile.Episodes.Value.Select(e => e.FinaleType)));
-            environmentVariables.Add("Newsarr_EpisodeFile_Quality", episodeFile.Quality.Quality.Name);
-            environmentVariables.Add("Newsarr_EpisodeFile_QualityVersion", episodeFile.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_ReleaseGroup", episodeFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Newsarr_EpisodeFile_SceneName", episodeFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Newsarr_EpisodeFile_SourcePath", sourcePath);
-            environmentVariables.Add("Newsarr_EpisodeFile_SourceFolder", Path.GetDirectoryName(sourcePath));
+            environmentVariables.Add("Newsarr_IssueFile_Id", issueFile.Id.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_IssueCount", issueFile.Issues.Value.Count.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_RelativePath", issueFile.RelativePath);
+            environmentVariables.Add("Newsarr_IssueFile_Path", Path.Combine(newspaper.Path, issueFile.RelativePath));
+            environmentVariables.Add("Newsarr_IssueFile_IssueIds", string.Join(",", issueFile.Issues.Value.Select(e => e.Id)));
+            environmentVariables.Add("Newsarr_IssueFile_SeasonNumber", issueFile.SeasonNumber.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_IssueNumbers", string.Join(",", issueFile.Issues.Value.Select(e => e.IssueNumber)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueAirDates", string.Join(",", issueFile.Issues.Value.Select(e => e.AirDate)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueAirDatesUtc", string.Join(",", issueFile.Issues.Value.Select(e => e.AirDateUtc)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueTitles", string.Join("|", issueFile.Issues.Value.Select(e => e.Title)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueOverviews", string.Join("|", issueFile.Issues.Value.Select(e => e.Overview)));
+            environmentVariables.Add("Newsarr_IssueFile_FinaleTypes", string.Join("|", issueFile.Issues.Value.Select(e => e.FinaleType)));
+            environmentVariables.Add("Newsarr_IssueFile_Quality", issueFile.Quality.Quality.Name);
+            environmentVariables.Add("Newsarr_IssueFile_QualityVersion", issueFile.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_ReleaseGroup", issueFile.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Newsarr_IssueFile_SceneName", issueFile.SceneName ?? string.Empty);
+            environmentVariables.Add("Newsarr_IssueFile_SourcePath", sourcePath);
+            environmentVariables.Add("Newsarr_IssueFile_SourceFolder", Path.GetDirectoryName(sourcePath));
             environmentVariables.Add("Newsarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Newsarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
             environmentVariables.Add("Newsarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_AudioChannels", MediaInfoFormatter.FormatAudioChannels(episodeFile.MediaInfo.PrimaryAudioStream).ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_AudioCodec", MediaInfoFormatter.FormatAudioCodec(episodeFile.MediaInfo.PrimaryAudioStream, null));
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_AudioLanguages", episodeFile.MediaInfo.AudioStreams?.Select(l => l.Language).Distinct().ConcatToString(" / "));
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_Languages", episodeFile.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString(" / "));
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_Height", episodeFile.MediaInfo.Height.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_Width", episodeFile.MediaInfo.Width.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_Subtitles", episodeFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString(" / "));
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_VideoCodec", MediaInfoFormatter.FormatVideoCodec(episodeFile.MediaInfo, null));
-            environmentVariables.Add("Newsarr_EpisodeFile_MediaInfo_VideoDynamicRangeType", MediaInfoFormatter.FormatVideoDynamicRangeType(episodeFile.MediaInfo));
-            environmentVariables.Add("Newsarr_EpisodeFile_CustomFormat", string.Join("|", message.EpisodeInfo.CustomFormats));
-            environmentVariables.Add("Newsarr_EpisodeFile_CustomFormatScore", message.EpisodeInfo.CustomFormatScore.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_AudioChannels", MediaInfoFormatter.FormatAudioChannels(issueFile.MediaInfo.PrimaryAudioStream).ToString());
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_AudioCodec", MediaInfoFormatter.FormatAudioCodec(issueFile.MediaInfo.PrimaryAudioStream, null));
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_AudioLanguages", issueFile.MediaInfo.AudioStreams?.Select(l => l.Language).Distinct().ConcatToString(" / "));
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_Languages", issueFile.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString(" / "));
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_Height", issueFile.MediaInfo.Height.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_Width", issueFile.MediaInfo.Width.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_Subtitles", issueFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString(" / "));
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_VideoCodec", MediaInfoFormatter.FormatVideoCodec(issueFile.MediaInfo, null));
+            environmentVariables.Add("Newsarr_IssueFile_MediaInfo_VideoDynamicRangeType", MediaInfoFormatter.FormatVideoDynamicRangeType(issueFile.MediaInfo));
+            environmentVariables.Add("Newsarr_IssueFile_CustomFormat", string.Join("|", message.IssueInfo.CustomFormats));
+            environmentVariables.Add("Newsarr_IssueFile_CustomFormatScore", message.IssueInfo.CustomFormatScore.ToString());
             environmentVariables.Add("Newsarr_Release_Indexer", message.Release?.Indexer);
             environmentVariables.Add("Newsarr_Release_Size", message.Release?.Size.ToString());
             environmentVariables.Add("Newsarr_Release_Title", message.Release?.Title);
@@ -140,9 +140,9 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             if (message.OldFiles.Any())
             {
-                environmentVariables.Add("Newsarr_DeletedRelativePaths", string.Join("|", message.OldFiles.Select(e => e.EpisodeFile.RelativePath)));
-                environmentVariables.Add("Newsarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => Path.Combine(series.Path, e.EpisodeFile.RelativePath))));
-                environmentVariables.Add("Newsarr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.EpisodeFile.DateAdded)));
+                environmentVariables.Add("Newsarr_DeletedRelativePaths", string.Join("|", message.OldFiles.Select(e => e.IssueFile.RelativePath)));
+                environmentVariables.Add("Newsarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => Path.Combine(newspaper.Path, e.IssueFile.RelativePath))));
+                environmentVariables.Add("Newsarr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.IssueFile.DateAdded)));
                 environmentVariables.Add("Newsarr_DeletedRecycleBinPaths", string.Join("|", message.OldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
 
@@ -151,31 +151,31 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            var series = message.Series;
-            var episodes = message.Episodes;
-            var episodeFiles = message.EpisodeFiles;
+            var newspaper = message.Newspaper;
+            var issues = message.Issues;
+            var issueFiles = message.IssueFiles;
             var sourcePath = message.SourcePath;
             var environmentVariables = new StringDictionary();
 
             AddInstanceVariables(environmentVariables, "Download");
-            AddSeriesVariables(environmentVariables, series);
+            AddNewspaperVariables(environmentVariables, newspaper);
 
-            environmentVariables.Add("Newsarr_EpisodeFile_Ids", string.Join("|", episodeFiles.Select(f => f.Id)));
-            environmentVariables.Add("Newsarr_EpisodeFile_Count", message.EpisodeFiles.Count.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_RelativePaths", string.Join("|", episodeFiles.Select(f => f.RelativePath)));
-            environmentVariables.Add("Newsarr_EpisodeFile_Paths", string.Join("|", episodeFiles.Select(f => Path.Combine(series.Path, f.RelativePath))));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeIds", string.Join(",", episodes.Select(e => e.Id)));
-            environmentVariables.Add("Newsarr_EpisodeFile_SeasonNumber", episodes.First().SeasonNumber.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeNumbers", string.Join(",", episodes.Select(e => e.EpisodeNumber)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeAirDates", string.Join(",", episodes.Select(e => e.AirDate)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeAirDatesUtc", string.Join(",", episodes.Select(e => e.AirDateUtc)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeTitles", string.Join("|", episodes.Select(e => e.Title)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeOverviews", string.Join("|", episodes.Select(e => e.Overview)));
-            environmentVariables.Add("Newsarr_EpisodeFile_FinaleTypes", string.Join("|", episodes.Select(e => e.FinaleType)));
-            environmentVariables.Add("Newsarr_EpisodeFile_Qualities", string.Join("|", episodeFiles.Select(f => f.Quality.Quality.Name)));
-            environmentVariables.Add("Newsarr_EpisodeFile_QualityVersions", string.Join("|", episodeFiles.Select(f => f.Quality.Revision.Version)));
-            environmentVariables.Add("Newsarr_EpisodeFile_ReleaseGroups", string.Join("|", episodeFiles.Select(f => f.ReleaseGroup)));
-            environmentVariables.Add("Newsarr_EpisodeFile_SceneNames", string.Join("|", episodeFiles.Select(f => f.SceneName)));
+            environmentVariables.Add("Newsarr_IssueFile_Ids", string.Join("|", issueFiles.Select(f => f.Id)));
+            environmentVariables.Add("Newsarr_IssueFile_Count", message.IssueFiles.Count.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_RelativePaths", string.Join("|", issueFiles.Select(f => f.RelativePath)));
+            environmentVariables.Add("Newsarr_IssueFile_Paths", string.Join("|", issueFiles.Select(f => Path.Combine(newspaper.Path, f.RelativePath))));
+            environmentVariables.Add("Newsarr_IssueFile_IssueIds", string.Join(",", issues.Select(e => e.Id)));
+            environmentVariables.Add("Newsarr_IssueFile_SeasonNumber", issues.First().SeasonNumber.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_IssueNumbers", string.Join(",", issues.Select(e => e.IssueNumber)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueAirDates", string.Join(",", issues.Select(e => e.AirDate)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueAirDatesUtc", string.Join(",", issues.Select(e => e.AirDateUtc)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueTitles", string.Join("|", issues.Select(e => e.Title)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueOverviews", string.Join("|", issues.Select(e => e.Overview)));
+            environmentVariables.Add("Newsarr_IssueFile_FinaleTypes", string.Join("|", issues.Select(e => e.FinaleType)));
+            environmentVariables.Add("Newsarr_IssueFile_Qualities", string.Join("|", issueFiles.Select(f => f.Quality.Quality.Name)));
+            environmentVariables.Add("Newsarr_IssueFile_QualityVersions", string.Join("|", issueFiles.Select(f => f.Quality.Revision.Version)));
+            environmentVariables.Add("Newsarr_IssueFile_ReleaseGroups", string.Join("|", issueFiles.Select(f => f.ReleaseGroup)));
+            environmentVariables.Add("Newsarr_IssueFile_SceneNames", string.Join("|", issueFiles.Select(f => f.SceneName)));
             environmentVariables.Add("Newsarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Newsarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
             environmentVariables.Add("Newsarr_Download_Id", message.DownloadId ?? string.Empty);
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Newsarr_Release_Title", message.Release?.Title ?? string.Empty);
 
             // Prefer the release type from the release, otherwise use the first imported file (useful for untracked manual imports)
-            environmentVariables.Add("Newsarr_Release_ReleaseType", message.Release == null ? message.EpisodeFiles.First().ReleaseType.ToString() : message.Release.ReleaseType.ToString());
+            environmentVariables.Add("Newsarr_Release_ReleaseType", message.Release == null ? message.IssueFiles.First().ReleaseType.ToString() : message.Release.ReleaseType.ToString());
             environmentVariables.Add("Newsarr_SourcePath", sourcePath);
             environmentVariables.Add("Newsarr_SourceFolder", Path.GetDirectoryName(sourcePath));
             environmentVariables.Add("Newsarr_DestinationPath", message.DestinationPath);
@@ -196,70 +196,70 @@ namespace NzbDrone.Core.Notifications.CustomScript
             ExecuteScript(environmentVariables);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
             var environmentVariables = new StringDictionary();
 
             AddInstanceVariables(environmentVariables, "Rename");
-            AddSeriesVariables(environmentVariables, series);
+            AddNewspaperVariables(environmentVariables, newspaper);
 
-            environmentVariables.Add("Newsarr_EpisodeFile_Ids", string.Join(",", renamedFiles.Select(e => e.EpisodeFile.Id)));
-            environmentVariables.Add("Newsarr_EpisodeFile_RelativePaths", string.Join("|", renamedFiles.Select(e => e.EpisodeFile.RelativePath)));
-            environmentVariables.Add("Newsarr_EpisodeFile_Paths", string.Join("|", renamedFiles.Select(e => Path.Combine(series.Path, e.EpisodeFile.RelativePath))));
-            environmentVariables.Add("Newsarr_EpisodeFile_PreviousRelativePaths", string.Join("|", renamedFiles.Select(e => e.PreviousRelativePath)));
-            environmentVariables.Add("Newsarr_EpisodeFile_PreviousPaths", string.Join("|", renamedFiles.Select(e => e.PreviousPath)));
-
-            ExecuteScript(environmentVariables);
-        }
-
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
-        {
-            var series = deleteMessage.Series;
-            var episodeFile = deleteMessage.EpisodeFile;
-
-            var environmentVariables = new StringDictionary();
-
-            AddInstanceVariables(environmentVariables, "EpisodeFileDelete");
-            AddSeriesVariables(environmentVariables, series);
-
-            environmentVariables.Add("Newsarr_EpisodeFile_Id", episodeFile.Id.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeCount", episodeFile.Episodes.Value.Count.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_RelativePath", episodeFile.RelativePath);
-            environmentVariables.Add("Newsarr_EpisodeFile_Path", Path.Combine(series.Path, episodeFile.RelativePath));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeIds", string.Join(",", episodeFile.Episodes.Value.Select(e => e.Id)));
-            environmentVariables.Add("Newsarr_EpisodeFile_SeasonNumber", episodeFile.SeasonNumber.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeNumbers", string.Join(",", episodeFile.Episodes.Value.Select(e => e.EpisodeNumber)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeAirDates", string.Join(",", episodeFile.Episodes.Value.Select(e => e.AirDate)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeAirDatesUtc", string.Join(",", episodeFile.Episodes.Value.Select(e => e.AirDateUtc)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeTitles", string.Join("|", episodeFile.Episodes.Value.Select(e => e.Title)));
-            environmentVariables.Add("Newsarr_EpisodeFile_EpisodeOverviews", string.Join("|", episodeFile.Episodes.Value.Select(e => e.Overview)));
-            environmentVariables.Add("Newsarr_EpisodeFile_Quality", episodeFile.Quality.Quality.Name);
-            environmentVariables.Add("Newsarr_EpisodeFile_QualityVersion", episodeFile.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Newsarr_EpisodeFile_ReleaseGroup", episodeFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Newsarr_EpisodeFile_SceneName", episodeFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Newsarr_EpisodeFile_DeleteReason", deleteMessage.Reason.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_Ids", string.Join(",", renamedFiles.Select(e => e.IssueFile.Id)));
+            environmentVariables.Add("Newsarr_IssueFile_RelativePaths", string.Join("|", renamedFiles.Select(e => e.IssueFile.RelativePath)));
+            environmentVariables.Add("Newsarr_IssueFile_Paths", string.Join("|", renamedFiles.Select(e => Path.Combine(newspaper.Path, e.IssueFile.RelativePath))));
+            environmentVariables.Add("Newsarr_IssueFile_PreviousRelativePaths", string.Join("|", renamedFiles.Select(e => e.PreviousRelativePath)));
+            environmentVariables.Add("Newsarr_IssueFile_PreviousPaths", string.Join("|", renamedFiles.Select(e => e.PreviousPath)));
 
             ExecuteScript(environmentVariables);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
-            var series = message.Series;
+            var newspaper = deleteMessage.Newspaper;
+            var issueFile = deleteMessage.IssueFile;
+
             var environmentVariables = new StringDictionary();
 
-            AddInstanceVariables(environmentVariables, "SeriesAdd");
-            AddSeriesVariables(environmentVariables, series);
+            AddInstanceVariables(environmentVariables, "IssueFileDelete");
+            AddNewspaperVariables(environmentVariables, newspaper);
+
+            environmentVariables.Add("Newsarr_IssueFile_Id", issueFile.Id.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_IssueCount", issueFile.Issues.Value.Count.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_RelativePath", issueFile.RelativePath);
+            environmentVariables.Add("Newsarr_IssueFile_Path", Path.Combine(newspaper.Path, issueFile.RelativePath));
+            environmentVariables.Add("Newsarr_IssueFile_IssueIds", string.Join(",", issueFile.Issues.Value.Select(e => e.Id)));
+            environmentVariables.Add("Newsarr_IssueFile_SeasonNumber", issueFile.SeasonNumber.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_IssueNumbers", string.Join(",", issueFile.Issues.Value.Select(e => e.IssueNumber)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueAirDates", string.Join(",", issueFile.Issues.Value.Select(e => e.AirDate)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueAirDatesUtc", string.Join(",", issueFile.Issues.Value.Select(e => e.AirDateUtc)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueTitles", string.Join("|", issueFile.Issues.Value.Select(e => e.Title)));
+            environmentVariables.Add("Newsarr_IssueFile_IssueOverviews", string.Join("|", issueFile.Issues.Value.Select(e => e.Overview)));
+            environmentVariables.Add("Newsarr_IssueFile_Quality", issueFile.Quality.Quality.Name);
+            environmentVariables.Add("Newsarr_IssueFile_QualityVersion", issueFile.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Newsarr_IssueFile_ReleaseGroup", issueFile.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Newsarr_IssueFile_SceneName", issueFile.SceneName ?? string.Empty);
+            environmentVariables.Add("Newsarr_IssueFile_DeleteReason", deleteMessage.Reason.ToString());
 
             ExecuteScript(environmentVariables);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
-            var series = deleteMessage.Series;
+            var newspaper = message.Newspaper;
             var environmentVariables = new StringDictionary();
 
-            AddInstanceVariables(environmentVariables, "SeriesDelete");
-            AddSeriesVariables(environmentVariables, series);
+            AddInstanceVariables(environmentVariables, "NewspaperAdd");
+            AddNewspaperVariables(environmentVariables, newspaper);
+
+            ExecuteScript(environmentVariables);
+        }
+
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
+        {
+            var newspaper = deleteMessage.Newspaper;
+            var environmentVariables = new StringDictionary();
+
+            AddInstanceVariables(environmentVariables, "NewspaperDelete");
+            AddNewspaperVariables(environmentVariables, newspaper);
 
             ExecuteScript(environmentVariables);
         }
@@ -307,12 +307,12 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
         public override void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
         {
-            var series = message.Series;
+            var newspaper = message.Newspaper;
             var environmentVariables = new StringDictionary();
 
             AddInstanceVariables(environmentVariables, "ManualInteractionRequired");
 
-            AddSeriesVariables(environmentVariables, series);
+            AddNewspaperVariables(environmentVariables, newspaper);
 
             environmentVariables.Add("Newsarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Newsarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
@@ -375,14 +375,14 @@ namespace NzbDrone.Core.Notifications.CustomScript
             return possibleParent.IsParentPath(path);
         }
 
-        private List<string> GetTagLabels(Series series)
+        private List<string> GetTagLabels(Newspaper newspaper)
         {
-            if (series == null)
+            if (newspaper == null)
             {
                 return new List<string>();
             }
 
-            return _tagRepository.GetTags(series.Tags)
+            return _tagRepository.GetTags(newspaper.Tags)
                 .Select(s => s.Label)
                 .Where(l => l.IsNotNullOrWhiteSpace())
                 .OrderBy(l => l)
@@ -396,27 +396,27 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Newsarr_ApplicationUrl", _configService.ApplicationUrl);
         }
 
-        private void AddSeriesVariables(StringDictionary environmentVariables, Series series)
+        private void AddNewspaperVariables(StringDictionary environmentVariables, Newspaper newspaper)
         {
-            if (series == null)
+            if (newspaper == null)
             {
                 return;
             }
 
-            environmentVariables.Add("Newsarr_Series_Id", series.Id.ToString());
-            environmentVariables.Add("Newsarr_Series_Title", series.Title);
-            environmentVariables.Add("Newsarr_Series_TitleSlug", series.TitleSlug);
-            environmentVariables.Add("Newsarr_Series_Path", series.Path);
-            environmentVariables.Add("Newsarr_Series_TvdbId", series.TvdbId.ToString());
-            environmentVariables.Add("Newsarr_Series_TvMazeId", series.TvMazeId.ToString());
-            environmentVariables.Add("Newsarr_Series_TmdbId", series.TmdbId.ToString());
-            environmentVariables.Add("Newsarr_Series_ImdbId", series.ImdbId ?? string.Empty);
-            environmentVariables.Add("Newsarr_Series_Type", series.SeriesType.ToString());
-            environmentVariables.Add("Newsarr_Series_Year", series.Year.ToString());
-            environmentVariables.Add("Newsarr_Series_OriginalCountry", series.OriginalCountry);
-            environmentVariables.Add("Newsarr_Series_OriginalLanguage", IsoLanguages.Get(series.OriginalLanguage).ThreeLetterCode);
-            environmentVariables.Add("Newsarr_Series_Genres", string.Join("|", series.Genres));
-            environmentVariables.Add("Newsarr_Series_Tags", string.Join("|", GetTagLabels(series)));
+            environmentVariables.Add("Newsarr_Newspaper_Id", newspaper.Id.ToString());
+            environmentVariables.Add("Newsarr_Newspaper_Title", newspaper.Title);
+            environmentVariables.Add("Newsarr_Newspaper_TitleSlug", newspaper.TitleSlug);
+            environmentVariables.Add("Newsarr_Newspaper_Path", newspaper.Path);
+            environmentVariables.Add("Newsarr_Newspaper_TvdbId", newspaper.TvdbId.ToString());
+            environmentVariables.Add("Newsarr_Newspaper_TvMazeId", newspaper.TvMazeId.ToString());
+            environmentVariables.Add("Newsarr_Newspaper_TmdbId", newspaper.TmdbId.ToString());
+            environmentVariables.Add("Newsarr_Newspaper_ImdbId", newspaper.ImdbId ?? string.Empty);
+            environmentVariables.Add("Newsarr_Newspaper_Type", newspaper.NewspaperType.ToString());
+            environmentVariables.Add("Newsarr_Newspaper_Year", newspaper.Year.ToString());
+            environmentVariables.Add("Newsarr_Newspaper_OriginalCountry", newspaper.OriginalCountry);
+            environmentVariables.Add("Newsarr_Newspaper_OriginalLanguage", IsoLanguages.Get(newspaper.OriginalLanguage).ThreeLetterCode);
+            environmentVariables.Add("Newsarr_Newspaper_Genres", string.Join("|", newspaper.Genres));
+            environmentVariables.Add("Newsarr_Newspaper_Tags", string.Join("|", GetTagLabels(newspaper)));
         }
     }
 }

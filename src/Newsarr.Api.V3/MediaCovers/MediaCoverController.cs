@@ -25,10 +25,10 @@ namespace Newsarr.Api.V3.MediaCovers
             _mimeTypeProvider = new FileExtensionContentTypeProvider();
         }
 
-        [HttpGet(@"{seriesId:int}/{filename:regex((.+)\.(jpg|png|gif))}")]
-        public IActionResult GetMediaCover(int seriesId, string filename)
+        [HttpGet(@"{newspaperId:int}/{filename:regex((.+)\.(jpg|png|gif))}")]
+        public IActionResult GetMediaCover(int newspaperId, string filename)
         {
-            var filePath = Path.Combine(_appFolderInfo.GetAppDataPath(), "MediaCover", seriesId.ToString(), filename);
+            var filePath = Path.Combine(_appFolderInfo.GetAppDataPath(), "MediaCover", newspaperId.ToString(), filename);
 
             if (!_diskProvider.FileExists(filePath) || _diskProvider.GetFileSize(filePath) == 0)
             {

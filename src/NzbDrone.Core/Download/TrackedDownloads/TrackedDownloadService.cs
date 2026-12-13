@@ -28,18 +28,18 @@ namespace NzbDrone.Core.Download.TrackedDownloads
     }
 
     public class TrackedDownloadService : ITrackedDownloadService,
-                                          IHandle<EpisodeGrabbedEvent>,
-                                          IHandle<EpisodeInfoRefreshedEvent>,
-                                          IHandle<SeriesAddedEvent>,
-                                          IHandle<SeriesEditedEvent>,
-                                          IHandle<SeriesBulkEditedEvent>,
-                                          IHandle<SeriesDeletedEvent>
+                                          IHandle<IssueGrabbedEvent>,
+                                          IHandle<IssueInfoRefreshedEvent>,
+                                          IHandle<NewspaperAddedEvent>,
+                                          IHandle<NewspaperEditedEvent>,
+                                          IHandle<NewspaperBulkEditedEvent>,
+                                          IHandle<NewspaperDeletedEvent>
     {
         private readonly IParsingService _parsingService;
         private readonly IHistoryService _historyService;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IDownloadHistoryService _downloadHistoryService;
-        private readonly IRemoteEpisodeAggregationService _aggregationService;
+        private readonly IRemoteIssueAggregationService _aggregationService;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public TrackedDownloadService(IParsingService parsingService,
                                       IHistoryService historyService,
-                                      ISeriesService seriesService,
+                                      INewspaperService newspaperService,
                                       IDownloadHistoryService downloadHistoryService,
-                                      IRemoteEpisodeAggregationService aggregationService,
+                                      IRemoteIssueAggregationService aggregationService,
                                       ICustomFormatCalculationService formatCalculator,
                                       IEventAggregator eventAggregator,
                                       ICacheManager cacheManager,
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             _parsingService = parsingService;
             _historyService = historyService;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _downloadHistoryService = downloadHistoryService;
             _aggregationService = aggregationService;
             _formatCalculator = formatCalculator;
@@ -128,13 +128,13 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                     trackedDownload.State = state;
                 }
 
-                var parsedEpisodeInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+                var parsedIssueInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
 
-                if (parsedEpisodeInfo != null)
+                if (parsedIssueInfo != null)
                 {
-                    trackedDownload.RemoteEpisode = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
-                        ? _parsingService.Map(parsedEpisodeInfo, _seriesService.GetSeries(downloadHistory.SeriesId))
-                        : _parsingService.Map(parsedEpisodeInfo, 0, 0, null, 0);
+                    trackedDownload.RemoteIssue = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
+                        ? _parsingService.Map(parsedIssueInfo, _newspaperService.GetNewspaper(downloadHistory.NewspaperId))
+                        : _parsingService.Map(parsedIssueInfo, 0, 0, null, 0);
                 }
 
                 var historyItems = _historyService.FindByDownloadId(downloadItem.DownloadId)
@@ -144,68 +144,68 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 if (historyItems.Any())
                 {
                     var firstHistoryItem = historyItems.First();
-                    var grabbedEvent = historyItems.FirstOrDefault(v => v.EventType == EpisodeHistoryEventType.Grabbed);
+                    var grabbedEvent = historyItems.FirstOrDefault(v => v.EventType == IssueHistoryEventType.Grabbed);
 
                     trackedDownload.Indexer = grabbedEvent?.Data?.GetValueOrDefault("indexer");
                     trackedDownload.Added = grabbedEvent?.Date;
 
-                    if (parsedEpisodeInfo == null ||
-                        trackedDownload.RemoteEpisode?.Series == null ||
-                        trackedDownload.RemoteEpisode.Episodes.Empty())
+                    if (parsedIssueInfo == null ||
+                        trackedDownload.RemoteIssue?.Newspaper == null ||
+                        trackedDownload.RemoteIssue.Issues.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special
                         // TODO: Pass the TVDB ID and TVRage IDs in as well so we have a better chance for finding the item
-                        parsedEpisodeInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
-                                            _parsingService.ParseSpecialEpisodeTitle(parsedEpisodeInfo, firstHistoryItem.SourceTitle, 0, 0, null, 0);
+                        parsedIssueInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle) ??
+                                            _parsingService.ParseSpecialIssueTitle(parsedIssueInfo, firstHistoryItem.SourceTitle, 0, 0, null, 0);
 
-                        if (parsedEpisodeInfo != null)
+                        if (parsedIssueInfo != null)
                         {
-                            trackedDownload.RemoteEpisode = _parsingService.Map(parsedEpisodeInfo,
-                                firstHistoryItem.SeriesId,
-                                historyItems.Where(v => v.EventType == EpisodeHistoryEventType.Grabbed)
-                                    .Select(h => h.EpisodeId).Distinct());
+                            trackedDownload.RemoteIssue = _parsingService.Map(parsedIssueInfo,
+                                firstHistoryItem.NewspaperId,
+                                historyItems.Where(v => v.EventType == IssueHistoryEventType.Grabbed)
+                                    .Select(h => h.IssueId).Distinct());
                         }
                     }
 
-                    if (trackedDownload.RemoteEpisode != null)
+                    if (trackedDownload.RemoteIssue != null)
                     {
-                        trackedDownload.RemoteEpisode.Release ??= new ReleaseInfo();
-                        trackedDownload.RemoteEpisode.Release.Indexer = trackedDownload.Indexer;
-                        trackedDownload.RemoteEpisode.Release.Title = trackedDownload.RemoteEpisode.ParsedEpisodeInfo?.ReleaseTitle;
+                        trackedDownload.RemoteIssue.Release ??= new ReleaseInfo();
+                        trackedDownload.RemoteIssue.Release.Indexer = trackedDownload.Indexer;
+                        trackedDownload.RemoteIssue.Release.Title = trackedDownload.RemoteIssue.ParsedIssueInfo?.ReleaseTitle;
 
                         if (Enum.TryParse(grabbedEvent?.Data?.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
                         {
-                            trackedDownload.RemoteEpisode.Release.IndexerFlags = flags;
+                            trackedDownload.RemoteIssue.Release.IndexerFlags = flags;
                         }
 
                         if (downloadHistory != null)
                         {
-                            trackedDownload.RemoteEpisode.Release.IndexerId = downloadHistory.IndexerId;
+                            trackedDownload.RemoteIssue.Release.IndexerId = downloadHistory.IndexerId;
                         }
                     }
                 }
 
-                if (trackedDownload.RemoteEpisode != null)
+                if (trackedDownload.RemoteIssue != null)
                 {
-                    _aggregationService.Augment(trackedDownload.RemoteEpisode);
+                    _aggregationService.Augment(trackedDownload.RemoteIssue);
 
                     // Calculate custom formats
-                    trackedDownload.RemoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(trackedDownload.RemoteEpisode, downloadItem.TotalSize);
+                    trackedDownload.RemoteIssue.CustomFormats = _formatCalculator.ParseCustomFormat(trackedDownload.RemoteIssue, downloadItem.TotalSize);
                 }
 
                 WarnIfAmbiguous(trackedDownload);
 
-                // Track it so it can be displayed in the queue even though we can't determine which series it is for
-                if (trackedDownload.RemoteEpisode == null)
+                // Track it so it can be displayed in the queue even though we can't determine which newspaper it is for
+                if (trackedDownload.RemoteIssue == null)
                 {
-                    _logger.Trace("No Episode found for download '{0}'", trackedDownload.DownloadItem.Title);
+                    _logger.Trace("No Issue found for download '{0}'", trackedDownload.DownloadItem.Title);
                 }
             }
             catch (Exception e)
             {
-                _logger.Debug(e, "Failed to find episode for " + downloadItem.Title);
+                _logger.Debug(e, "Failed to find issue for " + downloadItem.Title);
 
-                trackedDownload.Warn("Unable to parse episodes from title");
+                trackedDownload.Warn("Unable to parse issues from title");
             }
 
             LogItemChange(trackedDownload, existingItem?.DownloadItem, trackedDownload.DownloadItem);
@@ -247,33 +247,33 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 existingItem.CanBeRemoved != downloadItem.CanBeRemoved ||
                 existingItem.CanMoveFiles != downloadItem.CanMoveFiles)
             {
-                _logger.Debug("Tracking '{0}:{1}': ClientState={2}{3} NewsarrStage={4} Episode='{5}' OutputPath={6}.",
+                _logger.Debug("Tracking '{0}:{1}': ClientState={2}{3} NewsarrStage={4} Issue='{5}' OutputPath={6}.",
                     downloadItem.DownloadClientInfo.Name,
                     downloadItem.Title,
                     downloadItem.Status,
                     downloadItem.CanBeRemoved ? "" : downloadItem.CanMoveFiles ? " (busy)" : " (readonly)",
                     trackedDownload.State,
-                    trackedDownload.RemoteEpisode?.ParsedEpisodeInfo,
+                    trackedDownload.RemoteIssue?.ParsedIssueInfo,
                     downloadItem.OutputPath);
             }
         }
 
         private void UpdateCachedItem(TrackedDownload trackedDownload)
         {
-            var parsedEpisodeInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+            var parsedIssueInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
 
-            trackedDownload.RemoteEpisode = parsedEpisodeInfo == null ? null : _parsingService.Map(parsedEpisodeInfo, 0, 0, null, 0);
+            trackedDownload.RemoteIssue = parsedIssueInfo == null ? null : _parsingService.Map(parsedIssueInfo, 0, 0, null, 0);
 
-            _aggregationService.Augment(trackedDownload.RemoteEpisode);
+            _aggregationService.Augment(trackedDownload.RemoteIssue);
 
             WarnIfAmbiguous(trackedDownload);
         }
 
         private static void WarnIfAmbiguous(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteEpisode is { Series: null } && trackedDownload.RemoteEpisode.AmbiguousSeries.IsAmbiguous())
+            if (trackedDownload.RemoteIssue is { Newspaper: null } && trackedDownload.RemoteIssue.AmbiguousNewspaper.IsAmbiguous())
             {
-                trackedDownload.Warn("Unable to import automatically. {0}", trackedDownload.RemoteEpisode.AmbiguousSeries.ToAmbiguousSeriesMessage());
+                trackedDownload.Warn("Unable to import automatically. {0}", trackedDownload.RemoteIssue.AmbiguousNewspaper.ToAmbiguousNewspaperMessage());
             }
         }
 
@@ -292,7 +292,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(IssueGrabbedEvent message)
         {
             if (message.DownloadId.IsNullOrWhiteSpace())
             {
@@ -309,13 +309,13 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(EpisodeInfoRefreshedEvent message)
+        public void Handle(IssueInfoRefreshedEvent message)
         {
-            var removedEpisodeIds = message.Removed.Select(e => e.Id).ToHashSet();
+            var removedIssueIds = message.Removed.Select(e => e.Id).ToHashSet();
 
             var cachedItems = _cache.Values.Where(t =>
-                                        t.RemoteEpisode?.Episodes != null &&
-                                        t.RemoteEpisode.Episodes.Any(e => removedEpisodeIds.Contains(e.Id)))
+                                        t.RemoteIssue?.Issues != null &&
+                                        t.RemoteIssue.Issues.Any(e => removedIssueIds.Contains(e.Id)))
                                     .ToList();
 
             if (cachedItems.Any())
@@ -326,13 +326,13 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(SeriesAddedEvent message)
+        public void Handle(NewspaperAddedEvent message)
         {
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteEpisode?.Series == null ||
-                    message.Series?.TvdbId == t.RemoteEpisode.Series.TvdbId ||
-                    SharesTitle(t.RemoteEpisode, message.Series))
+                    t.RemoteIssue?.Newspaper == null ||
+                    message.Newspaper?.TvdbId == t.RemoteIssue.Newspaper.TvdbId ||
+                    SharesTitle(t.RemoteIssue, message.Newspaper))
                 .ToList();
 
             if (cachedItems.Any())
@@ -343,12 +343,12 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(SeriesEditedEvent message)
+        public void Handle(NewspaperEditedEvent message)
         {
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteEpisode?.Series != null &&
-                    t.RemoteEpisode.Series.Id == message.Series?.Id)
+                    t.RemoteIssue?.Newspaper != null &&
+                    t.RemoteIssue.Newspaper.Id == message.Newspaper?.Id)
                 .ToList();
 
             if (cachedItems.Any())
@@ -359,14 +359,14 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(SeriesBulkEditedEvent message)
+        public void Handle(NewspaperBulkEditedEvent message)
         {
-            var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
+            var newspaperIds = message.Newspaper.Select(s => s.Id).ToHashSet();
 
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteEpisode?.Series != null &&
-                    seriesIds.Contains(t.RemoteEpisode.Series.Id))
+                    t.RemoteIssue?.Newspaper != null &&
+                    newspaperIds.Contains(t.RemoteIssue.Newspaper.Id))
                 .ToList();
 
             if (cachedItems.Any())
@@ -377,15 +377,15 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(SeriesDeletedEvent message)
+        public void Handle(NewspaperDeletedEvent message)
         {
-            var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
+            var newspaperIds = message.Newspaper.Select(s => s.Id).ToHashSet();
 
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteEpisode != null &&
-                    ((t.RemoteEpisode.Series != null && seriesIds.Contains(t.RemoteEpisode.Series.Id)) ||
-                     (t.RemoteEpisode.AmbiguousSeries?.Any(a => seriesIds.Contains(a.Id)) ?? false)))
+                    t.RemoteIssue != null &&
+                    ((t.RemoteIssue.Newspaper != null && newspaperIds.Contains(t.RemoteIssue.Newspaper.Id)) ||
+                     (t.RemoteIssue.AmbiguousNewspaper?.Any(a => newspaperIds.Contains(a.Id)) ?? false)))
                 .ToList();
 
             if (cachedItems.Any())
@@ -396,16 +396,16 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        private static bool SharesTitle(RemoteEpisode remoteEpisode, Series series)
+        private static bool SharesTitle(RemoteIssue remoteIssue, Newspaper newspaper)
         {
-            var cleanTitle = remoteEpisode.ParsedEpisodeInfo?.SeriesTitle?.CleanSeriesTitle();
+            var cleanTitle = remoteIssue.ParsedIssueInfo?.NewspaperTitle?.CleanNewspaperTitle();
 
-            if (cleanTitle.IsNullOrWhiteSpace() || series == null)
+            if (cleanTitle.IsNullOrWhiteSpace() || newspaper == null)
             {
                 return false;
             }
 
-            return cleanTitle == series.CleanTitle || cleanTitle == series.CleanOriginalTitle;
+            return cleanTitle == newspaper.CleanTitle || cleanTitle == newspaper.CleanOriginalTitle;
         }
     }
 }

@@ -93,10 +93,10 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(i => i.SupportsOnImportComplete)
                   .Ignore(i => i.SupportsOnUpgrade)
                   .Ignore(i => i.SupportsOnRename)
-                  .Ignore(i => i.SupportsOnSeriesAdd)
-                  .Ignore(i => i.SupportsOnSeriesDelete)
-                  .Ignore(i => i.SupportsOnEpisodeFileDelete)
-                  .Ignore(i => i.SupportsOnEpisodeFileDeleteForUpgrade)
+                  .Ignore(i => i.SupportsOnNewspaperAdd)
+                  .Ignore(i => i.SupportsOnNewspaperDelete)
+                  .Ignore(i => i.SupportsOnIssueFileDelete)
+                  .Ignore(i => i.SupportsOnIssueFileDeleteForUpgrade)
                   .Ignore(i => i.SupportsOnHealthIssue)
                   .Ignore(i => i.SupportsOnHealthRestored)
                   .Ignore(i => i.SupportsOnApplicationUpdate)
@@ -112,28 +112,28 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<SceneMapping>("SceneMappings").RegisterModel();
 
-            Mapper.Entity<EpisodeHistory>("History").RegisterModel();
+            Mapper.Entity<IssueHistory>("History").RegisterModel();
 
-            Mapper.Entity<Series>("Series").RegisterModel()
+            Mapper.Entity<Newspaper>("Newspaper").RegisterModel()
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Translations)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
 
-            Mapper.Entity<SeriesTranslation>("SeriesTranslations").RegisterModel();
+            Mapper.Entity<NewspaperTranslation>("NewspaperTranslations").RegisterModel();
 
-            Mapper.Entity<EpisodeFile>("EpisodeFiles").RegisterModel()
-                  .HasOne(f => f.Series, f => f.SeriesId)
-                  .LazyLoad(x => x.Episodes,
-                            (db, parent) => db.Query<Episode>(new SqlBuilder(db.DatabaseType).Where<Episode>(c => c.EpisodeFileId == parent.Id)).ToList(),
+            Mapper.Entity<IssueFile>("IssueFiles").RegisterModel()
+                  .HasOne(f => f.Newspaper, f => f.NewspaperId)
+                  .LazyLoad(x => x.Issues,
+                            (db, parent) => db.Query<Issue>(new SqlBuilder(db.DatabaseType).Where<Issue>(c => c.IssueFileId == parent.Id)).ToList(),
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
 
-            Mapper.Entity<Episode>("Episodes").RegisterModel()
-                  .Ignore(e => e.SeriesTitle)
-                  .Ignore(e => e.Series)
+            Mapper.Entity<Issue>("Issues").RegisterModel()
+                  .Ignore(e => e.NewspaperTitle)
+                  .Ignore(e => e.Newspaper)
                   .Ignore(e => e.HasFile)
-                  .Ignore(e => e.AbsoluteEpisodeNumberAdded)
-                  .HasOne(s => s.EpisodeFile, s => s.EpisodeFileId);
+                  .Ignore(e => e.AbsoluteIssueNumberAdded)
+                  .HasOne(s => s.IssueFile, s => s.IssueFileId);
 
             Mapper.Entity<QualityDefinition>("QualityDefinitions").RegisterModel()
                   .Ignore(d => d.GroupName)
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<OtherExtraFile>("ExtraFiles").RegisterModel();
 
             Mapper.Entity<PendingRelease>("PendingReleases").RegisterModel()
-                  .Ignore(e => e.RemoteEpisode);
+                  .Ignore(e => e.RemoteIssue);
 
             Mapper.Entity<RemotePathMapping>("RemotePathMappings").RegisterModel();
             Mapper.Entity<Tag>("Tags").RegisterModel();
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.Datastore
             SqlMapper.AddTypeHandler(new DapperLanguageIntConverter());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<Language>>(new LanguageIntConverter()));
             SqlMapper.AddTypeHandler(new StringListConverter<List<string>>());
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedEpisodeInfo>(new QualityIntConverter(), new LanguageIntConverter()));
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedIssueInfo>(new QualityIntConverter(), new LanguageIntConverter()));
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ReleaseInfo>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<PendingReleaseAdditionalInfo>());
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<HashSet<int>>());

@@ -22,14 +22,14 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification
         {
             _input = new CustomFormatInput
             {
-                EpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew().Build(),
-                Series = Builder<Series>.CreateNew().With(s => s.OriginalLanguage = Language.English).Build(),
+                IssueInfo = Builder<ParsedIssueInfo>.CreateNew().Build(),
+                Newspaper = Builder<Newspaper>.CreateNew().With(s => s.OriginalLanguage = Language.English).Build(),
                 Size = 100.Megabytes(),
                 Languages = new List<Language>
                 {
                     Language.French
                 },
-                Filename = "Series.Title.S01E01"
+                Filename = "Newspaper.Title.S01E01"
             };
         }
 

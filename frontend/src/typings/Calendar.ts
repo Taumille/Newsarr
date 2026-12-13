@@ -1,6 +1,6 @@
-import Episode from 'Episode/Episode';
+import Issue from 'Issue/Issue';
 
-export interface CalendarItem extends Omit<Episode, 'airDateUtc'> {
+export interface CalendarItem extends Omit<Issue, 'airDateUtc'> {
   airDateUtc: string;
 }
 
@@ -10,9 +10,9 @@ export interface CalendarEvent extends CalendarItem {
 
 export interface CalendarEventGroup {
   isGroup: true;
-  seriesId: number;
+  newspaperId: number;
   seasonNumber: number;
-  episodeIds: number[];
+  issueIds: number[];
   events: CalendarItem[];
 }
 

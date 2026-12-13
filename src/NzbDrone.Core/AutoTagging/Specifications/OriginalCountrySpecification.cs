@@ -34,9 +34,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         [FieldDefinition(1, Label = "AutoTaggingSpecificationOriginalCountry", Type = FieldType.Tag)]
         public IEnumerable<string> Value { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Series series)
+        protected override bool IsSatisfiedByWithoutNegate(Newspaper newspaper)
         {
-            return Value.Any(network => series.OriginalCountry.EqualsIgnoreCase(network));
+            return Value.Any(network => newspaper.OriginalCountry.EqualsIgnoreCase(network));
         }
 
         public override NzbDroneValidationResult Validate()

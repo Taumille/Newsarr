@@ -14,41 +14,41 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
 
         public void Clean()
         {
-            DeleteOrphanedBySeries();
-            DeleteOrphanedByEpisodeFile();
-            DeleteWhereEpisodeFileIsZero();
+            DeleteOrphanedByNewspaper();
+            DeleteOrphanedByIssueFile();
+            DeleteWhereIssueFileIsZero();
         }
 
-        private void DeleteOrphanedBySeries()
+        private void DeleteOrphanedByNewspaper()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""ExtraFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""ExtraFiles"".""Id"" FROM ""ExtraFiles""
-                                     LEFT OUTER JOIN ""Series""
-                                     ON ""ExtraFiles"".""SeriesId"" = ""Series"".""Id""
-                                     WHERE ""Series"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""Newspaper""
+                                     ON ""ExtraFiles"".""NewspaperId"" = ""Newspaper"".""Id""
+                                     WHERE ""Newspaper"".""Id"" IS NULL)");
         }
 
-        private void DeleteOrphanedByEpisodeFile()
+        private void DeleteOrphanedByIssueFile()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""ExtraFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""ExtraFiles"".""Id"" FROM ""ExtraFiles""
-                                     LEFT OUTER JOIN ""EpisodeFiles""
-                                     ON ""ExtraFiles"".""EpisodeFileId"" = ""EpisodeFiles"".""Id""
-                                     WHERE ""ExtraFiles"".""EpisodeFileId"" > 0
-                                     AND ""EpisodeFiles"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""IssueFiles""
+                                     ON ""ExtraFiles"".""IssueFileId"" = ""IssueFiles"".""Id""
+                                     WHERE ""ExtraFiles"".""IssueFileId"" > 0
+                                     AND ""IssueFiles"".""Id"" IS NULL)");
         }
 
-        private void DeleteWhereEpisodeFileIsZero()
+        private void DeleteWhereIssueFileIsZero()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""ExtraFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""Id"" FROM ""ExtraFiles""
-                                     WHERE ""EpisodeFileId"" = 0)");
+                                     WHERE ""IssueFileId"" = 0)");
         }
     }
 }

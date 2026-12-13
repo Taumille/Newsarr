@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 {
     public class BroadcastheNetRequestGeneratorFixture : CoreTest<BroadcastheNetRequestGenerator>
     {
-        private Series _series;
+        private Newspaper _newspaper;
 
         [SetUp]
         public void SetUp()
@@ -25,19 +25,19 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 
             Subject.PageSize = 100;
 
-            _series = new Series { TvdbId = 433335 };
+            _newspaper = new Newspaper { TvdbId = 433335 };
         }
 
-        private SingleEpisodeSearchCriteria SingleEpisode(int seasonNumber, params int[] episodeNumbers)
+        private SingleIssueSearchCriteria SingleIssue(int seasonNumber, params int[] issueNumbers)
         {
-            return new SingleEpisodeSearchCriteria
+            return new SingleIssueSearchCriteria
             {
-                Series = _series,
-                SceneTitles = new List<string> { "Series Title" },
+                Newspaper = _newspaper,
+                SceneTitles = new List<string> { "Newspaper Title" },
                 SeasonNumber = seasonNumber,
-                EpisodeNumber = episodeNumbers.First(),
-                Episodes = episodeNumbers
-                    .Select(e => new Episode { SeasonNumber = seasonNumber, EpisodeNumber = e })
+                IssueNumber = issueNumbers.First(),
+                Issues = issueNumbers
+                    .Select(e => new Issue { SeasonNumber = seasonNumber, IssueNumber = e })
                     .ToList()
             };
         }
@@ -50,9 +50,9 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         }
 
         [Test]
-        public void should_search_for_three_digit_episode_number_in_the_same_request()
+        public void should_search_for_three_digit_issue_number_in_the_same_request()
         {
-            var results = Subject.GetSearchRequests(SingleEpisode(1, 99));
+            var results = Subject.GetSearchRequests(SingleIssue(1, 99));
 
             results.Tiers.Should().Be(1);
             QueriedNames(results, 0).Should().HaveCount(1);
@@ -63,9 +63,9 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         [TestCase(9, "S01%E%09%")]
         [TestCase(97, "S01%E%97%")]
         [TestCase(99, "S01%E%99%")]
-        public void should_wildcard_episode_numbers_below_one_hundred(int episodeNumber, string expected)
+        public void should_wildcard_issue_numbers_below_one_hundred(int issueNumber, string expected)
         {
-            var results = Subject.GetSearchRequests(SingleEpisode(1, episodeNumber));
+            var results = Subject.GetSearchRequests(SingleIssue(1, issueNumber));
 
             results.Tiers.Should().Be(1);
             QueriedNames(results, 0).Should().HaveCount(1);
@@ -75,9 +75,9 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         [TestCase(100, "S01%E100%")]
         [TestCase(101, "S01%E101%")]
         [TestCase(999, "S01%E999%")]
-        public void should_not_wildcard_episode_numbers_over_ninety_nine(int episodeNumber, string expected)
+        public void should_not_wildcard_issue_numbers_over_ninety_nine(int issueNumber, string expected)
         {
-            var results = Subject.GetSearchRequests(SingleEpisode(1, episodeNumber));
+            var results = Subject.GetSearchRequests(SingleIssue(1, issueNumber));
 
             results.Tiers.Should().Be(1);
             QueriedNames(results, 0).Should().HaveCount(1);
@@ -85,9 +85,9 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         }
 
         [Test]
-        public void should_only_wildcard_the_episodes_below_one_hundred_of_a_multi_episode_search()
+        public void should_only_wildcard_the_issues_below_one_hundred_of_a_multi_issue_search()
         {
-            var results = Subject.GetSearchRequests(SingleEpisode(1, 99, 100));
+            var results = Subject.GetSearchRequests(SingleIssue(1, 99, 100));
 
             results.Tiers.Should().Be(1);
             QueriedNames(results, 0).Should().HaveCount(2);
@@ -98,9 +98,9 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         [Test]
         public void should_not_search_without_a_tvdb_or_tvrage_id()
         {
-            _series.TvdbId = 0;
+            _newspaper.TvdbId = 0;
 
-            var results = Subject.GetSearchRequests(SingleEpisode(1, 99));
+            var results = Subject.GetSearchRequests(SingleIssue(1, 99));
 
             results.GetAllTiers().Should().BeEmpty();
         }
@@ -110,10 +110,10 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         {
             var criteria = new SeasonSearchCriteria
             {
-                Series = _series,
-                SceneTitles = new List<string> { "Series Title" },
+                Newspaper = _newspaper,
+                SceneTitles = new List<string> { "Newspaper Title" },
                 SeasonNumber = 1,
-                Episodes = new List<Episode> { new Episode { SeasonNumber = 1, EpisodeNumber = 99 } }
+                Issues = new List<Issue> { new Issue { SeasonNumber = 1, IssueNumber = 99 } }
             };
 
             var results = Subject.GetSearchRequests(criteria);
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
             names.Should().HaveCount(2);
             names[0].Should().Contain(@"""Name"":""Season 1%""");
 
-            // the season wildcard already matches three digit episode numbers
+            // the season wildcard already matches three digit issue numbers
             names[1].Should().Contain(@"""Name"":""S01E%""");
         }
 
@@ -132,13 +132,13 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
         {
             var criteria = new SeasonSearchCriteria
             {
-                Series = _series,
-                SceneTitles = new List<string> { "Series Title" },
+                Newspaper = _newspaper,
+                SceneTitles = new List<string> { "Newspaper Title" },
                 SeasonNumber = 1,
-                Episodes = new List<Episode>
+                Issues = new List<Issue>
                 {
-                    new Episode { SeasonNumber = 1, EpisodeNumber = 1 },
-                    new Episode { SeasonNumber = 2, EpisodeNumber = 1 }
+                    new Issue { SeasonNumber = 1, IssueNumber = 1 },
+                    new Issue { SeasonNumber = 2, IssueNumber = 1 }
                 }
             };
 
@@ -153,16 +153,16 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 
         [TestCase(99, "S01E%99")]
         [TestCase(100, "S01E100")]
-        public void should_search_for_three_digit_episode_number_for_anime(int episodeNumber, string expected)
+        public void should_search_for_three_digit_issue_number_for_anime(int issueNumber, string expected)
         {
-            var criteria = new AnimeEpisodeSearchCriteria
+            var criteria = new AnimeIssueSearchCriteria
             {
-                Series = _series,
-                SceneTitles = new List<string> { "Series Title" },
+                Newspaper = _newspaper,
+                SceneTitles = new List<string> { "Newspaper Title" },
                 SeasonNumber = 1,
-                EpisodeNumber = episodeNumber,
-                AbsoluteEpisodeNumber = episodeNumber,
-                Episodes = new List<Episode> { new Episode { SeasonNumber = 1, EpisodeNumber = episodeNumber } }
+                IssueNumber = issueNumber,
+                AbsoluteIssueNumber = issueNumber,
+                Issues = new List<Issue> { new Issue { SeasonNumber = 1, IssueNumber = issueNumber } }
             };
 
             var results = Subject.GetSearchRequests(criteria);

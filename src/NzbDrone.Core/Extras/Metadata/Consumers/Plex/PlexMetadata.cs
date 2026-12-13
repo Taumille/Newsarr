@@ -11,18 +11,18 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
 {
     public class PlexMetadata : MetadataBase<PlexMetadataSettings>
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IIssueService _issueService;
         private readonly IMediaFileService _mediaFileService;
 
-        public PlexMetadata(IEpisodeService episodeService, IMediaFileService mediaFileService)
+        public PlexMetadata(IIssueService issueService, IMediaFileService mediaFileService)
         {
-            _episodeService = episodeService;
+            _issueService = issueService;
             _mediaFileService = mediaFileService;
         }
 
         public override string Name => "Plex";
 
-        public override MetadataFile FindMetadataFile(Series series, string path)
+        public override MetadataFile FindMetadataFile(Newspaper newspaper, string path)
         {
             var filename = Path.GetFileName(path);
 
@@ -31,74 +31,74 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
                 return null;
             }
 
-            var relativePath = series.Path.GetRelativePath(path);
+            var relativePath = newspaper.Path.GetRelativePath(path);
 
             if (relativePath == ".plexmatch")
             {
                 return new MetadataFile
                 {
-                    SeriesId = series.Id,
+                    NewspaperId = newspaper.Id,
                     Consumer = GetType().Name,
-                    RelativePath = series.Path.GetRelativePath(path),
-                    Type = MetadataType.SeriesMetadata
+                    RelativePath = newspaper.Path.GetRelativePath(path),
+                    Type = MetadataType.NewspaperMetadata
                 };
             }
 
             return null;
         }
 
-        public override MetadataFileResult SeriesMetadata(Series series, SeriesMetadataReason reason)
+        public override MetadataFileResult NewspaperMetadata(Newspaper newspaper, NewspaperMetadataReason reason)
         {
-            if (!Settings.SeriesPlexMatchFile)
+            if (!Settings.NewspaperPlexMatchFile)
             {
                 return null;
             }
 
             var content = new StringBuilder();
 
-            content.AppendLine($"Title: {series.Title}");
-            content.AppendLine($"Year: {series.Year}");
-            content.AppendLine($"TvdbId: {series.TvdbId}");
-            content.AppendLine($"ImdbId: {series.ImdbId}");
+            content.AppendLine($"Title: {newspaper.Title}");
+            content.AppendLine($"Year: {newspaper.Year}");
+            content.AppendLine($"TvdbId: {newspaper.TvdbId}");
+            content.AppendLine($"ImdbId: {newspaper.ImdbId}");
 
-            if (Settings.EpisodeMappings)
+            if (Settings.IssueMappings)
             {
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id);
-                var episodeFiles = _mediaFileService.GetFilesBySeries(series.Id);
+                var issues = _issueService.GetIssueByNewspaper(newspaper.Id);
+                var issueFiles = _mediaFileService.GetFilesByNewspaper(newspaper.Id);
 
-                foreach (var episodeFile in episodeFiles)
+                foreach (var issueFile in issueFiles)
                 {
-                    var episodesInFile = episodes.Where(e => e.EpisodeFileId == episodeFile.Id);
-                    var episodeFormat = $"S{episodeFile.SeasonNumber:00}{string.Join("-", episodesInFile.Select(e => $"E{e.EpisodeNumber:00}"))}";
+                    var issuesInFile = issues.Where(e => e.IssueFileId == issueFile.Id);
+                    var issueFormat = $"S{issueFile.SeasonNumber:00}{string.Join("-", issuesInFile.Select(e => $"E{e.IssueNumber:00}"))}";
 
-                    if (episodeFile.SeasonNumber == 0)
+                    if (issueFile.SeasonNumber == 0)
                     {
-                        episodeFormat = $"SP{episodesInFile.First().EpisodeNumber:00}";
+                        issueFormat = $"SP{issuesInFile.First().IssueNumber:00}";
                     }
 
-                    content.AppendLine($"Episode: {episodeFormat}: {episodeFile.RelativePath}");
+                    content.AppendLine($"Issue: {issueFormat}: {issueFile.RelativePath}");
                 }
             }
 
             return new MetadataFileResult(".plexmatch", content.ToString());
         }
 
-        public override MetadataFileResult EpisodeMetadata(Series series, EpisodeFile episodeFile)
+        public override MetadataFileResult IssueMetadata(Newspaper newspaper, IssueFile issueFile)
         {
             return null;
         }
 
-        public override List<ImageFileResult> SeriesImages(Series series)
+        public override List<ImageFileResult> NewspaperImages(Newspaper newspaper)
         {
             return new List<ImageFileResult>();
         }
 
-        public override List<ImageFileResult> SeasonImages(Series series, Season season)
+        public override List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season)
         {
             return new List<ImageFileResult>();
         }
 
-        public override List<ImageFileResult> EpisodeImages(Series series, EpisodeFile episodeFile)
+        public override List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile)
         {
             return new List<ImageFileResult>();
         }

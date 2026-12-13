@@ -17,10 +17,10 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
     public class CleanupOrphanedMetadataFilesFixture : DbTest<CleanupOrphanedMetadataFiles, MetadataFile>
     {
         [Test]
-        public void should_delete_metadata_files_that_dont_have_a_coresponding_series()
+        public void should_delete_metadata_files_that_dont_have_a_coresponding_newspaper()
         {
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.EpisodeFileId = null)
+                                                    .With(m => m.IssueFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -29,16 +29,16 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_that_have_a_coresponding_series()
+        public void should_not_delete_metadata_files_that_have_a_coresponding_newspaper()
         {
-            var series = Builder<Series>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew()
                                         .BuildNew();
 
-            Db.Insert(series);
+            Db.Insert(newspaper);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.EpisodeFileId = null)
+                                                    .With(m => m.NewspaperId = newspaper.Id)
+                                                    .With(m => m.IssueFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -47,16 +47,16 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_metadata_files_that_dont_have_a_coresponding_episode_file()
+        public void should_delete_metadata_files_that_dont_have_a_coresponding_issue_file()
         {
-            var series = Builder<Series>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew()
                                         .BuildNew();
 
-            Db.Insert(series);
+            Db.Insert(newspaper);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.EpisodeFileId = 10)
+                                                    .With(m => m.NewspaperId = newspaper.Id)
+                                                    .With(m => m.IssueFileId = 10)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -65,22 +65,22 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_that_have_a_coresponding_episode_file()
+        public void should_not_delete_metadata_files_that_have_a_coresponding_issue_file()
         {
-            var series = Builder<Series>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew()
                                         .BuildNew();
 
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var issueFile = Builder<IssueFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 
-            Db.Insert(series);
-            Db.Insert(episodeFile);
+            Db.Insert(newspaper);
+            Db.Insert(issueFile);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.EpisodeFileId = episodeFile.Id)
+                                                    .With(m => m.NewspaperId = newspaper.Id)
+                                                    .With(m => m.IssueFileId = issueFile.Id)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -89,17 +89,17 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_episode_metadata_files_that_have_episodefileid_of_zero()
+        public void should_delete_issue_metadata_files_that_have_issuefileid_of_zero()
         {
-            var series = Builder<Series>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew()
                                         .BuildNew();
 
-            Db.Insert(series);
+            Db.Insert(newspaper);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                 .With(m => m.SeriesId = series.Id)
-                                                 .With(m => m.Type = MetadataType.EpisodeMetadata)
-                                                 .With(m => m.EpisodeFileId = 0)
+                                                 .With(m => m.NewspaperId = newspaper.Id)
+                                                 .With(m => m.Type = MetadataType.IssueMetadata)
+                                                 .With(m => m.IssueFileId = 0)
                                                  .BuildNew();
 
             Db.Insert(metadataFile);
@@ -108,17 +108,17 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_episode_image_files_that_have_episodefileid_of_zero()
+        public void should_delete_issue_image_files_that_have_issuefileid_of_zero()
         {
-            var series = Builder<Series>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew()
                                         .BuildNew();
 
-            Db.Insert(series);
+            Db.Insert(newspaper);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.SeriesId = series.Id)
-                                                    .With(m => m.Type = MetadataType.EpisodeImage)
-                                                    .With(m => m.EpisodeFileId = 0)
+                                                    .With(m => m.NewspaperId = newspaper.Id)
+                                                    .With(m => m.Type = MetadataType.IssueImage)
+                                                    .With(m => m.IssueFileId = 0)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);

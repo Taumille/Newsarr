@@ -16,27 +16,27 @@ namespace NzbDrone.Core.Test.Blocklisting
     public class BlocklistRepositoryFixture : DbTest<BlocklistRepository, Blocklist>
     {
         private Blocklist _blocklist;
-        private Series _series1;
-        private Series _series2;
+        private Newspaper _newspaper1;
+        private Newspaper _newspaper2;
 
         [SetUp]
         public void Setup()
         {
             _blocklist = new Blocklist
                      {
-                         SeriesId = 12345,
-                         EpisodeIds = new List<int> { 1 },
+                         NewspaperId = 12345,
+                         IssueIds = new List<int> { 1 },
                          Quality = new QualityModel(Quality.Bluray720p),
                          Languages = new List<Language> { Language.English },
-                         SourceTitle = "series.title.s01e01",
+                         SourceTitle = "newspaper.title.s01e01",
                          Date = DateTime.UtcNow
                      };
 
-            _series1 = Builder<Series>.CreateNew()
+            _newspaper1 = Builder<Newspaper>.CreateNew()
                                       .With(s => s.Id = 7)
                                       .Build();
 
-            _series2 = Builder<Series>.CreateNew()
+            _newspaper2 = Builder<Newspaper>.CreateNew()
                                       .With(s => s.Id = 8)
                                       .Build();
         }
@@ -49,11 +49,11 @@ namespace NzbDrone.Core.Test.Blocklisting
         }
 
         [Test]
-        public void should_should_have_episode_ids()
+        public void should_should_have_issue_ids()
         {
             Subject.Insert(_blocklist);
 
-            Subject.All().First().EpisodeIds.Should().Contain(_blocklist.EpisodeIds);
+            Subject.All().First().IssueIds.Should().Contain(_blocklist.IssueIds);
         }
 
         [Test]
@@ -61,32 +61,32 @@ namespace NzbDrone.Core.Test.Blocklisting
         {
             Subject.Insert(_blocklist);
 
-            Subject.BlocklistedByTitle(_blocklist.SeriesId, _blocklist.SourceTitle.ToUpperInvariant()).Should().HaveCount(1);
+            Subject.BlocklistedByTitle(_blocklist.NewspaperId, _blocklist.SourceTitle.ToUpperInvariant()).Should().HaveCount(1);
         }
 
         [Test]
-        public void should_delete_blocklists_by_seriesId()
+        public void should_delete_blocklists_by_newspaperId()
         {
             var blocklistItems = Builder<Blocklist>.CreateListOfSize(5)
                 .TheFirst(1)
-                .With(c => c.SeriesId = _series2.Id)
+                .With(c => c.NewspaperId = _newspaper2.Id)
                 .TheRest()
-                .With(c => c.SeriesId = _series1.Id)
+                .With(c => c.NewspaperId = _newspaper1.Id)
                 .All()
                 .With(c => c.Quality = new QualityModel())
                 .With(c => c.Languages = new List<Language>())
-                .With(c => c.EpisodeIds = new List<int> { 1 })
+                .With(c => c.IssueIds = new List<int> { 1 })
                 .BuildListOfNew();
 
             Db.InsertMany(blocklistItems);
 
-            Subject.DeleteForSeriesIds(new List<int> { _series1.Id });
+            Subject.DeleteForNewspaperIds(new List<int> { _newspaper1.Id });
 
-            var removedSeriesBlocklists = Subject.BlocklistedBySeries(_series1.Id);
-            var nonRemovedSeriesBlocklists = Subject.BlocklistedBySeries(_series2.Id);
+            var removedNewspaperBlocklists = Subject.BlocklistedByNewspaper(_newspaper1.Id);
+            var nonRemovedNewspaperBlocklists = Subject.BlocklistedByNewspaper(_newspaper2.Id);
 
-            removedSeriesBlocklists.Should().HaveCount(0);
-            nonRemovedSeriesBlocklists.Should().HaveCount(1);
+            removedNewspaperBlocklists.Should().HaveCount(0);
+            nonRemovedNewspaperBlocklists.Should().HaveCount(1);
         }
     }
 }

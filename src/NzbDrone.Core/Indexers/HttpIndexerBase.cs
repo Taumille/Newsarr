@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetRecentRequests(), true);
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(SingleEpisodeSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(SingleIssueSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(DailyEpisodeSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(DailyIssueSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(AnimeEpisodeSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(AnimeIssueSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(SpecialEpisodeSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(SpecialIssueSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
@@ -428,7 +428,7 @@ namespace NzbDrone.Core.Indexers
                     ex.Response.Content.Contains("not support the requested query"))
                 {
                     _logger.Warn(ex, "Indexer does not support the query");
-                    return new ValidationFailure(string.Empty, _localizationService.GetLocalizedString("IndexerValidationQuerySeasonEpisodesNotSupported"));
+                    return new ValidationFailure(string.Empty, _localizationService.GetLocalizedString("IndexerValidationQuerySeasonIssuesNotSupported"));
                 }
 
                 _logger.Warn(ex, "Unable to connect to indexer");

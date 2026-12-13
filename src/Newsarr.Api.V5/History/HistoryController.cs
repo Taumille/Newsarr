@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Newsarr.Api.V5.Episodes;
-using Newsarr.Api.V5.Series;
+using Newsarr.Api.V5.Issues;
+using Newsarr.Api.V5.Newspaper;
 using Newsarr.Http;
 using Newsarr.Http.Extensions;
 using NzbDrone.Common.Extensions;
@@ -22,41 +22,41 @@ public class HistoryController : Controller
     private readonly ICustomFormatCalculationService _formatCalculator;
     private readonly IUpgradableSpecification _upgradableSpecification;
     private readonly IFailedDownloadService _failedDownloadService;
-    private readonly ISeriesService _seriesService;
-    private readonly IEpisodeService _episodeService;
+    private readonly INewspaperService _newspaperService;
+    private readonly IIssueService _issueService;
 
     public HistoryController(IHistoryService historyService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification,
                          IFailedDownloadService failedDownloadService,
-                         ISeriesService seriesService,
-                         IEpisodeService episodeService)
+                         INewspaperService newspaperService,
+                         IIssueService issueService)
     {
         _historyService = historyService;
         _formatCalculator = formatCalculator;
         _upgradableSpecification = upgradableSpecification;
         _failedDownloadService = failedDownloadService;
-        _seriesService = seriesService;
-        _episodeService = episodeService;
+        _newspaperService = newspaperService;
+        _issueService = issueService;
     }
 
-    protected HistoryResource MapToResource(EpisodeHistory model, bool includeSeries, bool includeEpisode)
+    protected HistoryResource MapToResource(IssueHistory model, bool includeNewspaper, bool includeIssue)
     {
         var resource = model.ToResource(_formatCalculator);
 
-        if (includeSeries)
+        if (includeNewspaper)
         {
-            resource.Series = model.Series.ToResource();
+            resource.Newspaper = model.Newspaper.ToResource();
         }
 
-        if (includeEpisode)
+        if (includeIssue)
         {
-            resource.Episode = model.Episode.ToResource();
+            resource.Issue = model.Issue.ToResource();
         }
 
-        if (model.Series != null)
+        if (model.Newspaper != null)
         {
-            resource.QualityCutoffNotMet = _upgradableSpecification.QualityCutoffNotMet(model.Series.QualityProfile.Value, model.Quality);
+            resource.QualityCutoffNotMet = _upgradableSpecification.QualityCutoffNotMet(model.Newspaper.QualityProfile.Value, model.Quality);
         }
 
         return resource;
@@ -64,14 +64,14 @@ public class HistoryController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<HistoryResource>> GetHistory([FromQuery] PagingRequestResource paging, [FromQuery(Name = "eventType")] int[]? eventTypes, int? episodeId, string? downloadId, [FromQuery] int[]? seriesIds = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<PagingResource<HistoryResource>> GetHistory([FromQuery] PagingRequestResource paging, [FromQuery(Name = "eventType")] int[]? eventTypes, int? issueId, string? downloadId, [FromQuery] int[]? newspaperIds = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<HistoryResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<HistoryResource, EpisodeHistory>(
+        var pagingSpec = pagingResource.MapToPagingSpec<HistoryResource, IssueHistory>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "date",
-                "series.sortTitle",
+                "newspaper.sortTitle",
                 "quality"
             },
             "date",
@@ -82,9 +82,9 @@ public class HistoryController : Controller
             pagingSpec.FilterExpressions.Add(v => eventTypes.Contains((int)v.EventType));
         }
 
-        if (episodeId.HasValue)
+        if (issueId.HasValue)
         {
-            pagingSpec.FilterExpressions.Add(h => h.EpisodeId == episodeId);
+            pagingSpec.FilterExpressions.Add(h => h.IssueId == issueId);
         }
 
         if (downloadId.IsNotNullOrWhiteSpace())
@@ -92,75 +92,75 @@ public class HistoryController : Controller
             pagingSpec.FilterExpressions.Add(h => h.DownloadId == downloadId);
         }
 
-        if (seriesIds != null && seriesIds.Any())
+        if (newspaperIds != null && newspaperIds.Any())
         {
-            pagingSpec.FilterExpressions.Add(h => seriesIds.Contains(h.SeriesId));
+            pagingSpec.FilterExpressions.Add(h => newspaperIds.Contains(h.NewspaperId));
         }
 
-        var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
-        var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
+        var includeNewspaper = includeSubresources.Contains(HistorySubresource.Newspaper);
+        var includeIssue = includeSubresources.Contains(HistorySubresource.Issue);
 
-        return TypedResults.Ok(pagingSpec.ApplyToPage(h => _historyService.Paged(pagingSpec, languages, quality), h => MapToResource(h, includeSeries, includeEpisode)));
+        return TypedResults.Ok(pagingSpec.ApplyToPage(h => _historyService.Paged(pagingSpec, languages, quality), h => MapToResource(h, includeNewspaper, includeIssue)));
     }
 
     [HttpGet("since")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetHistorySince(DateTime date, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetHistorySince(DateTime date, IssueHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
-        var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
+        var includeNewspaper = includeSubresources.Contains(HistorySubresource.Newspaper);
+        var includeIssue = includeSubresources.Contains(HistorySubresource.Issue);
 
-        return TypedResults.Ok(_historyService.Since(date, eventType).Select(h => MapToResource(h, includeSeries, includeEpisode)).ToList());
+        return TypedResults.Ok(_historyService.Since(date, eventType).Select(h => MapToResource(h, includeNewspaper, includeIssue)).ToList());
     }
 
-    [HttpGet("series")]
+    [HttpGet("newspaper")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetSeriesHistory(int seriesId, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetNewspaperHistory(int newspaperId, IssueHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var series = _seriesService.GetSeries(seriesId);
-        var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
-        var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
+        var newspaper = _newspaperService.GetNewspaper(newspaperId);
+        var includeNewspaper = includeSubresources.Contains(HistorySubresource.Newspaper);
+        var includeIssue = includeSubresources.Contains(HistorySubresource.Issue);
 
-        return TypedResults.Ok(_historyService.GetBySeries(seriesId, eventType).Select(h =>
+        return TypedResults.Ok(_historyService.GetByNewspaper(newspaperId, eventType).Select(h =>
         {
-            h.Series = series;
+            h.Newspaper = newspaper;
 
-            return MapToResource(h, includeSeries, includeEpisode);
+            return MapToResource(h, includeNewspaper, includeIssue);
         }).ToList());
     }
 
     [HttpGet("season")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetSeasonHistory(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetSeasonHistory(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var series = _seriesService.GetSeries(seriesId);
-        var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
-        var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
+        var newspaper = _newspaperService.GetNewspaper(newspaperId);
+        var includeNewspaper = includeSubresources.Contains(HistorySubresource.Newspaper);
+        var includeIssue = includeSubresources.Contains(HistorySubresource.Issue);
 
-        return TypedResults.Ok(_historyService.GetBySeason(seriesId, seasonNumber, eventType).Select(h =>
+        return TypedResults.Ok(_historyService.GetBySeason(newspaperId, seasonNumber, eventType).Select(h =>
         {
-            h.Series = series;
+            h.Newspaper = newspaper;
 
-            return MapToResource(h, includeSeries, includeEpisode);
+            return MapToResource(h, includeNewspaper, includeIssue);
         }).ToList());
     }
 
-    [HttpGet("episode")]
+    [HttpGet("issue")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetEpisodeHistory(int episodeId, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetIssueHistory(int issueId, IssueHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var episode = _episodeService.GetEpisode(episodeId);
-        var series = _seriesService.GetSeries(episode.SeriesId);
-        var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
-        var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
+        var issue = _issueService.GetIssue(issueId);
+        var newspaper = _newspaperService.GetNewspaper(issue.NewspaperId);
+        var includeNewspaper = includeSubresources.Contains(HistorySubresource.Newspaper);
+        var includeIssue = includeSubresources.Contains(HistorySubresource.Issue);
 
-        return TypedResults.Ok(_historyService.GetByEpisode(episodeId, eventType)
+        return TypedResults.Ok(_historyService.GetByIssue(issueId, eventType)
             .Select(h =>
             {
-                h.Series = series;
-                h.Episode = episode;
+                h.Newspaper = newspaper;
+                h.Issue = issue;
 
-                return MapToResource(h, includeSeries, includeEpisode);
+                return MapToResource(h, includeNewspaper, includeIssue);
             }).ToList());
     }
 

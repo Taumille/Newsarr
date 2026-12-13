@@ -249,13 +249,13 @@ function EditDelayProfileModalContent({
 
           {id === 1 ? (
             <Alert className={styles.intro}>
-              {translate('DefaultDelayProfileSeries')}
+              {translate('DefaultDelayProfileNewspaper')}
             </Alert>
           ) : (
             <FormRow>
               <FormLabel>{translate('Tags')}</FormLabel>
               <FormInputHelpText
-                text={translate('DelayProfileSeriesTagsHelpText')}
+                text={translate('DelayProfileNewspaperTagsHelpText')}
               />
               <FormInput
                 type={inputTypes.TAG}

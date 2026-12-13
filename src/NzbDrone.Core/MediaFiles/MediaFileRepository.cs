@@ -5,52 +5,52 @@ using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public interface IMediaFileRepository : IBasicRepository<EpisodeFile>
+    public interface IMediaFileRepository : IBasicRepository<IssueFile>
     {
-        List<EpisodeFile> GetFilesBySeries(int seriesId);
-        List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds);
-        List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber);
-        List<EpisodeFile> GetFilesWithoutMediaInfo();
-        List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath);
-        void DeleteForSeries(List<int> seriesIds);
+        List<IssueFile> GetFilesByNewspaper(int newspaperId);
+        List<IssueFile> GetFilesByNewspaperIds(List<int> newspaperIds);
+        List<IssueFile> GetFilesBySeason(int newspaperId, int seasonNumber);
+        List<IssueFile> GetFilesWithoutMediaInfo();
+        List<IssueFile> GetFilesWithRelativePath(int newspaperId, string relativePath);
+        void DeleteForNewspaper(List<int> newspaperIds);
     }
 
-    public class MediaFileRepository : BasicRepository<EpisodeFile>, IMediaFileRepository
+    public class MediaFileRepository : BasicRepository<IssueFile>, IMediaFileRepository
     {
         public MediaFileRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
         }
 
-        public List<EpisodeFile> GetFilesBySeries(int seriesId)
+        public List<IssueFile> GetFilesByNewspaper(int newspaperId)
         {
-            return Query(c => c.SeriesId == seriesId).ToList();
+            return Query(c => c.NewspaperId == newspaperId).ToList();
         }
 
-        public List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds)
+        public List<IssueFile> GetFilesByNewspaperIds(List<int> newspaperIds)
         {
-            return Query(c => seriesIds.Contains(c.SeriesId)).ToList();
+            return Query(c => newspaperIds.Contains(c.NewspaperId)).ToList();
         }
 
-        public List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber)
+        public List<IssueFile> GetFilesBySeason(int newspaperId, int seasonNumber)
         {
-            return Query(c => c.SeriesId == seriesId && c.SeasonNumber == seasonNumber).ToList();
+            return Query(c => c.NewspaperId == newspaperId && c.SeasonNumber == seasonNumber).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithoutMediaInfo()
+        public List<IssueFile> GetFilesWithoutMediaInfo()
         {
             return Query(c => c.MediaInfo == null).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath)
+        public List<IssueFile> GetFilesWithRelativePath(int newspaperId, string relativePath)
         {
-            return Query(c => c.SeriesId == seriesId && c.RelativePath == relativePath)
+            return Query(c => c.NewspaperId == newspaperId && c.RelativePath == relativePath)
                         .ToList();
         }
 
-        public void DeleteForSeries(List<int> seriesIds)
+        public void DeleteForNewspaper(List<int> newspaperIds)
         {
-            Delete(x => seriesIds.Contains(x.SeriesId));
+            Delete(x => newspaperIds.Contains(x.NewspaperId));
         }
     }
 }

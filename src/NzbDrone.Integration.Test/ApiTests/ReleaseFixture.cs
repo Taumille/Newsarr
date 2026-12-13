@@ -11,12 +11,12 @@ namespace NzbDrone.Integration.Test.ApiTests
     public class ReleaseFixture : IntegrationTest
     {
         [Test]
-        public void should_only_have_unknown_series_releases()
+        public void should_only_have_unknown_newspaper_releases()
         {
             var releases = Releases.All();
             var indexers = Indexers.All();
 
-            releases.Should().OnlyContain(c => c.Rejections.Contains("Unknown Series"));
+            releases.Should().OnlyContain(c => c.Rejections.Contains("Unknown Newspaper"));
             releases.Should().OnlyContain(c => BeValidRelease(c));
         }
 
@@ -33,7 +33,7 @@ namespace NzbDrone.Integration.Test.ApiTests
         {
             var releases = Releases.All();
 
-            // InternalServerError is caused by the Release being invalid for download (no Series).
+            // InternalServerError is caused by the Release being invalid for download (no Newspaper).
             // But if it didn't accept it, it would return NotFound.
             // TODO: Maybe we should create a full mock Newznab server endpoint.
             // var result = Releases.Post(new ReleaseResource { Guid = releases.First().Guid });
@@ -48,7 +48,7 @@ namespace NzbDrone.Integration.Test.ApiTests
             releaseResource.Age.Should().BeGreaterOrEqualTo(-1);
             releaseResource.Title.Should().NotBeNullOrWhiteSpace();
             releaseResource.DownloadUrl.Should().NotBeNullOrWhiteSpace();
-            releaseResource.SeriesTitle.Should().NotBeNullOrWhiteSpace();
+            releaseResource.NewspaperTitle.Should().NotBeNullOrWhiteSpace();
 
             // TODO: uncomment these after moving to restsharp for rss
             // releaseResource.NzbInfoUrl.Should().NotBeNullOrWhiteSpace();

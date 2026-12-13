@@ -10,12 +10,12 @@ namespace NzbDrone.Core.Notifications
     public abstract class NotificationBase<TSettings> : INotification
         where TSettings : NotificationSettingsBase<TSettings>, new()
     {
-        protected const string EPISODE_GRABBED_TITLE = "Episode Grabbed";
-        protected const string EPISODE_DOWNLOADED_TITLE = "Episode Downloaded";
+        protected const string EPISODE_GRABBED_TITLE = "Issue Grabbed";
+        protected const string EPISODE_DOWNLOADED_TITLE = "Issue Downloaded";
         protected const string IMPORT_COMPLETE_TITLE = "Import Complete";
-        protected const string EPISODE_DELETED_TITLE = "Episode Deleted";
-        protected const string SERIES_ADDED_TITLE = "Series Added";
-        protected const string SERIES_DELETED_TITLE = "Series Deleted";
+        protected const string EPISODE_DELETED_TITLE = "Issue Deleted";
+        protected const string SERIES_ADDED_TITLE = "Newspaper Added";
+        protected const string SERIES_DELETED_TITLE = "Newspaper Deleted";
         protected const string HEALTH_ISSUE_TITLE = "Health Check Failure";
         protected const string HEALTH_RESTORED_TITLE = "Health Check Restored";
         protected const string APPLICATION_UPDATE_TITLE = "Application Updated";
@@ -57,19 +57,19 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
-        public virtual void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public virtual void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
         }
 
-        public virtual void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public virtual void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
         }
 
-        public virtual void OnSeriesAdd(SeriesAddMessage message)
+        public virtual void OnNewspaperAdd(NewspaperAddMessage message)
         {
         }
 
-        public virtual void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public virtual void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
         }
 
@@ -98,10 +98,10 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnDownload => HasConcreteImplementation("OnDownload");
         public bool SupportsOnUpgrade => SupportsOnDownload;
         public bool SupportsOnImportComplete => HasConcreteImplementation("OnImportComplete");
-        public bool SupportsOnSeriesAdd => HasConcreteImplementation("OnSeriesAdd");
-        public bool SupportsOnSeriesDelete => HasConcreteImplementation("OnSeriesDelete");
-        public bool SupportsOnEpisodeFileDelete => HasConcreteImplementation("OnEpisodeFileDelete");
-        public bool SupportsOnEpisodeFileDeleteForUpgrade => SupportsOnEpisodeFileDelete;
+        public bool SupportsOnNewspaperAdd => HasConcreteImplementation("OnNewspaperAdd");
+        public bool SupportsOnNewspaperDelete => HasConcreteImplementation("OnNewspaperDelete");
+        public bool SupportsOnIssueFileDelete => HasConcreteImplementation("OnIssueFileDelete");
+        public bool SupportsOnIssueFileDeleteForUpgrade => SupportsOnIssueFileDelete;
         public bool SupportsOnHealthIssue => HasConcreteImplementation("OnHealthIssue");
         public bool SupportsOnHealthRestored => HasConcreteImplementation("OnHealthRestored");
         public bool SupportsOnApplicationUpdate => HasConcreteImplementation("OnApplicationUpdate");

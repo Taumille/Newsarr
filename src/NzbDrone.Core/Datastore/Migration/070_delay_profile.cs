@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 var matchingProfileIds = profiles.Where(p => p.GrabDelay == profile.GrabDelay)
                                                  .Select(p => p.Id);
 
-                UpdateSeries(conn, tran, matchingProfileIds, tagId);
+                UpdateNewspaper(conn, tran, matchingProfileIds, tagId);
 
                 order++;
             }
@@ -121,26 +121,26 @@ namespace NzbDrone.Core.Datastore.Migration
             return Convert.ToInt32(id);
         }
 
-        private void UpdateSeries(IDbConnection conn, IDbTransaction tran, IEnumerable<int> profileIds, int tagId)
+        private void UpdateNewspaper(IDbConnection conn, IDbTransaction tran, IEnumerable<int> profileIds, int tagId)
         {
-            var updatedSeries = new List<object>();
+            var updatedNewspaper = new List<object>();
 
-            using (var getSeriesCmd = conn.CreateCommand())
+            using (var getNewspaperCmd = conn.CreateCommand())
             {
-                getSeriesCmd.Transaction = tran;
-                getSeriesCmd.CommandText = $"SELECT \"Id\", \"Tags\" FROM \"Series\" WHERE \"ProfileId\" IN ({string.Join(",", profileIds)})";
+                getNewspaperCmd.Transaction = tran;
+                getNewspaperCmd.CommandText = $"SELECT \"Id\", \"Tags\" FROM \"Newspaper\" WHERE \"ProfileId\" IN ({string.Join(",", profileIds)})";
 
-                using (var seriesReader = getSeriesCmd.ExecuteReader())
+                using (var newspaperReader = getNewspaperCmd.ExecuteReader())
                 {
-                    while (seriesReader.Read())
+                    while (newspaperReader.Read())
                     {
-                        var id = seriesReader.GetInt32(0);
-                        var tagString = seriesReader.GetString(1);
+                        var id = newspaperReader.GetInt32(0);
+                        var tagString = newspaperReader.GetString(1);
 
                         var tags = Json.Deserialize<List<int>>(tagString);
                         tags.Add(tagId);
 
-                        updatedSeries.Add(new
+                        updatedNewspaper.Add(new
                         {
                             Tags = tags.ToJson(),
                             Id = id
@@ -149,8 +149,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 }
             }
 
-            var updateSeriesSql = "UPDATE \"Series\" SET \"Tags\" = @Tags WHERE \"Id\" = @Id";
-            conn.Execute(updateSeriesSql, updatedSeries, transaction: tran);
+            var updateNewspaperSql = "UPDATE \"Newspaper\" SET \"Tags\" = @Tags WHERE \"Id\" = @Id";
+            conn.Execute(updateNewspaperSql, updatedNewspaper, transaction: tran);
         }
     }
 
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Datastore.Migration
         public int GrabDelay { get; set; }
     }
 
-    public class Series69
+    public class Newspaper69
     {
         public int Id { get; set; }
         public List<int> Tags { get; set; }

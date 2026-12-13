@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Datastore.Migration
             using (var cmd = conn.CreateCommand())
             {
                 cmd.Transaction = tran;
-                cmd.CommandText = "SELECT \"Id\", \"Title\", \"ParsedEpisodeInfo\" FROM \"PendingReleases\"";
+                cmd.CommandText = "SELECT \"Id\", \"Title\", \"ParsedIssueInfo\" FROM \"PendingReleases\"";
 
                 using (var reader = cmd.ExecuteReader())
                 {
@@ -31,41 +31,41 @@ namespace NzbDrone.Core.Datastore.Migration
                     {
                         var id = reader.GetInt32(0);
                         var title = reader.GetString(1);
-                        var parsedEpisodeInfo = Json.Deserialize<JObject>(reader.GetString(2));
+                        var parsedIssueInfo = Json.Deserialize<JObject>(reader.GetString(2));
 
-                        if (!parsedEpisodeInfo.TryGetValue("seasonNumber", out var seasonNumber))
+                        if (!parsedIssueInfo.TryGetValue("seasonNumber", out var seasonNumber))
                         {
                             continue;
                         }
 
-                        if (parsedEpisodeInfo["seasonNumbers"] == null)
+                        if (parsedIssueInfo["seasonNumbers"] == null)
                         {
                             var parsedSeasonNumbers = Parser.Parser.ParseTitle(title)?.SeasonNumbers;
 
                             if (parsedSeasonNumbers is { Count: > 0 } && parsedSeasonNumbers[0] == seasonNumber.Value<int?>())
                             {
-                                parsedEpisodeInfo["seasonNumbers"] = new JArray(parsedSeasonNumbers);
+                                parsedIssueInfo["seasonNumbers"] = new JArray(parsedSeasonNumbers);
                             }
                             else
                             {
-                                parsedEpisodeInfo["seasonNumbers"] = seasonNumber.Type == JTokenType.Integer
+                                parsedIssueInfo["seasonNumbers"] = seasonNumber.Type == JTokenType.Integer
                                     ? new JArray(seasonNumber.Value<int>())
                                     : new JArray();
                             }
                         }
 
-                        parsedEpisodeInfo.Remove("seasonNumber");
+                        parsedIssueInfo.Remove("seasonNumber");
 
                         updated.Add(new
                         {
-                            ParsedEpisodeInfo = parsedEpisodeInfo.ToJson(),
+                            ParsedIssueInfo = parsedIssueInfo.ToJson(),
                             Id = id
                         });
                     }
                 }
             }
 
-            var updateSql = "UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id";
+            var updateSql = "UPDATE \"PendingReleases\" SET \"ParsedIssueInfo\" = @ParsedIssueInfo WHERE \"Id\" = @Id";
             conn.Execute(updateSql, updated, transaction: tran);
         }
     }

@@ -16,12 +16,12 @@ namespace NzbDrone.Core.Test.IndexerTests
     [TestFixture]
     public class SeasonSearchFixture : TestBase<TestIndexer>
     {
-        private Series _series;
+        private Newspaper _newspaper;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew().Build();
+            _newspaper = Builder<Newspaper>.CreateNew().Build();
 
             Mocker.GetMock<IHttpClient>()
                 .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(true, 25);
 
-            Subject.Fetch(new SeasonSearchCriteria { Series = _series, SceneTitles = new List<string> { _series.Title } });
+            Subject.Fetch(new SeasonSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Once());
         }
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(false, 125);
 
-            Subject.Fetch(new SeasonSearchCriteria { Series = _series, SceneTitles = new List<string> { _series.Title } });
+            Subject.Fetch(new SeasonSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Once());
         }
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(true, 100);
 
-            Subject.Fetch(new SeasonSearchCriteria { Series = _series, SceneTitles = new List<string> { _series.Title } });
+            Subject.Fetch(new SeasonSearchCriteria { Newspaper = _newspaper, SceneTitles = new List<string> { _newspaper.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Exactly(10));
         }

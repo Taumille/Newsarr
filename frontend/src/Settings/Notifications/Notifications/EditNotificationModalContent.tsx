@@ -138,7 +138,7 @@ function EditNotificationModalContent({
           <FormRow>
             <FormLabel>{translate('Tags')}</FormLabel>
             <FormInputHelpText
-              text={translate('NotificationsTagsSeriesHelpText')}
+              text={translate('NotificationsTagsNewspaperHelpText')}
             />
             <FormInput
               type={inputTypes.TAG}

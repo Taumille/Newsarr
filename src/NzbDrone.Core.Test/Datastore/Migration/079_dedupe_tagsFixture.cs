@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     public class dedupe_tagsFixture : MigrationTest<dedupe_tags>
     {
         [Test]
-        public void should_not_fail_if_series_tags_are_null()
+        public void should_not_fail_if_newspaper_tags_are_null()
         {
             var db = WithMigrationTestDb(c =>
             {
@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Language = 1
                 });
 
-                c.Insert.IntoTable("Series").Row(new
+                c.Insert.IntoTable("Newspaper").Row(new
                 {
                     TvdbId = 1,
                     TvRageId = 1,
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Monitored = true,
                     SeasonFolder = true,
                     Runtime = 0,
-                    SeriesType = 0,
+                    NewspaperType = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     ProfileId = 1
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_not_fail_if_series_tags_are_empty()
+        public void should_not_fail_if_newspaper_tags_are_empty()
         {
             var db = WithMigrationTestDb(c =>
             {
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Language = 1
                 });
 
-                c.Insert.IntoTable("Series").Row(new
+                c.Insert.IntoTable("Newspaper").Row(new
                 {
                     TvdbId = 1,
                     TvRageId = 1,
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Monitored = true,
                     SeasonFolder = true,
                     Runtime = 0,
-                    SeriesType = 0,
+                    NewspaperType = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     Tags = "[]",
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Language = 1
                 });
 
-                c.Insert.IntoTable("Series").Row(new
+                c.Insert.IntoTable("Newspaper").Row(new
                 {
                     TvdbId = 1,
                     TvRageId = 1,
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Monitored = true,
                     SeasonFolder = true,
                     Runtime = 0,
-                    SeriesType = 0,
+                    NewspaperType = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     Tags = "[2]",
@@ -169,12 +169,12 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var series = db.Query<Series69>("SELECT \"Tags\" FROM \"Series\" WHERE \"Id\" = 1").Single();
-            series.Tags.First().Should().Be(1);
+            var newspaper = db.Query<Newspaper69>("SELECT \"Tags\" FROM \"Newspaper\" WHERE \"Id\" = 1").Single();
+            newspaper.Tags.First().Should().Be(1);
         }
 
         [Test]
-        public void should_only_update_affected_series()
+        public void should_only_update_affected_newspaper()
         {
             var db = WithMigrationTestDb(c =>
             {
@@ -186,7 +186,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Language = 1
                 });
 
-                c.Insert.IntoTable("Series").Row(new
+                c.Insert.IntoTable("Newspaper").Row(new
                 {
                     TvdbId = 1,
                     TvRageId = 1,
@@ -198,14 +198,14 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Monitored = true,
                     SeasonFolder = true,
                     Runtime = 0,
-                    SeriesType = 0,
+                    NewspaperType = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     Tags = "[2]",
                     ProfileId = 1
                 });
 
-                c.Insert.IntoTable("Series").Row(new
+                c.Insert.IntoTable("Newspaper").Row(new
                 {
                     TvdbId = 2,
                     TvRageId = 2,
@@ -217,7 +217,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Monitored = true,
                     SeasonFolder = true,
                     Runtime = 0,
-                    SeriesType = 0,
+                    NewspaperType = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     Tags = "[]",
@@ -235,8 +235,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var series = db.Query<Series69>("SELECT \"Tags\" FROM \"Series\" WHERE \"Id\" = 2").Single();
-            series.Tags.Should().BeEmpty();
+            var newspaper = db.Query<Newspaper69>("SELECT \"Tags\" FROM \"Newspaper\" WHERE \"Id\" = 2").Single();
+            newspaper.Tags.Should().BeEmpty();
         }
     }
 }

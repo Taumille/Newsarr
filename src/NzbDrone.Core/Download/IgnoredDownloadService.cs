@@ -24,22 +24,22 @@ namespace NzbDrone.Core.Download
 
         public bool IgnoreDownload(TrackedDownload trackedDownload)
         {
-            var series = trackedDownload.RemoteEpisode?.Series;
+            var newspaper = trackedDownload.RemoteIssue?.Newspaper;
 
-            if (series == null)
+            if (newspaper == null)
             {
-                _logger.Warn("Unable to ignore download for unknown series");
+                _logger.Warn("Unable to ignore download for unknown newspaper");
                 return false;
             }
 
-            var episodes = trackedDownload.RemoteEpisode.Episodes;
+            var issues = trackedDownload.RemoteIssue.Issues;
 
             var downloadIgnoredEvent = new DownloadIgnoredEvent
             {
-                SeriesId = series.Id,
-                EpisodeIds = episodes.Select(e => e.Id).ToList(),
-                Languages = trackedDownload.RemoteEpisode.Languages,
-                Quality = trackedDownload.RemoteEpisode.ParsedEpisodeInfo.Quality,
+                NewspaperId = newspaper.Id,
+                IssueIds = issues.Select(e => e.Id).ToList(),
+                Languages = trackedDownload.RemoteIssue.Languages,
+                Quality = trackedDownload.RemoteIssue.ParsedIssueInfo.Quality,
                 SourceTitle = trackedDownload.DownloadItem.Title,
                 DownloadClientInfo = trackedDownload.DownloadItem.DownloadClientInfo,
                 DownloadId = trackedDownload.DownloadItem.DownloadId,

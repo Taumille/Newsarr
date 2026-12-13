@@ -14,44 +14,44 @@ import { useStatisticsOption } from './statisticsOptionsStore';
 export interface QualityProfileStatistics {
   qualityProfileId: number;
   name: string;
-  seriesCount: number;
-  episodeFileCount: number;
+  newspaperCount: number;
+  issueFileCount: number;
   sizeOnDisk: number;
 }
 
 export interface QualityStatistics {
   quality: Quality;
-  episodeFileCount: number;
+  issueFileCount: number;
   sizeOnDisk: number;
 }
 
 export interface TagStatistics {
   tagId: number;
   label: string;
-  seriesCount: number;
-  episodeFileCount: number;
+  newspaperCount: number;
+  issueFileCount: number;
   sizeOnDisk: number;
 }
 
 export interface Statistics {
-  seriesCount: number;
-  monitoredSeriesCount: number;
-  completedSeriesCount: number;
-  continuingSeriesCount: number;
-  endedSeriesCount: number;
-  upcomingSeriesCount: number;
-  deletedSeriesCount: number;
-  standardSeriesCount: number;
-  dailySeriesCount: number;
-  animeSeriesCount: number;
+  newspaperCount: number;
+  monitoredNewspaperCount: number;
+  completedNewspaperCount: number;
+  continuingNewspaperCount: number;
+  endedNewspaperCount: number;
+  upcomingNewspaperCount: number;
+  deletedNewspaperCount: number;
+  standardNewspaperCount: number;
+  dailyNewspaperCount: number;
+  animeNewspaperCount: number;
   seasonCount: number;
   completedSeasonCount: number;
-  totalEpisodeCount: number;
-  monitoredEpisodeCount: number;
-  downloadedEpisodeCount: number;
-  missingEpisodeCount: number;
-  unairedEpisodeCount: number;
-  episodeFileCount: number;
+  totalIssueCount: number;
+  monitoredIssueCount: number;
+  downloadedIssueCount: number;
+  missingIssueCount: number;
+  unairedIssueCount: number;
+  issueFileCount: number;
   sizeOnDisk: number;
   qualityProfileStatistics: QualityProfileStatistics[];
   qualityStatistics: QualityStatistics[];
@@ -85,8 +85,8 @@ export const FILTER_BUILDER: FilterBuilderProp<Statistics>[] = [
     valueType: filterBuilderValueTypes.QUALITY_PROFILE,
   },
   {
-    name: 'seriesType',
-    label: () => translate('SeriesType'),
+    name: 'newspaperType',
+    label: () => translate('NewspaperType'),
     type: 'exact',
     valueType: filterBuilderValueTypes.SERIES_TYPES,
   },
@@ -106,8 +106,8 @@ interface StatisticsQueryParams {
   qualityProfileIds?: number[];
   qualityProfileIdsNot?: boolean;
   monitored?: boolean;
-  seriesTypes?: string[];
-  seriesTypesNot?: boolean;
+  newspaperTypes?: string[];
+  newspaperTypesNot?: boolean;
 }
 
 const mapFiltersToQueryParams = (
@@ -146,9 +146,9 @@ const mapFiltersToQueryParams = (
       case 'monitored':
         params.monitored = isNegated ? !values[0] : Boolean(values[0]);
         break;
-      case 'seriesType':
-        params.seriesTypes = values.map(String);
-        params.seriesTypesNot = isNegated || undefined;
+      case 'newspaperType':
+        params.newspaperTypes = values.map(String);
+        params.newspaperTypesNot = isNegated || undefined;
         break;
       default:
         break;

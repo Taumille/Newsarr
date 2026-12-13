@@ -8,11 +8,11 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Update.Table("Series")
+            Update.Table("Newspaper")
                   .Set(new { Ratings = "{}" })
                   .AllRows();
 
-            Update.Table("Episodes")
+            Update.Table("Issues")
                   .Set(new { Ratings = "{}" })
                   .AllRows();
         }

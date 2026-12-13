@@ -12,12 +12,12 @@ namespace NzbDrone.Core.Queue
 {
     public class Queue : ModelBase
     {
-        public Series Series { get; set; }
+        public Newspaper Newspaper { get; set; }
 
         [Obsolete]
-        public Episode Episode { get; set; }
+        public Issue Issue { get; set; }
 
-        public List<Episode> Episodes { get; set; }
+        public List<Issue> Issues { get; set; }
         public List<Language> Languages { get; set; }
         public QualityModel Quality { get; set; }
         public decimal Size { get; set; }
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Queue
         public TrackedDownloadState? TrackedDownloadState { get; set; }
         public List<TrackedDownloadStatusMessage> StatusMessages { get; set; }
         public string DownloadId { get; set; }
-        public RemoteEpisode RemoteEpisode { get; set; }
+        public RemoteIssue RemoteIssue { get; set; }
         public DownloadProtocol Protocol { get; set; }
         public string DownloadClient { get; set; }
         public bool DownloadClientHasPostImportCategory { get; set; }

@@ -5,7 +5,7 @@ import SelectSeasonModalContent from './SelectSeasonModalContent';
 interface SelectSeasonModalProps {
   isOpen: boolean;
   modalTitle: string;
-  seriesId?: number;
+  newspaperId?: number;
   selectedSeasonNumbers?: number[];
   onSeasonSelect?(seasonNumber: number): void;
   onSeasonsSelect?(seasonNumbers: number[]): void;
@@ -16,7 +16,7 @@ function SelectSeasonModal(props: SelectSeasonModalProps) {
   const {
     isOpen,
     modalTitle,
-    seriesId,
+    newspaperId,
     selectedSeasonNumbers,
     onSeasonSelect,
     onSeasonsSelect,
@@ -27,7 +27,7 @@ function SelectSeasonModal(props: SelectSeasonModalProps) {
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
       <SelectSeasonModalContent
         modalTitle={modalTitle}
-        seriesId={seriesId}
+        newspaperId={newspaperId}
         selectedSeasonNumbers={selectedSeasonNumbers}
         onSeasonSelect={onSeasonSelect}
         onSeasonsSelect={onSeasonsSelect}

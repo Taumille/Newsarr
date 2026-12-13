@@ -7,8 +7,8 @@ namespace NzbDrone.Core.CustomFormats
 {
     public class CustomFormatInput
     {
-        public ParsedEpisodeInfo EpisodeInfo { get; set; }
-        public Series Series { get; set; }
+        public ParsedIssueInfo IssueInfo { get; set; }
+        public Newspaper Newspaper { get; set; }
         public long Size { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public List<Language> Languages { get; set; }
@@ -20,24 +20,24 @@ namespace NzbDrone.Core.CustomFormats
             Languages = new List<Language>();
         }
 
-        // public CustomFormatInput(ParsedEpisodeInfo episodeInfo, Series series)
+        // public CustomFormatInput(ParsedIssueInfo issueInfo, Newspaper newspaper)
         // {
-        //     EpisodeInfo = episodeInfo;
-        //     Series = series;
+        //     IssueInfo = issueInfo;
+        //     Newspaper = newspaper;
         // }
         //
-        // public CustomFormatInput(ParsedEpisodeInfo episodeInfo, Series series, long size, List<Language> languages)
+        // public CustomFormatInput(ParsedIssueInfo issueInfo, Newspaper newspaper, long size, List<Language> languages)
         // {
-        //     EpisodeInfo = episodeInfo;
-        //     Series = series;
+        //     IssueInfo = issueInfo;
+        //     Newspaper = newspaper;
         //     Size = size;
         //     Languages = languages;
         // }
         //
-        // public CustomFormatInput(ParsedEpisodeInfo episodeInfo, Series series, long size, List<Language> languages, string filename)
+        // public CustomFormatInput(ParsedIssueInfo issueInfo, Newspaper newspaper, long size, List<Language> languages, string filename)
         // {
-        //     EpisodeInfo = episodeInfo;
-        //     Series = series;
+        //     IssueInfo = issueInfo;
+        //     Newspaper = newspaper;
         //     Size = size;
         //     Languages = languages;
         //     Filename = filename;

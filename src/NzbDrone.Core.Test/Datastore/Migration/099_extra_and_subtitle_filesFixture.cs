@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("MetadataFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     RelativePath = "banner.jpg",
                     LastUpdated = "2016-05-30 20:23:02.3725923",
                     Type = 3,
@@ -25,10 +25,10 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
                 c.Insert.IntoTable("MetadataFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
-                    EpisodeFileId = 1,
-                    RelativePath = "Series.Title.S01E01.jpg",
+                    IssueFileId = 1,
+                    RelativePath = "Newspaper.Title.S01E01.jpg",
                     LastUpdated = "2016-05-30 20:23:02.3725923",
                     Type = 5,
                     Consumer = "XbmcMetadata"
@@ -36,8 +36,8 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
                 c.Insert.IntoTable("MetadataFiles").Row(new
                 {
-                    SeriesId = 1,
-                    RelativePath = "Series Title",
+                    NewspaperId = 1,
+                    RelativePath = "Newspaper Title",
                     LastUpdated = "2016-05-30 20:23:02.3725923",
                     Type = 3,
                     Consumer = "RoksboxMetadata"

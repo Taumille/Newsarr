@@ -5,24 +5,24 @@ namespace Newsarr.Api.V5.Statistics;
 
 public class StatisticsResource : RestResource
 {
-    public int SeriesCount { get; set; }
-    public int MonitoredSeriesCount { get; set; }
-    public int CompletedSeriesCount { get; set; }
-    public int ContinuingSeriesCount { get; set; }
-    public int EndedSeriesCount { get; set; }
-    public int UpcomingSeriesCount { get; set; }
-    public int DeletedSeriesCount { get; set; }
-    public int StandardSeriesCount { get; set; }
-    public int DailySeriesCount { get; set; }
-    public int AnimeSeriesCount { get; set; }
+    public int NewspaperCount { get; set; }
+    public int MonitoredNewspaperCount { get; set; }
+    public int CompletedNewspaperCount { get; set; }
+    public int ContinuingNewspaperCount { get; set; }
+    public int EndedNewspaperCount { get; set; }
+    public int UpcomingNewspaperCount { get; set; }
+    public int DeletedNewspaperCount { get; set; }
+    public int StandardNewspaperCount { get; set; }
+    public int DailyNewspaperCount { get; set; }
+    public int AnimeNewspaperCount { get; set; }
     public int SeasonCount { get; set; }
     public int CompletedSeasonCount { get; set; }
-    public int TotalEpisodeCount { get; set; }
-    public int MonitoredEpisodeCount { get; set; }
-    public int DownloadedEpisodeCount { get; set; }
-    public int MissingEpisodeCount { get; set; }
-    public int UnairedEpisodeCount { get; set; }
-    public int EpisodeFileCount { get; set; }
+    public int TotalIssueCount { get; set; }
+    public int MonitoredIssueCount { get; set; }
+    public int DownloadedIssueCount { get; set; }
+    public int MissingIssueCount { get; set; }
+    public int UnairedIssueCount { get; set; }
+    public int IssueFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public required List<QualityProfileStatisticsResource> QualityProfileStatistics { get; set; }
     public required List<QualityStatisticsResource> QualityStatistics { get; set; }
@@ -35,24 +35,24 @@ public static class StatisticsResourceMapper
     {
         return new StatisticsResource
         {
-            SeriesCount = model.SeriesCount,
-            MonitoredSeriesCount = model.MonitoredSeriesCount,
-            CompletedSeriesCount = model.CompletedSeriesCount,
-            ContinuingSeriesCount = model.ContinuingSeriesCount,
-            EndedSeriesCount = model.EndedSeriesCount,
-            UpcomingSeriesCount = model.UpcomingSeriesCount,
-            DeletedSeriesCount = model.DeletedSeriesCount,
-            StandardSeriesCount = model.StandardSeriesCount,
-            DailySeriesCount = model.DailySeriesCount,
-            AnimeSeriesCount = model.AnimeSeriesCount,
+            NewspaperCount = model.NewspaperCount,
+            MonitoredNewspaperCount = model.MonitoredNewspaperCount,
+            CompletedNewspaperCount = model.CompletedNewspaperCount,
+            ContinuingNewspaperCount = model.ContinuingNewspaperCount,
+            EndedNewspaperCount = model.EndedNewspaperCount,
+            UpcomingNewspaperCount = model.UpcomingNewspaperCount,
+            DeletedNewspaperCount = model.DeletedNewspaperCount,
+            StandardNewspaperCount = model.StandardNewspaperCount,
+            DailyNewspaperCount = model.DailyNewspaperCount,
+            AnimeNewspaperCount = model.AnimeNewspaperCount,
             SeasonCount = model.SeasonCount,
             CompletedSeasonCount = model.CompletedSeasonCount,
-            TotalEpisodeCount = model.TotalEpisodeCount,
-            MonitoredEpisodeCount = model.MonitoredEpisodeCount,
-            DownloadedEpisodeCount = model.DownloadedEpisodeCount,
-            MissingEpisodeCount = model.MissingEpisodeCount,
-            UnairedEpisodeCount = model.UnairedEpisodeCount,
-            EpisodeFileCount = model.EpisodeFileCount,
+            TotalIssueCount = model.TotalIssueCount,
+            MonitoredIssueCount = model.MonitoredIssueCount,
+            DownloadedIssueCount = model.DownloadedIssueCount,
+            MissingIssueCount = model.MissingIssueCount,
+            UnairedIssueCount = model.UnairedIssueCount,
+            IssueFileCount = model.IssueFileCount,
             SizeOnDisk = model.SizeOnDisk,
             QualityProfileStatistics = model.QualityProfileStatistics.ConvertAll(QualityProfileStatisticsResourceMapper.MapToResource),
             QualityStatistics = model.QualityStatistics.ConvertAll(QualityStatisticsResourceMapper.MapToResource),

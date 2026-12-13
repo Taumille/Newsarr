@@ -33,18 +33,18 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
             var queue = _queueService.GetQueue();
-            var matchingEpisode = queue.Where(q => q.RemoteEpisode?.Series != null &&
-                                                   q.RemoteEpisode.Series.Id == subject.Series.Id &&
-                                                   q.RemoteEpisode.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any())
+            var matchingIssue = queue.Where(q => q.RemoteIssue?.Newspaper != null &&
+                                                   q.RemoteIssue.Newspaper.Id == subject.Newspaper.Id &&
+                                                   q.RemoteIssue.Issues.Select(e => e.Id).Intersect(subject.Issues.Select(e => e.Id)).Any())
                                        .ToList();
 
-            foreach (var queueItem in matchingEpisode)
+            foreach (var queueItem in matchingIssue)
             {
-                var remoteEpisode = queueItem.RemoteEpisode;
-                var qualityProfile = subject.Series.QualityProfile.Value;
+                var remoteIssue = queueItem.RemoteIssue;
+                var qualityProfile = subject.Newspaper.QualityProfile.Value;
 
                 // To avoid a race make sure it's not FailedPending (failed awaiting removal/search).
                 // Failed items (already searching for a replacement) won't be part of the queue since
@@ -55,33 +55,33 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                var queuedItemCustomFormats = _formatService.ParseCustomFormat(remoteEpisode, (long)queueItem.Size);
+                var queuedItemCustomFormats = _formatService.ParseCustomFormat(remoteIssue, (long)queueItem.Size);
 
-                _logger.Debug("Checking if existing release in queue meets cutoff. Queued: {0}", remoteEpisode.ParsedEpisodeInfo.Quality);
+                _logger.Debug("Checking if existing release in queue meets cutoff. Queued: {0}", remoteIssue.ParsedIssueInfo.Quality);
 
                 if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
-                    remoteEpisode.ParsedEpisodeInfo.Quality,
+                    remoteIssue.ParsedIssueInfo.Quality,
                     queuedItemCustomFormats,
-                    subject.ParsedEpisodeInfo.Quality))
+                    subject.ParsedIssueInfo.Quality))
                 {
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCutoffMet, "Release in queue already meets cutoff: {0}", remoteEpisode.ParsedEpisodeInfo.Quality);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCutoffMet, "Release in queue already meets cutoff: {0}", remoteIssue.ParsedIssueInfo.Quality);
                 }
 
-                _logger.Debug("Checking if release is higher quality than queued release. Queued: {0}", remoteEpisode.ParsedEpisodeInfo.Quality);
+                _logger.Debug("Checking if release is higher quality than queued release. Queued: {0}", remoteIssue.ParsedIssueInfo.Quality);
 
                 var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
-                    remoteEpisode.ParsedEpisodeInfo.Quality,
+                    remoteIssue.ParsedIssueInfo.Quality,
                     queuedItemCustomFormats,
-                    subject.ParsedEpisodeInfo.Quality,
+                    subject.ParsedIssueInfo.Quality,
                     subject.CustomFormats);
 
                 switch (upgradeableRejectReason)
                 {
                     case UpgradeableRejectReason.BetterQuality:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueHigherPreference, "Release in queue is of equal or higher preference: {0}", remoteEpisode.ParsedEpisodeInfo.Quality);
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueHigherPreference, "Release in queue is of equal or higher preference: {0}", remoteIssue.ParsedIssueInfo.Quality);
 
                     case UpgradeableRejectReason.BetterRevision:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueHigherRevision, "Release in queue is of equal or higher revision: {0}", remoteEpisode.ParsedEpisodeInfo.Quality.Revision);
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueHigherRevision, "Release in queue is of equal or higher revision: {0}", remoteIssue.ParsedIssueInfo.Quality.Revision);
 
                     case UpgradeableRejectReason.QualityCutoff:
                         return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCutoffMet, "Release in queue meets quality cutoff: {0}", qualityProfile.Items[qualityProfile.GetIndex(qualityProfile.Cutoff).Index]);
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                         return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueUpgradesNotAllowed, "Release in queue and Quality Profile '{0}' does not allow upgrades", qualityProfile.Name);
                 }
 
-                if (_upgradableSpecification.IsRevisionUpgrade(remoteEpisode.ParsedEpisodeInfo.Quality, subject.ParsedEpisodeInfo.Quality))
+                if (_upgradableSpecification.IsRevisionUpgrade(remoteIssue.ParsedIssueInfo.Quality, subject.ParsedIssueInfo.Quality))
                 {
                     if (_configService.DownloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)
                     {

@@ -156,14 +156,14 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_filter_clients_by_tags()
         {
-            var seriesTags = new HashSet<int> { 1, 2 };
+            var newspaperTags = new HashSet<int> { 1, 2 };
 
             WithTorrentClient(tags: new HashSet<int> { 1 });
             WithTorrentClient(tags: new HashSet<int> { 3 });
             WithTorrentClient(tags: new HashSet<int> { 2 });
             WithTorrentClient();
 
-            var clients = Subject.GetDownloadClients(DownloadProtocol.Torrent, tags: seriesTags);
+            var clients = Subject.GetDownloadClients(DownloadProtocol.Torrent, tags: newspaperTags);
 
             clients.Should().HaveCount(2);
             clients.Select(c => c.Definition.Id).Should().BeEquivalentTo(new[] { 1, 3 });
@@ -172,14 +172,14 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_return_non_tagged_clients_when_no_matching_tags()
         {
-            var seriesTags = new HashSet<int> { 5 };
+            var newspaperTags = new HashSet<int> { 5 };
 
             WithTorrentClient(tags: new HashSet<int> { 1 });
             WithTorrentClient(tags: new HashSet<int> { 2 });
             WithTorrentClient();
             WithTorrentClient();
 
-            var clients = Subject.GetDownloadClients(DownloadProtocol.Torrent, tags: seriesTags);
+            var clients = Subject.GetDownloadClients(DownloadProtocol.Torrent, tags: newspaperTags);
 
             clients.Should().HaveCount(2);
             clients.Select(c => c.Definition.Id).Should().BeEquivalentTo(new[] { 3, 4 });
@@ -188,12 +188,12 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_throw_when_all_clients_have_non_matching_tags()
         {
-            var seriesTags = new HashSet<int> { 5 };
+            var newspaperTags = new HashSet<int> { 5 };
 
             WithTorrentClient(tags: new HashSet<int> { 1 });
             WithTorrentClient(tags: new HashSet<int> { 2 });
 
-            Assert.Throws<DownloadClientUnavailableException>(() => Subject.GetDownloadClients(DownloadProtocol.Torrent, tags: seriesTags));
+            Assert.Throws<DownloadClientUnavailableException>(() => Subject.GetDownloadClients(DownloadProtocol.Torrent, tags: newspaperTags));
         }
 
         [Test]
@@ -277,14 +277,14 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_combine_tags_and_priority_filtering()
         {
-            var seriesTags = new HashSet<int> { 1 };
+            var newspaperTags = new HashSet<int> { 1 };
 
             WithTorrentClient(priority: 1, tags: new HashSet<int> { 1 });
             WithTorrentClient(priority: 0, tags: new HashSet<int> { 1 });
             WithTorrentClient(priority: 0, tags: new HashSet<int> { 2 });
             WithTorrentClient(priority: 2);
 
-            var clients = Subject.GetDownloadClients(DownloadProtocol.Torrent, tags: seriesTags);
+            var clients = Subject.GetDownloadClients(DownloadProtocol.Torrent, tags: newspaperTags);
 
             clients.Should().HaveCount(2);
             var clientIds = clients.Select(c => c.Definition.Id).ToArray();

@@ -11,13 +11,13 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("Tags")
                   .WithColumn("Label").AsString().NotNullable();
 
-            Alter.Table("Series")
+            Alter.Table("Newspaper")
                  .AddColumn("Tags").AsString().Nullable();
 
             Alter.Table("Notifications")
                  .AddColumn("Tags").AsString().Nullable();
 
-            Update.Table("Series").Set(new { Tags = "[]" }).AllRows();
+            Update.Table("Newspaper").Set(new { Tags = "[]" }).AllRows();
             Update.Table("Notifications").Set(new { Tags = "[]" }).AllRows();
         }
     }

@@ -39,25 +39,25 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
 
         public override string Name => "Roksbox";
 
-        public override string GetFilenameAfterMove(Series series, EpisodeFile episodeFile, MetadataFile metadataFile)
+        public override string GetFilenameAfterMove(Newspaper newspaper, IssueFile issueFile, MetadataFile metadataFile)
         {
-            var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
+            var issueFilePath = Path.Combine(newspaper.Path, issueFile.RelativePath);
 
-            if (metadataFile.Type == MetadataType.EpisodeImage)
+            if (metadataFile.Type == MetadataType.IssueImage)
             {
-                return GetEpisodeImageFilename(episodeFilePath);
+                return GetIssueImageFilename(issueFilePath);
             }
 
-            if (metadataFile.Type == MetadataType.EpisodeMetadata)
+            if (metadataFile.Type == MetadataType.IssueMetadata)
             {
-                return GetEpisodeMetadataFilename(episodeFilePath);
+                return GetIssueMetadataFilename(issueFilePath);
             }
 
-            _logger.Debug("Unknown episode file metadata: {0}", metadataFile.RelativePath);
-            return Path.Combine(series.Path, metadataFile.RelativePath);
+            _logger.Debug("Unknown issue file metadata: {0}", metadataFile.RelativePath);
+            return Path.Combine(newspaper.Path, metadataFile.RelativePath);
         }
 
-        public override MetadataFile FindMetadataFile(Series series, string path)
+        public override MetadataFile FindMetadataFile(Newspaper newspaper, string path)
         {
             var filename = Path.GetFileName(path);
 
@@ -70,12 +70,12 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
 
             var metadata = new MetadataFile
                            {
-                               SeriesId = series.Id,
+                               NewspaperId = newspaper.Id,
                                Consumer = GetType().Name,
-                               RelativePath = series.Path.GetRelativePath(path)
+                               RelativePath = newspaper.Path.GetRelativePath(path)
                            };
 
-            // Series and season images are both named folder.jpg, only season ones sit in season folders
+            // Newspaper and season images are both named folder.jpg, only season ones sit in season folders
             if (Path.GetFileNameWithoutExtension(filename).Equals(parentdir.Name, StringComparison.InvariantCultureIgnoreCase))
             {
                 var seasonMatch = SeasonImagesRegex.Match(parentdir.Name);
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     return metadata;
                 }
 
-                metadata.Type = MetadataType.SeriesImage;
+                metadata.Type = MetadataType.NewspaperImage;
                 return metadata;
             }
 
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                         return null;
                     }
 
-                    metadata.Type = MetadataType.EpisodeMetadata;
+                    metadata.Type = MetadataType.IssueMetadata;
                     return metadata;
                 }
 
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     if (!Path.GetFileNameWithoutExtension(filename).EndsWith("-thumb") &&
                         !path.GetParentName().Equals("metadata", StringComparison.InvariantCultureIgnoreCase))
                     {
-                        metadata.Type = MetadataType.EpisodeImage;
+                        metadata.Type = MetadataType.IssueImage;
                         return metadata;
                     }
                 }
@@ -132,23 +132,23 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             return null;
         }
 
-        public override MetadataFileResult SeriesMetadata(Series series, SeriesMetadataReason reason)
+        public override MetadataFileResult NewspaperMetadata(Newspaper newspaper, NewspaperMetadataReason reason)
         {
-            // Series metadata is not supported
+            // Newspaper metadata is not supported
             return null;
         }
 
-        public override MetadataFileResult EpisodeMetadata(Series series, EpisodeFile episodeFile)
+        public override MetadataFileResult IssueMetadata(Newspaper newspaper, IssueFile issueFile)
         {
-            if (!Settings.EpisodeMetadata)
+            if (!Settings.IssueMetadata)
             {
                 return null;
             }
 
-            _logger.Debug("Generating Episode Metadata for: {0}", episodeFile.RelativePath);
+            _logger.Debug("Generating Issue Metadata for: {0}", issueFile.RelativePath);
 
             var xmlResult = string.Empty;
-            foreach (var episode in episodeFile.Episodes.Value)
+            foreach (var issue in issueFile.Issues.Value)
             {
                 var sb = new StringBuilder();
                 var xws = new XmlWriterSettings();
@@ -160,18 +160,18 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                     var doc = new XDocument();
 
                     var details = new XElement("video");
-                    details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", series.Title, episode.SeasonNumber, episode.EpisodeNumber, episode.Title)));
-                    details.Add(new XElement("year", episode.AirDate));
-                    details.Add(new XElement("genre", string.Join(" / ", series.Genres)));
-                    var actors = string.Join(" , ", series.Actors.ConvertAll(c => c.Name + " - " + c.Character).GetRange(0, Math.Min(3, series.Actors.Count)));
+                    details.Add(new XElement("title", string.Format("{0} - {1}x{2} - {3}", newspaper.Title, issue.SeasonNumber, issue.IssueNumber, issue.Title)));
+                    details.Add(new XElement("year", issue.AirDate));
+                    details.Add(new XElement("genre", string.Join(" / ", newspaper.Genres)));
+                    var actors = string.Join(" , ", newspaper.Actors.ConvertAll(c => c.Name + " - " + c.Character).GetRange(0, Math.Min(3, newspaper.Actors.Count)));
                     details.Add(new XElement("actors", actors));
-                    details.Add(new XElement("description", episode.Overview));
-                    details.Add(new XElement("length", series.Runtime));
+                    details.Add(new XElement("description", issue.Overview));
+                    details.Add(new XElement("length", newspaper.Runtime));
 
-                    if (series.Certification.IsNotNullOrWhiteSpace() &&
-                        ValidCertification.Contains(series.Certification.ToUpperInvariant()))
+                    if (newspaper.Certification.IsNotNullOrWhiteSpace() &&
+                        ValidCertification.Contains(newspaper.Certification.ToUpperInvariant()))
                     {
-                        details.Add(new XElement("mpaa", series.Certification.ToUpperInvariant()));
+                        details.Add(new XElement("mpaa", newspaper.Certification.ToUpperInvariant()));
                     }
                     else
                     {
@@ -186,41 +186,41 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                 }
             }
 
-            return new MetadataFileResult(GetEpisodeMetadataFilename(episodeFile.RelativePath), xmlResult.Trim(Environment.NewLine.ToCharArray()));
+            return new MetadataFileResult(GetIssueMetadataFilename(issueFile.RelativePath), xmlResult.Trim(Environment.NewLine.ToCharArray()));
         }
 
-        public override List<ImageFileResult> SeriesImages(Series series)
+        public override List<ImageFileResult> NewspaperImages(Newspaper newspaper)
         {
-            if (!Settings.SeriesImages)
+            if (!Settings.NewspaperImages)
             {
                 return new List<ImageFileResult>();
             }
 
-            var image = series.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? series.Images.FirstOrDefault();
+            var image = newspaper.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? newspaper.Images.FirstOrDefault();
             if (image == null)
             {
-                _logger.Trace("Failed to find suitable Series image for series {0}.", series.Title);
+                _logger.Trace("Failed to find suitable Newspaper image for newspaper {0}.", newspaper.Title);
                 return new List<ImageFileResult>();
             }
 
-            var source = _mediaCoverService.GetCoverPath(series.Id, image.CoverType);
-            var destination = Path.GetFileName(series.Path) + Path.GetExtension(source);
+            var source = _mediaCoverService.GetCoverPath(newspaper.Id, image.CoverType);
+            var destination = Path.GetFileName(newspaper.Path) + Path.GetExtension(source);
 
             return new List<ImageFileResult> { new ImageFileResult(destination, source) };
         }
 
-        public override List<ImageFileResult> SeasonImages(Series series, Season season)
+        public override List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season)
         {
             if (!Settings.SeasonImages)
             {
                 return new List<ImageFileResult>();
             }
 
-            var seasonFolders = GetSeasonFolders(series);
+            var seasonFolders = GetSeasonFolders(newspaper);
 
             if (!seasonFolders.TryGetValue(season.SeasonNumber, out var seasonFolder))
             {
-                _logger.Trace("Failed to find season folder for series {0}, season {1}.", series.Title, season.SeasonNumber);
+                _logger.Trace("Failed to find season folder for newspaper {0}, season {1}.", newspaper.Title, season.SeasonNumber);
                 return new List<ImageFileResult>();
             }
 
@@ -228,49 +228,49 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
             var image = season.Images.SingleOrDefault(c => c.CoverType == MediaCoverTypes.Poster) ?? season.Images.FirstOrDefault();
             if (image == null)
             {
-                _logger.Trace("Failed to find suitable season image for series {0}, season {1}.", series.Title, season.SeasonNumber);
+                _logger.Trace("Failed to find suitable season image for newspaper {0}, season {1}.", newspaper.Title, season.SeasonNumber);
                 return new List<ImageFileResult>();
             }
 
             var filename = Path.GetFileName(seasonFolder) + ".jpg";
-            var path = series.Path.GetRelativePath(Path.Combine(series.Path, seasonFolder, filename));
+            var path = newspaper.Path.GetRelativePath(Path.Combine(newspaper.Path, seasonFolder, filename));
 
             return new List<ImageFileResult> { new ImageFileResult(path, image.RemoteUrl) };
         }
 
-        public override List<ImageFileResult> EpisodeImages(Series series, EpisodeFile episodeFile)
+        public override List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile)
         {
-            if (!Settings.EpisodeImages)
+            if (!Settings.IssueImages)
             {
                 return new List<ImageFileResult>();
             }
 
-            var screenshot = episodeFile.Episodes.Value.First().Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
+            var screenshot = issueFile.Issues.Value.First().Images.SingleOrDefault(i => i.CoverType == MediaCoverTypes.Screenshot);
 
             if (screenshot == null)
             {
-                _logger.Trace("Episode screenshot not available");
+                _logger.Trace("Issue screenshot not available");
                 return new List<ImageFileResult>();
             }
 
-            return new List<ImageFileResult> { new ImageFileResult(GetEpisodeImageFilename(episodeFile.RelativePath), screenshot.RemoteUrl) };
+            return new List<ImageFileResult> { new ImageFileResult(GetIssueImageFilename(issueFile.RelativePath), screenshot.RemoteUrl) };
         }
 
-        private string GetEpisodeMetadataFilename(string episodeFilePath)
+        private string GetIssueMetadataFilename(string issueFilePath)
         {
-            return Path.ChangeExtension(episodeFilePath, "xml");
+            return Path.ChangeExtension(issueFilePath, "xml");
         }
 
-        private string GetEpisodeImageFilename(string episodeFilePath)
+        private string GetIssueImageFilename(string issueFilePath)
         {
-            return Path.ChangeExtension(episodeFilePath, "jpg");
+            return Path.ChangeExtension(issueFilePath, "jpg");
         }
 
-        private Dictionary<int, string> GetSeasonFolders(Series series)
+        private Dictionary<int, string> GetSeasonFolders(Newspaper newspaper)
         {
             var seasonFolderMap = new Dictionary<int, string>();
 
-            foreach (var folder in _diskProvider.GetDirectories(series.Path))
+            foreach (var folder in _diskProvider.GetDirectories(newspaper.Path))
             {
                 var directoryinfo = new DirectoryInfo(folder);
                 var seasonMatch = SeasonImagesRegex.Match(directoryinfo.Name);
@@ -291,13 +291,13 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Roksbox
                         }
                         else
                         {
-                            _logger.Debug("Failed to parse season number from {0} for series {1}.", folder, series.Title);
+                            _logger.Debug("Failed to parse season number from {0} for newspaper {1}.", folder, newspaper.Title);
                         }
                     }
                 }
                 else
                 {
-                    _logger.Debug("Rejecting folder {0} for series {1}.", Path.GetDirectoryName(folder), series.Title);
+                    _logger.Debug("Rejecting folder {0} for newspaper {1}.", Path.GetDirectoryName(folder), newspaper.Title);
                 }
             }
 

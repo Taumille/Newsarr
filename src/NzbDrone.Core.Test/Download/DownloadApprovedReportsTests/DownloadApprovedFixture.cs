@@ -31,88 +31,88 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
                 .Returns<List<DownloadDecision>>(v => v);
         }
 
-        private Episode GetEpisode(int id)
+        private Issue GetIssue(int id)
         {
-            return Builder<Episode>.CreateNew()
+            return Builder<Issue>.CreateNew()
                             .With(e => e.Id = id)
-                            .With(e => e.EpisodeNumber = id)
+                            .With(e => e.IssueNumber = id)
                             .Build();
         }
 
-        private RemoteEpisode GetRemoteEpisode(List<Episode> episodes, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
+        private RemoteIssue GetRemoteIssue(List<Issue> issues, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
         {
-            var remoteEpisode = new RemoteEpisode();
-            remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
-            remoteEpisode.ParsedEpisodeInfo.Quality = quality;
+            var remoteIssue = new RemoteIssue();
+            remoteIssue.ParsedIssueInfo = new ParsedIssueInfo();
+            remoteIssue.ParsedIssueInfo.Quality = quality;
 
-            remoteEpisode.Episodes = new List<Episode>();
-            remoteEpisode.Episodes.AddRange(episodes);
+            remoteIssue.Issues = new List<Issue>();
+            remoteIssue.Issues.AddRange(issues);
 
-            remoteEpisode.Release = new ReleaseInfo();
-            remoteEpisode.Release.DownloadProtocol = downloadProtocol;
-            remoteEpisode.Release.PublishDate = DateTime.UtcNow;
+            remoteIssue.Release = new ReleaseInfo();
+            remoteIssue.Release.DownloadProtocol = downloadProtocol;
+            remoteIssue.Release.PublishDate = DateTime.UtcNow;
 
-            remoteEpisode.Series = Builder<Series>.CreateNew()
+            remoteIssue.Newspaper = Builder<Newspaper>.CreateNew()
                 .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                 .Build();
 
-            return remoteEpisode;
+            return remoteIssue;
         }
 
         [Test]
-        public async Task should_download_report_if_episode_was_not_already_downloaded()
+        public async Task should_download_report_if_issue_was_not_already_downloaded()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode));
+            decisions.Add(new DownloadDecision(remoteIssue));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteEpisode>(), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteIssue>(), null), Times.Once());
         }
 
         [Test]
-        public async Task should_only_download_episode_once()
+        public async Task should_only_download_issue_once()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode));
-            decisions.Add(new DownloadDecision(remoteEpisode));
+            decisions.Add(new DownloadDecision(remoteIssue));
+            decisions.Add(new DownloadDecision(remoteIssue));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteEpisode>(), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteIssue>(), null), Times.Once());
         }
 
         [Test]
-        public async Task should_not_download_if_any_episode_was_already_downloaded()
+        public async Task should_not_download_if_any_issue_was_already_downloaded()
         {
-            var remoteEpisode1 = GetRemoteEpisode(
-                                                    new List<Episode> { GetEpisode(1) },
+            var remoteIssue1 = GetRemoteIssue(
+                                                    new List<Issue> { GetIssue(1) },
                                                     new QualityModel(Quality.HDTV720p));
 
-            var remoteEpisode2 = GetRemoteEpisode(
-                                                    new List<Episode> { GetEpisode(1), GetEpisode(2) },
+            var remoteIssue2 = GetRemoteIssue(
+                                                    new List<Issue> { GetIssue(1), GetIssue(2) },
                                                     new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteEpisode>(), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteIssue>(), null), Times.Once());
         }
 
         [Test]
         public async Task should_return_downloaded_reports()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode));
+            decisions.Add(new DownloadDecision(remoteIssue));
 
             var result = await Subject.ProcessDecisions(decisions);
 
@@ -122,17 +122,17 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_return_all_downloaded_reports()
         {
-            var remoteEpisode1 = GetRemoteEpisode(
-                                                    new List<Episode> { GetEpisode(1) },
+            var remoteIssue1 = GetRemoteIssue(
+                                                    new List<Issue> { GetIssue(1) },
                                                     new QualityModel(Quality.HDTV720p));
 
-            var remoteEpisode2 = GetRemoteEpisode(
-                                                    new List<Episode> { GetEpisode(2) },
+            var remoteIssue2 = GetRemoteIssue(
+                                                    new List<Issue> { GetIssue(2) },
                                                     new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var result = await Subject.ProcessDecisions(decisions);
 
@@ -142,22 +142,22 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_only_return_downloaded_reports()
         {
-            var remoteEpisode1 = GetRemoteEpisode(
-                                                    new List<Episode> { GetEpisode(1) },
+            var remoteIssue1 = GetRemoteIssue(
+                                                    new List<Issue> { GetIssue(1) },
                                                     new QualityModel(Quality.HDTV720p));
 
-            var remoteEpisode2 = GetRemoteEpisode(
-                                                    new List<Episode> { GetEpisode(2) },
+            var remoteIssue2 = GetRemoteIssue(
+                                                    new List<Issue> { GetIssue(2) },
                                                     new QualityModel(Quality.HDTV720p));
 
-            var remoteEpisode3 = GetRemoteEpisode(
-                                                    new List<Episode> { GetEpisode(2) },
+            var remoteIssue3 = GetRemoteIssue(
+                                                    new List<Issue> { GetIssue(2) },
                                                     new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
-            decisions.Add(new DownloadDecision(remoteEpisode3));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
+            decisions.Add(new DownloadDecision(remoteIssue3));
 
             var result = await Subject.ProcessDecisions(decisions);
 
@@ -167,13 +167,13 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_not_add_to_downloaded_list_when_download_fails()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode));
+            decisions.Add(new DownloadDecision(remoteIssue));
 
-            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.IsAny<RemoteEpisode>(), null)).Throws(new Exception());
+            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.IsAny<RemoteIssue>(), null)).Throws(new Exception());
 
             var result = await Subject.ProcessDecisions(decisions);
 
@@ -195,25 +195,25 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_not_grab_if_pending()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
+            decisions.Add(new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteEpisode>(), null), Times.Never());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteIssue>(), null), Times.Never());
         }
 
         [Test]
-        public async Task should_not_add_to_pending_if_episode_was_grabbed()
+        public async Task should_not_add_to_pending_if_issue_was_grabbed()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode));
-            decisions.Add(new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
+            decisions.Add(new DownloadDecision(remoteIssue));
+            decisions.Add(new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
 
             await Subject.ProcessDecisions(decisions);
             Mocker.GetMock<IPendingReleaseService>().Verify(v => v.AddMany(It.IsAny<List<Tuple<DownloadDecision, PendingReleaseReason>>>()), Times.Never());
@@ -222,12 +222,12 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_add_to_pending_even_if_already_added_to_pending()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
-            decisions.Add(new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
+            decisions.Add(new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
+            decisions.Add(new DownloadDecision(remoteIssue, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
 
             await Subject.ProcessDecisions(decisions);
             Mocker.GetMock<IPendingReleaseService>().Verify(v => v.AddMany(It.IsAny<List<Tuple<DownloadDecision, PendingReleaseReason>>>()), Times.Once());
@@ -236,51 +236,51 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         [Test]
         public async Task should_add_to_failed_if_already_failed_for_that_protocol()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode));
-            decisions.Add(new DownloadDecision(remoteEpisode));
+            decisions.Add(new DownloadDecision(remoteIssue));
+            decisions.Add(new DownloadDecision(remoteIssue));
 
-            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.IsAny<RemoteEpisode>(), null))
+            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.IsAny<RemoteIssue>(), null))
                   .Throws(new DownloadClientUnavailableException("Download client failed"));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteEpisode>(), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.IsAny<RemoteIssue>(), null), Times.Once());
         }
 
         [Test]
         public async Task should_not_add_to_failed_if_failed_for_a_different_protocol()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p), DownloadProtocol.Usenet);
-            var remoteEpisode2 = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p), DownloadProtocol.Torrent);
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p), DownloadProtocol.Usenet);
+            var remoteIssue2 = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p), DownloadProtocol.Torrent);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
-            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.Is<RemoteEpisode>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null))
+            Mocker.GetMock<IDownloadService>().Setup(s => s.DownloadReport(It.Is<RemoteIssue>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null))
                   .Throws(new DownloadClientUnavailableException("Download client failed"));
 
             await Subject.ProcessDecisions(decisions);
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteEpisode>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null), Times.Once());
-            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteEpisode>(r => r.Release.DownloadProtocol == DownloadProtocol.Torrent), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteIssue>(r => r.Release.DownloadProtocol == DownloadProtocol.Usenet), null), Times.Once());
+            Mocker.GetMock<IDownloadService>().Verify(v => v.DownloadReport(It.Is<RemoteIssue>(r => r.Release.DownloadProtocol == DownloadProtocol.Torrent), null), Times.Once());
         }
 
         [Test]
         public async Task should_add_to_rejected_if_release_unavailable_on_indexer()
         {
-            var episodes = new List<Episode> { GetEpisode(1) };
-            var remoteEpisode = GetRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p));
+            var issues = new List<Issue> { GetIssue(1) };
+            var remoteIssue = GetRemoteIssue(issues, new QualityModel(Quality.HDTV720p));
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode));
+            decisions.Add(new DownloadDecision(remoteIssue));
 
             Mocker.GetMock<IDownloadService>()
-                  .Setup(s => s.DownloadReport(It.IsAny<RemoteEpisode>(), null))
-                  .Throws(new ReleaseUnavailableException(remoteEpisode.Release, "That 404 Error is not just a Quirk"));
+                  .Setup(s => s.DownloadReport(It.IsAny<RemoteIssue>(), null))
+                  .Throws(new ReleaseUnavailableException(remoteIssue.Release, "That 404 Error is not just a Quirk"));
 
             var result = await Subject.ProcessDecisions(decisions);
 

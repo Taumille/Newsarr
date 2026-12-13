@@ -10,8 +10,8 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import ModalSection from 'Components/ModalSection';
 import settingsCardStyles from 'Components/SettingsCard/SettingsCard.module.css';
 import { kinds } from 'Helpers/Props';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
-import useSeries from 'Series/useSeries';
+import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
+import useNewspaper from 'Newspaper/useNewspaper';
 import { useDownloadClientsWithIds } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import { useImportListsWithIds } from 'Settings/ImportLists/ImportLists/useImportLists';
 import { useIndexersWithIds } from 'Settings/Indexers/useIndexers';
@@ -32,15 +32,15 @@ function findMatchingItems<T extends ModelBase>(
   });
 }
 
-function useMatchingSeries(seriesIds: number[]) {
-  const { data: allSeries = [] } = useSeries();
+function useMatchingNewspaper(newspaperIds: number[]) {
+  const { data: allNewspaper = [] } = useNewspaper();
 
   return useMemo(() => {
-    const matchingSeries = findMatchingItems(seriesIds, allSeries);
+    const matchingNewspaper = findMatchingItems(newspaperIds, allNewspaper);
 
-    return matchingSeries.sort((seriesA, seriesB) => {
-      const sortTitleA = seriesA.sortTitle;
-      const sortTitleB = seriesB.sortTitle;
+    return matchingNewspaper.sort((newspaperA, newspaperB) => {
+      const sortTitleA = newspaperA.sortTitle;
+      const sortTitleB = newspaperB.sortTitle;
 
       if (sortTitleA > sortTitleB) {
         return 1;
@@ -50,7 +50,7 @@ function useMatchingSeries(seriesIds: number[]) {
 
       return 0;
     });
-  }, [seriesIds, allSeries]);
+  }, [newspaperIds, allNewspaper]);
 }
 
 export interface TagDetailsModalContentProps {
@@ -63,7 +63,7 @@ export interface TagDetailsModalContentProps {
   indexerIds: number[];
   downloadClientIds: number[];
   autoTagIds: number[];
-  seriesIds: number[];
+  newspaperIds: number[];
   onModalClose: () => void;
   onDeleteTagPress: () => void;
 }
@@ -78,11 +78,11 @@ function TagDetailsModalContent({
   indexerIds = [],
   downloadClientIds = [],
   autoTagIds = [],
-  seriesIds = [],
+  newspaperIds = [],
   onModalClose,
   onDeleteTagPress,
 }: TagDetailsModalContentProps) {
-  const series = useMatchingSeries(seriesIds);
+  const newspaper = useMatchingNewspaper(newspaperIds);
 
   const delayProfiles = useDelayProfilesWithIds(delayProfileIds);
 
@@ -104,13 +104,13 @@ function TagDetailsModalContent({
           <div>{translate('TagIsNotUsedAndCanBeDeleted')}</div>
         )}
 
-        {series.length ? (
-          <ModalSection title={translate('Series')}>
-            {series.map((item) => {
+        {newspaper.length ? (
+          <ModalSection title={translate('Newspaper')}>
+            {newspaper.map((item) => {
               return (
                 <div key={item.id}>
-                  <SeriesTitleLink
-                    seriesId={item.id}
+                  <NewspaperTitleLink
+                    newspaperId={item.id}
                     titleSlug={item.titleSlug}
                     title={item.title}
                   />

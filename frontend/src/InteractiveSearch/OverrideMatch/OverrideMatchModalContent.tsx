@@ -8,21 +8,21 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
+import IssueLanguages from 'Issue/IssueLanguages';
+import IssueQuality from 'Issue/IssueQuality';
 import usePrevious from 'Helpers/Hooks/usePrevious';
-import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
-import { SelectedEpisode } from 'InteractiveImport/Episode/SelectEpisodeModalContent';
+import SelectIssueModal from 'InteractiveImport/Issue/SelectIssueModal';
+import { SelectedIssue } from 'InteractiveImport/Issue/SelectIssueModalContent';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
-import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
-import { ReleaseEpisode, useGrabRelease } from 'InteractiveSearch/useReleases';
+import SelectNewspaperModal from 'InteractiveImport/Newspaper/SelectNewspaperModal';
+import { ReleaseIssue, useGrabRelease } from 'InteractiveSearch/useReleases';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import formatSeasonNumbers from 'Season/formatSeasonNumbers';
-import Series from 'Series/Series';
-import { useSingleSeries } from 'Series/useSeries';
+import Newspaper from 'Newspaper/Newspaper';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
@@ -32,9 +32,9 @@ import styles from './OverrideMatchModalContent.module.css';
 
 type SelectType =
   | 'select'
-  | 'series'
+  | 'newspaper'
   | 'season'
-  | 'episode'
+  | 'issue'
   | 'quality'
   | 'language'
   | 'downloadClient';
@@ -43,8 +43,8 @@ export interface OverrideMatchModalContentProps {
   indexerId: number;
   title: string;
   guid: string;
-  seriesId?: number;
-  episodes: ReleaseEpisode[];
+  newspaperId?: number;
+  issues: ReleaseIssue[];
   languages: Language[];
   quality: QualityModel;
   protocol: DownloadProtocol;
@@ -67,13 +67,13 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     onModalClose,
   } = props;
 
-  const [seriesId, setSeriesId] = useState(props.seriesId);
+  const [newspaperId, setNewspaperId] = useState(props.newspaperId);
   const [seasonNumbers, setSeasonNumbers] = useState(() =>
-    [...new Set(props.episodes.map((e) => e.seasonNumber))].sort(
+    [...new Set(props.issues.map((e) => e.seasonNumber))].sort(
       (a, b) => a - b
     )
   );
-  const [episodes, setEpisodes] = useState(props.episodes);
+  const [issues, setIssues] = useState(props.issues);
   const [languages, setLanguages] = useState(props.languages);
   const [quality, setQuality] = useState(props.quality);
   const [downloadClientId, setDownloadClientId] = useState<number | null>(null);
@@ -83,40 +83,40 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
   const previousIsGrabbing = usePrevious(isGrabbing);
 
-  const series: Series | undefined = useSingleSeries(seriesId);
+  const newspaper: Newspaper | undefined = useSingleNewspaper(newspaperId);
   const { data: downloadClients } = useEnabledDownloadClients(protocol);
 
-  const episodeInfo = useMemo(() => {
-    return episodes.map((episode) => {
+  const issueInfo = useMemo(() => {
+    return issues.map((issue) => {
       return (
-        <div key={episode.id}>
-          {episode.seasonNumber}x{padNumber(episode.episodeNumber, 2)}
-          {series?.seriesType === 'anime' &&
-          episode.absoluteEpisodeNumber != null
-            ? ` (${episode.absoluteEpisodeNumber})`
+        <div key={issue.id}>
+          {issue.seasonNumber}x{padNumber(issue.issueNumber, 2)}
+          {newspaper?.newspaperType === 'anime' &&
+          issue.absoluteIssueNumber != null
+            ? ` (${issue.absoluteIssueNumber})`
             : ''}
-          {` - ${episode.title}`}
+          {` - ${issue.title}`}
         </div>
       );
     });
-  }, [series, episodes]);
+  }, [newspaper, issues]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
   }, [setSelectModalOpen]);
 
-  const onSelectSeriesPress = useCallback(() => {
-    setSelectModalOpen('series');
+  const onSelectNewspaperPress = useCallback(() => {
+    setSelectModalOpen('newspaper');
   }, [setSelectModalOpen]);
 
-  const onSeriesSelect = useCallback(
-    (s: Series) => {
-      setSeriesId(s.id);
+  const onNewspaperSelect = useCallback(
+    (s: Newspaper) => {
+      setNewspaperId(s.id);
       setSeasonNumbers([]);
-      setEpisodes([]);
+      setIssues([]);
       setSelectModalOpen(null);
     },
-    [setSeriesId, setSeasonNumbers, setEpisodes, setSelectModalOpen]
+    [setNewspaperId, setSeasonNumbers, setIssues, setSelectModalOpen]
   );
 
   const onSelectSeasonPress = useCallback(() => {
@@ -126,22 +126,22 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const onSeasonsSelect = useCallback(
     (s: number[]) => {
       setSeasonNumbers(s);
-      setEpisodes([]);
+      setIssues([]);
       setSelectModalOpen(null);
     },
-    [setSeasonNumbers, setEpisodes, setSelectModalOpen]
+    [setSeasonNumbers, setIssues, setSelectModalOpen]
   );
 
-  const onSelectEpisodePress = useCallback(() => {
-    setSelectModalOpen('episode');
+  const onSelectIssuePress = useCallback(() => {
+    setSelectModalOpen('issue');
   }, [setSelectModalOpen]);
 
-  const onEpisodesSelect = useCallback(
-    (episodeMap: SelectedEpisode[]) => {
-      setEpisodes(episodeMap[0].episodes);
+  const onIssuesSelect = useCallback(
+    (issueMap: SelectedIssue[]) => {
+      setIssues(issueMap[0].issues);
       setSelectModalOpen(null);
     },
-    [setEpisodes, setSelectModalOpen]
+    [setIssues, setSelectModalOpen]
   );
 
   const onSelectQualityPress = useCallback(() => {
@@ -181,11 +181,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
 
   const onGrabPress = useCallback(() => {
-    if (!seriesId) {
-      setError(translate('OverrideGrabNoSeries'));
+    if (!newspaperId) {
+      setError(translate('OverrideGrabNoNewspaper'));
       return;
-    } else if (!episodes.length) {
-      setError(translate('OverrideGrabNoEpisode'));
+    } else if (!issues.length) {
+      setError(translate('OverrideGrabNoIssue'));
       return;
     } else if (!quality) {
       setError(translate('OverrideGrabNoQuality'));
@@ -199,8 +199,8 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       indexerId,
       guid,
       override: {
-        seriesId,
-        episodeIds: episodes.map((e) => e.id),
+        newspaperId,
+        issueIds: issues.map((e) => e.id),
         quality,
         languages,
         downloadClientId,
@@ -209,8 +209,8 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   }, [
     indexerId,
     guid,
-    seriesId,
-    episodes,
+    newspaperId,
+    issues,
     quality,
     languages,
     downloadClientId,
@@ -234,11 +234,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         <DescriptionList>
           <DescriptionListItem
             className={styles.item}
-            title={translate('SeriesSingular')}
+            title={translate('NewspaperSingular')}
             data={
               <OverrideMatchData
-                value={series?.title}
-                onPress={onSelectSeriesPress}
+                value={newspaper?.title}
+                onPress={onSelectNewspaperPress}
               />
             }
           />
@@ -253,7 +253,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
                     ? formatSeasonNumbers(seasonNumbers)
                     : seasonNumbers[0]
                 }
-                isDisabled={!series}
+                isDisabled={!newspaper}
                 onPress={onSelectSeasonPress}
               />
             }
@@ -261,12 +261,12 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('Episodes')}
+            title={translate('Issues')}
             data={
               <OverrideMatchData
-                value={episodeInfo}
-                isDisabled={!series || !seasonNumbers.length}
-                onPress={onSelectEpisodePress}
+                value={issueInfo}
+                isDisabled={!newspaper || !seasonNumbers.length}
+                onPress={onSelectIssuePress}
               />
             }
           />
@@ -277,7 +277,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  <EpisodeQuality className={styles.label} quality={quality} />
+                  <IssueQuality className={styles.label} quality={quality} />
                 }
                 onPress={onSelectQualityPress}
               />
@@ -290,7 +290,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  <EpisodeLanguages
+                  <IssueLanguages
                     className={styles.label}
                     languages={languages}
                   />
@@ -335,31 +335,31 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         </div>
       </ModalFooter>
 
-      <SelectSeriesModal
-        isOpen={selectModalOpen === 'series'}
+      <SelectNewspaperModal
+        isOpen={selectModalOpen === 'newspaper'}
         modalTitle={modalTitle}
-        onSeriesSelect={onSeriesSelect}
+        onNewspaperSelect={onNewspaperSelect}
         onModalClose={onSelectModalClose}
       />
 
       <SelectSeasonModal
         isOpen={selectModalOpen === 'season'}
         modalTitle={modalTitle}
-        seriesId={seriesId}
+        newspaperId={newspaperId}
         selectedSeasonNumbers={seasonNumbers}
         onSeasonsSelect={onSeasonsSelect}
         onModalClose={onSelectModalClose}
       />
 
-      <SelectEpisodeModal
-        isOpen={selectModalOpen === 'episode'}
+      <SelectIssueModal
+        isOpen={selectModalOpen === 'issue'}
         selectedIds={[guid]}
-        seriesId={seriesId}
-        isAnime={series?.seriesType === 'anime'}
+        newspaperId={newspaperId}
+        isAnime={newspaper?.newspaperType === 'anime'}
         seasonNumbers={seasonNumbers}
         selectedDetails={title}
         modalTitle={modalTitle}
-        onEpisodesSelect={onEpisodesSelect}
+        onIssuesSelect={onIssuesSelect}
         onModalClose={onSelectModalClose}
       />
 

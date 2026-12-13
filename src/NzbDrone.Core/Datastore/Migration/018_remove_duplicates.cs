@@ -17,16 +17,16 @@ namespace NzbDrone.Core.Datastore.Migration
 
         private void RemoveDuplicates(IDbConnection conn, IDbTransaction tran)
         {
-            RemoveDuplicateSeries<int>(conn, tran, "TvdbId");
-            RemoveDuplicateSeries<string>(conn, tran, "TitleSlug");
+            RemoveDuplicateNewspaper<int>(conn, tran, "TvdbId");
+            RemoveDuplicateNewspaper<string>(conn, tran, "TitleSlug");
 
-            var duplicatedEpisodes = GetDuplicates<int>(conn, tran, "Episodes", "TvDbEpisodeId");
+            var duplicatedIssues = GetDuplicates<int>(conn, tran, "Issues", "TvDbIssueId");
 
-            foreach (var duplicate in duplicatedEpisodes)
+            foreach (var duplicate in duplicatedIssues)
             {
-                foreach (var episodeId in duplicate.OrderBy(c => c.Key).Skip(1).Select(c => c.Key))
+                foreach (var issueId in duplicate.OrderBy(c => c.Key).Skip(1).Select(c => c.Key))
                 {
-                    RemoveEpisodeRows(conn, tran, episodeId);
+                    RemoveIssueRows(conn, tran, issueId);
                 }
             }
         }
@@ -50,49 +50,49 @@ namespace NzbDrone.Core.Datastore.Migration
             return result.GroupBy(c => c.Value).Where(g => g.Count() > 1);
         }
 
-        private void RemoveDuplicateSeries<T>(IDbConnection conn, IDbTransaction tran, string field)
+        private void RemoveDuplicateNewspaper<T>(IDbConnection conn, IDbTransaction tran, string field)
         {
-            var duplicatedSeries = GetDuplicates<T>(conn, tran, "Series", field);
+            var duplicatedNewspaper = GetDuplicates<T>(conn, tran, "Newspaper", field);
 
-            foreach (var duplicate in duplicatedSeries)
+            foreach (var duplicate in duplicatedNewspaper)
             {
-                foreach (var seriesId in duplicate.OrderBy(c => c.Key).Skip(1).Select(c => c.Key))
+                foreach (var newspaperId in duplicate.OrderBy(c => c.Key).Skip(1).Select(c => c.Key))
                 {
-                    RemoveSeriesRows(conn, tran, seriesId);
+                    RemoveNewspaperRows(conn, tran, newspaperId);
                 }
             }
         }
 
-        private void RemoveSeriesRows(IDbConnection conn, IDbTransaction tran, int seriesId)
+        private void RemoveNewspaperRows(IDbConnection conn, IDbTransaction tran, int newspaperId)
         {
             var deleteCmd = conn.CreateCommand();
             deleteCmd.Transaction = tran;
 
-            deleteCmd.CommandText = string.Format("DELETE FROM \"Series\" WHERE \"Id\" = {0}", seriesId.ToString());
+            deleteCmd.CommandText = string.Format("DELETE FROM \"Newspaper\" WHERE \"Id\" = {0}", newspaperId.ToString());
             deleteCmd.ExecuteNonQuery();
 
-            deleteCmd.CommandText = string.Format("DELETE FROM \"Episodes\" WHERE \"SeriesId\" = {0}", seriesId.ToString());
+            deleteCmd.CommandText = string.Format("DELETE FROM \"Issues\" WHERE \"NewspaperId\" = {0}", newspaperId.ToString());
             deleteCmd.ExecuteNonQuery();
 
-            deleteCmd.CommandText = string.Format("DELETE FROM \"Seasons\" WHERE \"SeriesId\" = {0}", seriesId.ToString());
+            deleteCmd.CommandText = string.Format("DELETE FROM \"Seasons\" WHERE \"NewspaperId\" = {0}", newspaperId.ToString());
             deleteCmd.ExecuteNonQuery();
 
-            deleteCmd.CommandText = string.Format("DELETE FROM \"History\" WHERE \"SeriesId\" = {0}", seriesId.ToString());
+            deleteCmd.CommandText = string.Format("DELETE FROM \"History\" WHERE \"NewspaperId\" = {0}", newspaperId.ToString());
             deleteCmd.ExecuteNonQuery();
 
-            deleteCmd.CommandText = string.Format("DELETE FROM \"EpisodeFiles\" WHERE \"SeriesId\" = {0}", seriesId.ToString());
+            deleteCmd.CommandText = string.Format("DELETE FROM \"IssueFiles\" WHERE \"NewspaperId\" = {0}", newspaperId.ToString());
             deleteCmd.ExecuteNonQuery();
         }
 
-        private void RemoveEpisodeRows(IDbConnection conn, IDbTransaction tran, int episodeId)
+        private void RemoveIssueRows(IDbConnection conn, IDbTransaction tran, int issueId)
         {
             var deleteCmd = conn.CreateCommand();
             deleteCmd.Transaction = tran;
 
-            deleteCmd.CommandText = string.Format("DELETE FROM \"Episodes\" WHERE \"Id\" = {0}", episodeId.ToString());
+            deleteCmd.CommandText = string.Format("DELETE FROM \"Issues\" WHERE \"Id\" = {0}", issueId.ToString());
             deleteCmd.ExecuteNonQuery();
 
-            deleteCmd.CommandText = string.Format("DELETE FROM \"History\" WHERE \"EpisodeId\" = {0}", episodeId.ToString());
+            deleteCmd.CommandText = string.Format("DELETE FROM \"History\" WHERE \"IssueId\" = {0}", issueId.ToString());
             deleteCmd.ExecuteNonQuery();
         }
     }

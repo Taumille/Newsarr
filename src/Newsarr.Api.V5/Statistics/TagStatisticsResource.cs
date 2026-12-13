@@ -6,8 +6,8 @@ public class TagStatisticsResource
 {
     public int TagId { get; set; }
     public required string Label { get; set; }
-    public int SeriesCount { get; set; }
-    public int EpisodeFileCount { get; set; }
+    public int NewspaperCount { get; set; }
+    public int IssueFileCount { get; set; }
     public long SizeOnDisk { get; set; }
 }
 
@@ -19,8 +19,8 @@ public static class TagStatisticsResourceMapper
         {
             TagId = model.TagId,
             Label = model.Label,
-            SeriesCount = model.SeriesCount,
-            EpisodeFileCount = model.EpisodeFileCount,
+            NewspaperCount = model.NewspaperCount,
+            IssueFileCount = model.IssueFileCount,
             SizeOnDisk = model.SizeOnDisk
         };
     }

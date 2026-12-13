@@ -16,33 +16,33 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class ReservedDeviceNameFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private Episode _episode1;
-        private EpisodeFile _episodeFile;
+        private Newspaper _newspaper;
+        private Issue _issue1;
+        private IssueFile _issueFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _newspaper = Builder<Newspaper>
                     .CreateNew()
                     .With(s => s.Title = "South Park")
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameIssues = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Episode>.CreateNew()
+            _issue1 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.IssueNumber = 6)
+                            .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "NewsarrTest" };
+            _issueFile = new IssueFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "NewsarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -55,32 +55,32 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         [TestCase("Con Game", "Con_Game")]
         [TestCase("Com1 Sat", "Com1_Sat")]
-        public void should_replace_reserved_device_name_in_series_folder(string title, string expected)
+        public void should_replace_reserved_device_name_in_newspaper_folder(string title, string expected)
         {
-            _series.Title = title;
-            _namingConfig.SeriesFolderFormat = "{Series.Title}";
+            _newspaper.Title = title;
+            _namingConfig.NewspaperFolderFormat = "{Newspaper.Title}";
 
-            Subject.GetSeriesFolder(_series).Should().Be($"{expected}");
+            Subject.GetNewspaperFolder(_newspaper).Should().Be($"{expected}");
         }
 
         [TestCase("Con Game", "Con_Game")]
         [TestCase("Com1 Sat", "Com1_Sat")]
         public void should_replace_reserved_device_name_in_season_folder(string title, string expected)
         {
-            _series.Title = title;
-            _namingConfig.SeasonFolderFormat = "{Series.Title} - Season {Season:00}";
+            _newspaper.Title = title;
+            _namingConfig.SeasonFolderFormat = "{Newspaper.Title} - Season {Season:00}";
 
-            Subject.GetSeasonFolder(_series, 1).Should().Be($"{expected} - Season 01");
+            Subject.GetSeasonFolder(_newspaper, 1).Should().Be($"{expected} - Season 01");
         }
 
         [TestCase("Con Game", "Con_Game")]
         [TestCase("Com1 Sat", "Com1_Sat")]
         public void should_replace_reserved_device_name_in_file_name(string title, string expected)
         {
-            _series.Title = title;
-            _namingConfig.StandardEpisodeFormat = "{Series.Title} - S{Season:00}E{Episode:00}";
+            _newspaper.Title = title;
+            _namingConfig.StandardIssueFormat = "{Newspaper.Title} - S{Season:00}E{Issue:00}";
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile).Should().Be($"{expected} - S15E06");
+            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile).Should().Be($"{expected} - S15E06");
         }
     }
 }

@@ -2,12 +2,12 @@ import { CalendarStatus } from 'typings/Calendar';
 import translate from 'Utilities/String/translate';
 
 const statusTranslationKeys: Record<CalendarStatus, string> = {
-  downloaded: 'CalendarLegendEpisodeDownloadedTooltip',
-  downloading: 'CalendarLegendEpisodeDownloadingTooltip',
-  unmonitored: 'CalendarLegendEpisodeUnmonitoredTooltip',
-  onAir: 'CalendarLegendEpisodeOnAirTooltip',
-  missing: 'CalendarLegendEpisodeMissingTooltip',
-  unaired: 'CalendarLegendEpisodeUnairedTooltip',
+  downloaded: 'CalendarLegendIssueDownloadedTooltip',
+  downloading: 'CalendarLegendIssueDownloadingTooltip',
+  unmonitored: 'CalendarLegendIssueUnmonitoredTooltip',
+  onAir: 'CalendarLegendIssueOnAirTooltip',
+  missing: 'CalendarLegendIssueMissingTooltip',
+  unaired: 'CalendarLegendIssueUnairedTooltip',
 };
 
 function getCalendarStatusLabel(status: CalendarStatus) {

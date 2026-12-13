@@ -15,7 +15,7 @@
       overflow-wrap: anywhere;
     }
 
-    .seriesFolder {
+    .newspaperFolder {
       display: inline;
     }
 
@@ -33,7 +33,7 @@
   display: flex;
 }
 
-.seriesFolder {
+.newspaperFolder {
   flex: 0 0 auto;
   color: var(--disabledColor);
 }

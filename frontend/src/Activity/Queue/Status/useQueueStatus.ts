@@ -23,7 +23,7 @@ export default function useQueueStatus() {
   const selectedFilterKey = useQueueOption('selectedFilterKey');
   const customFilters = useCustomFiltersList('queue');
 
-  const { includeUnknownSeriesItems } = useMemo(() => {
+  const { includeUnknownNewspaperItems } = useMemo(() => {
     const selectedFilters = findSelectedFilters(
       selectedFilterKey,
       FILTERS,
@@ -31,14 +31,14 @@ export default function useQueueStatus() {
     );
 
     return selectedFilters.reduce<{
-      includeUnknownSeriesItems: boolean;
+      includeUnknownNewspaperItems: boolean;
     }>(
       (acc, filter) => {
         if (
-          filter.key === 'includeUnknownSeriesItems' &&
+          filter.key === 'includeUnknownNewspaperItems' &&
           Array.isArray(filter.value)
         ) {
-          acc.includeUnknownSeriesItems = (filter.value as boolean[]).includes(
+          acc.includeUnknownNewspaperItems = (filter.value as boolean[]).includes(
             true
           );
         }
@@ -46,7 +46,7 @@ export default function useQueueStatus() {
         return acc;
       },
       {
-        includeUnknownSeriesItems: true,
+        includeUnknownNewspaperItems: true,
       }
     );
   }, [customFilters, selectedFilterKey]);
@@ -68,7 +68,7 @@ export default function useQueueStatus() {
     totalCount,
   } = data;
 
-  if (includeUnknownSeriesItems) {
+  if (includeUnknownNewspaperItems) {
     return {
       count: totalCount,
       errors: errors || unknownErrors,

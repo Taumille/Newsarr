@@ -27,7 +27,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
         {
             var pageableRequests = new ImportListPageableRequestChain();
 
-            pageableRequests.Add(GetSeriesRequest());
+            pageableRequests.Add(GetNewspaperRequest());
 
             return pageableRequests;
         }
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
 
         protected abstract Dictionary<string, string> GetFilterParameters();
 
-        private IEnumerable<ImportListRequest> GetSeriesRequest()
+        private IEnumerable<ImportListRequest> GetNewspaperRequest()
         {
             var requestBuilder = new HttpRequestBuilder(Settings.BaseUrl.Trim());
 

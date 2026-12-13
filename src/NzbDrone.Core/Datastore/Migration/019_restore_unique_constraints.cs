@@ -9,13 +9,13 @@ namespace NzbDrone.Core.Datastore.Migration
         protected override void MainDbUpgrade()
         {
             // During an earlier version of drone, the indexes weren't recreated during alter table.
-            Execute.Sql("DROP INDEX IF EXISTS \"IX_Series_TvdbId\"");
-            Execute.Sql("DROP INDEX IF EXISTS \"IX_Series_TitleSlug\"");
-            Execute.Sql("DROP INDEX IF EXISTS \"IX_Episodes_TvDbEpisodeId\"");
+            Execute.Sql("DROP INDEX IF EXISTS \"IX_Newspaper_TvdbId\"");
+            Execute.Sql("DROP INDEX IF EXISTS \"IX_Newspaper_TitleSlug\"");
+            Execute.Sql("DROP INDEX IF EXISTS \"IX_Issues_TvDbIssueId\"");
 
-            Create.Index().OnTable("Series").OnColumn("TvdbId").Unique();
-            Create.Index().OnTable("Series").OnColumn("TitleSlug").Unique();
-            Create.Index().OnTable("Episodes").OnColumn("TvDbEpisodeId").Unique();
+            Create.Index().OnTable("Newspaper").OnColumn("TvdbId").Unique();
+            Create.Index().OnTable("Newspaper").OnColumn("TitleSlug").Unique();
+            Create.Index().OnTable("Issues").OnColumn("TvDbIssueId").Unique();
         }
     }
 }

@@ -9,19 +9,19 @@ namespace NzbDrone.Core.HealthCheck.Checks
     public class MountCheck : HealthCheckBase
     {
         private readonly IDiskProvider _diskProvider;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
 
-        public MountCheck(IDiskProvider diskProvider, ISeriesService seriesService, ILocalizationService localizationService)
+        public MountCheck(IDiskProvider diskProvider, INewspaperService newspaperService, ILocalizationService localizationService)
             : base(localizationService)
         {
             _diskProvider = diskProvider;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
         }
 
         public override HealthCheck Check()
         {
-            // Not best for optimization but due to possible symlinks and junctions, we get mounts based on series path so internals can handle mount resolution.
-            var mounts = _seriesService.GetAllSeriesPaths()
+            // Not best for optimization but due to possible symlinks and junctions, we get mounts based on newspaper path so internals can handle mount resolution.
+            var mounts = _newspaperService.GetAllNewspaperPaths()
                 .Select(p => new Tuple<IMount, string>(_diskProvider.GetMount(p.Value), p.Value))
                 .Where(m => m.Item1 is { MountOptions.IsReadOnly: true })
                 .DistinctBy(m => m.Item1.RootDirectory)
@@ -31,9 +31,9 @@ namespace NzbDrone.Core.HealthCheck.Checks
             {
                 return new HealthCheck(GetType(),
                     HealthCheckResult.Error,
-                    HealthCheckReason.MountSeries,
-                    $"{_localizationService.GetLocalizedString("MountSeriesHealthCheckMessage")}{string.Join(", ", mounts.Select(m => $"{m.Item1.Name} ({m.Item2})"))}",
-                    "#series-mount-ro");
+                    HealthCheckReason.MountNewspaper,
+                    $"{_localizationService.GetLocalizedString("MountNewspaperHealthCheckMessage")}{string.Join(", ", mounts.Select(m => $"{m.Item1.Name} ({m.Item2})"))}",
+                    "#newspaper-mount-ro");
             }
 
             return new HealthCheck(GetType());

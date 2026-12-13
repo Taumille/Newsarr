@@ -39,21 +39,21 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SingleIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
-            if (AddSeriesSearchParameters(parameters, searchCriteria))
+            if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                foreach (var episode in searchCriteria.Episodes)
+                foreach (var issue in searchCriteria.Issues)
                 {
                     parameters = parameters.Clone();
 
-                    parameters.Category = "Episode";
-                    parameters.Name = episode.EpisodeNumber is > 0 and < 100
-                        ? $"S{episode.SeasonNumber:00}%E%{episode.EpisodeNumber:00}%"
-                        : $"S{episode.SeasonNumber:00}%E{episode.EpisodeNumber:00}%";
+                    parameters.Category = "Issue";
+                    parameters.Name = issue.IssueNumber is > 0 and < 100
+                        ? $"S{issue.SeasonNumber:00}%E%{issue.IssueNumber:00}%"
+                        : $"S{issue.SeasonNumber:00}%E{issue.IssueNumber:00}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -67,9 +67,9 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
-            if (AddSeriesSearchParameters(parameters, searchCriteria))
+            if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(v => v.SeasonNumber).Distinct())
+                foreach (var seasonNumber in searchCriteria.Issues.Select(v => v.SeasonNumber).Distinct())
                 {
                     parameters = parameters.Clone();
 
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                     parameters = parameters.Clone();
 
-                    parameters.Category = "Episode";
+                    parameters.Category = "Issue";
                     parameters.Name = $"S{seasonNumber:00}E%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
@@ -90,26 +90,26 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailyEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(DailyIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
-            if (AddSeriesSearchParameters(parameters, searchCriteria))
+            if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                parameters.Category = "Episode";
+                parameters.Category = "Issue";
                 parameters.Name = searchCriteria.AirDate.ToString("yyyy.MM.dd");
 
                 pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
 
                 pageableRequests.AddTier();
 
-                foreach (var episode in searchCriteria.Episodes)
+                foreach (var issue in searchCriteria.Issues)
                 {
                     parameters = parameters.Clone();
 
-                    parameters.Category = "Episode";
-                    parameters.Name = $"S{episode.SeasonNumber:00}E{episode.EpisodeNumber:00}";
+                    parameters.Category = "Issue";
+                    parameters.Name = $"S{issue.SeasonNumber:00}E{issue.IssueNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -123,21 +123,21 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
-            if (AddSeriesSearchParameters(parameters, searchCriteria))
+            if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                parameters.Category = "Episode";
+                parameters.Category = "Issue";
                 parameters.Name = $"{searchCriteria.Year}%";
 
                 pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
 
                 pageableRequests.AddTier();
 
-                foreach (var episode in searchCriteria.Episodes)
+                foreach (var issue in searchCriteria.Issues)
                 {
                     parameters = parameters.Clone();
 
-                    parameters.Category = "Episode";
-                    parameters.Name = $"S{episode.SeasonNumber:00}E{episode.EpisodeNumber:00}";
+                    parameters.Category = "Issue";
+                    parameters.Name = $"S{issue.SeasonNumber:00}E{issue.IssueNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
@@ -146,26 +146,26 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
-            if (AddSeriesSearchParameters(parameters, searchCriteria))
+            if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                foreach (var episode in searchCriteria.Episodes)
+                foreach (var issue in searchCriteria.Issues)
                 {
                     parameters = parameters.Clone();
 
-                    parameters.Category = "Episode";
-                    parameters.Name = episode.EpisodeNumber is > 0 and < 100
-                        ? $"S{episode.SeasonNumber:00}E%{episode.EpisodeNumber:00}"
-                        : $"S{episode.SeasonNumber:00}E{episode.EpisodeNumber:00}";
+                    parameters.Category = "Issue";
+                    parameters.Name = issue.IssueNumber is > 0 and < 100
+                        ? $"S{issue.SeasonNumber:00}E%{issue.IssueNumber:00}"
+                        : $"S{issue.SeasonNumber:00}E{issue.IssueNumber:00}";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
                 }
 
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(v => v.SeasonNumber).Distinct())
+                foreach (var seasonNumber in searchCriteria.Issues.Select(v => v.SeasonNumber).Distinct())
                 {
                     parameters = parameters.Clone();
 
@@ -184,9 +184,9 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
-            if (AddSeriesSearchParameters(parameters, searchCriteria))
+            if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(v => v.SeasonNumber).Distinct())
+                foreach (var seasonNumber in searchCriteria.Issues.Select(v => v.SeasonNumber).Distinct())
                 {
                     parameters = parameters.Clone();
 
@@ -197,7 +197,7 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
 
                     parameters = parameters.Clone();
 
-                    parameters.Category = "Episode";
+                    parameters.Category = "Issue";
                     parameters.Name = $"S{seasonNumber:00}E%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
@@ -207,22 +207,22 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var parameters = new BroadcastheNetTorrentQuery();
 
-            if (AddSeriesSearchParameters(parameters, searchCriteria))
+            if (AddNewspaperSearchParameters(parameters, searchCriteria))
             {
-                var episodeQueryTitle = searchCriteria.Episodes.Where(e => !string.IsNullOrWhiteSpace(e.Title))
+                var issueQueryTitle = searchCriteria.Issues.Where(e => !string.IsNullOrWhiteSpace(e.Title))
                     .Select(e => SearchCriteriaBase.GetCleanSceneTitle(e.Title))
                     .ToArray();
 
-                foreach (var queryTitle in episodeQueryTitle)
+                foreach (var queryTitle in issueQueryTitle)
                 {
                     parameters = parameters.Clone();
 
-                    parameters.Category = "Episode";
+                    parameters.Category = "Issue";
                     parameters.Name = $"%{queryTitle}%";
 
                     pageableRequests.Add(GetPagedRequests(MaxPages, parameters));
@@ -232,17 +232,17 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
             return pageableRequests;
         }
 
-        private bool AddSeriesSearchParameters(BroadcastheNetTorrentQuery parameters, SearchCriteriaBase searchCriteria)
+        private bool AddNewspaperSearchParameters(BroadcastheNetTorrentQuery parameters, SearchCriteriaBase searchCriteria)
         {
-            if (searchCriteria.Series.TvdbId != 0)
+            if (searchCriteria.Newspaper.TvdbId != 0)
             {
-                parameters.Tvdb = $"{searchCriteria.Series.TvdbId}";
+                parameters.Tvdb = $"{searchCriteria.Newspaper.TvdbId}";
                 return true;
             }
 
-            if (searchCriteria.Series.TvRageId != 0)
+            if (searchCriteria.Newspaper.TvRageId != 0)
             {
-                parameters.Tvrage = $"{searchCriteria.Series.TvRageId}";
+                parameters.Tvrage = $"{searchCriteria.Newspaper.TvRageId}";
                 return true;
             }
 

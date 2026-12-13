@@ -11,9 +11,9 @@ namespace NzbDrone.Core.Blocklisting
 {
     public class Blocklist : ModelBase
     {
-        public int SeriesId { get; set; }
-        public Series Series { get; set; }
-        public List<int> EpisodeIds { get; set; }
+        public int NewspaperId { get; set; }
+        public Newspaper Newspaper { get; set; }
+        public List<int> IssueIds { get; set; }
         public string SourceTitle { get; set; }
         public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }

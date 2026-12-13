@@ -14,17 +14,17 @@ namespace NzbDrone.Core.Download
     public class RedownloadFailedDownloadService : IHandle<DownloadFailedEvent>
     {
         private readonly IConfigService _configService;
-        private readonly IEpisodeService _episodeService;
+        private readonly IIssueService _issueService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
         public RedownloadFailedDownloadService(IConfigService configService,
-                                               IEpisodeService episodeService,
+                                               IIssueService issueService,
                                                IManageCommandQueue commandQueueManager,
                                                Logger logger)
         {
             _configService = configService;
-            _episodeService = episodeService;
+            _issueService = issueService;
             _commandQueueManager = commandQueueManager;
             _logger = logger;
         }
@@ -40,52 +40,52 @@ namespace NzbDrone.Core.Download
 
             if (!_configService.AutoRedownloadFailed)
             {
-                _logger.Debug("Auto redownloading failed episodes is disabled");
+                _logger.Debug("Auto redownloading failed issues is disabled");
                 return;
             }
 
             if (message.ReleaseSource == ReleaseSourceType.InteractiveSearch && !_configService.AutoRedownloadFailedFromInteractiveSearch)
             {
-                _logger.Debug("Auto redownloading failed episodes from interactive search is disabled");
+                _logger.Debug("Auto redownloading failed issues from interactive search is disabled");
                 return;
             }
 
-            if (message.EpisodeIds.Count == 1)
+            if (message.IssueIds.Count == 1)
             {
-                _logger.Debug("Failed download only contains one episode, searching again");
+                _logger.Debug("Failed download only contains one issue, searching again");
 
-                _commandQueueManager.Push(new EpisodeSearchCommand(message.EpisodeIds));
+                _commandQueueManager.Push(new IssueSearchCommand(message.IssueIds));
 
                 return;
             }
 
-            var remainingEpisodeIds = new List<int>();
+            var remainingIssueIds = new List<int>();
 
-            foreach (var season in _episodeService.GetEpisodes(message.EpisodeIds).GroupBy(e => e.SeasonNumber))
+            foreach (var season in _issueService.GetIssues(message.IssueIds).GroupBy(e => e.SeasonNumber))
             {
-                var episodesInSeason = _episodeService.GetEpisodesBySeason(message.SeriesId, season.Key);
+                var issuesInSeason = _issueService.GetIssuesBySeason(message.NewspaperId, season.Key);
 
-                if (season.Count() == episodesInSeason.Count)
+                if (season.Count() == issuesInSeason.Count)
                 {
                     _logger.Debug("Failed download contains entire season {0}, searching again", season.Key);
 
                     _commandQueueManager.Push(new SeasonSearchCommand
                     {
-                        SeriesId = message.SeriesId,
+                        NewspaperId = message.NewspaperId,
                         SeasonNumber = season.Key
                     });
 
                     continue;
                 }
 
-                remainingEpisodeIds.AddRange(season.Select(e => e.Id));
+                remainingIssueIds.AddRange(season.Select(e => e.Id));
             }
 
-            if (remainingEpisodeIds.Any())
+            if (remainingIssueIds.Any())
             {
-                _logger.Debug("Failed download contains multiple episodes, probably a double episode, searching again");
+                _logger.Debug("Failed download contains multiple issues, probably a double issue, searching again");
 
-                _commandQueueManager.Push(new EpisodeSearchCommand(remainingEpisodeIds));
+                _commandQueueManager.Push(new IssueSearchCommand(remainingIssueIds));
             }
         }
     }

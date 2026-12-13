@@ -64,9 +64,9 @@ const GROUPS: SidebarGroup[] = [
       },
       {
         iconName: icons.SERIES_CONTINUING,
-        title: () => translate('Series'),
-        to: '/series',
-        alias: '/serieseditor',
+        title: () => translate('Newspaper'),
+        to: '/newspaper',
+        alias: '/newspapereditor',
         children: [
           {
             title: () => translate('AddNew'),

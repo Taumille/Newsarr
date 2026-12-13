@@ -20,12 +20,12 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
     public class DeleteBadMediaCoversFixture : CoreTest<DeleteBadMediaCovers>
     {
         private List<MetadataFile> _metadata;
-        private Dictionary<int, string> _series;
+        private Dictionary<int, string> _newspaper;
 
         [SetUp]
         public void Setup()
         {
-            _series = new Dictionary<int, string>
+            _newspaper = new Dictionary<int, string>
             {
                 { 1, "C:\\TV\\".AsOsAgnostic() }
             };
@@ -33,12 +33,12 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             _metadata = Builder<MetadataFile>.CreateListOfSize(1)
                .Build().ToList();
 
-            Mocker.GetMock<ISeriesService>()
-                .Setup(c => c.GetAllSeriesPaths())
-                .Returns(_series);
+            Mocker.GetMock<INewspaperService>()
+                .Setup(c => c.GetAllNewspaperPaths())
+                .Returns(_newspaper);
 
             Mocker.GetMock<IMetadataFileService>()
-                .Setup(c => c.GetFilesBySeries(_series.First().Key))
+                .Setup(c => c.GetFilesByNewspaper(_newspaper.First().Key))
                 .Returns(_metadata);
 
             Mocker.GetMock<IConfigService>().SetupGet(c => c.CleanupMetadataImages).Returns(true);
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         public void should_not_process_non_image_files()
         {
             _metadata.First().RelativePath = "season\\file.xml".AsOsAgnostic();
-            _metadata.First().Type = MetadataType.EpisodeMetadata;
+            _metadata.First().Type = MetadataType.IssueMetadata;
 
             Subject.Clean();
 
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             Subject.Clean();
 
             Mocker.GetMock<IConfigService>().VerifySet(c => c.CleanupMetadataImages = true, Times.Never());
-            Mocker.GetMock<ISeriesService>().Verify(c => c.GetAllSeries(), Times.Never());
+            Mocker.GetMock<INewspaperService>().Verify(c => c.GetAllNewspaper(), Times.Never());
 
             AssertImageWasNotRemoved();
         }
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var imagePath = "C:\\TV\\Season\\image.jpg".AsOsAgnostic();
             _metadata.First().LastUpdated = new DateTime(2014, 12, 29);
             _metadata.First().RelativePath = "Season\\image.jpg".AsOsAgnostic();
-            _metadata.First().Type = MetadataType.SeriesImage;
+            _metadata.First().Type = MetadataType.NewspaperImage;
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(c => c.OpenReadStream(imagePath))

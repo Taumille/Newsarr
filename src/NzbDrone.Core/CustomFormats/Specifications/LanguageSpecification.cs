@@ -45,8 +45,8 @@ namespace NzbDrone.Core.CustomFormats
 
         protected override bool IsSatisfiedByWithoutNegate(CustomFormatInput input)
         {
-            var comparedLanguage = input.EpisodeInfo != null && input.Series != null && Value == Language.Original.Id && input.Series.OriginalLanguage != Language.Unknown
-                ? input.Series.OriginalLanguage
+            var comparedLanguage = input.IssueInfo != null && input.Newspaper != null && Value == Language.Original.Id && input.Newspaper.OriginalLanguage != Language.Unknown
+                ? input.Newspaper.OriginalLanguage
                 : (Language)Value;
 
             if (ExceptLanguage)
@@ -59,8 +59,8 @@ namespace NzbDrone.Core.CustomFormats
 
         private bool IsSatisfiedByWithNegate(CustomFormatInput input)
         {
-            var comparedLanguage = input.EpisodeInfo != null && input.Series != null && Value == Language.Original.Id && input.Series.OriginalLanguage != Language.Unknown
-                ? input.Series.OriginalLanguage
+            var comparedLanguage = input.IssueInfo != null && input.Newspaper != null && Value == Language.Original.Id && input.Newspaper.OriginalLanguage != Language.Unknown
+                ? input.Newspaper.OriginalLanguage
                 : (Language)Value;
 
             if (ExceptLanguage)

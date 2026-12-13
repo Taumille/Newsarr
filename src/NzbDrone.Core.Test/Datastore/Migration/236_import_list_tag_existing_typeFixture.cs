@@ -22,10 +22,10 @@ public class import_list_tag_existing_typeFixture : MigrationTest<import_list_ta
             ShouldMonitor = 0,
             QualityProfileId = 1,
             Tags = "[1]",
-            SeriesType = 0,
+            NewspaperType = 0,
             SeasonFolder = true,
             MonitorNewItems = 0,
-            SearchForMissingEpisodes = true,
+            SearchForMissingIssues = true,
             TagExisting = tagExisting
         });
     }

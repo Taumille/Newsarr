@@ -21,7 +21,7 @@
             if (parsedTitle == null ||
                 parsedTitle.ReleaseGroup == null ||
                 parsedTitle.Quality.Quality == Qualities.Quality.Unknown ||
-                string.IsNullOrWhiteSpace(parsedTitle.SeriesTitle))
+                string.IsNullOrWhiteSpace(parsedTitle.NewspaperTitle))
             {
                 return false;
             }

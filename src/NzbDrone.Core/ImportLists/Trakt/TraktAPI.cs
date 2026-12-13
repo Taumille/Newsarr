@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 
 namespace NzbDrone.Core.ImportLists.Trakt
 {
-    public class TraktSeriesIdsResource
+    public class TraktNewspaperIdsResource
     {
         public int? Trakt { get; set; }
         public string Slug { get; set; }
@@ -12,21 +12,21 @@ namespace NzbDrone.Core.ImportLists.Trakt
         public int? Tvdb { get; set; }
     }
 
-    public class TraktSeriesResource
+    public class TraktNewspaperResource
     {
         public string Title { get; set; }
         public int? Year { get; set; }
-        public TraktSeriesIdsResource Ids { get; set; }
-        [JsonProperty("aired_episodes")]
-        public int AiredEpisodes { get; set; }
+        public TraktNewspaperIdsResource Ids { get; set; }
+        [JsonProperty("aired_issues")]
+        public int AiredIssues { get; set; }
     }
 
     public class TraktResponse
     {
-        public TraktSeriesResource Show { get; set; }
+        public TraktNewspaperResource Show { get; set; }
     }
 
-    public class TraktWatchedEpisodeResource
+    public class TraktWatchedIssueResource
     {
         public int? Plays { get; set; }
     }
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
     public class TraktWatchedSeasonResource
     {
         public int? Number { get; set; }
-        public List<TraktWatchedEpisodeResource> Episodes { get; set; }
+        public List<TraktWatchedIssueResource> Issues { get; set; }
     }
 
     public class TraktWatchedResponse : TraktResponse

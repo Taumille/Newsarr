@@ -7,19 +7,19 @@ import React, {
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Queue from 'typings/Queue';
 
-interface EpisodeDetails {
-  episodeIds: number[];
+interface IssueDetails {
+  issueIds: number[];
 }
 
-interface SeriesDetails {
-  seriesId: number;
+interface NewspaperDetails {
+  newspaperId: number;
 }
 
 interface AllDetails {
   all: boolean;
 }
 
-type QueueDetailsFilter = AllDetails | EpisodeDetails | SeriesDetails;
+type QueueDetailsFilter = AllDetails | IssueDetails | NewspaperDetails;
 
 const QueueDetailsContext = createContext<ReadonlyArray<Queue> | undefined>(
   undefined
@@ -48,10 +48,10 @@ export default function QueueDetailsProvider({
   );
 }
 
-export function EpisodeQueueDetailsProvider({
-  episodeIds,
+export function IssueQueueDetailsProvider({
+  issueIds,
   children,
-}: PropsWithChildren<EpisodeDetails>) {
+}: PropsWithChildren<IssueDetails>) {
   const hasQueueDetails = useContext(HasQueueDetailsContext);
 
   if (hasQueueDetails) {
@@ -59,7 +59,7 @@ export function EpisodeQueueDetailsProvider({
   }
 
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
+    <QueueDetailsProvider issueIds={issueIds}>
       {children}
     </QueueDetailsProvider>
   );
@@ -69,15 +69,15 @@ export function useIsQueueDetailsLoaded() {
   return useContext(QueueDetailsContext) !== undefined;
 }
 
-export function useQueueItemForEpisode(episodeId: number) {
+export function useQueueItemForIssue(issueId: number) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo(() => {
-    return queue?.find((item) => item.episodeIds?.includes(episodeId));
-  }, [episodeId, queue]);
+    return queue?.find((item) => item.issueIds?.includes(issueId));
+  }, [issueId, queue]);
 }
 
-export function useIsDownloadingEpisodes(episodeIds: number[]) {
+export function useIsDownloadingIssues(issueIds: number[]) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo(() => {
@@ -86,32 +86,32 @@ export function useIsDownloadingEpisodes(episodeIds: number[]) {
     }
 
     return queue.some((item) =>
-      item.episodeIds?.some((e) => episodeIds.includes(e))
+      item.issueIds?.some((e) => issueIds.includes(e))
     );
-  }, [episodeIds, queue]);
+  }, [issueIds, queue]);
 }
 
-export interface SeriesQueueDetails {
+export interface NewspaperQueueDetails {
   count: number;
-  episodesWithFiles: number;
+  issuesWithFiles: number;
 }
 
-export function useQueueDetailsForSeries(
-  seriesId: number,
+export function useQueueDetailsForNewspaper(
+  newspaperId: number,
   seasonNumber?: number
 ) {
   const queue = useContext(QueueDetailsContext);
 
-  return useMemo<SeriesQueueDetails>(() => {
+  return useMemo<NewspaperQueueDetails>(() => {
     if (!queue) {
-      return { count: 0, episodesWithFiles: 0 };
+      return { count: 0, issuesWithFiles: 0 };
     }
 
-    return queue.reduce<SeriesQueueDetails>(
-      (acc: SeriesQueueDetails, item) => {
+    return queue.reduce<NewspaperQueueDetails>(
+      (acc: NewspaperQueueDetails, item) => {
         if (
           item.trackedDownloadState === 'imported' ||
-          item.seriesId !== seriesId
+          item.newspaperId !== newspaperId
         ) {
           return acc;
         }
@@ -121,23 +121,23 @@ export function useQueueDetailsForSeries(
             (s) => s.seasonNumber === seasonNumber
           );
 
-          acc.count += season?.episodeCount ?? 0;
-          acc.episodesWithFiles += season?.episodesWithFilesCount ?? 0;
+          acc.count += season?.issueCount ?? 0;
+          acc.issuesWithFiles += season?.issuesWithFilesCount ?? 0;
 
           return acc;
         }
 
-        acc.count += item.episodeIds.length;
-        acc.episodesWithFiles += item.episodesWithFilesCount;
+        acc.count += item.issueIds.length;
+        acc.issuesWithFiles += item.issuesWithFilesCount;
 
         return acc;
       },
       {
         count: 0,
-        episodesWithFiles: 0,
+        issuesWithFiles: 0,
       }
     );
-  }, [seriesId, seasonNumber, queue]);
+  }, [newspaperId, seasonNumber, queue]);
 }
 
 export const useQueueDetails = () => {

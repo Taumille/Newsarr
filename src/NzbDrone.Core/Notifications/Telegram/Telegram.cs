@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Notifications.Telegram
         {
             var title = Settings.IncludeAppNameInTitle ? EPISODE_GRABBED_TITLE_BRANDED : EPISODE_GRABBED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
-            var links = GetLinks(grabMessage.Series);
+            var links = GetLinks(grabMessage.Newspaper);
 
             _proxy.SendNotification(title, grabMessage.Message, links, Settings);
         }
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Notifications.Telegram
         {
             var title = Settings.IncludeAppNameInTitle ? EPISODE_DOWNLOADED_TITLE_BRANDED : EPISODE_DOWNLOADED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
-            var links = GetLinks(message.Series);
+            var links = GetLinks(message.Newspaper);
 
             _proxy.SendNotification(title, message.Message, links, Settings);
         }
@@ -44,34 +44,34 @@ namespace NzbDrone.Core.Notifications.Telegram
         {
             var title = Settings.IncludeAppNameInTitle ? EPISODE_DOWNLOADED_TITLE_BRANDED : EPISODE_DOWNLOADED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
-            var links = GetLinks(message.Series);
+            var links = GetLinks(message.Newspaper);
 
             _proxy.SendNotification(title, message.Message, links, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
             var title = Settings.IncludeAppNameInTitle ? EPISODE_DELETED_TITLE_BRANDED : EPISODE_DELETED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
-            var links = GetLinks(deleteMessage.Series);
+            var links = GetLinks(deleteMessage.Newspaper);
 
             _proxy.SendNotification(title, deleteMessage.Message, links, Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
             var title = Settings.IncludeAppNameInTitle ? SERIES_ADDED_TITLE_BRANDED : SERIES_ADDED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
-            var links = GetLinks(message.Series);
+            var links = GetLinks(message.Newspaper);
 
             _proxy.SendNotification(title, message.Message, links, Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             var title = Settings.IncludeAppNameInTitle ? SERIES_DELETED_TITLE_BRANDED : SERIES_DELETED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
-            var links = GetLinks(deleteMessage.Series);
+            var links = GetLinks(deleteMessage.Newspaper);
 
             _proxy.SendNotification(title, deleteMessage.Message, links, Settings);
         }
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Notifications.Telegram
         {
             var title = Settings.IncludeAppNameInTitle ? MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED : MANUAL_INTERACTION_REQUIRED_TITLE;
             title = Settings.IncludeInstanceNameInTitle ? $"{title} - {InstanceName}" : title;
-            var links = GetLinks(message.Series);
+            var links = GetLinks(message.Newspaper);
 
             _proxy.SendNotification(title, message.Message, links, Settings);
         }
@@ -118,9 +118,9 @@ namespace NzbDrone.Core.Notifications.Telegram
             return new ValidationResult(failures);
         }
 
-        private List<NotificationMetadataLink> GetLinks(Series series)
+        private List<NotificationMetadataLink> GetLinks(Newspaper newspaper)
         {
-            return NotificationMetadataLinkGenerator.GenerateLinks(series, Settings.MetadataLinks);
+            return NotificationMetadataLinkGenerator.GenerateLinks(newspaper, Settings.MetadataLinks);
         }
     }
 }

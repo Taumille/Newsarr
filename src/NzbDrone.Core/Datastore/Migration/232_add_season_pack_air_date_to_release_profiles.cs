@@ -8,6 +8,6 @@ public class add_season_pack_air_date_to_release_profiles : NzbDroneMigrationBas
 {
     protected override void MainDbUpgrade()
     {
-        Alter.Table("ReleaseProfiles").AddColumn("AllowSeasonPackWithoutAllEpisodesAired").AsBoolean().WithDefaultValue(false);
+        Alter.Table("ReleaseProfiles").AddColumn("AllowSeasonPackWithoutAllIssuesAired").AsBoolean().WithDefaultValue(false);
     }
 }

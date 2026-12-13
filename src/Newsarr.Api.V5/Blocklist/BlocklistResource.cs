@@ -1,5 +1,5 @@
 using Newsarr.Api.V5.CustomFormats;
-using Newsarr.Api.V5.Series;
+using Newsarr.Api.V5.Newspaper;
 using Newsarr.Http.REST;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Indexers;
@@ -10,8 +10,8 @@ namespace Newsarr.Api.V5.Blocklist;
 
 public class BlocklistResource : RestResource
 {
-    public int SeriesId { get; set; }
-    public required List<int> EpisodeIds { get; set; }
+    public int NewspaperId { get; set; }
+    public required List<int> IssueIds { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
     public required QualityModel Quality { get; set; }
@@ -22,7 +22,7 @@ public class BlocklistResource : RestResource
     public string? Message { get; set; }
     public string? Source { get; set; }
 
-    public required SeriesResource Series { get; set; }
+    public required NewspaperResource Newspaper { get; set; }
 }
 
 public static class BlocklistResourceMapper
@@ -32,18 +32,18 @@ public static class BlocklistResourceMapper
         return new BlocklistResource
         {
             Id = model.Id,
-            SeriesId = model.SeriesId,
-            EpisodeIds = model.EpisodeIds,
+            NewspaperId = model.NewspaperId,
+            IssueIds = model.IssueIds,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
             Quality = model.Quality,
-            CustomFormats = formatCalculator.ParseCustomFormat(model, model.Series).ToResource(false),
+            CustomFormats = formatCalculator.ParseCustomFormat(model, model.Newspaper).ToResource(false),
             Date = model.Date,
             Protocol = model.Protocol,
             Indexer = model.Indexer,
             Message = model.Message,
             Source = model.Source,
-            Series = model.Series.ToResource()
+            Newspaper = model.Newspaper.ToResource()
         };
     }
 }

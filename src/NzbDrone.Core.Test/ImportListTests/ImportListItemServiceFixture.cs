@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             GivenExisting(existing);
             var newItems = new List<ImportListItemInfo> { newItem, updatedItem };
 
-            var numDeleted = Subject.SyncSeriesForList(newItems, 1);
+            var numDeleted = Subject.SyncNewspaperForList(newItems, 1);
 
             numDeleted.Should().Be(1);
 
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             GivenExisting(existing);
             var newItems = new List<ImportListItemInfo> { newItem, updatedItem };
 
-            var numDeleted = Subject.SyncSeriesForList(newItems, 1);
+            var numDeleted = Subject.SyncNewspaperForList(newItems, 1);
 
             numDeleted.Should().Be(1);
 
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             GivenExisting(existing);
             var newItems = new List<ImportListItemInfo> { newItem, updatedItem };
 
-            var numDeleted = Subject.SyncSeriesForList(newItems, 1);
+            var numDeleted = Subject.SyncNewspaperForList(newItems, 1);
 
             numDeleted.Should().Be(1);
 
@@ -201,7 +201,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             GivenExisting(existing);
             var newItems = new List<ImportListItemInfo> { newItem, updatedItem };
 
-            var numDeleted = Subject.SyncSeriesForList(newItems, 1);
+            var numDeleted = Subject.SyncNewspaperForList(newItems, 1);
 
             numDeleted.Should().Be(1);
 
@@ -250,7 +250,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             GivenExisting(existing);
             var newItems = new List<ImportListItemInfo> { newItem, updatedItem };
 
-            var numDeleted = Subject.SyncSeriesForList(newItems, 1);
+            var numDeleted = Subject.SyncNewspaperForList(newItems, 1);
 
             numDeleted.Should().Be(1);
 

@@ -12,7 +12,7 @@ namespace NzbDrone.Core.ImportLists.Sonarr
 {
     public interface ISonarrV3Proxy
     {
-        List<SonarrSeries> GetSeries(SonarrSettings settings);
+        List<SonarrNewspaper> GetNewspaper(SonarrSettings settings);
         List<SonarrProfile> GetQualityProfiles(SonarrSettings settings);
         List<SonarrProfile> GetLanguageProfiles(SonarrSettings settings);
         List<SonarrRootFolder> GetRootFolders(SonarrSettings settings);
@@ -33,9 +33,9 @@ namespace NzbDrone.Core.ImportLists.Sonarr
             _logger = logger;
         }
 
-        public List<SonarrSeries> GetSeries(SonarrSettings settings)
+        public List<SonarrNewspaper> GetNewspaper(SonarrSettings settings)
         {
-            return Execute<SonarrSeries>("/api/v3/series", settings);
+            return Execute<SonarrNewspaper>("/api/v3/newspaper", settings);
         }
 
         public List<SonarrProfile> GetQualityProfiles(SonarrSettings settings)
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.ImportLists.Sonarr
         {
             try
             {
-                GetSeries(settings);
+                GetNewspaper(settings);
             }
             catch (HttpException ex)
             {

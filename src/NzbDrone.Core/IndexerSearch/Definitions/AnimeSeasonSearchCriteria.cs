@@ -14,7 +14,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
 
         public override string ToString()
         {
-            return $"[{Series.Title} : S{SeasonNumber:00}]";
+            return $"[{Newspaper.Title} : S{SeasonNumber:00}]";
         }
     }
 }

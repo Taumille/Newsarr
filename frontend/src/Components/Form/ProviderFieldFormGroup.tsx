@@ -75,8 +75,8 @@ function ProviderFieldFormGroup<T>({
         }
 
         return 'select';
-      case 'seriesTag':
-        return 'seriesTag';
+      case 'newspaperTag':
+        return 'newspaperTag';
       case 'tag':
         return 'textTag';
       case 'tagSelect':

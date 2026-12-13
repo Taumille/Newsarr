@@ -190,13 +190,13 @@ function InteractiveSearch({
         <div>
           {errorMessage ? (
             <>
-              {translate('InteractiveSearchResultsSeriesFailedErrorMessage', {
+              {translate('InteractiveSearchResultsNewspaperFailedErrorMessage', {
                 message:
                   errorMessage.charAt(0).toLowerCase() + errorMessage.slice(1),
               })}
             </>
           ) : (
-            translate('EpisodeSearchResultsLoadError')
+            translate('IssueSearchResultsLoadError')
           )}
         </div>
       ) : null}

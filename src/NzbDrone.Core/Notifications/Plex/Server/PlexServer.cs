@@ -34,45 +34,45 @@ namespace NzbDrone.Core.Notifications.Plex.Server
 
         public override void OnDownload(DownloadMessage message)
         {
-            UpdateIfEnabled(message.Series);
+            UpdateIfEnabled(message.Newspaper);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            UpdateIfEnabled(message.Series);
+            UpdateIfEnabled(message.Newspaper);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
-            UpdateIfEnabled(series);
+            UpdateIfEnabled(newspaper);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
-            UpdateIfEnabled(deleteMessage.Series);
+            UpdateIfEnabled(deleteMessage.Newspaper);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
-            UpdateIfEnabled(message.Series);
+            UpdateIfEnabled(message.Newspaper);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             if (deleteMessage.DeletedFiles)
             {
-                UpdateIfEnabled(deleteMessage.Series);
+                UpdateIfEnabled(deleteMessage.Newspaper);
             }
         }
 
-        private void UpdateIfEnabled(Series series)
+        private void UpdateIfEnabled(Newspaper newspaper)
         {
             _plexTvService.Ping(Settings.AuthToken);
 
             if (Settings.UpdateLibrary)
             {
-                _logger.Debug("Scheduling library update for series {0} {1}", series.Id, series.Title);
-                _updateQueue.Add(Settings.Host, series, false);
+                _logger.Debug("Scheduling library update for newspaper {0} {1}", newspaper.Id, newspaper.Title);
+                _updateQueue.Add(Settings.Host, newspaper, false);
             }
         }
 
@@ -82,8 +82,8 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             {
                 if (Settings.UpdateLibrary)
                 {
-                    _logger.Debug("Performing library update for {0} series", items.Count);
-                    _plexServerService.UpdateLibrary(items.Select(i => i.Series), Settings);
+                    _logger.Debug("Performing library update for {0} newspaper", items.Count);
+                    _plexServerService.UpdateLibrary(items.Select(i => i.Newspaper), Settings);
                 }
             });
         }

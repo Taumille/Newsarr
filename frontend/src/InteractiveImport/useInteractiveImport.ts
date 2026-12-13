@@ -14,7 +14,7 @@ const DEFAULT_ITEMS: InteractiveImport[] = [];
 
 interface InteractiveImportParams {
   downloadIds?: string[];
-  seriesId?: number;
+  newspaperId?: number;
   seasonNumber?: number;
   folder?: string;
   filterExistingFiles?: boolean;
@@ -44,7 +44,7 @@ const useInteractiveImport = (
 
   const { data: sortedItems } = useMemo(() => {
     const sortPredicates = {
-      series: (item: InteractiveImport) => item.series?.title || '',
+      newspaper: (item: InteractiveImport) => item.newspaper?.title || '',
       quality: (item: InteractiveImport) => item.quality?.quality?.name || '',
       languages: (item: InteractiveImport) =>
         item.languages?.map((l) => l.name).join(', ') || '',
@@ -120,9 +120,9 @@ export const useUpdateInteractiveImportItems = () => {
 interface ReprocessInteractiveImportItem extends ModelBase {
   path: string;
   relativePath: string;
-  seriesId: number | undefined;
+  newspaperId: number | undefined;
   seasonNumber: number | undefined;
-  episodeIds: number[] | undefined;
+  issueIds: number[] | undefined;
   quality: QualityModel | undefined;
   languages: Language[];
   releaseGroup: string | undefined;
@@ -184,9 +184,9 @@ export const useReprocessInteractiveImportItems = () => {
             id,
             path: item.path,
             relativePath: item.relativePath,
-            seriesId: item.series ? item.series.id : undefined,
+            newspaperId: item.newspaper ? item.newspaper.id : undefined,
             seasonNumber: item.seasonNumber,
-            episodeIds: (item.episodes || []).map((e) => e.id),
+            issueIds: (item.issues || []).map((e) => e.id),
             quality: item.quality,
             languages: item.languages,
             releaseGroup: item.releaseGroup,

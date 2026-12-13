@@ -42,17 +42,17 @@ namespace NzbDrone.Core.Test.HistoryTests
         [Test]
         public void should_use_file_name_for_source_title_if_scene_name_is_null()
         {
-            var series = Builder<Series>.CreateNew().Build();
-            var episodes = Builder<Episode>.CreateListOfSize(1).Build().ToList();
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew().Build();
+            var issues = Builder<Issue>.CreateListOfSize(1).Build().ToList();
+            var issueFile = Builder<IssueFile>.CreateNew()
                                                   .With(f => f.SceneName = null)
                                                   .Build();
 
-            var localEpisode = new LocalEpisode
+            var localIssue = new LocalIssue
                                {
-                                   Series = series,
-                                   Episodes = episodes,
-                                   Path = @"C:\Test\Unsorted\Series.s01e01.mkv"
+                                   Newspaper = newspaper,
+                                   Issues = issues,
+                                   Path = @"C:\Test\Unsorted\Newspaper.s01e01.mkv"
                                };
 
             var downloadClientItem = new DownloadClientItem
@@ -66,10 +66,10 @@ namespace NzbDrone.Core.Test.HistoryTests
                                          DownloadId = "abcd"
                                      };
 
-            Subject.Handle(new EpisodeImportedEvent(localEpisode, episodeFile, new List<DeletedEpisodeFile>(), true, downloadClientItem));
+            Subject.Handle(new IssueImportedEvent(localIssue, issueFile, new List<DeletedIssueFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
-                .Verify(v => v.Insert(It.Is<EpisodeHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localEpisode.Path))));
+                .Verify(v => v.Insert(It.Is<IssueHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localIssue.Path))));
         }
     }
 }

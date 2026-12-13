@@ -15,7 +15,7 @@ import getFilterTypePredicate from 'Helpers/Props/getFilterTypePredicate';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import { AlternateTitle } from 'Series/Series';
+import { AlternateTitle } from 'Newspaper/Newspaper';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Rejection from 'typings/Rejection';
 import sortByProp from 'Utilities/Array/sortByProp';
@@ -30,12 +30,12 @@ import {
   useReleaseOption,
 } from './releaseOptionsStore';
 
-export interface ReleaseEpisode {
+export interface ReleaseIssue {
   id: number;
-  episodeFileId: number;
+  issueFileId: number;
   seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
+  issueNumber: number;
+  absoluteIssueNumber?: number;
   title: string;
 }
 
@@ -46,12 +46,12 @@ export interface Release extends ModelBase {
   history?: ReleaseHistory;
   qualityWeight: number;
   languages: Language[];
-  mappedSeriesId?: number;
+  mappedNewspaperId?: number;
   mappedSeasonNumber?: number;
-  mappedEpisodeNumbers?: number[];
-  mappedAbsoluteEpisodeNumbers?: number[];
-  mappedEpisodeInfo: ReleaseEpisode[];
-  episodeRequested: boolean;
+  mappedIssueNumbers?: number[];
+  mappedAbsoluteIssueNumbers?: number[];
+  mappedIssueInfo: ReleaseIssue[];
+  issueRequested: boolean;
   downloadAllowed: boolean;
   releaseWeight: number;
   customFormats: CustomFormat[];
@@ -65,12 +65,12 @@ export interface ParsedInfo {
   releaseHash: string;
   fullSeason: boolean;
   seasonNumbers: number[];
-  seriesTitle: string;
-  episodeNumbers: number[];
-  absoluteEpisodeNumbers?: number[];
+  newspaperTitle: string;
+  issueNumbers: number[];
+  absoluteIssueNumbers?: number[];
   isDaily: boolean;
   isAbsoluteNumbering: boolean;
-  isPossibleSpecialEpisode: boolean;
+  isPossibleSpecialIssue: boolean;
   special: boolean;
 }
 
@@ -239,8 +239,8 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'episodeRequested',
-    label: () => translate('EpisodeRequested'),
+    name: 'issueRequested',
+    label: () => translate('IssueRequested'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
@@ -251,8 +251,8 @@ const FILTER_PREDICATES = {
     return applyFilterPredicate(item.release.age, value, type);
   },
 
-  episodeRequested: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(item.episodeRequested, value, type);
+  issueRequested: (item: Release, value: boolean, type: FilterType) => {
+    return applyFilterPredicate(item.issueRequested, value, type);
   },
 
   fullSeason: (item: Release, value: boolean, type: FilterType) => {
@@ -520,8 +520,8 @@ export const useClearReleasesOnUnmount = (
 };
 
 interface OverrideRelease {
-  seriesId: number;
-  episodeIds: number[];
+  newspaperId: number;
+  issueIds: number[];
   downloadClientId: number | null;
   quality: QualityModel;
   languages: Language[];

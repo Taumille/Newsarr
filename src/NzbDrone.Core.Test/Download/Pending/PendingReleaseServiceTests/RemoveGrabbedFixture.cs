@@ -22,21 +22,21 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemoveGrabbedFixture : CoreTest<PendingReleaseService>
     {
         private DownloadDecision _temporarilyRejected;
-        private Series _series;
-        private Episode _episode;
+        private Newspaper _newspaper;
+        private Issue _issue;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private RemoteEpisode _remoteEpisode;
+        private ParsedIssueInfo _parsedIssueInfo;
+        private RemoteIssue _remoteIssue;
         private List<PendingRelease> _heldReleases;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _newspaper = Builder<Newspaper>.CreateNew()
                                      .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _issue = Builder<Issue>.CreateNew()
                                        .Build();
 
             _profile = new QualityProfile
@@ -51,22 +51,22 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                                    },
                        };
 
-            _series.QualityProfile = _profile;
+            _newspaper.QualityProfile = _profile;
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew()
+            _parsedIssueInfo = Builder<ParsedIssueInfo>.CreateNew()
                                                            .With(h => h.Quality = new QualityModel(Quality.HDTV720p))
                                                            .With(h => h.AirDate = null)
                                                            .Build();
 
-            _remoteEpisode = new RemoteEpisode();
-            _remoteEpisode.Episodes = new List<Episode> { _episode };
-            _remoteEpisode.Series = _series;
-            _remoteEpisode.ParsedEpisodeInfo = _parsedEpisodeInfo;
-            _remoteEpisode.Release = _release;
+            _remoteIssue = new RemoteIssue();
+            _remoteIssue.Issues = new List<Issue> { _issue };
+            _remoteIssue.Newspaper = _newspaper;
+            _remoteIssue.ParsedIssueInfo = _parsedIssueInfo;
+            _remoteIssue.Release = _release;
 
-            _temporarilyRejected = new DownloadDecision(_remoteEpisode, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
+            _temporarilyRejected = new DownloadDecision(_remoteIssue, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
 
             _heldReleases = new List<PendingRelease>();
 
@@ -75,24 +75,24 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(_heldReleases);
 
             Mocker.GetMock<IPendingReleaseRepository>()
-                  .Setup(s => s.AllBySeriesId(It.IsAny<int>()))
-                  .Returns<int>(i => _heldReleases.Where(v => v.SeriesId == i).ToList());
+                  .Setup(s => s.AllByNewspaperId(It.IsAny<int>()))
+                  .Returns<int>(i => _heldReleases.Where(v => v.NewspaperId == i).ToList());
 
-            Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.GetSeries(It.IsAny<int>()))
-                  .Returns(_series);
+            Mocker.GetMock<INewspaperService>()
+                  .Setup(s => s.GetNewspaper(It.IsAny<int>()))
+                  .Returns(_newspaper);
 
-            Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Series> { _series });
-
-            Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Episode> { _episode } });
+            Mocker.GetMock<INewspaperService>()
+                  .Setup(s => s.GetNewspaper(It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Newspaper> { _newspaper });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _series, true, null))
-                  .Returns(new List<Episode> { _episode });
+                  .Setup(s => s.Map(It.IsAny<ParsedIssueInfo>(), It.IsAny<Newspaper>()))
+                  .Returns(new RemoteIssue { Issues = new List<Issue> { _issue } });
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetIssues(It.IsAny<ParsedIssueInfo>(), _newspaper, true, null))
+                  .Returns(new List<Issue> { _issue });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                   .Setup(s => s.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))
@@ -101,14 +101,14 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
         private void GivenHeldRelease(QualityModel quality)
         {
-            var parsedEpisodeInfo = _parsedEpisodeInfo.JsonClone();
-            parsedEpisodeInfo.Quality = quality;
+            var parsedIssueInfo = _parsedIssueInfo.JsonClone();
+            parsedIssueInfo.Quality = quality;
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
-                                                   .With(h => h.SeriesId = _series.Id)
+                                                   .With(h => h.NewspaperId = _newspaper.Id)
                                                    .With(h => h.Release = _release.JsonClone())
-                                                   .With(h => h.ParsedEpisodeInfo = parsedEpisodeInfo)
+                                                   .With(h => h.ParsedIssueInfo = parsedIssueInfo)
                                                    .Build();
 
             _heldReleases.AddRange(heldReleases);
@@ -122,10 +122,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_delete_if_the_grabbed_quality_is_the_same()
         {
-            GivenHeldRelease(_parsedEpisodeInfo.Quality);
+            GivenHeldRelease(_parsedIssueInfo.Quality);
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new IssueGrabbedEvent(_remoteIssue));
 
             VerifyDelete();
         }
@@ -136,7 +136,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             GivenHeldRelease(new QualityModel(Quality.SDTV));
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new IssueGrabbedEvent(_remoteIssue));
 
             VerifyDelete();
         }
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             GivenHeldRelease(new QualityModel(Quality.Bluray720p));
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new IssueGrabbedEvent(_remoteIssue));
 
             VerifyNoDelete();
         }

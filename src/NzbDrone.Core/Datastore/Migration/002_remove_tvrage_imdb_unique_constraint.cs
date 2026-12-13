@@ -8,8 +8,8 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Delete.Index().OnTable("Series").OnColumn("TvRageId");
-            Delete.Index().OnTable("Series").OnColumn("ImdbId");
+            Delete.Index().OnTable("Newspaper").OnColumn("TvRageId");
+            Delete.Index().OnTable("Newspaper").OnColumn("ImdbId");
         }
     }
 }

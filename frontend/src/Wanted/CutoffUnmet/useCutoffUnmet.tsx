@@ -1,7 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
-import Episode from 'Episode/Episode';
-import { setEpisodeQueryKey } from 'Episode/useEpisode';
+import Issue from 'Issue/Issue';
+import { setIssueQueryKey } from 'Issue/useIssue';
 import { Filter, FilterBuilderProp } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import usePage from 'Helpers/Hooks/usePage';
@@ -36,7 +36,7 @@ export const FILTERS: Filter[] = [
   },
 ];
 
-export const FILTER_BUILDER: FilterBuilderProp<Episode>[] = [
+export const FILTER_BUILDER: FilterBuilderProp<Issue>[] = [
   {
     name: 'monitored',
     label: () => translate('Monitored'),
@@ -44,8 +44,8 @@ export const FILTER_BUILDER: FilterBuilderProp<Episode>[] = [
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'seriesIds',
-    label: () => translate('Series'),
+    name: 'newspaperIds',
+    label: () => translate('Newspaper'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES,
   },
@@ -56,13 +56,13 @@ export const FILTER_BUILDER: FilterBuilderProp<Episode>[] = [
     valueType: filterBuilderValueTypes.QUALITY_PROFILE,
   },
   {
-    name: 'seriesType',
-    label: () => translate('SeriesType'),
+    name: 'newspaperType',
+    label: () => translate('NewspaperType'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES_TYPES,
   },
   {
-    name: 'seriesTags',
+    name: 'newspaperTags',
     label: () => translate('Tags'),
     type: 'array',
     valueType: filterBuilderValueTypes.TAG,
@@ -85,7 +85,7 @@ const useCutoffUnmet = () => {
     return findSelectedFilters(selectedFilterKey, FILTERS, customFilters);
   }, [selectedFilterKey, customFilters]);
 
-  const { isPlaceholderData, queryKey, ...query } = usePagedApiQuery<Episode>({
+  const { isPlaceholderData, queryKey, ...query } = usePagedApiQuery<Issue>({
     path: '/wanted/cutoff',
     page,
     pageSize,
@@ -99,7 +99,7 @@ const useCutoffUnmet = () => {
 
   useEffect(() => {
     if (!isPlaceholderData) {
-      setEpisodeQueryKey('wanted.cutoffUnmet', queryKey);
+      setIssueQueryKey('wanted.cutoffUnmet', queryKey);
     }
   }, [isPlaceholderData, queryKey]);
 

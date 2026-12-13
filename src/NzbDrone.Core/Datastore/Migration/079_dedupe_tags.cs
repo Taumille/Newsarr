@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 }
             }
 
-            UpdateTaggedModel(conn, tran, "Series", replacements);
+            UpdateTaggedModel(conn, tran, "Newspaper", replacements);
             UpdateTaggedModel(conn, tran, "Notifications", replacements);
             UpdateTaggedModel(conn, tran, "DelayProfiles", replacements);
             UpdateTaggedModel(conn, tran, "Restrictions", replacements);

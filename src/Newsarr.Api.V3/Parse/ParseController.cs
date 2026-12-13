@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Episodes;
-using Newsarr.Api.V3.Series;
+using Newsarr.Api.V3.Issues;
+using Newsarr.Api.V3.Newspaper;
 using Newsarr.Http;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
@@ -14,11 +14,11 @@ namespace Newsarr.Api.V3.Parse
     public class ParseController : Controller
     {
         private readonly IParsingService _parsingService;
-        private readonly IRemoteEpisodeAggregationService _aggregationService;
+        private readonly IRemoteIssueAggregationService _aggregationService;
         private readonly ICustomFormatCalculationService _formatCalculator;
 
         public ParseController(IParsingService parsingService,
-                               IRemoteEpisodeAggregationService aggregationService,
+                               IRemoteIssueAggregationService aggregationService,
                                ICustomFormatCalculationService formatCalculator)
         {
             _parsingService = parsingService;
@@ -35,15 +35,15 @@ namespace Newsarr.Api.V3.Parse
                 return null;
             }
 
-            var parsedEpisodeInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
+            var parsedIssueInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
 
             // Try to parse a season title if previous parsing failed and we're not dealing with a path.
-            if (parsedEpisodeInfo == null && path.IsNullOrWhiteSpace())
+            if (parsedIssueInfo == null && path.IsNullOrWhiteSpace())
             {
-                parsedEpisodeInfo = Parser.ParseSeasonTitle(title);
+                parsedIssueInfo = Parser.ParseSeasonTitle(title);
             }
 
-            if (parsedEpisodeInfo == null)
+            if (parsedIssueInfo == null)
             {
                 return new ParseResource
                 {
@@ -51,24 +51,24 @@ namespace Newsarr.Api.V3.Parse
                 };
             }
 
-            var remoteEpisode = _parsingService.Map(parsedEpisodeInfo, 0, 0, null, 0);
+            var remoteIssue = _parsingService.Map(parsedIssueInfo, 0, 0, null, 0);
 
-            if (remoteEpisode != null)
+            if (remoteIssue != null)
             {
-                _aggregationService.Augment(remoteEpisode);
+                _aggregationService.Augment(remoteIssue);
 
-                remoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(remoteEpisode, 0);
-                remoteEpisode.CustomFormatScore = remoteEpisode?.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteEpisode.CustomFormats) ?? 0;
+                remoteIssue.CustomFormats = _formatCalculator.ParseCustomFormat(remoteIssue, 0);
+                remoteIssue.CustomFormatScore = remoteIssue?.Newspaper?.QualityProfile?.Value.CalculateCustomFormatScore(remoteIssue.CustomFormats) ?? 0;
 
                 return new ParseResource
                 {
                     Title = title,
-                    ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo.ToResource(),
-                    Series = remoteEpisode.Series.ToResource(),
-                    Episodes = remoteEpisode.Episodes.ToResource(),
-                    Languages = remoteEpisode.Languages,
-                    CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
-                    CustomFormatScore = remoteEpisode.CustomFormatScore
+                    ParsedIssueInfo = remoteIssue.ParsedIssueInfo.ToResource(),
+                    Newspaper = remoteIssue.Newspaper.ToResource(),
+                    Issues = remoteIssue.Issues.ToResource(),
+                    Languages = remoteIssue.Languages,
+                    CustomFormats = remoteIssue.CustomFormats?.ToResource(false),
+                    CustomFormatScore = remoteIssue.CustomFormatScore
                 };
             }
             else
@@ -76,7 +76,7 @@ namespace Newsarr.Api.V3.Parse
                 return new ParseResource
                 {
                     Title = title,
-                    ParsedEpisodeInfo = parsedEpisodeInfo.ToResource()
+                    ParsedIssueInfo = parsedIssueInfo.ToResource()
                 };
             }
         }

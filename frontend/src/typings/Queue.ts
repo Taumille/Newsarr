@@ -1,6 +1,6 @@
 import ModelBase from 'App/ModelBase';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
-import Episode from 'Episode/Episode';
+import Issue from 'Issue/Issue';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
@@ -24,8 +24,8 @@ export interface StatusMessage {
 
 export interface QueueSeason {
   seasonNumber: number;
-  episodeCount: number;
-  episodesWithFilesCount: number;
+  issueCount: number;
+  issuesWithFilesCount: number;
 }
 
 interface Queue extends ModelBase {
@@ -48,13 +48,13 @@ interface Queue extends ModelBase {
   protocol: DownloadProtocol;
   downloadClient: string;
   outputPath: string;
-  episodesWithFilesCount: number;
-  seriesId?: number;
-  episodeIds: number[];
+  issuesWithFilesCount: number;
+  newspaperId?: number;
+  issueIds: number[];
   seasons: QueueSeason[];
   downloadClientHasPostImportCategory: boolean;
   isFullSeason: boolean;
-  episodes?: Episode[];
+  issues?: Issue[];
 }
 
 export default Queue;

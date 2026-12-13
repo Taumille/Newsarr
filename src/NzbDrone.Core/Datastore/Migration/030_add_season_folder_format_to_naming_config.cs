@@ -30,12 +30,12 @@ namespace NzbDrone.Core.Datastore.Migration
                         // only getting one column, so its index is 0
                         seasonFormat = namingConfigReader.GetString(0);
 
-                        seasonFormat = seasonFormat.Replace("%sn", "{Series Title}")
-                                                   .Replace("%s.n", "{Series.Title}")
+                        seasonFormat = seasonFormat.Replace("%sn", "{Newspaper Title}")
+                                                   .Replace("%s.n", "{Newspaper.Title}")
                                                    .Replace("%s", "{season}")
                                                    .Replace("%0s", "{season:00}")
-                                                   .Replace("%e", "{episode}")
-                                                   .Replace("%0e", "{episode:00}");
+                                                   .Replace("%e", "{issue}")
+                                                   .Replace("%0e", "{issue:00}");
                     }
                 }
 

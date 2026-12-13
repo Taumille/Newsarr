@@ -13,13 +13,13 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Roksbox
     [TestFixture]
     public class FindMetadataFileFixture : CoreTest<RoksboxMetadata>
     {
-        private Series _series;
+        private Newspaper _newspaper;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\The.Series".AsOsAgnostic())
+            _newspaper = Builder<Newspaper>.CreateNew()
+                                     .With(s => s.Path = @"C:\Test\TV\The.Newspaper".AsOsAgnostic())
                                      .Build();
         }
 
@@ -33,9 +33,9 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Roksbox
         [Test]
         public void should_return_null_if_filename_is_not_handled()
         {
-            var path = Path.Combine(_series.Path, "file.jpg");
+            var path = Path.Combine(_newspaper.Path, "file.jpg");
 
-            Subject.FindMetadataFile(_series, path).Should().BeNull();
+            Subject.FindMetadataFile(_newspaper, path).Should().BeNull();
         }
 
         [TestCase("Specials")]
@@ -43,27 +43,27 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Roksbox
         [TestCase("Season 1")]
         public void should_return_season_image(string folder)
         {
-            var path = Path.Combine(_series.Path, folder, folder + ".jpg");
+            var path = Path.Combine(_newspaper.Path, folder, folder + ".jpg");
 
-            Subject.FindMetadataFile(_series, path).Type.Should().Be(MetadataType.SeasonImage);
+            Subject.FindMetadataFile(_newspaper, path).Type.Should().Be(MetadataType.SeasonImage);
         }
 
-        [TestCase(".jpg", MetadataType.EpisodeImage)]
-        public void should_return_metadata_for_episode_if_valid_file_for_episode(string extension, MetadataType type)
+        [TestCase(".jpg", MetadataType.IssueImage)]
+        public void should_return_metadata_for_issue_if_valid_file_for_issue(string extension, MetadataType type)
         {
-            var path = Path.Combine(_series.Path, "the.series.s01e01.episode" + extension);
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue" + extension);
 
-            Subject.FindMetadataFile(_series, path).Type.Should().Be(type);
+            Subject.FindMetadataFile(_newspaper, path).Type.Should().Be(type);
         }
 
         [Test]
-        public void should_return_episode_metadata_for_roksbox_xml()
+        public void should_return_issue_metadata_for_roksbox_xml()
         {
-            var path = Path.Combine(_series.Path, "the.series.s01e01.episode.xml");
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue.xml");
 
             GivenXmlRootElement(path, "video");
 
-            Subject.FindMetadataFile(_series, path).Type.Should().Be(MetadataType.EpisodeMetadata);
+            Subject.FindMetadataFile(_newspaper, path).Type.Should().Be(MetadataType.IssueMetadata);
         }
 
         [TestCase("Chapters")]
@@ -71,36 +71,36 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Roksbox
         [TestCase(null)]
         public void should_return_null_for_xml_that_is_not_roksbox_metadata(string rootElement)
         {
-            var path = Path.Combine(_series.Path, "the.series.s01e01.episode_chapters.xml");
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue_chapters.xml");
 
             GivenXmlRootElement(path, rootElement);
 
-            Subject.FindMetadataFile(_series, path).Should().BeNull();
+            Subject.FindMetadataFile(_newspaper, path).Should().BeNull();
         }
 
         [TestCase(".xml")]
         [TestCase(".jpg")]
-        public void should_return_null_if_not_valid_file_for_episode(string extension)
+        public void should_return_null_if_not_valid_file_for_issue(string extension)
         {
-            var path = Path.Combine(_series.Path, "the.series.episode" + extension);
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.issue" + extension);
 
-            Subject.FindMetadataFile(_series, path).Should().BeNull();
+            Subject.FindMetadataFile(_newspaper, path).Should().BeNull();
         }
 
         [Test]
         public void should_not_return_metadata_if_image_file_is_a_thumb()
         {
-            var path = Path.Combine(_series.Path, "the.series.s01e01.episode-thumb.jpg");
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue-thumb.jpg");
 
-            Subject.FindMetadataFile(_series, path).Should().BeNull();
+            Subject.FindMetadataFile(_newspaper, path).Should().BeNull();
         }
 
         [Test]
-        public void should_return_series_image_for_folder_jpg_in_series_folder()
+        public void should_return_newspaper_image_for_folder_jpg_in_newspaper_folder()
         {
-            var path = Path.Combine(_series.Path, new DirectoryInfo(_series.Path).Name + ".jpg");
+            var path = Path.Combine(_newspaper.Path, new DirectoryInfo(_newspaper.Path).Name + ".jpg");
 
-            Subject.FindMetadataFile(_series, path).Type.Should().Be(MetadataType.SeriesImage);
+            Subject.FindMetadataFile(_newspaper, path).Type.Should().Be(MetadataType.NewspaperImage);
         }
     }
 }

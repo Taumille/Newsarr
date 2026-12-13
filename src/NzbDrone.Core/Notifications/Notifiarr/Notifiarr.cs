@@ -40,24 +40,24 @@ namespace NzbDrone.Core.Notifications.Notifiarr
             _proxy.SendNotification(BuildOnImportCompletePayload(message), Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
-            _proxy.SendNotification(BuildOnRenamePayload(series, renamedFiles), Settings);
+            _proxy.SendNotification(BuildOnRenamePayload(newspaper, renamedFiles), Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BuildOnEpisodeFileDelete(deleteMessage), Settings);
+            _proxy.SendNotification(BuildOnIssueFileDelete(deleteMessage), Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
-            _proxy.SendNotification(BuildOnSeriesAdd(message), Settings);
+            _proxy.SendNotification(BuildOnNewspaperAdd(message), Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BuildOnSeriesDelete(deleteMessage), Settings);
+            _proxy.SendNotification(BuildOnNewspaperDelete(deleteMessage), Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)

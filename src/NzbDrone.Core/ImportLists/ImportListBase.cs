@@ -15,16 +15,16 @@ namespace NzbDrone.Core.ImportLists
     {
         public ImportListFetchResult()
         {
-            Series = new List<ImportListItemInfo>();
+            Newspaper = new List<ImportListItemInfo>();
         }
 
-        public ImportListFetchResult(IEnumerable<ImportListItemInfo> series, bool anyFailure)
+        public ImportListFetchResult(IEnumerable<ImportListItemInfo> newspaper, bool anyFailure)
         {
-            Series = series.ToList();
+            Newspaper = newspaper.ToList();
             AnyFailure = anyFailure;
         }
 
-        public List<ImportListItemInfo> Series { get; set; }
+        public List<ImportListItemInfo> Newspaper { get; set; }
         public bool AnyFailure { get; set; }
     }
 

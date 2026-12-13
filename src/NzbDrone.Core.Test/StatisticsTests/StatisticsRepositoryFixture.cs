@@ -17,63 +17,63 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.StatisticsTests;
 
 [TestFixture]
-public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
+public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Newspaper>
 {
     private int _nextTvdbId = 1;
-    private int _nextEpisodeNumber = 1;
-    private int _nextEpisodeFileNumber = 1;
+    private int _nextIssueNumber = 1;
+    private int _nextIssueFileNumber = 1;
     private int _nextQualityProfileNumber = 1;
 
-    private Series GivenSeries(bool monitored = true,
-                               SeriesStatusType status = SeriesStatusType.Continuing,
-                               SeriesTypes seriesType = SeriesTypes.Standard,
+    private Newspaper GivenNewspaper(bool monitored = true,
+                               NewspaperStatusType status = NewspaperStatusType.Continuing,
+                               NewspaperTypes newspaperType = NewspaperTypes.Standard,
                                int qualityProfileId = 1,
                                string path = null,
                                HashSet<int> tags = null)
     {
         var tvdbId = _nextTvdbId++;
 
-        var series = Builder<Series>.CreateNew()
+        var newspaper = Builder<Newspaper>.CreateNew()
                                     .With(s => s.TvdbId = tvdbId)
                                     .With(s => s.TitleSlug = $"title-slug-{tvdbId}")
                                     .With(s => s.Monitored = monitored)
                                     .With(s => s.Status = status)
-                                    .With(s => s.SeriesType = seriesType)
+                                    .With(s => s.NewspaperType = newspaperType)
                                     .With(s => s.QualityProfileId = qualityProfileId)
                                     .With(s => s.Path = (path ?? $"/tv/Title {tvdbId}").AsOsAgnostic())
                                     .With(s => s.Tags = tags ?? new HashSet<int>())
                                     .BuildNew();
 
-        series.Id = Db.Insert(series).Id;
+        newspaper.Id = Db.Insert(newspaper).Id;
 
-        return series;
+        return newspaper;
     }
 
-    private void GivenEpisode(int seriesId, bool monitored = true, DateTime? airDateUtc = null, int episodeFileId = 0, int seasonNumber = 1)
+    private void GivenIssue(int newspaperId, bool monitored = true, DateTime? airDateUtc = null, int issueFileId = 0, int seasonNumber = 1)
     {
-        var episode = Builder<Episode>.CreateNew()
-                                      .With(e => e.SeriesId = seriesId)
+        var issue = Builder<Issue>.CreateNew()
+                                      .With(e => e.NewspaperId = newspaperId)
                                       .With(e => e.SeasonNumber = seasonNumber)
-                                      .With(e => e.EpisodeNumber = _nextEpisodeNumber++)
+                                      .With(e => e.IssueNumber = _nextIssueNumber++)
                                       .With(e => e.Monitored = monitored)
                                       .With(e => e.AirDateUtc = airDateUtc)
-                                      .With(e => e.EpisodeFileId = episodeFileId)
+                                      .With(e => e.IssueFileId = issueFileId)
                                       .BuildNew();
 
-        Db.Insert(episode);
+        Db.Insert(issue);
     }
 
-    private void GivenEpisodeFile(int seriesId, long size, Quality quality = null)
+    private void GivenIssueFile(int newspaperId, long size, Quality quality = null)
     {
-        var episodeFile = Builder<EpisodeFile>.CreateNew()
-                                              .With(f => f.SeriesId = seriesId)
-                                              .With(f => f.RelativePath = $"Season 1\\Episode {_nextEpisodeFileNumber++}.mkv")
+        var issueFile = Builder<IssueFile>.CreateNew()
+                                              .With(f => f.NewspaperId = newspaperId)
+                                              .With(f => f.RelativePath = $"Season 1\\Issue {_nextIssueFileNumber++}.mkv")
                                               .With(f => f.Size = size)
                                               .With(f => f.Quality = new QualityModel(quality ?? Quality.HDTV720p))
                                               .With(f => f.Languages = new List<Language> { Language.English })
                                               .BuildNew();
 
-        Db.Insert(episodeFile);
+        Db.Insert(issueFile);
     }
 
     private Tag GivenTag(string label)
@@ -103,24 +103,24 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeriesCount.Should().Be(0);
-        stats.MonitoredSeriesCount.Should().Be(0);
-        stats.CompletedSeriesCount.Should().Be(0);
+        stats.NewspaperCount.Should().Be(0);
+        stats.MonitoredNewspaperCount.Should().Be(0);
+        stats.CompletedNewspaperCount.Should().Be(0);
         stats.SeasonCount.Should().Be(0);
         stats.CompletedSeasonCount.Should().Be(0);
-        stats.ContinuingSeriesCount.Should().Be(0);
-        stats.EndedSeriesCount.Should().Be(0);
-        stats.UpcomingSeriesCount.Should().Be(0);
-        stats.DeletedSeriesCount.Should().Be(0);
-        stats.StandardSeriesCount.Should().Be(0);
-        stats.DailySeriesCount.Should().Be(0);
-        stats.AnimeSeriesCount.Should().Be(0);
-        stats.TotalEpisodeCount.Should().Be(0);
-        stats.MonitoredEpisodeCount.Should().Be(0);
-        stats.DownloadedEpisodeCount.Should().Be(0);
-        stats.MissingEpisodeCount.Should().Be(0);
-        stats.UnairedEpisodeCount.Should().Be(0);
-        stats.EpisodeFileCount.Should().Be(0);
+        stats.ContinuingNewspaperCount.Should().Be(0);
+        stats.EndedNewspaperCount.Should().Be(0);
+        stats.UpcomingNewspaperCount.Should().Be(0);
+        stats.DeletedNewspaperCount.Should().Be(0);
+        stats.StandardNewspaperCount.Should().Be(0);
+        stats.DailyNewspaperCount.Should().Be(0);
+        stats.AnimeNewspaperCount.Should().Be(0);
+        stats.TotalIssueCount.Should().Be(0);
+        stats.MonitoredIssueCount.Should().Be(0);
+        stats.DownloadedIssueCount.Should().Be(0);
+        stats.MissingIssueCount.Should().Be(0);
+        stats.UnairedIssueCount.Should().Be(0);
+        stats.IssueFileCount.Should().Be(0);
         stats.SizeOnDisk.Should().Be(0);
         stats.QualityProfileStatistics.Should().BeEmpty();
         stats.QualityStatistics.Should().BeEmpty();
@@ -128,67 +128,67 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     }
 
     [Test]
-    public void should_count_series_by_monitored_and_status()
+    public void should_count_newspaper_by_monitored_and_status()
     {
-        GivenSeries(monitored: true, status: SeriesStatusType.Continuing);
-        GivenSeries(monitored: false, status: SeriesStatusType.Ended);
-        GivenSeries(monitored: true, status: SeriesStatusType.Upcoming);
-        GivenSeries(monitored: false, status: SeriesStatusType.Deleted);
+        GivenNewspaper(monitored: true, status: NewspaperStatusType.Continuing);
+        GivenNewspaper(monitored: false, status: NewspaperStatusType.Ended);
+        GivenNewspaper(monitored: true, status: NewspaperStatusType.Upcoming);
+        GivenNewspaper(monitored: false, status: NewspaperStatusType.Deleted);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeriesCount.Should().Be(4);
-        stats.MonitoredSeriesCount.Should().Be(2);
-        stats.ContinuingSeriesCount.Should().Be(1);
-        stats.EndedSeriesCount.Should().Be(1);
-        stats.UpcomingSeriesCount.Should().Be(1);
-        stats.DeletedSeriesCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(4);
+        stats.MonitoredNewspaperCount.Should().Be(2);
+        stats.ContinuingNewspaperCount.Should().Be(1);
+        stats.EndedNewspaperCount.Should().Be(1);
+        stats.UpcomingNewspaperCount.Should().Be(1);
+        stats.DeletedNewspaperCount.Should().Be(1);
     }
 
     [Test]
-    public void should_count_series_by_type()
+    public void should_count_newspaper_by_type()
     {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
-        GivenSeries(seriesType: SeriesTypes.Anime);
+        GivenNewspaper(newspaperType: NewspaperTypes.Standard);
+        GivenNewspaper(newspaperType: NewspaperTypes.Standard);
+        GivenNewspaper(newspaperType: NewspaperTypes.Daily);
+        GivenNewspaper(newspaperType: NewspaperTypes.Anime);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.StandardSeriesCount.Should().Be(2);
-        stats.DailySeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(1);
+        stats.StandardNewspaperCount.Should().Be(2);
+        stats.DailyNewspaperCount.Should().Be(1);
+        stats.AnimeNewspaperCount.Should().Be(1);
     }
 
     [Test]
-    public void should_count_completed_series()
+    public void should_count_completed_newspaper()
     {
         var aired = DateTime.UtcNow.AddDays(-5);
         var unaired = DateTime.UtcNow.AddDays(5);
 
-        var completeSeries = GivenSeries();
-        var incompleteSeries = GivenSeries();
-        GivenSeries();
+        var completeNewspaper = GivenNewspaper();
+        var incompleteNewspaper = GivenNewspaper();
+        GivenNewspaper();
 
-        GivenEpisode(completeSeries.Id, monitored: true, airDateUtc: aired, episodeFileId: 1);
-        GivenEpisode(completeSeries.Id, monitored: true, airDateUtc: unaired);
-        GivenEpisode(incompleteSeries.Id, monitored: true, airDateUtc: aired);
+        GivenIssue(completeNewspaper.Id, monitored: true, airDateUtc: aired, issueFileId: 1);
+        GivenIssue(completeNewspaper.Id, monitored: true, airDateUtc: unaired);
+        GivenIssue(incompleteNewspaper.Id, monitored: true, airDateUtc: aired);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeriesCount.Should().Be(3);
-        stats.CompletedSeriesCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(3);
+        stats.CompletedNewspaperCount.Should().Be(1);
     }
 
     [Test]
     public void should_count_seasons_excluding_specials()
     {
-        var series = GivenSeries();
+        var newspaper = GivenNewspaper();
         var aired = DateTime.UtcNow.AddDays(-5);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, seasonNumber: 0);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, seasonNumber: 1);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, seasonNumber: 2);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: aired, issueFileId: 1, seasonNumber: 0);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: aired, issueFileId: 1, seasonNumber: 1);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: aired, seasonNumber: 2);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -197,90 +197,90 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     }
 
     [Test]
-    public void should_count_episodes()
+    public void should_count_issues()
     {
-        var series = GivenSeries();
+        var newspaper = GivenNewspaper();
         var aired = DateTime.UtcNow.AddDays(-5);
         var unaired = DateTime.UtcNow.AddDays(5);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1);
-        GivenEpisode(series.Id, monitored: false, airDateUtc: aired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: unaired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: null);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: aired);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: aired, issueFileId: 1);
+        GivenIssue(newspaper.Id, monitored: false, airDateUtc: aired);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: unaired);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: null);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalEpisodeCount.Should().Be(5);
-        stats.MonitoredEpisodeCount.Should().Be(4);
-        stats.DownloadedEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(1);
-        stats.UnairedEpisodeCount.Should().Be(2);
+        stats.TotalIssueCount.Should().Be(5);
+        stats.MonitoredIssueCount.Should().Be(4);
+        stats.DownloadedIssueCount.Should().Be(1);
+        stats.MissingIssueCount.Should().Be(1);
+        stats.UnairedIssueCount.Should().Be(2);
     }
 
     [Test]
-    public void should_not_count_unaired_episode_with_file_as_unaired()
+    public void should_not_count_unaired_issue_with_file_as_unaired()
     {
-        var series = GivenSeries();
+        var newspaper = GivenNewspaper();
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(5), episodeFileId: 1);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(5), issueFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.DownloadedEpisodeCount.Should().Be(1);
-        stats.UnairedEpisodeCount.Should().Be(0);
+        stats.DownloadedIssueCount.Should().Be(1);
+        stats.UnairedIssueCount.Should().Be(0);
     }
 
     [Test]
-    public void should_not_count_missing_episode_when_series_is_unmonitored()
+    public void should_not_count_missing_issue_when_newspaper_is_unmonitored()
     {
-        var series = GivenSeries(monitored: false);
+        var newspaper = GivenNewspaper(monitored: false);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(0);
+        stats.TotalIssueCount.Should().Be(1);
+        stats.MissingIssueCount.Should().Be(0);
     }
 
     [Test]
-    public void should_not_count_missing_episode_when_episode_has_file()
+    public void should_not_count_missing_issue_when_issue_has_file()
     {
-        var series = GivenSeries();
+        var newspaper = GivenNewspaper();
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5), episodeFileId: 1);
+        GivenIssue(newspaper.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5), issueFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.MissingEpisodeCount.Should().Be(0);
+        stats.MissingIssueCount.Should().Be(0);
     }
 
     [Test]
-    public void should_sum_episode_file_count_and_size_on_disk()
+    public void should_sum_issue_file_count_and_size_on_disk()
     {
-        var series = GivenSeries();
+        var newspaper = GivenNewspaper();
 
-        GivenEpisodeFile(series.Id, 100);
-        GivenEpisodeFile(series.Id, 200);
+        GivenIssueFile(newspaper.Id, 100);
+        GivenIssueFile(newspaper.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.IssueFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
     [Test]
-    public void should_count_series_and_files_per_quality_profile()
+    public void should_count_newspaper_and_files_per_quality_profile()
     {
         var profile1 = GivenQualityProfile();
         var profile2 = GivenQualityProfile();
 
-        var series1 = GivenSeries(qualityProfileId: profile1.Id);
-        GivenSeries(qualityProfileId: profile1.Id);
+        var newspaper1 = GivenNewspaper(qualityProfileId: profile1.Id);
+        GivenNewspaper(qualityProfileId: profile1.Id);
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series1.Id, 200);
+        GivenIssueFile(newspaper1.Id, 100);
+        GivenIssueFile(newspaper1.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -289,51 +289,51 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var profile1Stats = stats.QualityProfileStatistics[0];
         profile1Stats.QualityProfileId.Should().Be(profile1.Id);
         profile1Stats.Name.Should().Be(profile1.Name);
-        profile1Stats.SeriesCount.Should().Be(2);
-        profile1Stats.EpisodeFileCount.Should().Be(2);
+        profile1Stats.NewspaperCount.Should().Be(2);
+        profile1Stats.IssueFileCount.Should().Be(2);
         profile1Stats.SizeOnDisk.Should().Be(300);
 
         var profile2Stats = stats.QualityProfileStatistics[1];
         profile2Stats.QualityProfileId.Should().Be(profile2.Id);
         profile2Stats.Name.Should().Be(profile2.Name);
-        profile2Stats.SeriesCount.Should().Be(0);
-        profile2Stats.EpisodeFileCount.Should().Be(0);
+        profile2Stats.NewspaperCount.Should().Be(0);
+        profile2Stats.IssueFileCount.Should().Be(0);
         profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
     [Test]
-    public void should_filter_series_counts_by_root_folder()
+    public void should_filter_newspaper_counts_by_root_folder()
     {
-        GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
-        GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
-        GivenSeries(path: "/films/Show 3".AsOsAgnostic());
+        GivenNewspaper(path: "/tv/Show 1".AsOsAgnostic());
+        GivenNewspaper(path: "/tv2/Show 2".AsOsAgnostic());
+        GivenNewspaper(path: "/films/Show 3".AsOsAgnostic());
 
-        Subject.GetLibraryStatistics().SeriesCount.Should().Be(3);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } }).SeriesCount.Should().Be(1);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv/".AsOsAgnostic() } }).SeriesCount.Should().Be(1);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/music".AsOsAgnostic() } }).SeriesCount.Should().Be(0);
+        Subject.GetLibraryStatistics().NewspaperCount.Should().Be(3);
+        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } }).NewspaperCount.Should().Be(1);
+        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv/".AsOsAgnostic() } }).NewspaperCount.Should().Be(1);
+        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/music".AsOsAgnostic() } }).NewspaperCount.Should().Be(0);
     }
 
     [Test]
-    public void should_filter_episode_and_file_counts_by_root_folder()
+    public void should_filter_issue_and_file_counts_by_root_folder()
     {
-        var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
-        var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
+        var newspaper1 = GivenNewspaper(path: "/tv/Show 1".AsOsAgnostic());
+        var newspaper2 = GivenNewspaper(path: "/tv2/Show 2".AsOsAgnostic());
 
-        GivenEpisode(series1.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
-        GivenEpisode(series2.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenIssue(newspaper1.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenIssue(newspaper2.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
 
-        GivenEpisodeFile(series1.Id, 100, Quality.HDTV720p);
-        GivenEpisodeFile(series2.Id, 200, Quality.Bluray1080p);
+        GivenIssueFile(newspaper1.Id, 100, Quality.HDTV720p);
+        GivenIssueFile(newspaper2.Id, 200, Quality.Bluray1080p);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
-        stats.TotalEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(1);
+        stats.TotalIssueCount.Should().Be(1);
+        stats.MissingIssueCount.Should().Be(1);
         stats.SeasonCount.Should().Be(1);
-        stats.CompletedSeriesCount.Should().Be(0);
+        stats.CompletedNewspaperCount.Should().Be(0);
         stats.CompletedSeasonCount.Should().Be(0);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.IssueFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);
         stats.QualityStatistics[0].Quality.Should().Be(Quality.HDTV720p);
@@ -345,40 +345,40 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var profile1 = GivenQualityProfile();
         var profile2 = GivenQualityProfile();
 
-        var series1 = GivenSeries(qualityProfileId: profile1.Id, path: "/tv/Show 1".AsOsAgnostic());
-        var series2 = GivenSeries(qualityProfileId: profile2.Id, path: "/tv2/Show 2".AsOsAgnostic());
+        var newspaper1 = GivenNewspaper(qualityProfileId: profile1.Id, path: "/tv/Show 1".AsOsAgnostic());
+        var newspaper2 = GivenNewspaper(qualityProfileId: profile2.Id, path: "/tv2/Show 2".AsOsAgnostic());
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenIssueFile(newspaper1.Id, 100);
+        GivenIssueFile(newspaper2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
         stats.QualityProfileStatistics.Should().HaveCount(2);
 
         var profile1Stats = stats.QualityProfileStatistics[0];
-        profile1Stats.SeriesCount.Should().Be(1);
-        profile1Stats.EpisodeFileCount.Should().Be(1);
+        profile1Stats.NewspaperCount.Should().Be(1);
+        profile1Stats.IssueFileCount.Should().Be(1);
         profile1Stats.SizeOnDisk.Should().Be(100);
 
         var profile2Stats = stats.QualityProfileStatistics[1];
-        profile2Stats.SeriesCount.Should().Be(0);
-        profile2Stats.EpisodeFileCount.Should().Be(0);
+        profile2Stats.NewspaperCount.Should().Be(0);
+        profile2Stats.IssueFileCount.Should().Be(0);
         profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
     [Test]
-    public void should_count_series_and_files_per_tag()
+    public void should_count_newspaper_and_files_per_tag()
     {
         var hdTag = GivenTag("hd");
         var animeTag = GivenTag("anime");
         GivenTag("unused");
 
-        var series1 = GivenSeries(tags: new HashSet<int> { hdTag.Id });
-        var series2 = GivenSeries(tags: new HashSet<int> { hdTag.Id, animeTag.Id });
-        GivenSeries();
+        var newspaper1 = GivenNewspaper(tags: new HashSet<int> { hdTag.Id });
+        var newspaper2 = GivenNewspaper(tags: new HashSet<int> { hdTag.Id, animeTag.Id });
+        GivenNewspaper();
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenIssueFile(newspaper1.Id, 100);
+        GivenIssueFile(newspaper2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -386,20 +386,20 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var animeStats = stats.TagStatistics[0];
         animeStats.Label.Should().Be("anime");
-        animeStats.SeriesCount.Should().Be(1);
-        animeStats.EpisodeFileCount.Should().Be(1);
+        animeStats.NewspaperCount.Should().Be(1);
+        animeStats.IssueFileCount.Should().Be(1);
         animeStats.SizeOnDisk.Should().Be(200);
 
         var hdStats = stats.TagStatistics[1];
         hdStats.Label.Should().Be("hd");
-        hdStats.SeriesCount.Should().Be(2);
-        hdStats.EpisodeFileCount.Should().Be(2);
+        hdStats.NewspaperCount.Should().Be(2);
+        hdStats.IssueFileCount.Should().Be(2);
         hdStats.SizeOnDisk.Should().Be(300);
 
         var unusedStats = stats.TagStatistics[2];
         unusedStats.Label.Should().Be("unused");
-        unusedStats.SeriesCount.Should().Be(0);
-        unusedStats.EpisodeFileCount.Should().Be(0);
+        unusedStats.NewspaperCount.Should().Be(0);
+        unusedStats.IssueFileCount.Should().Be(0);
         unusedStats.SizeOnDisk.Should().Be(0);
     }
 
@@ -408,33 +408,33 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var tag = GivenTag("hd");
 
-        var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
-        var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
+        var newspaper1 = GivenNewspaper(path: "/tv/Show 1".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
+        var newspaper2 = GivenNewspaper(path: "/tv2/Show 2".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenIssueFile(newspaper1.Id, 100);
+        GivenIssueFile(newspaper2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
         stats.TagStatistics.Should().HaveCount(1);
-        stats.TagStatistics[0].SeriesCount.Should().Be(1);
-        stats.TagStatistics[0].EpisodeFileCount.Should().Be(1);
+        stats.TagStatistics[0].NewspaperCount.Should().Be(1);
+        stats.TagStatistics[0].IssueFileCount.Should().Be(1);
         stats.TagStatistics[0].SizeOnDisk.Should().Be(100);
     }
 
     [Test]
     public void should_filter_by_monitored()
     {
-        var monitored = GivenSeries(monitored: true);
-        var unmonitored = GivenSeries(monitored: false);
+        var monitored = GivenNewspaper(monitored: true);
+        var unmonitored = GivenNewspaper(monitored: false);
 
-        GivenEpisodeFile(monitored.Id, 100);
-        GivenEpisodeFile(unmonitored.Id, 200);
+        GivenIssueFile(monitored.Id, 100);
+        GivenIssueFile(unmonitored.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { Monitored = true });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(1);
+        stats.IssueFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
@@ -444,34 +444,34 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var profile1 = GivenQualityProfile();
         var profile2 = GivenQualityProfile();
 
-        var series1 = GivenSeries(qualityProfileId: profile1.Id);
-        var series2 = GivenSeries(qualityProfileId: profile2.Id);
+        var newspaper1 = GivenNewspaper(qualityProfileId: profile1.Id);
+        var newspaper2 = GivenNewspaper(qualityProfileId: profile2.Id);
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenIssueFile(newspaper1.Id, 100);
+        GivenIssueFile(newspaper2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { QualityProfileIds = new List<int> { profile2.Id } });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(1);
+        stats.IssueFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(200);
     }
 
     [Test]
-    public void should_filter_by_series_type()
+    public void should_filter_by_newspaper_type()
     {
-        var anime = GivenSeries(seriesType: SeriesTypes.Anime);
-        var standard = GivenSeries(seriesType: SeriesTypes.Standard);
+        var anime = GivenNewspaper(newspaperType: NewspaperTypes.Anime);
+        var standard = GivenNewspaper(newspaperType: NewspaperTypes.Standard);
 
-        GivenEpisodeFile(anime.Id, 100);
-        GivenEpisodeFile(standard.Id, 200);
+        GivenIssueFile(anime.Id, 100);
+        GivenIssueFile(standard.Id, 200);
 
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { SeriesTypes = new List<SeriesTypes> { SeriesTypes.Anime } });
+        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { NewspaperTypes = new List<NewspaperTypes> { NewspaperTypes.Anime } });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(1);
-        stats.StandardSeriesCount.Should().Be(0);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(1);
+        stats.AnimeNewspaperCount.Should().Be(1);
+        stats.StandardNewspaperCount.Should().Be(0);
+        stats.IssueFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
@@ -481,43 +481,43 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var tag = GivenTag("4k");
         var otherTag = GivenTag("kids");
 
-        var tagged = GivenSeries(tags: new HashSet<int> { tag.Id });
-        var otherTagged = GivenSeries(tags: new HashSet<int> { otherTag.Id });
-        GivenSeries();
+        var tagged = GivenNewspaper(tags: new HashSet<int> { tag.Id });
+        var otherTagged = GivenNewspaper(tags: new HashSet<int> { otherTag.Id });
+        GivenNewspaper();
 
-        GivenEpisodeFile(tagged.Id, 100);
-        GivenEpisodeFile(otherTagged.Id, 200);
+        GivenIssueFile(tagged.Id, 100);
+        GivenIssueFile(otherTagged.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { TagIds = new List<int> { tag.Id } });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(1);
+        stats.IssueFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
 
         stats.TagStatistics.Should().HaveCount(2);
         stats.TagStatistics[0].Label.Should().Be("4k");
-        stats.TagStatistics[0].SeriesCount.Should().Be(1);
+        stats.TagStatistics[0].NewspaperCount.Should().Be(1);
         stats.TagStatistics[1].Label.Should().Be("kids");
-        stats.TagStatistics[1].SeriesCount.Should().Be(0);
+        stats.TagStatistics[1].NewspaperCount.Should().Be(0);
     }
 
     [Test]
     public void should_filter_by_multiple_root_folders()
     {
-        var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
-        var series2 = GivenSeries(path: "/films/Show 2".AsOsAgnostic());
-        GivenSeries(path: "/tv2/Show 3".AsOsAgnostic());
+        var newspaper1 = GivenNewspaper(path: "/tv/Show 1".AsOsAgnostic());
+        var newspaper2 = GivenNewspaper(path: "/films/Show 2".AsOsAgnostic());
+        GivenNewspaper(path: "/tv2/Show 3".AsOsAgnostic());
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenIssueFile(newspaper1.Id, 100);
+        GivenIssueFile(newspaper2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
             RootFolderPaths = new List<string> { "/tv".AsOsAgnostic(), "/films".AsOsAgnostic() }
         });
 
-        stats.SeriesCount.Should().Be(2);
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.NewspaperCount.Should().Be(2);
+        stats.IssueFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -527,20 +527,20 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var tag1 = GivenTag("4k");
         var tag2 = GivenTag("kids");
 
-        var series1 = GivenSeries(tags: new HashSet<int> { tag1.Id });
-        var series2 = GivenSeries(tags: new HashSet<int> { tag2.Id });
-        GivenSeries();
+        var newspaper1 = GivenNewspaper(tags: new HashSet<int> { tag1.Id });
+        var newspaper2 = GivenNewspaper(tags: new HashSet<int> { tag2.Id });
+        GivenNewspaper();
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenIssueFile(newspaper1.Id, 100);
+        GivenIssueFile(newspaper2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
             TagIds = new List<int> { tag1.Id, tag2.Id }
         });
 
-        stats.SeriesCount.Should().Be(2);
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.NewspaperCount.Should().Be(2);
+        stats.IssueFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -551,42 +551,42 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var profile2 = GivenQualityProfile();
         var profile3 = GivenQualityProfile();
 
-        GivenSeries(qualityProfileId: profile1.Id);
-        GivenSeries(qualityProfileId: profile2.Id);
-        GivenSeries(qualityProfileId: profile3.Id);
+        GivenNewspaper(qualityProfileId: profile1.Id);
+        GivenNewspaper(qualityProfileId: profile2.Id);
+        GivenNewspaper(qualityProfileId: profile3.Id);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
             QualityProfileIds = new List<int> { profile1.Id, profile3.Id }
         });
 
-        stats.SeriesCount.Should().Be(2);
+        stats.NewspaperCount.Should().Be(2);
     }
 
     [Test]
-    public void should_filter_by_multiple_series_types()
+    public void should_filter_by_multiple_newspaper_types()
     {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
-        GivenSeries(seriesType: SeriesTypes.Anime);
+        GivenNewspaper(newspaperType: NewspaperTypes.Standard);
+        GivenNewspaper(newspaperType: NewspaperTypes.Daily);
+        GivenNewspaper(newspaperType: NewspaperTypes.Anime);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
-            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Daily, SeriesTypes.Anime }
+            NewspaperTypes = new List<NewspaperTypes> { NewspaperTypes.Daily, NewspaperTypes.Anime }
         });
 
-        stats.SeriesCount.Should().Be(2);
-        stats.DailySeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(1);
-        stats.StandardSeriesCount.Should().Be(0);
+        stats.NewspaperCount.Should().Be(2);
+        stats.DailyNewspaperCount.Should().Be(1);
+        stats.AnimeNewspaperCount.Should().Be(1);
+        stats.StandardNewspaperCount.Should().Be(0);
     }
 
     [Test]
     public void should_exclude_root_folders()
     {
-        GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
-        GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
-        GivenSeries(path: "/films/Show 3".AsOsAgnostic());
+        GivenNewspaper(path: "/tv/Show 1".AsOsAgnostic());
+        GivenNewspaper(path: "/tv2/Show 2".AsOsAgnostic());
+        GivenNewspaper(path: "/films/Show 3".AsOsAgnostic());
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -594,7 +594,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
             RootFolderPathsNot = true
         });
 
-        stats.SeriesCount.Should().Be(2);
+        stats.NewspaperCount.Should().Be(2);
     }
 
     [Test]
@@ -603,9 +603,9 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var tag1 = GivenTag("4k");
         var tag2 = GivenTag("kids");
 
-        GivenSeries(tags: new HashSet<int> { tag1.Id });
-        GivenSeries(tags: new HashSet<int> { tag2.Id });
-        GivenSeries();
+        GivenNewspaper(tags: new HashSet<int> { tag1.Id });
+        GivenNewspaper(tags: new HashSet<int> { tag2.Id });
+        GivenNewspaper();
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -613,7 +613,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
             TagIdsNot = true
         });
 
-        stats.SeriesCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(1);
     }
 
     [Test]
@@ -622,8 +622,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
         var profile1 = GivenQualityProfile();
         var profile2 = GivenQualityProfile();
 
-        GivenSeries(qualityProfileId: profile1.Id);
-        GivenSeries(qualityProfileId: profile2.Id);
+        GivenNewspaper(qualityProfileId: profile1.Id);
+        GivenNewspaper(qualityProfileId: profile2.Id);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -631,24 +631,24 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
             QualityProfileIdsNot = true
         });
 
-        stats.SeriesCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(1);
     }
 
     [Test]
-    public void should_exclude_series_types()
+    public void should_exclude_newspaper_types()
     {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
-        GivenSeries(seriesType: SeriesTypes.Anime);
+        GivenNewspaper(newspaperType: NewspaperTypes.Standard);
+        GivenNewspaper(newspaperType: NewspaperTypes.Daily);
+        GivenNewspaper(newspaperType: NewspaperTypes.Anime);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
-            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Anime },
-            SeriesTypesNot = true
+            NewspaperTypes = new List<NewspaperTypes> { NewspaperTypes.Anime },
+            NewspaperTypesNot = true
         });
 
-        stats.SeriesCount.Should().Be(2);
-        stats.AnimeSeriesCount.Should().Be(0);
+        stats.NewspaperCount.Should().Be(2);
+        stats.AnimeNewspaperCount.Should().Be(0);
     }
 
     [Test]
@@ -656,28 +656,28 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
     {
         var tag = GivenTag("4k");
 
-        var taggedMonitored = GivenSeries(monitored: true, tags: new HashSet<int> { tag.Id });
-        var taggedUnmonitored = GivenSeries(monitored: false, tags: new HashSet<int> { tag.Id });
-        GivenSeries(monitored: true);
+        var taggedMonitored = GivenNewspaper(monitored: true, tags: new HashSet<int> { tag.Id });
+        var taggedUnmonitored = GivenNewspaper(monitored: false, tags: new HashSet<int> { tag.Id });
+        GivenNewspaper(monitored: true);
 
-        GivenEpisodeFile(taggedMonitored.Id, 100);
-        GivenEpisodeFile(taggedUnmonitored.Id, 200);
+        GivenIssueFile(taggedMonitored.Id, 100);
+        GivenIssueFile(taggedUnmonitored.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { TagIds = new List<int> { tag.Id }, Monitored = true });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.NewspaperCount.Should().Be(1);
+        stats.IssueFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
     [Test]
-    public void should_count_episode_files_per_quality()
+    public void should_count_issue_files_per_quality()
     {
-        var series = GivenSeries();
+        var newspaper = GivenNewspaper();
 
-        GivenEpisodeFile(series.Id, 100, Quality.HDTV720p);
-        GivenEpisodeFile(series.Id, 200, Quality.HDTV720p);
-        GivenEpisodeFile(series.Id, 400, Quality.Bluray1080p);
+        GivenIssueFile(newspaper.Id, 100, Quality.HDTV720p);
+        GivenIssueFile(newspaper.Id, 200, Quality.HDTV720p);
+        GivenIssueFile(newspaper.Id, 400, Quality.Bluray1080p);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -685,12 +685,12 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
         var hdtvStats = stats.QualityStatistics[0];
         hdtvStats.Quality.Should().Be(Quality.HDTV720p);
-        hdtvStats.EpisodeFileCount.Should().Be(2);
+        hdtvStats.IssueFileCount.Should().Be(2);
         hdtvStats.SizeOnDisk.Should().Be(300);
 
         var blurayStats = stats.QualityStatistics[1];
         blurayStats.Quality.Should().Be(Quality.Bluray1080p);
-        blurayStats.EpisodeFileCount.Should().Be(1);
+        blurayStats.IssueFileCount.Should().Be(1);
         blurayStats.SizeOnDisk.Should().Be(400);
     }
 }

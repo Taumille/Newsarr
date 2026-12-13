@@ -8,19 +8,19 @@ namespace NzbDrone.Core.Extras.Metadata
 {
     public interface IMetadata : IProvider
     {
-        string GetFilenameAfterMove(Series series, EpisodeFile episodeFile, MetadataFile metadataFile);
-        MetadataFile FindMetadataFile(Series series, string path);
-        MetadataFileResult SeriesMetadata(Series series, SeriesMetadataReason reason);
-        MetadataFileResult EpisodeMetadata(Series series, EpisodeFile episodeFile);
-        List<ImageFileResult> SeriesImages(Series series);
-        List<ImageFileResult> SeasonImages(Series series, Season season);
-        List<ImageFileResult> EpisodeImages(Series series, EpisodeFile episodeFile);
+        string GetFilenameAfterMove(Newspaper newspaper, IssueFile issueFile, MetadataFile metadataFile);
+        MetadataFile FindMetadataFile(Newspaper newspaper, string path);
+        MetadataFileResult NewspaperMetadata(Newspaper newspaper, NewspaperMetadataReason reason);
+        MetadataFileResult IssueMetadata(Newspaper newspaper, IssueFile issueFile);
+        List<ImageFileResult> NewspaperImages(Newspaper newspaper);
+        List<ImageFileResult> SeasonImages(Newspaper newspaper, Season season);
+        List<ImageFileResult> IssueImages(Newspaper newspaper, IssueFile issueFile);
     }
 
-    public enum SeriesMetadataReason
+    public enum NewspaperMetadataReason
     {
         Scan,
-        EpisodeFolderCreated,
-        EpisodesImported
+        IssueFolderCreated,
+        IssuesImported
     }
 }

@@ -34,8 +34,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns(30);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
-                .Returns(() => CreateRemoteEpisode());
+                .Setup(s => s.Map(It.IsAny<ParsedIssueInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                .Returns(() => CreateRemoteIssue());
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.GetAsync(It.IsAny<HttpRequest>()))
@@ -46,22 +46,22 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns<string, OsPath>((h, r) => r);
         }
 
-        protected virtual RemoteEpisode CreateRemoteEpisode()
+        protected virtual RemoteIssue CreateRemoteIssue()
         {
-            var remoteEpisode = new RemoteEpisode();
-            remoteEpisode.Release = new ReleaseInfo();
-            remoteEpisode.Release.Title = _title;
-            remoteEpisode.Release.DownloadUrl = _downloadUrl;
-            remoteEpisode.Release.DownloadProtocol = Subject.Protocol;
+            var remoteIssue = new RemoteIssue();
+            remoteIssue.Release = new ReleaseInfo();
+            remoteIssue.Release.Title = _title;
+            remoteIssue.Release.DownloadUrl = _downloadUrl;
+            remoteIssue.Release.DownloadProtocol = Subject.Protocol;
 
-            remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
-            remoteEpisode.ParsedEpisodeInfo.FullSeason = false;
+            remoteIssue.ParsedIssueInfo = new ParsedIssueInfo();
+            remoteIssue.ParsedIssueInfo.FullSeason = false;
 
-            remoteEpisode.Episodes = new List<Episode>();
+            remoteIssue.Issues = new List<Issue>();
 
-            remoteEpisode.Series = new Series();
+            remoteIssue.Newspaper = new Newspaper();
 
-            return remoteEpisode;
+            return remoteIssue;
         }
 
         protected virtual IIndexer CreateIndexer()

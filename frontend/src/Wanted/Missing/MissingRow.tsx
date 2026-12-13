@@ -5,26 +5,26 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
-import Episode from 'Episode/Episode';
-import EpisodeSearchCell from 'Episode/EpisodeSearchCell';
-import EpisodeStatus from 'Episode/EpisodeStatus';
-import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
-import { useSingleSeries } from 'Series/useSeries';
+import Issue from 'Issue/Issue';
+import IssueSearchCell from 'Issue/IssueSearchCell';
+import IssueStatus from 'Issue/IssueStatus';
+import IssueTitleLink from 'Issue/IssueTitleLink';
+import SeasonIssueNumber from 'Issue/SeasonIssueNumber';
+import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { SelectStateInputProps } from 'typings/props';
 import styles from './MissingRow.module.css';
 
 interface MissingRowProps {
   id: number;
-  seriesId: number;
-  episodeFileId?: number;
+  newspaperId: number;
+  issueFileId?: number;
   seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
+  issueNumber: number;
+  absoluteIssueNumber?: number;
   sceneSeasonNumber?: number;
-  sceneEpisodeNumber?: number;
-  sceneAbsoluteEpisodeNumber?: number;
+  sceneIssueNumber?: number;
+  sceneAbsoluteIssueNumber?: number;
   unverifiedSceneNumbering: boolean;
   airDateUtc?: string;
   lastSearchTime?: string;
@@ -34,22 +34,22 @@ interface MissingRowProps {
 
 function MissingRow({
   id,
-  seriesId,
-  episodeFileId = 0,
+  newspaperId,
+  issueFileId = 0,
   seasonNumber,
-  episodeNumber,
-  absoluteEpisodeNumber,
+  issueNumber,
+  absoluteIssueNumber,
   sceneSeasonNumber,
-  sceneEpisodeNumber,
-  sceneAbsoluteEpisodeNumber,
+  sceneIssueNumber,
+  sceneAbsoluteIssueNumber,
   unverifiedSceneNumbering,
   airDateUtc,
   lastSearchTime,
   title,
   columns,
 }: MissingRowProps) {
-  const series = useSingleSeries(seriesId);
-  const { toggleSelected, useIsSelected } = useSelect<Episode>();
+  const newspaper = useSingleNewspaper(newspaperId);
+  const { toggleSelected, useIsSelected } = useSelect<Issue>();
   const isSelected = useIsSelected(id);
 
   const handleSelectedChange = useCallback(
@@ -63,7 +63,7 @@ function MissingRow({
     [toggleSelected]
   );
 
-  if (!series) {
+  if (!newspaper) {
     return null;
   }
 
@@ -82,54 +82,54 @@ function MissingRow({
           return null;
         }
 
-        if (name === 'series.sortTitle') {
+        if (name === 'newspaper.sortTitle') {
           return (
             <TableRowCell key={name}>
-              <SeriesTitleLink
-                seriesId={series.id}
-                titleSlug={series.titleSlug}
-                title={series.title}
+              <NewspaperTitleLink
+                newspaperId={newspaper.id}
+                titleSlug={newspaper.titleSlug}
+                title={newspaper.title}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'issue') {
           return (
-            <TableRowCell key={name} className={styles.episode}>
-              <SeasonEpisodeNumber
+            <TableRowCell key={name} className={styles.issue}>
+              <SeasonIssueNumber
                 seasonNumber={seasonNumber}
-                episodeNumber={episodeNumber}
-                absoluteEpisodeNumber={absoluteEpisodeNumber}
-                seriesType={series.seriesType}
-                alternateTitles={series.alternateTitles}
+                issueNumber={issueNumber}
+                absoluteIssueNumber={absoluteIssueNumber}
+                newspaperType={newspaper.newspaperType}
+                alternateTitles={newspaper.alternateTitles}
                 sceneSeasonNumber={sceneSeasonNumber}
-                sceneEpisodeNumber={sceneEpisodeNumber}
-                sceneAbsoluteEpisodeNumber={sceneAbsoluteEpisodeNumber}
+                sceneIssueNumber={sceneIssueNumber}
+                sceneAbsoluteIssueNumber={sceneAbsoluteIssueNumber}
                 unverifiedSceneNumbering={unverifiedSceneNumbering}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'issues.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleLink
-                episodeId={id}
-                seriesId={series.id}
-                episodeEntity="wanted.missing"
-                episodeTitle={title}
+              <IssueTitleLink
+                issueId={id}
+                newspaperId={newspaper.id}
+                issueEntity="wanted.missing"
+                issueTitle={title}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.airDateUtc') {
+        if (name === 'issues.airDateUtc') {
           return <RelativeDateCell key={name} date={airDateUtc} />;
         }
 
-        if (name === 'episodes.lastSearchTime') {
+        if (name === 'issues.lastSearchTime') {
           return (
             <RelativeDateCell
               key={name}
@@ -142,10 +142,10 @@ function MissingRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <EpisodeStatus
-                episodeId={id}
-                episodeFileId={episodeFileId}
-                episodeEntity="wanted.missing"
+              <IssueStatus
+                issueId={id}
+                issueFileId={issueFileId}
+                issueEntity="wanted.missing"
               />
             </TableRowCell>
           );
@@ -153,15 +153,15 @@ function MissingRow({
 
         if (name === 'actions') {
           return (
-            <EpisodeSearchCell
+            <IssueSearchCell
               key={name}
-              episodeId={id}
-              seriesId={series.id}
-              seriesTitle={series.title}
+              issueId={id}
+              newspaperId={newspaper.id}
+              newspaperTitle={newspaper.title}
               seasonNumber={seasonNumber}
-              episodeNumber={episodeNumber}
-              episodeTitle={title}
-              episodeEntity="wanted.missing"
+              issueNumber={issueNumber}
+              issueTitle={title}
+              issueEntity="wanted.missing"
             />
           );
         }

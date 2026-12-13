@@ -21,8 +21,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     public class ReleaseSearchServiceFixture : CoreTest<ReleaseSearchService>
     {
         private Mock<IIndexer> _mockIndexer;
-        private Series _xemSeries;
-        private List<Episode> _xemEpisodes;
+        private Newspaper _xemNewspaper;
+        private List<Issue> _xemIssues;
 
         [SetUp]
         public void SetUp()
@@ -39,20 +39,20 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Setup(s => s.GetSearchDecision(It.IsAny<List<Parser.Model.ReleaseInfo>>(), It.IsAny<SearchCriteriaBase>()))
                 .Returns(new List<DownloadDecision>());
 
-            _xemSeries = Builder<Series>.CreateNew()
+            _xemNewspaper = Builder<Newspaper>.CreateNew()
                 .With(v => v.UseSceneNumbering = true)
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _xemEpisodes = new List<Episode>();
+            _xemIssues = new List<Issue>();
 
-            Mocker.GetMock<ISeriesService>()
-                .Setup(v => v.GetSeries(_xemSeries.Id))
-                .Returns(_xemSeries);
+            Mocker.GetMock<INewspaperService>()
+                .Setup(v => v.GetNewspaper(_xemNewspaper.Id))
+                .Returns(_xemNewspaper);
 
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(v => v.GetEpisodesBySeason(_xemSeries.Id, It.IsAny<int>()))
-                .Returns<int, int>((i, j) => _xemEpisodes.Where(d => d.SeasonNumber == j).ToList());
+            Mocker.GetMock<IIssueService>()
+                .Setup(v => v.GetIssuesBySeason(_xemNewspaper.Id, It.IsAny<int>()))
+                .Returns<int, int>((i, j) => _xemIssues.Where(d => d.SeasonNumber == j).ToList());
 
             Mocker.GetMock<ISceneMappingService>()
                   .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -63,86 +63,86 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Returns(new List<string>());
         }
 
-        private void WithEpisode(int seasonNumber, int episodeNumber, int? sceneSeasonNumber, int? sceneEpisodeNumber, string airDate = null)
+        private void WithIssue(int seasonNumber, int issueNumber, int? sceneSeasonNumber, int? sceneIssueNumber, string airDate = null)
         {
-            var episode = Builder<Episode>.CreateNew()
-                .With(v => v.SeriesId == _xemSeries.Id)
-                .With(v => v.Series == _xemSeries)
+            var issue = Builder<Issue>.CreateNew()
+                .With(v => v.NewspaperId == _xemNewspaper.Id)
+                .With(v => v.Newspaper == _xemNewspaper)
                 .With(v => v.SeasonNumber, seasonNumber)
-                .With(v => v.EpisodeNumber, episodeNumber)
+                .With(v => v.IssueNumber, issueNumber)
                 .With(v => v.SceneSeasonNumber, sceneSeasonNumber)
-                .With(v => v.SceneEpisodeNumber, sceneEpisodeNumber)
-                .With(v => v.AirDate = airDate ?? $"{2000 + seasonNumber}-{(episodeNumber % 12) + 1:00}-05")
+                .With(v => v.SceneIssueNumber, sceneIssueNumber)
+                .With(v => v.AirDate = airDate ?? $"{2000 + seasonNumber}-{(issueNumber % 12) + 1:00}-05")
                 .With(v => v.AirDateUtc = DateTime.ParseExact(v.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToUniversalTime())
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _xemEpisodes.Add(episode);
+            _xemIssues.Add(issue);
         }
 
-        private void WithEpisodes()
+        private void WithIssues()
         {
             // Season 1 maps to Scene Season 2 (one-to-one)
-            WithEpisode(1, 12, 2, 3);
-            WithEpisode(1, 13, 2, 4);
+            WithIssue(1, 12, 2, 3);
+            WithIssue(1, 13, 2, 4);
 
             // Season 2 maps to Scene Season 3 & 4 (one-to-one)
-            WithEpisode(2, 1, 3, 11);
-            WithEpisode(2, 2, 3, 12);
-            WithEpisode(2, 3, 4, 11);
-            WithEpisode(2, 4, 4, 12);
+            WithIssue(2, 1, 3, 11);
+            WithIssue(2, 2, 3, 12);
+            WithIssue(2, 3, 4, 11);
+            WithIssue(2, 4, 4, 12);
 
             // Season 3 maps to Scene Season 5 (partial)
             // Season 4 maps to Scene Season 5 & 6 (partial)
-            WithEpisode(3, 1, 5, 11);
-            WithEpisode(3, 2, 5, 12);
-            WithEpisode(4, 1, 5, 13);
-            WithEpisode(4, 2, 5, 14);
-            WithEpisode(4, 3, 6, 11);
-            WithEpisode(5, 1, 6, 12);
+            WithIssue(3, 1, 5, 11);
+            WithIssue(3, 2, 5, 12);
+            WithIssue(4, 1, 5, 13);
+            WithIssue(4, 2, 5, 14);
+            WithIssue(4, 3, 6, 11);
+            WithIssue(5, 1, 6, 12);
 
             // Season 7+ maps normally, so no mapping specified.
-            WithEpisode(7, 1, null, null);
-            WithEpisode(7, 2, null, null);
+            WithIssue(7, 1, null, null);
+            WithIssue(7, 2, null, null);
         }
 
         private List<SearchCriteriaBase> WatchForSearchCriteria()
         {
             var result = new List<SearchCriteriaBase>();
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SingleEpisodeSearchCriteria>()))
-                .Callback<SingleEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SingleIssueSearchCriteria>()))
+                .Callback<SingleIssueSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<SeasonSearchCriteria>()))
                 .Callback<SeasonSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailyEpisodeSearchCriteria>()))
-                .Callback<DailyEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailyIssueSearchCriteria>()))
+                .Callback<DailyIssueSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailySeasonSearchCriteria>()))
                 .Callback<DailySeasonSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<AnimeEpisodeSearchCriteria>()))
-                .Callback<AnimeEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<AnimeIssueSearchCriteria>()))
+                .Callback<AnimeIssueSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<AnimeSeasonSearchCriteria>()))
                 .Callback<AnimeSeasonSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialEpisodeSearchCriteria>()))
-                .Callback<SpecialEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialIssueSearchCriteria>()))
+                .Callback<SpecialIssueSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             return result;
         }
 
         [Test]
-        public async Task Tags_IndexerTags_SeriesNoTags_IndexerNotIncluded()
+        public async Task Tags_IndexerTags_NewspaperNoTags_IndexerNotIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -150,48 +150,48 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 3 }
             });
 
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.IssueSearch(_xemIssues.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleIssueSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
 
         [Test]
-        public async Task Tags_IndexerNoTags_SeriesTags_IndexerIncluded()
+        public async Task Tags_IndexerNoTags_NewspaperTags_IndexerIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
                 Id = 1
             });
 
-            _xemSeries = Builder<Series>.CreateNew()
+            _xemNewspaper = Builder<Newspaper>.CreateNew()
                 .With(v => v.UseSceneNumbering = true)
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 3 })
                 .Build();
 
-            Mocker.GetMock<ISeriesService>()
-                .Setup(v => v.GetSeries(_xemSeries.Id))
-                .Returns(_xemSeries);
+            Mocker.GetMock<INewspaperService>()
+                .Setup(v => v.GetNewspaper(_xemNewspaper.Id))
+                .Returns(_xemNewspaper);
 
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.IssueSearch(_xemIssues.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleIssueSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
         }
 
         [Test]
-        public async Task Tags_IndexerAndSeriesTagsMatch_IndexerIncluded()
+        public async Task Tags_IndexerAndNewspaperTagsMatch_IndexerIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -199,29 +199,29 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 1, 2, 3 }
             });
 
-            _xemSeries = Builder<Series>.CreateNew()
+            _xemNewspaper = Builder<Newspaper>.CreateNew()
                 .With(v => v.UseSceneNumbering = true)
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 3, 4, 5 })
                 .Build();
 
-            Mocker.GetMock<ISeriesService>()
-                .Setup(v => v.GetSeries(_xemSeries.Id))
-                .Returns(_xemSeries);
+            Mocker.GetMock<INewspaperService>()
+                .Setup(v => v.GetNewspaper(_xemNewspaper.Id))
+                .Returns(_xemNewspaper);
 
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.IssueSearch(_xemIssues.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleIssueSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
         }
 
         [Test]
-        public async Task Tags_IndexerAndSeriesTagsMismatch_IndexerNotIncluded()
+        public async Task Tags_IndexerAndNewspaperTagsMismatch_IndexerNotIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -229,51 +229,51 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 1, 2, 3 }
             });
 
-            _xemSeries = Builder<Series>.CreateNew()
+            _xemNewspaper = Builder<Newspaper>.CreateNew()
                 .With(v => v.UseSceneNumbering = true)
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 4, 5, 6 })
                 .Build();
 
-            Mocker.GetMock<ISeriesService>()
-                .Setup(v => v.GetSeries(_xemSeries.Id))
-                .Returns(_xemSeries);
+            Mocker.GetMock<INewspaperService>()
+                .Setup(v => v.GetNewspaper(_xemNewspaper.Id))
+                .Returns(_xemNewspaper);
 
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.IssueSearch(_xemIssues.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleIssueSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
 
         [Test]
-        public async Task scene_episodesearch()
+        public async Task scene_issuesearch()
         {
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            await Subject.IssueSearch(_xemIssues.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleIssueSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
             criteria[0].SeasonNumber.Should().Be(2);
-            criteria[0].EpisodeNumber.Should().Be(3);
+            criteria[0].IssueNumber.Should().Be(3);
         }
 
         [Test]
         public async Task scene_seasonsearch()
         {
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, false, false, true, false);
 
             var criteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
 
@@ -284,11 +284,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task scene_seasonsearch_should_search_multiple_seasons()
         {
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 2, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 2, false, false, true, false);
 
             var criteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
 
@@ -298,33 +298,33 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task scene_seasonsearch_should_search_single_episode_if_possible()
+        public async Task scene_seasonsearch_should_search_single_issue_if_possible()
         {
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 4, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 4, false, false, true, false);
 
             var criteria1 = allCriteria.OfType<SeasonSearchCriteria>().ToList();
-            var criteria2 = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria2 = allCriteria.OfType<SingleIssueSearchCriteria>().ToList();
 
             criteria1.Count.Should().Be(1);
             criteria1[0].SeasonNumber.Should().Be(5);
 
             criteria2.Count.Should().Be(1);
             criteria2[0].SeasonNumber.Should().Be(6);
-            criteria2[0].EpisodeNumber.Should().Be(11);
+            criteria2[0].IssueNumber.Should().Be(11);
         }
 
         [Test]
         public async Task scene_seasonsearch_should_use_seasonnumber_if_no_scene_number_is_available()
         {
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 7, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 7, false, false, true, false);
 
             var criteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
 
@@ -333,14 +333,14 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task scene_seasonsearch_should_skip_search_if_no_episodes_after_filtering()
+        public async Task scene_seasonsearch_should_skip_search_if_no_issues_after_filtering()
         {
-            WithEpisodes();
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 1);
+            WithIssues();
+            _xemIssues.ForEach(e => e.IssueFileId = 1);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, true, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, true, false, true, false);
 
             var criteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
 
@@ -350,146 +350,146 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task season_search_for_anime_completed_season_should_search_packs_only()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, false, false, true, false);
 
             allCriteria.OfType<AnimeSeasonSearchCriteria>().Should().NotBeEmpty();
-            allCriteria.OfType<AnimeEpisodeSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<AnimeIssueSearchCriteria>().Should().BeEmpty();
         }
 
         [Test]
-        public async Task season_search_for_anime_should_not_search_episodes_when_final_episode_airs_within_24_hours()
+        public async Task season_search_for_anime_should_not_search_issues_when_final_issue_airs_within_24_hours()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
-            var season1 = _xemEpisodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var season1 = _xemIssues.Where(e => e.SeasonNumber == 1).OrderBy(e => e.IssueNumber).ToList();
             season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddHours(6);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, false, false, true, false);
 
             allCriteria.OfType<AnimeSeasonSearchCriteria>().Should().NotBeEmpty();
-            allCriteria.OfType<AnimeEpisodeSearchCriteria>().Should().BeEmpty();
+            allCriteria.OfType<AnimeIssueSearchCriteria>().Should().BeEmpty();
         }
 
         [Test]
         public async Task season_search_for_anime_should_use_full_season_to_judge_completed_when_searching_a_subset()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
-            var season1 = _xemEpisodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var season1 = _xemIssues.Where(e => e.SeasonNumber == 1).OrderBy(e => e.IssueNumber).ToList();
             season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
             var subset = season1.Where(e => e.AirDateUtc.Value.Before(DateTime.UtcNow)).ToList();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, subset, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, subset, false, true, false);
 
-            allCriteria.OfType<AnimeEpisodeSearchCriteria>().Should().NotBeEmpty();
+            allCriteria.OfType<AnimeIssueSearchCriteria>().Should().NotBeEmpty();
         }
 
         [Test]
-        public async Task season_search_for_anime_airing_season_should_search_aired_episodes()
+        public async Task season_search_for_anime_airing_season_should_search_aired_issues()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
-            var season1 = _xemEpisodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var season1 = _xemIssues.Where(e => e.SeasonNumber == 1).OrderBy(e => e.IssueNumber).ToList();
             season1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
             season1[1].AirDateUtc = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, false, false, true, false);
 
-            var episodeCriteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
-            episodeCriteria.Should().HaveCount(1);
-            episodeCriteria.ForEach(c => c.IsSeasonSearch.Should().BeTrue());
+            var issueCriteria = allCriteria.OfType<AnimeIssueSearchCriteria>().ToList();
+            issueCriteria.Should().HaveCount(1);
+            issueCriteria.ForEach(c => c.IsSeasonSearch.Should().BeTrue());
         }
 
         [Test]
-        public async Task season_search_for_anime_airing_should_search_for_each_monitored_aired_episode()
+        public async Task season_search_for_anime_airing_should_search_for_each_monitored_aired_issue()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
-            var season1 = _xemEpisodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var season1 = _xemIssues.Where(e => e.SeasonNumber == 1).OrderBy(e => e.IssueNumber).ToList();
             season1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
             season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, true, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, true, false, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeIssueSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(season1.Count(e => e.AirDateUtc.Value.Before(DateTime.UtcNow)));
         }
 
         [Test]
-        public async Task season_search_for_anime_airing_should_not_search_for_unmonitored_episodes()
+        public async Task season_search_for_anime_airing_should_not_search_for_unmonitored_issues()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.Monitored = false);
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.Monitored = false);
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
-            var season1 = _xemEpisodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var season1 = _xemIssues.Where(e => e.SeasonNumber == 1).OrderBy(e => e.IssueNumber).ToList();
             season1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
             season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, false, true, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, false, true, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
-
-            criteria.Count.Should().Be(0);
-        }
-
-        [Test]
-        public async Task season_search_for_anime_should_not_search_for_unaired_episodes()
-        {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.AirDateUtc = DateTime.UtcNow.AddDays(5));
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
-
-            var seasonNumber = 1;
-            var allCriteria = WatchForSearchCriteria();
-
-            await Subject.SeasonSearch(_xemSeries.Id, seasonNumber, false, false, true, false);
-
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeIssueSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
 
         [Test]
-        public async Task season_search_for_anime_should_not_search_for_episodes_with_files()
+        public async Task season_search_for_anime_should_not_search_for_unaired_issues()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 1);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.AirDateUtc = DateTime.UtcNow.AddDays(5));
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
             var seasonNumber = 1;
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, seasonNumber, true, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, seasonNumber, false, false, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeIssueSearchCriteria>().ToList();
+
+            criteria.Count.Should().Be(0);
+        }
+
+        [Test]
+        public async Task season_search_for_anime_should_not_search_for_issues_with_files()
+        {
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 1);
+
+            var seasonNumber = 1;
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.SeasonSearch(_xemNewspaper.Id, seasonNumber, true, false, true, false);
+
+            var criteria = allCriteria.OfType<AnimeIssueSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
@@ -497,19 +497,19 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task season_search_for_anime_airing_should_set_isSeasonSearch_flag()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
-            var season1 = _xemEpisodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
+            var season1 = _xemIssues.Where(e => e.SeasonNumber == 1).OrderBy(e => e.IssueNumber).ToList();
             season1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
             season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, true, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, true, false, true, false);
 
-            var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<AnimeIssueSearchCriteria>().ToList();
 
             criteria.Should().NotBeEmpty();
             criteria.ForEach(c => c.IsSeasonSearch.Should().BeTrue());
@@ -518,33 +518,33 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task season_search_for_anime_should_search_for_each_monitored_season()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
             var seasonNumber = 1;
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, seasonNumber, true, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, seasonNumber, true, false, true, false);
 
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
-            var episodesForSeason1 = _xemEpisodes.Where(e => e.SeasonNumber == seasonNumber);
-            criteria.Count.Should().Be(episodesForSeason1.Select(e => e.SeasonNumber).Distinct().Count());
+            var issuesForSeason1 = _xemIssues.Where(e => e.SeasonNumber == seasonNumber);
+            criteria.Count.Should().Be(issuesForSeason1.Select(e => e.SeasonNumber).Distinct().Count());
         }
 
         [Test]
         public async Task season_search_for_anime_should_not_search_for_unmonitored_season()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.Monitored = false);
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.Monitored = false);
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
             var seasonNumber = 1;
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, seasonNumber, false, true, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, seasonNumber, false, true, true, false);
 
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
@@ -554,15 +554,15 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task season_search_for_anime_should_not_search_for_unaired_season()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.AirDateUtc = DateTime.UtcNow.AddDays(5));
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.AirDateUtc = DateTime.UtcNow.AddDays(5));
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
             var seasonNumber = 1;
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, seasonNumber, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, seasonNumber, false, false, true, false);
 
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
@@ -572,14 +572,14 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task season_search_for_anime_should_not_search_for_season_with_files()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 1);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 1);
 
             var seasonNumber = 1;
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, seasonNumber, true, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, seasonNumber, true, false, true, false);
 
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
@@ -589,11 +589,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task season_search_for_anime_should_pass_search_mode_from_scene_mapping()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
-            // Season 1 episodes map to scene season 2 (see WithEpisodes), so the scene
+            // Season 1 issues map to scene season 2 (see WithIssues), so the scene
             // mapping must target scene season 2 to survive the season filter.
             Mocker.GetMock<ISceneMappingService>()
                   .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -601,7 +601,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   {
                       new SceneMapping
                       {
-                          TvdbId = _xemSeries.TvdbId,
+                          TvdbId = _xemNewspaper.TvdbId,
                           SearchTerm = "Newsarrs Season Title",
                           ParseTerm = "newsarrsseasontitle",
                           SeasonNumber = 2,
@@ -612,7 +612,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, true, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, true, false, true, false);
 
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
@@ -621,11 +621,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task season_search_for_anime_should_search_a_series_wide_alias_and_a_season_title_together()
+        public async Task season_search_for_anime_should_search_a_newspaper_wide_alias_and_a_season_title_together()
         {
-            WithEpisodes();
-            _xemSeries.SeriesType = SeriesTypes.Anime;
-            _xemEpisodes.ForEach(e => e.EpisodeFileId = 0);
+            WithIssues();
+            _xemNewspaper.NewspaperType = NewspaperTypes.Anime;
+            _xemIssues.ForEach(e => e.IssueFileId = 0);
 
             Mocker.GetMock<ISceneMappingService>()
                   .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -633,7 +633,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   {
                       new SceneMapping
                       {
-                          TvdbId = _xemSeries.TvdbId,
+                          TvdbId = _xemNewspaper.TvdbId,
                           SearchTerm = "Newsarrs Season Title",
                           ParseTerm = "newsarrsseasontitle",
                           SeasonNumber = 2,
@@ -641,37 +641,37 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                       },
                       new SceneMapping
                       {
-                          TvdbId = _xemSeries.TvdbId,
-                          SearchTerm = "Newsarrs Series Alias",
-                          ParseTerm = "newsarrsseriesalias",
+                          TvdbId = _xemNewspaper.TvdbId,
+                          SearchTerm = "Newsarrs Newspaper Alias",
+                          ParseTerm = "newsarrsnewspaperalias",
                           SearchMode = SearchMode.SearchTitle
                       }
                   });
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, true, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, true, false, true, false);
 
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
             criteria.Should().ContainSingle();
             criteria.First().SceneTitles.Should().Contain("Newsarrs Season Title");
-            criteria.First().SceneTitles.Should().Contain("Newsarrs Series Alias");
+            criteria.First().SceneTitles.Should().Contain("Newsarrs Newspaper Alias");
             criteria.First().SeasonSceneTitles.Should().BeEquivalentTo(new[] { "Newsarrs Season Title" });
         }
 
         [Test]
         public async Task season_search_for_daily_should_search_multiple_years()
         {
-            WithEpisode(1, 1, null, null, "2005-12-30");
-            WithEpisode(1, 2, null, null, "2005-12-31");
-            WithEpisode(1, 3, null, null, "2006-01-01");
-            WithEpisode(1, 4, null, null, "2006-01-02");
-            _xemSeries.SeriesType = SeriesTypes.Daily;
+            WithIssue(1, 1, null, null, "2005-12-30");
+            WithIssue(1, 2, null, null, "2005-12-31");
+            WithIssue(1, 3, null, null, "2006-01-01");
+            WithIssue(1, 4, null, null, "2006-01-02");
+            _xemNewspaper.NewspaperType = NewspaperTypes.Daily;
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, false, false, true, false);
 
             var criteria = allCriteria.OfType<DailySeasonSearchCriteria>().ToList();
 
@@ -681,19 +681,19 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task season_search_for_daily_should_search_single_episode_if_possible()
+        public async Task season_search_for_daily_should_search_single_issue_if_possible()
         {
-            WithEpisode(1, 1, null, null, "2005-12-30");
-            WithEpisode(1, 2, null, null, "2005-12-31");
-            WithEpisode(1, 3, null, null, "2006-01-01");
-            _xemSeries.SeriesType = SeriesTypes.Daily;
+            WithIssue(1, 1, null, null, "2005-12-30");
+            WithIssue(1, 2, null, null, "2005-12-31");
+            WithIssue(1, 3, null, null, "2006-01-01");
+            _xemNewspaper.NewspaperType = NewspaperTypes.Daily;
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, false, false, true, false);
 
             var criteria1 = allCriteria.OfType<DailySeasonSearchCriteria>().ToList();
-            var criteria2 = allCriteria.OfType<DailyEpisodeSearchCriteria>().ToList();
+            var criteria2 = allCriteria.OfType<DailyIssueSearchCriteria>().ToList();
 
             criteria1.Count.Should().Be(1);
             criteria1[0].Year.Should().Be(2005);
@@ -703,20 +703,20 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task season_search_for_daily_should_not_search_for_unmonitored_episodes()
+        public async Task season_search_for_daily_should_not_search_for_unmonitored_issues()
         {
-            WithEpisode(1, 1, null, null, "2005-12-30");
-            WithEpisode(1, 2, null, null, "2005-12-31");
-            WithEpisode(1, 3, null, null, "2006-01-01");
-            _xemSeries.SeriesType = SeriesTypes.Daily;
-            _xemEpisodes[0].Monitored = false;
+            WithIssue(1, 1, null, null, "2005-12-30");
+            WithIssue(1, 2, null, null, "2005-12-31");
+            WithIssue(1, 3, null, null, "2006-01-01");
+            _xemNewspaper.NewspaperType = NewspaperTypes.Daily;
+            _xemIssues[0].Monitored = false;
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 1, false, true, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 1, false, true, true, false);
 
             var criteria1 = allCriteria.OfType<DailySeasonSearchCriteria>().ToList();
-            var criteria2 = allCriteria.OfType<DailyEpisodeSearchCriteria>().ToList();
+            var criteria2 = allCriteria.OfType<DailyIssueSearchCriteria>().ToList();
 
             criteria1.Should().HaveCount(0);
             criteria2.Should().HaveCount(2);
@@ -725,14 +725,14 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public async Task getscenenames_should_use_seasonnumber_if_no_scene_seasonnumber_is_available()
         {
-            WithEpisodes();
+            WithIssues();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_xemSeries.Id, 7, false, false, true, false);
+            await Subject.SeasonSearch(_xemNewspaper.Id, 7, false, false, true, false);
 
             Mocker.GetMock<ISceneMappingService>()
-                  .Verify(v => v.FindByTvdbId(_xemSeries.Id), Times.Once());
+                  .Verify(v => v.FindByTvdbId(_xemNewspaper.Id), Times.Once());
 
             allCriteria.Should().HaveCount(1);
             allCriteria.First().Should().BeOfType<SeasonSearchCriteria>();
@@ -740,9 +740,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task episode_search_should_use_all_available_numbering_from_services_and_xem()
+        public async Task issue_search_should_use_all_available_numbering_from_services_and_xem()
         {
-            WithEpisode(1, 12, 2, 3);
+            WithIssue(1, 12, 2, 3);
 
             Mocker.GetMock<ISceneMappingService>()
                 .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -750,9 +750,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 {
                     new SceneMapping
                     {
-                        TvdbId = _xemSeries.TvdbId,
-                        SearchTerm = _xemSeries.Title,
-                        ParseTerm = _xemSeries.Title,
+                        TvdbId = _xemNewspaper.TvdbId,
+                        SearchTerm = _xemNewspaper.Title,
+                        ParseTerm = _xemNewspaper.Title,
                         FilterRegex = "(?i)-(BTN)$",
                         SeasonNumber = 1,
                         SceneSeasonNumber = 1,
@@ -763,29 +763,29 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), false, false);
+            await Subject.IssueSearch(_xemIssues.First(), false, false);
 
             Mocker.GetMock<ISceneMappingService>()
-                .Verify(v => v.FindByTvdbId(_xemSeries.Id), Times.Once());
+                .Verify(v => v.FindByTvdbId(_xemNewspaper.Id), Times.Once());
 
             allCriteria.Should().HaveCount(2);
 
-            allCriteria.First().Should().BeOfType<SingleEpisodeSearchCriteria>();
-            allCriteria.First().As<SingleEpisodeSearchCriteria>().SeasonNumber.Should().Be(1);
-            allCriteria.First().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(12);
+            allCriteria.First().Should().BeOfType<SingleIssueSearchCriteria>();
+            allCriteria.First().As<SingleIssueSearchCriteria>().SeasonNumber.Should().Be(1);
+            allCriteria.First().As<SingleIssueSearchCriteria>().IssueNumber.Should().Be(12);
 
-            allCriteria.Last().Should().BeOfType<SingleEpisodeSearchCriteria>();
-            allCriteria.Last().As<SingleEpisodeSearchCriteria>().SeasonNumber.Should().Be(2);
-            allCriteria.Last().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(3);
+            allCriteria.Last().Should().BeOfType<SingleIssueSearchCriteria>();
+            allCriteria.Last().As<SingleIssueSearchCriteria>().SeasonNumber.Should().Be(2);
+            allCriteria.Last().As<SingleIssueSearchCriteria>().IssueNumber.Should().Be(3);
         }
 
         [Test]
-        public async Task episode_search_should_include_series_title_when_not_a_direct_title_match()
+        public async Task issue_search_should_include_newspaper_title_when_not_a_direct_title_match()
         {
-            _xemSeries.Title = "Newsarr's Title";
-            _xemSeries.CleanTitle = "newsarrstitle";
+            _xemNewspaper.Title = "Newsarr's Title";
+            _xemNewspaper.CleanTitle = "newsarrstitle";
 
-            WithEpisode(1, 12, 2, 3);
+            WithIssue(1, 12, 2, 3);
 
             Mocker.GetMock<ISceneMappingService>()
                 .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
@@ -793,9 +793,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 {
                     new SceneMapping
                     {
-                        TvdbId = _xemSeries.TvdbId,
+                        TvdbId = _xemNewspaper.TvdbId,
                         SearchTerm = "Newsarrs Title",
-                        ParseTerm = _xemSeries.CleanTitle,
+                        ParseTerm = _xemNewspaper.CleanTitle,
                         SeasonNumber = 1,
                         SceneSeasonNumber = 1,
                         SceneOrigin = "tvdb",
@@ -805,20 +805,20 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_xemEpisodes.First(), false, false);
+            await Subject.IssueSearch(_xemIssues.First(), false, false);
 
             Mocker.GetMock<ISceneMappingService>()
-                .Verify(v => v.FindByTvdbId(_xemSeries.Id), Times.Once());
+                .Verify(v => v.FindByTvdbId(_xemNewspaper.Id), Times.Once());
 
             allCriteria.Should().HaveCount(2);
 
-            allCriteria.First().Should().BeOfType<SingleEpisodeSearchCriteria>();
-            allCriteria.First().As<SingleEpisodeSearchCriteria>().SeasonNumber.Should().Be(1);
-            allCriteria.First().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(12);
+            allCriteria.First().Should().BeOfType<SingleIssueSearchCriteria>();
+            allCriteria.First().As<SingleIssueSearchCriteria>().SeasonNumber.Should().Be(1);
+            allCriteria.First().As<SingleIssueSearchCriteria>().IssueNumber.Should().Be(12);
 
-            allCriteria.Last().Should().BeOfType<SingleEpisodeSearchCriteria>();
-            allCriteria.Last().As<SingleEpisodeSearchCriteria>().SeasonNumber.Should().Be(2);
-            allCriteria.Last().As<SingleEpisodeSearchCriteria>().EpisodeNumber.Should().Be(3);
+            allCriteria.Last().Should().BeOfType<SingleIssueSearchCriteria>();
+            allCriteria.Last().As<SingleIssueSearchCriteria>().SeasonNumber.Should().Be(2);
+            allCriteria.Last().As<SingleIssueSearchCriteria>().IssueNumber.Should().Be(3);
         }
     }
 }

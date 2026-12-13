@@ -18,15 +18,15 @@ namespace NzbDrone.Automation.Test
         }
 
         [Test]
-        public void series_page()
+        public void newspaper_page()
         {
-            _page.SeriesNavIcon.Click();
+            _page.NewspaperNavIcon.Click();
             _page.WaitForNoSpinner();
 
             var imageName = MethodBase.GetCurrentMethod().Name;
             TakeScreenshot(imageName);
 
-            _page.Find(By.CssSelector("div[class*='SeriesIndex']")).Should().NotBeNull();
+            _page.Find(By.CssSelector("div[class*='NewspaperIndex']")).Should().NotBeNull();
         }
 
         [Test]
@@ -78,9 +78,9 @@ namespace NzbDrone.Automation.Test
         }
 
         [Test]
-        public void add_series_page()
+        public void add_newspaper_page()
         {
-            _page.SeriesNavIcon.Click();
+            _page.NewspaperNavIcon.Click();
             _page.WaitForNoSpinner();
 
             _page.Find(By.LinkText("Add New")).Click();
@@ -88,7 +88,7 @@ namespace NzbDrone.Automation.Test
             var imageName = MethodBase.GetCurrentMethod().Name;
             TakeScreenshot(imageName);
 
-            _page.Find(By.CssSelector("input[class*='AddNewSeries-searchInput']")).Should().NotBeNull();
+            _page.Find(By.CssSelector("input[class*='AddNewNewspaper-searchInput']")).Should().NotBeNull();
         }
     }
 }

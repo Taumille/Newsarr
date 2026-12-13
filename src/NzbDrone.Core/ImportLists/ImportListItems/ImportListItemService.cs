@@ -11,7 +11,7 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
     {
         List<ImportListItemInfo> All();
         List<ImportListItemInfo> GetAllForLists(List<int> listIds);
-        int SyncSeriesForList(List<ImportListItemInfo> listSeries, int listId);
+        int SyncNewspaperForList(List<ImportListItemInfo> listNewspaper, int listId);
     }
 
     public class ImportListItemService : IImportListItemService, IHandleAsync<ProviderDeletedEvent<IImportList>>
@@ -23,16 +23,16 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
             _importListItemRepository = importListItemRepository;
         }
 
-        public int SyncSeriesForList(List<ImportListItemInfo> listSeries, int listId)
+        public int SyncNewspaperForList(List<ImportListItemInfo> listNewspaper, int listId)
         {
-            var existingListSeries = GetAllForLists(new List<int> { listId });
+            var existingListNewspaper = GetAllForLists(new List<int> { listId });
 
             var toAdd = new List<ImportListItemInfo>();
             var toUpdate = new List<ImportListItemInfo>();
 
-            listSeries.ForEach(item =>
+            listNewspaper.ForEach(item =>
             {
-                var existingItem = FindItem(existingListSeries, item);
+                var existingItem = FindItem(existingListNewspaper, item);
 
                 if (existingItem == null)
                 {
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
                 }
 
                 // Remove so we'll only be left with items to remove at the end
-                existingListSeries.Remove(existingItem);
+                existingListNewspaper.Remove(existingItem);
                 toUpdate.Add(existingItem);
 
                 existingItem.Title = item.Title;
@@ -56,9 +56,9 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
 
             _importListItemRepository.InsertMany(toAdd);
             _importListItemRepository.UpdateMany(toUpdate);
-            _importListItemRepository.DeleteMany(existingListSeries);
+            _importListItemRepository.DeleteMany(existingListNewspaper);
 
-            return existingListSeries.Count;
+            return existingListNewspaper.Count;
         }
 
         public List<ImportListItemInfo> All()
@@ -73,8 +73,8 @@ namespace NzbDrone.Core.ImportLists.ImportListItems
 
         public void HandleAsync(ProviderDeletedEvent<IImportList> message)
         {
-            var seriesOnList = _importListItemRepository.GetAllForLists(new List<int> { message.ProviderId });
-            _importListItemRepository.DeleteMany(seriesOnList);
+            var newspaperOnList = _importListItemRepository.GetAllForLists(new List<int> { message.ProviderId });
+            _importListItemRepository.DeleteMany(newspaperOnList);
         }
 
         private ImportListItemInfo FindItem(List<ImportListItemInfo> existingItems, ImportListItemInfo item)

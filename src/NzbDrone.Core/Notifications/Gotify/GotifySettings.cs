@@ -61,8 +61,8 @@ namespace NzbDrone.Core.Notifications.Gotify
         [FieldDefinition(2, Label = "Priority", Type = FieldType.Select, SelectOptions = typeof(GotifyPriority), HelpText = "NotificationsGotifySettingsPriorityHelpText")]
         public int Priority { get; set; }
 
-        [FieldDefinition(3, Label = "NotificationsGotifySettingIncludeSeriesPoster", Type = FieldType.Checkbox, HelpText = "NotificationsGotifySettingIncludeSeriesPosterHelpText")]
-        public bool IncludeSeriesPoster { get; set; }
+        [FieldDefinition(3, Label = "NotificationsGotifySettingIncludeNewspaperPoster", Type = FieldType.Checkbox, HelpText = "NotificationsGotifySettingIncludeNewspaperPosterHelpText")]
+        public bool IncludeNewspaperPoster { get; set; }
 
         [FieldDefinition(4, Label = "NotificationsGotifySettingsMetadataLinks", Type = FieldType.Select, SelectOptions = typeof(MetadataLinkType), HelpText = "NotificationsGotifySettingsMetadataLinksHelpText")]
         public IEnumerable<int> MetadataLinks { get; set; }

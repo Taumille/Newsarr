@@ -18,7 +18,7 @@ namespace NzbDrone.Core.ImportLists.Exclusions
         ImportListExclusion Update(ImportListExclusion importListExclusion);
     }
 
-    public class ImportListExclusionService : IImportListExclusionService, IHandleAsync<SeriesDeletedEvent>
+    public class ImportListExclusionService : IImportListExclusionService, IHandleAsync<NewspaperDeletedEvent>
     {
         private readonly IImportListExclusionRepository _repo;
 
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.ImportLists.Exclusions
             return _repo.GetPaged(pagingSpec);
         }
 
-        public void HandleAsync(SeriesDeletedEvent message)
+        public void HandleAsync(NewspaperDeletedEvent message)
         {
             if (!message.AddImportListExclusion)
             {
@@ -76,9 +76,9 @@ namespace NzbDrone.Core.ImportLists.Exclusions
 
             var exclusionsToAdd = new List<ImportListExclusion>();
 
-            foreach (var series in message.Series.DistinctBy(s => s.TvdbId))
+            foreach (var newspaper in message.Newspaper.DistinctBy(s => s.TvdbId))
             {
-                var existingExclusion = _repo.FindByTvdbId(series.TvdbId);
+                var existingExclusion = _repo.FindByTvdbId(newspaper.TvdbId);
 
                 if (existingExclusion != null)
                 {
@@ -87,8 +87,8 @@ namespace NzbDrone.Core.ImportLists.Exclusions
 
                 exclusionsToAdd.Add(new ImportListExclusion
                 {
-                    TvdbId = series.TvdbId,
-                    Title = series.Title
+                    TvdbId = newspaper.TvdbId,
+                    Title = newspaper.Title
                 });
             }
 

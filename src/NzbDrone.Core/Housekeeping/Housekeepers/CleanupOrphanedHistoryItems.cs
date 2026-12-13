@@ -14,30 +14,30 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
 
         public void Clean()
         {
-            CleanupOrphanedBySeries();
-            CleanupOrphanedByEpisode();
+            CleanupOrphanedByNewspaper();
+            CleanupOrphanedByIssue();
         }
 
-        private void CleanupOrphanedBySeries()
+        private void CleanupOrphanedByNewspaper()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""History""
                                      WHERE ""Id"" IN (
                                      SELECT ""History"".""Id"" FROM ""History""
-                                     LEFT OUTER JOIN ""Series""
-                                     ON ""History"".""SeriesId"" = ""Series"".""Id""
-                                     WHERE ""Series"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""Newspaper""
+                                     ON ""History"".""NewspaperId"" = ""Newspaper"".""Id""
+                                     WHERE ""Newspaper"".""Id"" IS NULL)");
         }
 
-        private void CleanupOrphanedByEpisode()
+        private void CleanupOrphanedByIssue()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""History""
                                      WHERE ""Id"" IN (
                                      SELECT ""History"".""Id"" FROM ""History""
-                                     LEFT OUTER JOIN ""Episodes""
-                                     ON ""History"".""EpisodeId"" = ""Episodes"".""Id""
-                                     WHERE ""Episodes"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""Issues""
+                                     ON ""History"".""IssueId"" = ""Issues"".""Id""
+                                     WHERE ""Issues"".""Id"" IS NULL)");
         }
     }
 }

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.AutoTagging
         AutoTag GetById(int id);
         void Delete(int id);
         List<AutoTag> AllForTag(int tagId);
-        AutoTaggingChanges GetTagChanges(Series series);
+        AutoTaggingChanges GetTagChanges(Newspaper newspaper);
     }
 
     public class AutoTaggingService : IAutoTaggingService
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.AutoTagging
                 .ToList();
         }
 
-        public AutoTaggingChanges GetTagChanges(Series series)
+        public AutoTaggingChanges GetTagChanges(Newspaper newspaper)
         {
             var autoTags = All();
             var changes = new AutoTaggingChanges();
@@ -95,8 +95,8 @@ namespace NzbDrone.Core.AutoTagging
                 return changes;
             }
 
-            // Set the root folder path on the series
-            series.RootFolderPath = _rootFolderService.GetBestRootFolderPath(series.Path);
+            // Set the root folder path on the newspaper
+            newspaper.RootFolderPath = _rootFolderService.GetBestRootFolderPath(newspaper.Path);
 
             foreach (var autoTag in autoTags)
             {
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.AutoTagging
                     .GroupBy(t => t.GetType())
                     .Select(g => new SpecificationMatchesGroup
                     {
-                        Matches = g.ToDictionary(t => t, t => t.IsSatisfiedBy(series))
+                        Matches = g.ToDictionary(t => t, t => t.IsSatisfiedBy(newspaper))
                     })
                     .ToList();
 
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.AutoTagging
                 {
                     foreach (var tag in tags)
                     {
-                        if (!series.Tags.Contains(tag))
+                        if (!newspaper.Tags.Contains(tag))
                         {
                             changes.TagsToAdd.Add(tag);
                         }

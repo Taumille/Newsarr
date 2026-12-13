@@ -1,7 +1,7 @@
 import React from 'react';
 import FieldSet from 'Components/FieldSet';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
+import IssueFormats from 'Issue/IssueFormats';
+import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import { ParseModel } from './ParseModel';
@@ -17,21 +17,21 @@ function ParseResult(props: ParseResultProps) {
   const {
     customFormats,
     customFormatScore,
-    episodes,
+    issues,
     languages,
-    parsedEpisodeInfo,
-    series,
+    parsedIssueInfo,
+    newspaper,
   } = item;
 
   const {
     releaseTitle,
-    seriesTitle,
-    seriesTitleInfo,
+    newspaperTitle,
+    newspaperTitleInfo,
     releaseGroup,
     releaseHash,
     seasonNumbers = [],
-    episodeNumbers,
-    absoluteEpisodeNumbers,
+    issueNumbers,
+    absoluteIssueNumbers,
     special,
     fullSeason,
     isMultiSeason,
@@ -39,9 +39,9 @@ function ParseResult(props: ParseResultProps) {
     isDaily,
     airDate,
     quality,
-  } = parsedEpisodeInfo;
+  } = parsedIssueInfo;
 
-  const finalLanguages = languages ?? parsedEpisodeInfo.languages;
+  const finalLanguages = languages ?? parsedIssueInfo.languages;
 
   return (
     <div>
@@ -51,18 +51,18 @@ function ParseResult(props: ParseResultProps) {
           data={releaseTitle}
         />
 
-        <ParseResultItem title={translate('SeriesTitle')} data={seriesTitle} />
+        <ParseResultItem title={translate('NewspaperTitle')} data={newspaperTitle} />
 
         <ParseResultItem
           title={translate('Year')}
-          data={seriesTitleInfo.year > 0 ? seriesTitleInfo.year : '-'}
+          data={newspaperTitleInfo.year > 0 ? newspaperTitleInfo.year : '-'}
         />
 
         <ParseResultItem
           title={translate('AllTitles')}
           data={
-            seriesTitleInfo.allTitles?.length > 0
-              ? seriesTitleInfo.allTitles.join(', ')
+            newspaperTitleInfo.allTitles?.length > 0
+              ? newspaperTitleInfo.allTitles.join(', ')
               : '-'
           }
         />
@@ -78,7 +78,7 @@ function ParseResult(props: ParseResultProps) {
         />
       </FieldSet>
 
-      <FieldSet legend={translate('EpisodeInfo')}>
+      <FieldSet legend={translate('IssueInfo')}>
         <div className={styles.container}>
           <div className={styles.column}>
             <ParseResultItem
@@ -91,22 +91,22 @@ function ParseResult(props: ParseResultProps) {
                 seasonNumbers.length === 0 ||
                 (seasonNumbers.length === 1 &&
                   seasonNumbers[0] === 0 &&
-                  absoluteEpisodeNumbers.length)
+                  absoluteIssueNumbers.length)
                   ? '-'
                   : seasonNumbers.join(', ')
               }
             />
 
             <ParseResultItem
-              title={translate('EpisodeNumbers')}
-              data={episodeNumbers.join(', ') || '-'}
+              title={translate('IssueNumbers')}
+              data={issueNumbers.join(', ') || '-'}
             />
 
             <ParseResultItem
-              title={translate('AbsoluteEpisodeNumbers')}
+              title={translate('AbsoluteIssueNumbers')}
               data={
-                absoluteEpisodeNumbers.length
-                  ? absoluteEpisodeNumbers.join(', ')
+                absoluteIssueNumbers.length
+                  ? absoluteIssueNumbers.join(', ')
                   : '-'
               }
             />
@@ -193,13 +193,13 @@ function ParseResult(props: ParseResultProps) {
 
       <FieldSet legend={translate('Details')}>
         <ParseResultItem
-          title={translate('MatchedToSeries')}
+          title={translate('MatchedToNewspaper')}
           data={
-            series ? (
-              <SeriesTitleLink
-                seriesId={series.id}
-                titleSlug={series.titleSlug}
-                title={series.title}
+            newspaper ? (
+              <NewspaperTitleLink
+                newspaperId={newspaper.id}
+                titleSlug={newspaper.titleSlug}
+                title={newspaper.title}
               />
             ) : (
               '-'
@@ -210,23 +210,23 @@ function ParseResult(props: ParseResultProps) {
         <ParseResultItem
           title={translate('MatchedToSeason')}
           data={
-            episodes.length
-              ? [...new Set(episodes.map((e) => e.seasonNumber))].join(', ')
+            issues.length
+              ? [...new Set(issues.map((e) => e.seasonNumber))].join(', ')
               : '-'
           }
         />
 
         <ParseResultItem
-          title={translate('MatchedToEpisodes')}
+          title={translate('MatchedToIssues')}
           data={
-            episodes.length ? (
+            issues.length ? (
               <div>
-                {episodes.map((e) => {
+                {issues.map((e) => {
                   return (
                     <div key={e.id}>
-                      {e.seasonNumber}x{padNumber(e.episodeNumber, 2)}
-                      {series?.seriesType === 'anime' && e.absoluteEpisodeNumber
-                        ? ` (${e.absoluteEpisodeNumber})`
+                      {e.seasonNumber}x{padNumber(e.issueNumber, 2)}
+                      {newspaper?.newspaperType === 'anime' && e.absoluteIssueNumber
+                        ? ` (${e.absoluteIssueNumber})`
                         : ''}{' '}
                       {` - ${e.title}`}
                     </div>
@@ -243,7 +243,7 @@ function ParseResult(props: ParseResultProps) {
           title={translate('CustomFormats')}
           data={
             customFormats?.length ? (
-              <EpisodeFormats formats={customFormats} />
+              <IssueFormats formats={customFormats} />
             ) : (
               '-'
             )

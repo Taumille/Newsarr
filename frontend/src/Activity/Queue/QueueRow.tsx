@@ -11,16 +11,16 @@ import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import { useEpisodesWithIds } from 'Episode/useEpisode';
+import IssueFormats from 'Issue/IssueFormats';
+import IssueLanguages from 'Issue/IssueLanguages';
+import IssueQuality from 'Issue/IssueQuality';
+import { useIssuesWithIds } from 'Issue/useIssue';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
-import { useSingleSeries } from 'Series/useSeries';
+import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { SelectStateInputProps } from 'typings/props';
@@ -35,8 +35,8 @@ import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
-import EpisodeCellContent from './EpisodeCellContent';
-import EpisodeTitleCellContent from './EpisodeTitleCellContent';
+import IssueCellContent from './IssueCellContent';
+import IssueTitleCellContent from './IssueTitleCellContent';
 import QueueStatusCell from './QueueStatusCell';
 import RemoveQueueItemModal from './RemoveQueueItemModal';
 import TimeLeftCell from './TimeLeftCell';
@@ -45,8 +45,8 @@ import styles from './QueueRow.module.css';
 
 interface QueueRowProps {
   id: number;
-  seriesId?: number;
-  episodeIds: number[];
+  newspaperId?: number;
+  issueIds: number[];
   downloadId: string;
   title: string;
   status: string;
@@ -78,8 +78,8 @@ interface QueueRowProps {
 function QueueRow(props: QueueRowProps) {
   const {
     id,
-    seriesId,
-    episodeIds,
+    newspaperId,
+    issueIds,
     downloadId,
     title,
     status,
@@ -107,8 +107,8 @@ function QueueRow(props: QueueRowProps) {
     onQueueRowModalOpenOrClose,
   } = props;
 
-  const series = useSingleSeries(seriesId);
-  const episodes = useEpisodesWithIds(episodeIds);
+  const newspaper = useSingleNewspaper(newspaperId);
+  const issues = useIssuesWithIds(issueIds);
   const { showRelativeDates, shortDateFormat, longDateFormat, timeFormat } =
     useUiSettingsValues();
   const { removeQueueItem, isRemoving } = useRemoveQueueItem(id);
@@ -207,14 +207,14 @@ function QueueRow(props: QueueRowProps) {
           );
         }
 
-        if (name === 'series.sortTitle') {
+        if (name === 'newspaper.sortTitle') {
           return (
-            <TableRowCell key={name} className={styles.series}>
-              {series ? (
-                <SeriesTitleLink
-                  seriesId={series.id}
-                  titleSlug={series.titleSlug}
-                  title={series.title}
+            <TableRowCell key={name} className={styles.newspaper}>
+              {newspaper ? (
+                <NewspaperTitleLink
+                  newspaperId={newspaper.id}
+                  titleSlug={newspaper.titleSlug}
+                  title={newspaper.title}
                 />
               ) : (
                 <span className={styles.unmatchedTitle}>{title}</span>
@@ -223,39 +223,39 @@ function QueueRow(props: QueueRowProps) {
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'issue') {
           return (
             <TableRowCell key={name}>
-              <EpisodeCellContent
-                episodes={episodes}
+              <IssueCellContent
+                issues={issues}
                 isFullSeason={isFullSeason}
                 seasonNumbers={seasons.map((s) => s.seasonNumber)}
-                series={series}
+                newspaper={newspaper}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'issues.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleCellContent
-                episodes={episodes}
+              <IssueTitleCellContent
+                issues={issues}
                 isMultiSeason={seasons.length > 1}
-                series={series}
+                newspaper={newspaper}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.airDateUtc') {
-          if (episodes.length === 0) {
+        if (name === 'issues.airDateUtc') {
+          if (issues.length === 0) {
             return <TableRowCell key={name}>-</TableRowCell>;
           }
 
-          if (episodes.length === 1) {
+          if (issues.length === 1) {
             return (
-              <RelativeDateCell key={name} date={episodes[0].airDateUtc} />
+              <RelativeDateCell key={name} date={issues[0].airDateUtc} />
             );
           }
 
@@ -263,14 +263,14 @@ function QueueRow(props: QueueRowProps) {
             <TableRowCell key={name}>
               <span
                 title={`${formatDateTime(
-                  episodes[0].airDateUtc,
+                  issues[0].airDateUtc,
                   longDateFormat,
                   timeFormat,
                   {
                     includeRelativeDay: !showRelativeDates,
                   }
                 )} - ${formatDateTime(
-                  episodes[episodes.length - 1].airDateUtc,
+                  issues[issues.length - 1].airDateUtc,
                   longDateFormat,
                   timeFormat,
                   {
@@ -279,7 +279,7 @@ function QueueRow(props: QueueRowProps) {
                 )}`}
               >
                 {getRelativeDate({
-                  date: episodes[0].airDateUtc,
+                  date: issues[0].airDateUtc,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
@@ -287,7 +287,7 @@ function QueueRow(props: QueueRowProps) {
                 })}
                 {' - '}
                 {getRelativeDate({
-                  date: episodes[episodes.length - 1].airDateUtc,
+                  date: issues[issues.length - 1].airDateUtc,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
@@ -301,7 +301,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'languages') {
           return (
             <TableRowCell key={name}>
-              <EpisodeLanguages languages={languages} />
+              <IssueLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -309,7 +309,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              {quality ? <EpisodeQuality quality={quality} /> : null}
+              {quality ? <IssueQuality quality={quality} /> : null}
             </TableRowCell>
           );
         }
@@ -317,7 +317,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <IssueFormats formats={customFormats} />
             </TableRowCell>
           );
         }
@@ -330,7 +330,7 @@ function QueueRow(props: QueueRowProps) {
                   customFormatScore,
                   customFormats.length
                 )}
-                tooltip={<EpisodeFormats formats={customFormats} />}
+                tooltip={<IssueFormats formats={customFormats} />}
                 position={tooltipPositions.BOTTOM}
               />
             </TableRowCell>
@@ -447,7 +447,7 @@ function QueueRow(props: QueueRowProps) {
         isOpen={isRemoveQueueItemModalOpen}
         sourceTitle={title}
         canChangeCategory={!!downloadClientHasPostImportCategory}
-        canIgnore={!!series}
+        canIgnore={!!newspaper}
         isPending={isPending}
         downloadClient={downloadClient}
         onRemovePress={handleRemoveQueueItemModalConfirmed}

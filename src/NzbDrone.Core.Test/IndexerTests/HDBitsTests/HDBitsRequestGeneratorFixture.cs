@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
 {
     public class HDBitsRequestGeneratorFixture : CoreTest<HDBitsRequestGenerator>
     {
-        private Series _series;
+        private Newspaper _newspaper;
 
         [SetUp]
         public void SetUp()
@@ -23,19 +23,19 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
                 ApiKey = "abc"
             };
 
-            _series = new Series { TvdbId = 433335 };
+            _newspaper = new Newspaper { TvdbId = 433335 };
         }
 
-        private SingleEpisodeSearchCriteria SingleEpisode(int seasonNumber, params int[] episodeNumbers)
+        private SingleIssueSearchCriteria SingleIssue(int seasonNumber, params int[] issueNumbers)
         {
-            return new SingleEpisodeSearchCriteria
+            return new SingleIssueSearchCriteria
             {
-                Series = _series,
-                SceneTitles = ["Series Title"],
+                Newspaper = _newspaper,
+                SceneTitles = ["Newspaper Title"],
                 SeasonNumber = seasonNumber,
-                EpisodeNumber = episodeNumbers.First(),
-                Episodes = episodeNumbers
-                    .Select(e => new Episode { SeasonNumber = seasonNumber, EpisodeNumber = e })
+                IssueNumber = issueNumbers.First(),
+                Issues = issueNumbers
+                    .Select(e => new Issue { SeasonNumber = seasonNumber, IssueNumber = e })
                     .ToList()
             };
         }
@@ -50,9 +50,9 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
         [Test]
         public void should_not_search_without_a_tvdb_id()
         {
-            _series.TvdbId = 0;
+            _newspaper.TvdbId = 0;
 
-            var results = Subject.GetSearchRequests(SingleEpisode(1, 1));
+            var results = Subject.GetSearchRequests(SingleIssue(1, 1));
 
             results.GetAllTiers().Should().BeEmpty();
         }
@@ -62,13 +62,13 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
         {
             var criteria = new SeasonSearchCriteria
             {
-                Series = _series,
-                SceneTitles = ["Series Title"],
+                Newspaper = _newspaper,
+                SceneTitles = ["Newspaper Title"],
                 SeasonNumber = 1,
-                Episodes =
+                Issues =
                 [
-                    new Episode { SeasonNumber = 1, EpisodeNumber = 1 },
-                    new Episode { SeasonNumber = 2, EpisodeNumber = 1 }
+                    new Issue { SeasonNumber = 1, IssueNumber = 1 },
+                    new Issue { SeasonNumber = 2, IssueNumber = 1 }
                 ]
             };
 

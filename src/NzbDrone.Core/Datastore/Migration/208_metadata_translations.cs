@@ -9,25 +9,25 @@ namespace NzbDrone.Core.Datastore.Migration
         protected override void MainDbUpgrade()
         {
             Alter.Table("ImportLists").AddColumn("Language").AsInt32().Nullable().WithDefaultValue(1);
-            Alter.Table("Series").AddColumn("Language").AsInt32().Nullable().WithDefaultValue(1);
+            Alter.Table("Newspaper").AddColumn("Language").AsInt32().Nullable().WithDefaultValue(1);
 
-            Alter.Table("Series").AddColumn("OriginalTitle").AsString().Nullable();
-            Alter.Table("Series").AddColumn("CleanOriginalTitle").AsString().Nullable();
-            Alter.Table("Series").AddColumn("SeasonType").AsString().Nullable().WithDefaultValue("official");
-            Alter.Table("Series").AddColumn("SeasonTypes").AsString().Nullable().WithDefaultValue("[]");
+            Alter.Table("Newspaper").AddColumn("OriginalTitle").AsString().Nullable();
+            Alter.Table("Newspaper").AddColumn("CleanOriginalTitle").AsString().Nullable();
+            Alter.Table("Newspaper").AddColumn("SeasonType").AsString().Nullable().WithDefaultValue("official");
+            Alter.Table("Newspaper").AddColumn("SeasonTypes").AsString().Nullable().WithDefaultValue("[]");
 
-            Create.Index().OnTable("Series").OnColumn("CleanOriginalTitle");
+            Create.Index().OnTable("Newspaper").OnColumn("CleanOriginalTitle");
 
-            Create.TableForModel("SeriesTranslations")
-                .WithColumn("SeriesId").AsInt32()
+            Create.TableForModel("NewspaperTranslations")
+                .WithColumn("NewspaperId").AsInt32()
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("CleanTitle").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("Language").AsInt32();
 
-            Create.Index().OnTable("SeriesTranslations").OnColumn("SeriesId");
+            Create.Index().OnTable("NewspaperTranslations").OnColumn("NewspaperId");
 
-            Update.Table("Series")
+            Update.Table("Newspaper")
                 .Set(new { LastInfoSync = "2026-01-01 00:00:00" })
                 .AllRows();
         }

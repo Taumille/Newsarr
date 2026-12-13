@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookGrabPayload BuildOnGrabPayload(GrabMessage message)
         {
-            var remoteEpisode = message.Episode;
+            var remoteIssue = message.Issue;
             var quality = message.Quality;
 
             return new WebhookGrabPayload
@@ -39,44 +39,44 @@ namespace NzbDrone.Core.Notifications.Webhook
                 EventType = WebhookEventType.Grab,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(message.Series),
-                Episodes = remoteEpisode.Episodes.ConvertAll(x => new WebhookEpisode(x)),
-                Release = new WebhookRelease(quality, remoteEpisode),
+                Newspaper = GetNewspaper(message.Newspaper),
+                Issues = remoteIssue.Issues.ConvertAll(x => new WebhookIssue(x)),
+                Release = new WebhookRelease(quality, remoteIssue),
                 DownloadClient = message.DownloadClientName,
                 DownloadClientType = message.DownloadClientType,
                 DownloadId = message.DownloadId,
-                CustomFormatInfo = new WebhookCustomFormatInfo(remoteEpisode.CustomFormats, remoteEpisode.CustomFormatScore),
+                CustomFormatInfo = new WebhookCustomFormatInfo(remoteIssue.CustomFormats, remoteIssue.CustomFormatScore),
             };
         }
 
         protected WebhookImportPayload BuildOnDownloadPayload(DownloadMessage message)
         {
-            var episodeFile = message.EpisodeFile;
+            var issueFile = message.IssueFile;
 
             var payload = new WebhookImportPayload
             {
                 EventType = WebhookEventType.Download,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(message.Series),
-                Episodes = episodeFile.Episodes.Value.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFile = new WebhookEpisodeFile(episodeFile)
+                Newspaper = GetNewspaper(message.Newspaper),
+                Issues = issueFile.Issues.Value.ConvertAll(x => new WebhookIssue(x)),
+                IssueFile = new WebhookIssueFile(issueFile)
                 {
                     SourcePath = message.SourcePath
                 },
-                Release = new WebhookGrabbedRelease(message.Release, episodeFile.IndexerFlags, episodeFile.ReleaseType),
+                Release = new WebhookGrabbedRelease(message.Release, issueFile.IndexerFlags, issueFile.ReleaseType),
                 IsUpgrade = message.OldFiles.Any(),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
-                CustomFormatInfo = new WebhookCustomFormatInfo(message.EpisodeInfo.CustomFormats, message.EpisodeInfo.CustomFormatScore)
+                CustomFormatInfo = new WebhookCustomFormatInfo(message.IssueInfo.CustomFormats, message.IssueInfo.CustomFormatScore)
             };
 
             if (message.OldFiles.Any())
             {
-                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookEpisodeFile(x.EpisodeFile)
+                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookIssueFile(x.IssueFile)
                 {
-                    Path = Path.Combine(message.Series.Path, x.EpisodeFile.RelativePath),
+                    Path = Path.Combine(message.Newspaper.Path, x.IssueFile.RelativePath),
                     RecycleBinPath = x.RecycleBinPath
                 });
             }
@@ -86,17 +86,17 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookImportCompletePayload BuildOnImportCompletePayload(ImportCompleteMessage message)
         {
-            var episodeFiles = message.EpisodeFiles;
+            var issueFiles = message.IssueFiles;
 
             var payload = new WebhookImportCompletePayload
             {
                 EventType = WebhookEventType.Download,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(message.Series),
-                Episodes = message.Episodes.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFiles = episodeFiles.ConvertAll(e => new WebhookEpisodeFile(e)),
-                Release = new WebhookGrabbedRelease(message.Release, episodeFiles.First().IndexerFlags, episodeFiles.First().ReleaseType),
+                Newspaper = GetNewspaper(message.Newspaper),
+                Issues = message.Issues.ConvertAll(x => new WebhookIssue(x)),
+                IssueFiles = issueFiles.ConvertAll(e => new WebhookIssueFile(e)),
+                Release = new WebhookGrabbedRelease(message.Release, issueFiles.First().IndexerFlags, issueFiles.First().ReleaseType),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
@@ -107,52 +107,52 @@ namespace NzbDrone.Core.Notifications.Webhook
             return payload;
         }
 
-        protected WebhookEpisodeDeletePayload BuildOnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        protected WebhookIssueDeletePayload BuildOnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
-            return new WebhookEpisodeDeletePayload
+            return new WebhookIssueDeletePayload
             {
-                EventType = WebhookEventType.EpisodeFileDelete,
+                EventType = WebhookEventType.IssueFileDelete,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(deleteMessage.Series),
-                Episodes = deleteMessage.EpisodeFile.Episodes.Value.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFile = new WebhookEpisodeFile(deleteMessage.EpisodeFile),
+                Newspaper = GetNewspaper(deleteMessage.Newspaper),
+                Issues = deleteMessage.IssueFile.Issues.Value.ConvertAll(x => new WebhookIssue(x)),
+                IssueFile = new WebhookIssueFile(deleteMessage.IssueFile),
                 DeleteReason = deleteMessage.Reason
             };
         }
 
-        protected WebhookSeriesAddPayload BuildOnSeriesAdd(SeriesAddMessage addMessage)
+        protected WebhookNewspaperAddPayload BuildOnNewspaperAdd(NewspaperAddMessage addMessage)
         {
-            return new WebhookSeriesAddPayload
+            return new WebhookNewspaperAddPayload
             {
-                EventType = WebhookEventType.SeriesAdd,
+                EventType = WebhookEventType.NewspaperAdd,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(addMessage.Series),
+                Newspaper = GetNewspaper(addMessage.Newspaper),
             };
         }
 
-        protected WebhookSeriesDeletePayload BuildOnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        protected WebhookNewspaperDeletePayload BuildOnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
-            return new WebhookSeriesDeletePayload
+            return new WebhookNewspaperDeletePayload
             {
-                EventType = WebhookEventType.SeriesDelete,
+                EventType = WebhookEventType.NewspaperDelete,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(deleteMessage.Series),
+                Newspaper = GetNewspaper(deleteMessage.Newspaper),
                 DeletedFiles = deleteMessage.DeletedFiles
             };
         }
 
-        protected WebhookRenamePayload BuildOnRenamePayload(Series series, List<RenamedEpisodeFile> renamedFiles)
+        protected WebhookRenamePayload BuildOnRenamePayload(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
             return new WebhookRenamePayload
             {
                 EventType = WebhookEventType.Rename,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(series),
-                RenamedEpisodeFiles = renamedFiles.ConvertAll(x => new WebhookRenamedEpisodeFile(x))
+                Newspaper = GetNewspaper(newspaper),
+                RenamedIssueFiles = renamedFiles.ConvertAll(x => new WebhookRenamedIssueFile(x))
             };
         }
 
@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookManualInteractionPayload BuildManualInteractionRequiredPayload(ManualInteractionRequiredMessage message)
         {
-            var remoteEpisode = message.Episode;
+            var remoteIssue = message.Issue;
             var quality = message.Quality;
 
             return new WebhookManualInteractionPayload
@@ -204,15 +204,15 @@ namespace NzbDrone.Core.Notifications.Webhook
                 EventType = WebhookEventType.ManualInteractionRequired,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(message.Series),
-                Episodes = remoteEpisode.Episodes.ConvertAll(x => new WebhookEpisode(x)),
+                Newspaper = GetNewspaper(message.Newspaper),
+                Issues = remoteIssue.Issues.ConvertAll(x => new WebhookIssue(x)),
                 DownloadInfo = new WebhookDownloadClientItem(quality, message.TrackedDownload.DownloadItem),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
                 DownloadStatus = message.TrackedDownload.Status.ToString(),
                 DownloadStatusMessages = message.TrackedDownload.StatusMessages.Select(x => new WebhookDownloadStatusMessage(x)).ToList(),
-                CustomFormatInfo = new WebhookCustomFormatInfo(remoteEpisode.CustomFormats, remoteEpisode.CustomFormatScore),
+                CustomFormatInfo = new WebhookCustomFormatInfo(remoteIssue.CustomFormats, remoteIssue.CustomFormatScore),
                 Release = new WebhookGrabbedRelease(message.Release)
             };
         }
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 EventType = WebhookEventType.Test,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = new WebhookSeries
+                Newspaper = new WebhookNewspaper
                 {
                     Id = 1,
                     Title = "Test Title",
@@ -232,12 +232,12 @@ namespace NzbDrone.Core.Notifications.Webhook
                     TvdbId = 1234,
                     Tags = new List<string> { "test-tag" }
                 },
-                Episodes = new List<WebhookEpisode>
+                Issues = new List<WebhookIssue>
                 {
                     new()
                     {
                         Id = 123,
-                        EpisodeNumber = 1,
+                        IssueNumber = 1,
                         SeasonNumber = 1,
                         Title = "Test title"
                     }
@@ -245,26 +245,26 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
-        private WebhookSeries GetSeries(Series series)
+        private WebhookNewspaper GetNewspaper(Newspaper newspaper)
         {
-            if (series == null)
+            if (newspaper == null)
             {
                 return null;
             }
 
-            _mediaCoverService.ConvertToLocalUrls(series.Id, series.Images, series.Added);
+            _mediaCoverService.ConvertToLocalUrls(newspaper.Id, newspaper.Images, newspaper.Added);
 
-            return new WebhookSeries(series, GetTagLabels(series));
+            return new WebhookNewspaper(newspaper, GetTagLabels(newspaper));
         }
 
-        private List<string> GetTagLabels(Series series)
+        private List<string> GetTagLabels(Newspaper newspaper)
         {
-            if (series == null)
+            if (newspaper == null)
             {
                 return null;
             }
 
-            return _tagRepository.GetTags(series.Tags)
+            return _tagRepository.GetTags(newspaper.Tags)
                 .Select(s => s.Label)
                 .Where(l => l.IsNotNullOrWhiteSpace())
                 .OrderBy(l => l)

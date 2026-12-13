@@ -12,15 +12,15 @@ const releaseTypeList = [
     },
   },
   {
-    id: 'singleEpisode',
+    id: 'singleIssue',
     get name() {
-      return translate('SingleEpisode');
+      return translate('SingleIssue');
     },
   },
   {
-    id: 'multiEpisode',
+    id: 'multiIssue',
     get name() {
-      return translate('MultiEpisode');
+      return translate('MultiIssue');
     },
   },
   {

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<OtherExtraFile>.CreateListOfSize(2)
                                                .All()
-                                               .With(m => m.SeriesId = 1)
+                                               .With(m => m.NewspaperId = 1)
                                                .BuildListOfNew();
 
             Db.InsertMany(files);
@@ -25,11 +25,11 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_extra_files_with_the_same_path_for_different_series()
+        public void should_not_delete_extra_files_with_the_same_path_for_different_newspaper()
         {
             var files = Builder<OtherExtraFile>.CreateListOfSize(2)
                                                .All()
-                                               .With(m => m.RelativePath = "Season 1/Series Title - S01E01.nfo-orig")
+                                               .With(m => m.RelativePath = "Season 1/Newspaper Title - S01E01.nfo-orig")
                                                .BuildListOfNew();
 
             Db.InsertMany(files);
@@ -38,12 +38,12 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_keep_only_the_newest_extra_file_with_the_same_series_and_path()
+        public void should_keep_only_the_newest_extra_file_with_the_same_newspaper_and_path()
         {
             var files = Builder<OtherExtraFile>.CreateListOfSize(3)
                                                .All()
-                                               .With(m => m.SeriesId = 1)
-                                               .With(m => m.RelativePath = "Season 1/Series Title - S01E01.nfo-orig")
+                                               .With(m => m.NewspaperId = 1)
+                                               .With(m => m.RelativePath = "Season 1/Newspaper Title - S01E01.nfo-orig")
                                                .BuildListOfNew();
 
             Db.InsertMany(files);

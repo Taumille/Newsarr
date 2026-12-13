@@ -38,24 +38,24 @@ namespace NzbDrone.Core.Notifications.Webhook
             _proxy.SendWebhook(BuildOnImportCompletePayload(message), Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
         {
-            _proxy.SendWebhook(BuildOnRenamePayload(series, renamedFiles), Settings);
+            _proxy.SendWebhook(BuildOnRenamePayload(newspaper, renamedFiles), Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
-            _proxy.SendWebhook(BuildOnEpisodeFileDelete(deleteMessage), Settings);
+            _proxy.SendWebhook(BuildOnIssueFileDelete(deleteMessage), Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
-            _proxy.SendWebhook(BuildOnSeriesAdd(message), Settings);
+            _proxy.SendWebhook(BuildOnNewspaperAdd(message), Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
-            _proxy.SendWebhook(BuildOnSeriesDelete(deleteMessage), Settings);
+            _proxy.SendWebhook(BuildOnNewspaperDelete(deleteMessage), Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)

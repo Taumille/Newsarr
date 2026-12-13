@@ -21,25 +21,25 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
-            if (subject.ParsedEpisodeInfo.FullSeason && !AllowedWithoutAllEpisodesAired(subject))
+            if (subject.ParsedIssueInfo.FullSeason && !AllowedWithoutAllIssuesAired(subject))
             {
-                _logger.Debug("Checking if all episodes in full season release have aired. {0}", subject.Release.Title);
+                _logger.Debug("Checking if all issues in full season release have aired. {0}", subject.Release.Title);
 
-                if (subject.Episodes.Any(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
+                if (subject.Issues.Any(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.After(DateTime.UtcNow.AddHours(24))))
                 {
-                    _logger.Debug("Full season release {0} rejected. All episodes haven't aired yet.", subject.Release.Title);
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeasonNotAired, "Full season release rejected. All episodes haven't aired yet.");
+                    _logger.Debug("Full season release {0} rejected. All issues haven't aired yet.", subject.Release.Title);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeasonNotAired, "Full season release rejected. All issues haven't aired yet.");
                 }
             }
 
             return DownloadSpecDecision.Accept();
         }
 
-        private bool AllowedWithoutAllEpisodesAired(RemoteEpisode subject)
+        private bool AllowedWithoutAllIssuesAired(RemoteIssue subject)
         {
-            var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Series.Tags, subject.Release.IndexerId);
+            var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Newspaper.Tags, subject.Release.IndexerId);
 
             if (releaseProfiles.Empty())
             {
@@ -47,10 +47,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             // If multiple Release Profiles apply, the most restrictive one (i.e. the one that still
-            // requires all episodes to have aired) wins.
-            var bestProfile = releaseProfiles.OrderBy(p => p.AllowSeasonPackWithoutAllEpisodesAired).First();
+            // requires all issues to have aired) wins.
+            var bestProfile = releaseProfiles.OrderBy(p => p.AllowSeasonPackWithoutAllIssuesAired).First();
 
-            return bestProfile.AllowSeasonPackWithoutAllEpisodesAired;
+            return bestProfile.AllowSeasonPackWithoutAllIssuesAired;
         }
     }
 }

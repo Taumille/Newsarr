@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
-import SeriesMonitoringOptionsPopoverContent from 'AddSeries/SeriesMonitoringOptionsPopoverContent';
-import SeriesMonitorNewItemsOptionsPopoverContent from 'AddSeries/SeriesMonitorNewItemsOptionsPopoverContent';
-import SeriesTypePopoverContent from 'AddSeries/SeriesTypePopoverContent';
+import NewspaperMonitoringOptionsPopoverContent from 'AddNewspaper/NewspaperMonitoringOptionsPopoverContent';
+import NewspaperMonitorNewItemsOptionsPopoverContent from 'AddNewspaper/NewspaperMonitorNewItemsOptionsPopoverContent';
+import NewspaperTypePopoverContent from 'AddNewspaper/NewspaperTypePopoverContent';
 import Alert from 'Components/Alert';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
@@ -66,13 +66,13 @@ function EditImportListModalContent({
     implementationName = '',
     name,
     enableAutomaticAdd,
-    searchForMissingEpisodes,
+    searchForMissingIssues,
     minRefreshInterval,
     shouldMonitor,
     rootFolderPath,
     monitorNewItems,
     qualityProfileId,
-    seriesType,
+    newspaperType,
     language,
     seasonFolder,
     tags,
@@ -145,7 +145,7 @@ function EditImportListModalContent({
           <FormRow>
             <FormLabel>{translate('EnableAutomaticAdd')}</FormLabel>
             <FormInputHelpText
-              text={translate('EnableAutomaticAddSeriesHelpText')}
+              text={translate('EnableAutomaticAddNewspaperHelpText')}
             />
             <FormInput
               type={inputTypes.CHECK}
@@ -157,20 +157,20 @@ function EditImportListModalContent({
 
           <FormRow>
             <FormLabel>
-              {translate('ImportListSearchForMissingEpisodes')}
+              {translate('ImportListSearchForMissingIssues')}
             </FormLabel>
             <FormInputHelpText
-              text={translate('ImportListSearchForMissingEpisodesHelpText')}
+              text={translate('ImportListSearchForMissingIssuesHelpText')}
             />
             <FormInput
               type={inputTypes.CHECK}
-              name="searchForMissingEpisodes"
-              {...searchForMissingEpisodes}
+              name="searchForMissingIssues"
+              {...searchForMissingIssues}
               onChange={handleInputChange}
             />
           </FormRow>
 
-          <ModalSection title={translate('Series')}>
+          <ModalSection title={translate('Newspaper')}>
             <FormRow>
               <FormLabel>
                 {translate('Monitor')}
@@ -180,7 +180,7 @@ function EditImportListModalContent({
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
                   title={translate('MonitoringOptions')}
-                  body={<SeriesMonitoringOptionsPopoverContent />}
+                  body={<NewspaperMonitoringOptionsPopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />
               </FormLabel>
@@ -201,7 +201,7 @@ function EditImportListModalContent({
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
                   title={translate('MonitorNewSeasons')}
-                  body={<SeriesMonitorNewItemsOptionsPopoverContent />}
+                  body={<NewspaperMonitorNewItemsOptionsPopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />
               </FormLabel>
@@ -255,23 +255,23 @@ function EditImportListModalContent({
 
             <FormRow>
               <FormLabel>
-                {translate('SeriesType')}
+                {translate('NewspaperType')}
 
                 <Popover
                   anchor={
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
-                  title={translate('SeriesTypes')}
-                  body={<SeriesTypePopoverContent />}
+                  title={translate('NewspaperTypes')}
+                  body={<NewspaperTypePopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />
               </FormLabel>
 
               <FormInput
                 type={inputTypes.SERIES_TYPE_SELECT}
-                name="seriesType"
+                name="newspaperType"
                 onChange={handleInputChange}
-                {...seriesType}
+                {...newspaperType}
               />
             </FormRow>
 

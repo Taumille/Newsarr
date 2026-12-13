@@ -4,11 +4,11 @@ using NzbDrone.Core.Datastore.Migration.Framework;
 namespace NzbDrone.Core.Datastore.Migration
 {
     [Migration(24)]
-    public class drop_tvdb_episodeid : NzbDroneMigrationBase
+    public class drop_tvdb_issueid : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
         {
-            Delete.Column("TvDbEpisodeId").FromTable("Episodes");
+            Delete.Column("TvDbIssueId").FromTable("Issues");
         }
     }
 }

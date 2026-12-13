@@ -16,9 +16,9 @@ public interface IStatisticsRepository
 
 public class StatisticsRepository : IStatisticsRepository
 {
-    private const string _selectSeriesTemplate = "SELECT /**select**/ FROM \"Series\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectEpisodesTemplate = "SELECT /**select**/ FROM \"Episodes\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectEpisodeFilesTemplate = "SELECT /**select**/ FROM \"EpisodeFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectNewspaperTemplate = "SELECT /**select**/ FROM \"Newspaper\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectIssuesTemplate = "SELECT /**select**/ FROM \"Issues\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectIssueFilesTemplate = "SELECT /**select**/ FROM \"IssueFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectQualityProfilesTemplate = "SELECT /**select**/ FROM \"QualityProfiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectTagsTemplate = "SELECT /**select**/ FROM \"Tags\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
@@ -32,53 +32,53 @@ public class StatisticsRepository : IStatisticsRepository
     public LibraryStatistics GetLibraryStatistics(StatisticsFilter filter = null)
     {
         var currentDate = DateTime.UtcNow;
-        var seriesFilter = BuildSeriesFilter(filter);
+        var newspaperFilter = BuildNewspaperFilter(filter);
 
-        var seriesCounts = QuerySingle<SeriesCounts>(SeriesBuilder(seriesFilter), _selectSeriesTemplate);
-        var completedSeriesCounts = QueryGrouped<CompletedSeriesCounts>(
-            CompletedSeriesBuilder(currentDate, seriesFilter),
-            _selectEpisodesTemplate,
-            @"COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeriesCount");
+        var newspaperCounts = QuerySingle<NewspaperCounts>(NewspaperBuilder(newspaperFilter), _selectNewspaperTemplate);
+        var completedNewspaperCounts = QueryGrouped<CompletedNewspaperCounts>(
+            CompletedNewspaperBuilder(currentDate, newspaperFilter),
+            _selectIssuesTemplate,
+            @"COALESCE(SUM(CASE WHEN ""IssueCount"" > 0 AND ""IssueCount"" = ""IssueFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedNewspaperCount");
         var seasonCounts = QueryGrouped<SeasonCounts>(
-            SeasonsBuilder(currentDate, seriesFilter),
-            _selectEpisodesTemplate,
-            @"COUNT(*) AS SeasonCount, COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeasonCount");
-        var episodeCounts = QuerySingle<EpisodeCounts>(EpisodesBuilder(currentDate, seriesFilter), _selectEpisodesTemplate);
-        var episodeFileCounts = QuerySingle<EpisodeFileCounts>(EpisodeFilesBuilder(seriesFilter), _selectEpisodeFilesTemplate);
-        var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(seriesFilter), _selectQualityProfilesTemplate);
-        var qualityProfileFileCounts = Query<QualityProfileFileCounts>(EpisodeFilesPerProfileBuilder(seriesFilter), _selectEpisodeFilesTemplate);
-        var qualityCounts = Query<QualityCounts>(EpisodeFilesPerQualityBuilder(seriesFilter), _selectEpisodeFilesTemplate);
-        var tagCounts = Query<TagCounts>(TagsBuilder(seriesFilter), _selectTagsTemplate);
-        var tagFileCounts = Query<TagFileCounts>(EpisodeFilesPerTagBuilder(seriesFilter), _selectEpisodeFilesTemplate);
+            SeasonsBuilder(currentDate, newspaperFilter),
+            _selectIssuesTemplate,
+            @"COUNT(*) AS SeasonCount, COALESCE(SUM(CASE WHEN ""IssueCount"" > 0 AND ""IssueCount"" = ""IssueFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeasonCount");
+        var issueCounts = QuerySingle<IssueCounts>(IssuesBuilder(currentDate, newspaperFilter), _selectIssuesTemplate);
+        var issueFileCounts = QuerySingle<IssueFileCounts>(IssueFilesBuilder(newspaperFilter), _selectIssueFilesTemplate);
+        var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(newspaperFilter), _selectQualityProfilesTemplate);
+        var qualityProfileFileCounts = Query<QualityProfileFileCounts>(IssueFilesPerProfileBuilder(newspaperFilter), _selectIssueFilesTemplate);
+        var qualityCounts = Query<QualityCounts>(IssueFilesPerQualityBuilder(newspaperFilter), _selectIssueFilesTemplate);
+        var tagCounts = Query<TagCounts>(TagsBuilder(newspaperFilter), _selectTagsTemplate);
+        var tagFileCounts = Query<TagFileCounts>(IssueFilesPerTagBuilder(newspaperFilter), _selectIssueFilesTemplate);
 
         return new LibraryStatistics
         {
-            SeriesCount = seriesCounts.SeriesCount,
-            MonitoredSeriesCount = seriesCounts.MonitoredSeriesCount,
-            CompletedSeriesCount = completedSeriesCounts.CompletedSeriesCount,
-            ContinuingSeriesCount = seriesCounts.ContinuingSeriesCount,
-            EndedSeriesCount = seriesCounts.EndedSeriesCount,
-            UpcomingSeriesCount = seriesCounts.UpcomingSeriesCount,
-            DeletedSeriesCount = seriesCounts.DeletedSeriesCount,
-            StandardSeriesCount = seriesCounts.StandardSeriesCount,
-            DailySeriesCount = seriesCounts.DailySeriesCount,
-            AnimeSeriesCount = seriesCounts.AnimeSeriesCount,
+            NewspaperCount = newspaperCounts.NewspaperCount,
+            MonitoredNewspaperCount = newspaperCounts.MonitoredNewspaperCount,
+            CompletedNewspaperCount = completedNewspaperCounts.CompletedNewspaperCount,
+            ContinuingNewspaperCount = newspaperCounts.ContinuingNewspaperCount,
+            EndedNewspaperCount = newspaperCounts.EndedNewspaperCount,
+            UpcomingNewspaperCount = newspaperCounts.UpcomingNewspaperCount,
+            DeletedNewspaperCount = newspaperCounts.DeletedNewspaperCount,
+            StandardNewspaperCount = newspaperCounts.StandardNewspaperCount,
+            DailyNewspaperCount = newspaperCounts.DailyNewspaperCount,
+            AnimeNewspaperCount = newspaperCounts.AnimeNewspaperCount,
             SeasonCount = seasonCounts.SeasonCount,
             CompletedSeasonCount = seasonCounts.CompletedSeasonCount,
-            TotalEpisodeCount = episodeCounts.TotalEpisodeCount,
-            MonitoredEpisodeCount = episodeCounts.MonitoredEpisodeCount,
-            DownloadedEpisodeCount = episodeCounts.DownloadedEpisodeCount,
-            MissingEpisodeCount = episodeCounts.MissingEpisodeCount,
-            UnairedEpisodeCount = episodeCounts.UnairedEpisodeCount,
-            EpisodeFileCount = episodeFileCounts.EpisodeFileCount,
-            SizeOnDisk = episodeFileCounts.SizeOnDisk,
+            TotalIssueCount = issueCounts.TotalIssueCount,
+            MonitoredIssueCount = issueCounts.MonitoredIssueCount,
+            DownloadedIssueCount = issueCounts.DownloadedIssueCount,
+            MissingIssueCount = issueCounts.MissingIssueCount,
+            UnairedIssueCount = issueCounts.UnairedIssueCount,
+            IssueFileCount = issueFileCounts.IssueFileCount,
+            SizeOnDisk = issueFileCounts.SizeOnDisk,
             QualityProfileStatistics = MapQualityProfileStatistics(qualityProfileCounts, qualityProfileFileCounts),
             QualityStatistics = MapQualityStatistics(qualityCounts),
             TagStatistics = MapTagStatistics(tagCounts, tagFileCounts)
         };
     }
 
-    private SeriesFilter BuildSeriesFilter(StatisticsFilter filter)
+    private NewspaperFilter BuildNewspaperFilter(StatisticsFilter filter)
     {
         if (filter == null)
         {
@@ -94,13 +94,13 @@ public class StatisticsRepository : IStatisticsRepository
 
             for (var i = 0; i < filter.RootFolderPaths.Count; i++)
             {
-                // Ensure a trailing separator so '/tv' doesn't match series under '/tv2'
+                // Ensure a trailing separator so '/tv' doesn't match newspaper under '/tv2'
                 var path = filter.RootFolderPaths[i];
                 var separator = path.Contains('\\') ? '\\' : '/';
                 var pathPrefix = path.TrimEnd('/', '\\') + separator;
 
                 // SUBSTR instead of LIKE so characters in the path aren't treated as wildcards
-                pathConditions.Add($@"SUBSTR(""Series"".""Path"", 1, @pathPrefixLength{i}) = @pathPrefix{i}");
+                pathConditions.Add($@"SUBSTR(""Newspaper"".""Path"", 1, @pathPrefixLength{i}) = @pathPrefix{i}");
                 parameters.Add($"pathPrefix{i}", pathPrefix, null);
                 parameters.Add($"pathPrefixLength{i}", pathPrefix.Length, null);
             }
@@ -114,7 +114,7 @@ public class StatisticsRepository : IStatisticsRepository
 
             for (var i = 0; i < filter.TagIds.Count; i++)
             {
-                tagConditions.Add(SeriesHasTagExpression($"@tagIdFilter{i}"));
+                tagConditions.Add(NewspaperHasTagExpression($"@tagIdFilter{i}"));
                 parameters.Add($"tagIdFilter{i}", filter.TagIds[i], null);
             }
 
@@ -127,7 +127,7 @@ public class StatisticsRepository : IStatisticsRepository
 
             for (var i = 0; i < filter.QualityProfileIds.Count; i++)
             {
-                profileConditions.Add($@"""Series"".""QualityProfileId"" = @qualityProfileIdFilter{i}");
+                profileConditions.Add($@"""Newspaper"".""QualityProfileId"" = @qualityProfileIdFilter{i}");
                 parameters.Add($"qualityProfileIdFilter{i}", filter.QualityProfileIds[i], null);
             }
 
@@ -136,21 +136,21 @@ public class StatisticsRepository : IStatisticsRepository
 
         if (filter.Monitored.HasValue)
         {
-            conditions.Add(@"""Series"".""Monitored"" = @monitoredFilter");
+            conditions.Add(@"""Newspaper"".""Monitored"" = @monitoredFilter");
             parameters.Add("monitoredFilter", filter.Monitored.Value, null);
         }
 
-        if (filter.SeriesTypes?.Count > 0)
+        if (filter.NewspaperTypes?.Count > 0)
         {
-            var seriesTypeConditions = new List<string>();
+            var newspaperTypeConditions = new List<string>();
 
-            for (var i = 0; i < filter.SeriesTypes.Count; i++)
+            for (var i = 0; i < filter.NewspaperTypes.Count; i++)
             {
-                seriesTypeConditions.Add($@"""Series"".""SeriesType"" = @seriesTypeFilter{i}");
-                parameters.Add($"seriesTypeFilter{i}", (int)filter.SeriesTypes[i], null);
+                newspaperTypeConditions.Add($@"""Newspaper"".""NewspaperType"" = @newspaperTypeFilter{i}");
+                parameters.Add($"newspaperTypeFilter{i}", (int)filter.NewspaperTypes[i], null);
             }
 
-            conditions.Add(BuildConditionGroup(seriesTypeConditions, filter.SeriesTypesNot));
+            conditions.Add(BuildConditionGroup(newspaperTypeConditions, filter.NewspaperTypesNot));
         }
 
         if (conditions.Count == 0)
@@ -158,7 +158,7 @@ public class StatisticsRepository : IStatisticsRepository
             return null;
         }
 
-        return new SeriesFilter
+        return new NewspaperFilter
         {
             Condition = string.Join(" AND ", conditions),
             Parameters = parameters
@@ -184,8 +184,8 @@ public class StatisticsRepository : IStatisticsRepository
             {
                 QualityProfileId = p.QualityProfileId,
                 Name = p.Name,
-                SeriesCount = p.SeriesCount,
-                EpisodeFileCount = files?.EpisodeFileCount ?? 0,
+                NewspaperCount = p.NewspaperCount,
+                IssueFileCount = files?.IssueFileCount ?? 0,
                 SizeOnDisk = files?.SizeOnDisk ?? 0
             };
         }).ToList();
@@ -203,8 +203,8 @@ public class StatisticsRepository : IStatisticsRepository
             {
                 TagId = t.TagId,
                 Label = t.Label,
-                SeriesCount = t.SeriesCount,
-                EpisodeFileCount = files?.EpisodeFileCount ?? 0,
+                NewspaperCount = t.NewspaperCount,
+                IssueFileCount = files?.IssueFileCount ?? 0,
                 SizeOnDisk = files?.SizeOnDisk ?? 0
             };
         }).ToList();
@@ -216,7 +216,7 @@ public class StatisticsRepository : IStatisticsRepository
                             .Select(q => new QualityStatistics
                             {
                                 Quality = Quality.FindById(q.QualityId),
-                                EpisodeFileCount = q.EpisodeFileCount,
+                                IssueFileCount = q.IssueFileCount,
                                 SizeOnDisk = q.SizeOnDisk
                             })
                             .ToList();
@@ -246,8 +246,8 @@ public class StatisticsRepository : IStatisticsRepository
         return conn.Query<T>(wrappedSql, sql.Parameters).Single();
     }
 
-    // Per-group sums matching the series statistics EpisodeCount semantics
-    private SqlBuilder EpisodeProgressBuilder(DateTime currentDate)
+    // Per-group sums matching the newspaper statistics IssueCount semantics
+    private SqlBuilder IssueProgressBuilder(DateTime currentDate)
     {
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
@@ -255,74 +255,74 @@ public class StatisticsRepository : IStatisticsRepository
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         return new SqlBuilder(_database.DatabaseType)
-            .Select($@"SUM(CASE WHEN (""Episodes"".""Monitored"" = {trueIndicator} AND ""Episodes"".""AirDateUtc"" <= @currentDate) OR ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeCount"",
-                         SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeFileCount""",
+            .Select($@"SUM(CASE WHEN (""Issues"".""Monitored"" = {trueIndicator} AND ""Issues"".""AirDateUtc"" <= @currentDate) OR ""Issues"".""IssueFileId"" > 0 THEN 1 ELSE 0 END) AS ""IssueCount"",
+                         SUM(CASE WHEN ""Issues"".""IssueFileId"" > 0 THEN 1 ELSE 0 END) AS ""IssueFileCount""",
                 parameters);
     }
 
-    private SqlBuilder CompletedSeriesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder CompletedNewspaperBuilder(DateTime currentDate, NewspaperFilter newspaperFilter)
     {
-        var builder = EpisodeProgressBuilder(currentDate)
-            .GroupBy(@"""Episodes"".""SeriesId""");
+        var builder = IssueProgressBuilder(currentDate)
+            .GroupBy(@"""Issues"".""NewspaperId""");
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            builder.Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Join<Issue, Newspaper>((e, s) => e.NewspaperId == s.Id)
+                   .Where(newspaperFilter.Condition, newspaperFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder SeasonsBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder SeasonsBuilder(DateTime currentDate, NewspaperFilter newspaperFilter)
     {
-        var builder = EpisodeProgressBuilder(currentDate)
-            .Where(@"""Episodes"".""SeasonNumber"" > 0")
-            .GroupBy(@"""Episodes"".""SeriesId"", ""Episodes"".""SeasonNumber""");
+        var builder = IssueProgressBuilder(currentDate)
+            .Where(@"""Issues"".""SeasonNumber"" > 0")
+            .GroupBy(@"""Issues"".""NewspaperId"", ""Issues"".""SeasonNumber""");
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            builder.Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Join<Issue, Newspaper>((e, s) => e.NewspaperId == s.Id)
+                   .Where(newspaperFilter.Condition, newspaperFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder SeriesBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder NewspaperBuilder(NewspaperFilter newspaperFilter)
     {
         var parameters = new DynamicParameters();
-        parameters.Add("continuing", (int)SeriesStatusType.Continuing, null);
-        parameters.Add("ended", (int)SeriesStatusType.Ended, null);
-        parameters.Add("upcoming", (int)SeriesStatusType.Upcoming, null);
-        parameters.Add("deleted", (int)SeriesStatusType.Deleted, null);
-        parameters.Add("standard", (int)SeriesTypes.Standard, null);
-        parameters.Add("daily", (int)SeriesTypes.Daily, null);
-        parameters.Add("anime", (int)SeriesTypes.Anime, null);
+        parameters.Add("continuing", (int)NewspaperStatusType.Continuing, null);
+        parameters.Add("ended", (int)NewspaperStatusType.Ended, null);
+        parameters.Add("upcoming", (int)NewspaperStatusType.Upcoming, null);
+        parameters.Add("deleted", (int)NewspaperStatusType.Deleted, null);
+        parameters.Add("standard", (int)NewspaperTypes.Standard, null);
+        parameters.Add("daily", (int)NewspaperTypes.Daily, null);
+        parameters.Add("anime", (int)NewspaperTypes.Anime, null);
 
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select($@"COUNT(*) AS SeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @continuing THEN 1 ELSE 0 END), 0) AS ContinuingSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @ended THEN 1 ELSE 0 END), 0) AS EndedSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @standard THEN 1 ELSE 0 END), 0) AS StandardSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @daily THEN 1 ELSE 0 END), 0) AS DailySeriesCount,
-                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @anime THEN 1 ELSE 0 END), 0) AS AnimeSeriesCount",
+            .Select($@"COUNT(*) AS NewspaperCount,
+                         COALESCE(SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredNewspaperCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @continuing THEN 1 ELSE 0 END), 0) AS ContinuingNewspaperCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @ended THEN 1 ELSE 0 END), 0) AS EndedNewspaperCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingNewspaperCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedNewspaperCount,
+                         COALESCE(SUM(CASE WHEN ""NewspaperType"" = @standard THEN 1 ELSE 0 END), 0) AS StandardNewspaperCount,
+                         COALESCE(SUM(CASE WHEN ""NewspaperType"" = @daily THEN 1 ELSE 0 END), 0) AS DailyNewspaperCount,
+                         COALESCE(SUM(CASE WHEN ""NewspaperType"" = @anime THEN 1 ELSE 0 END), 0) AS AnimeNewspaperCount",
                 parameters);
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            builder.Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Where(newspaperFilter.Condition, newspaperFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder EpisodesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder IssuesBuilder(DateTime currentDate, NewspaperFilter newspaperFilter)
     {
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
@@ -330,160 +330,160 @@ public class StatisticsRepository : IStatisticsRepository
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select($@"COUNT(*) AS TotalEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND ""Episodes"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Episodes"".""AirDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND (""Episodes"".""AirDateUtc"" IS NULL OR ""Episodes"".""AirDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnairedEpisodeCount",
+            .Select($@"COUNT(*) AS TotalIssueCount,
+                         COALESCE(SUM(CASE WHEN ""Issues"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredIssueCount,
+                         COALESCE(SUM(CASE WHEN ""Issues"".""IssueFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedIssueCount,
+                         COALESCE(SUM(CASE WHEN ""Issues"".""IssueFileId"" = 0 AND ""Issues"".""Monitored"" = {trueIndicator} AND ""Newspaper"".""Monitored"" = {trueIndicator} AND ""Issues"".""AirDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingIssueCount,
+                         COALESCE(SUM(CASE WHEN ""Issues"".""IssueFileId"" = 0 AND (""Issues"".""AirDateUtc"" IS NULL OR ""Issues"".""AirDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnairedIssueCount",
                 parameters)
-            .Join<Episode, Series>((e, s) => e.SeriesId == s.Id);
+            .Join<Issue, Newspaper>((e, s) => e.NewspaperId == s.Id);
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            builder.Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Where(newspaperFilter.Condition, newspaperFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder EpisodeFilesBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder IssueFilesBuilder(NewspaperFilter newspaperFilter)
     {
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select(@"COUNT(*) AS EpisodeFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk");
+            .Select(@"COUNT(*) AS IssueFileCount,
+                        COALESCE(SUM(COALESCE(""IssueFiles"".""Size"", 0)), 0) AS SizeOnDisk");
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            builder.Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Join<IssueFile, Newspaper>((f, s) => f.NewspaperId == s.Id)
+                   .Where(newspaperFilter.Condition, newspaperFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder QualityProfilesBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder QualityProfilesBuilder(NewspaperFilter newspaperFilter)
     {
-        // Filtering in the join keeps profiles without matching series in the results
-        var seriesJoin = @"""Series"" ON ""Series"".""QualityProfileId"" = ""QualityProfiles"".""Id""";
+        // Filtering in the join keeps profiles without matching newspaper in the results
+        var newspaperJoin = @"""Newspaper"" ON ""Newspaper"".""QualityProfileId"" = ""QualityProfiles"".""Id""";
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            seriesJoin += $" AND {seriesFilter.Condition}";
+            newspaperJoin += $" AND {newspaperFilter.Condition}";
         }
 
         return new SqlBuilder(_database.DatabaseType)
             .Select(@"""QualityProfiles"".""Id"" AS QualityProfileId,
                         ""QualityProfiles"".""Name"" AS Name,
-                        COUNT(""Series"".""Id"") AS SeriesCount")
-            .LeftJoin(seriesJoin, seriesFilter?.Parameters)
+                        COUNT(""Newspaper"".""Id"") AS NewspaperCount")
+            .LeftJoin(newspaperJoin, newspaperFilter?.Parameters)
             .GroupBy(@"""QualityProfiles"".""Id"", ""QualityProfiles"".""Name""")
             .OrderBy(@"""QualityProfiles"".""Name""");
     }
 
-    private SqlBuilder EpisodeFilesPerProfileBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder IssueFilesPerProfileBuilder(NewspaperFilter newspaperFilter)
     {
         var builder = new SqlBuilder(_database.DatabaseType)
-            .Select(@"""Series"".""QualityProfileId"" AS QualityProfileId,
-                        COUNT(*) AS EpisodeFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
-            .GroupBy(@"""Series"".""QualityProfileId""");
+            .Select(@"""Newspaper"".""QualityProfileId"" AS QualityProfileId,
+                        COUNT(*) AS IssueFileCount,
+                        COALESCE(SUM(COALESCE(""IssueFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+            .Join<IssueFile, Newspaper>((f, s) => f.NewspaperId == s.Id)
+            .GroupBy(@"""Newspaper"".""QualityProfileId""");
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            builder.Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Where(newspaperFilter.Condition, newspaperFilter.Parameters);
         }
 
         return builder;
     }
 
-    private string SeriesHasTagExpression(string tagId)
+    private string NewspaperHasTagExpression(string tagId)
     {
         return _database.DatabaseType == DatabaseType.PostgreSQL
-            ? $@"COALESCE(""Series"".""Tags"", '[]')::jsonb @> jsonb_build_array({tagId})"
-            : $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""Series"".""Tags"", '[]')) AS ""seriesTag"" WHERE ""seriesTag"".""value"" = {tagId})";
+            ? $@"COALESCE(""Newspaper"".""Tags"", '[]')::jsonb @> jsonb_build_array({tagId})"
+            : $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""Newspaper"".""Tags"", '[]')) AS ""newspaperTag"" WHERE ""newspaperTag"".""value"" = {tagId})";
     }
 
-    private SqlBuilder TagsBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder TagsBuilder(NewspaperFilter newspaperFilter)
     {
-        // Filtering in the join keeps tags without matching series in the results
-        var seriesJoin = $@"""Series"" ON {SeriesHasTagExpression(@"""Tags"".""Id""")}";
+        // Filtering in the join keeps tags without matching newspaper in the results
+        var newspaperJoin = $@"""Newspaper"" ON {NewspaperHasTagExpression(@"""Tags"".""Id""")}";
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            seriesJoin += $" AND {seriesFilter.Condition}";
+            newspaperJoin += $" AND {newspaperFilter.Condition}";
         }
 
         return new SqlBuilder(_database.DatabaseType)
             .Select(@"""Tags"".""Id"" AS TagId,
                         ""Tags"".""Label"" AS Label,
-                        COUNT(""Series"".""Id"") AS SeriesCount")
-            .LeftJoin(seriesJoin, seriesFilter?.Parameters)
+                        COUNT(""Newspaper"".""Id"") AS NewspaperCount")
+            .LeftJoin(newspaperJoin, newspaperFilter?.Parameters)
             .GroupBy(@"""Tags"".""Id"", ""Tags"".""Label""")
             .OrderBy(@"""Tags"".""Label""");
     }
 
-    private SqlBuilder EpisodeFilesPerTagBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder IssueFilesPerTagBuilder(NewspaperFilter newspaperFilter)
     {
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select(@"""Tags"".""Id"" AS TagId,
-                        COUNT(*) AS EpisodeFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
-            .Join($@"""Tags"" ON {SeriesHasTagExpression(@"""Tags"".""Id""")}")
+                        COUNT(*) AS IssueFileCount,
+                        COALESCE(SUM(COALESCE(""IssueFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+            .Join<IssueFile, Newspaper>((f, s) => f.NewspaperId == s.Id)
+            .Join($@"""Tags"" ON {NewspaperHasTagExpression(@"""Tags"".""Id""")}")
             .GroupBy(@"""Tags"".""Id""");
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            builder.Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Where(newspaperFilter.Condition, newspaperFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder EpisodeFilesPerQualityBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder IssueFilesPerQualityBuilder(NewspaperFilter newspaperFilter)
     {
         var qualityExpression = _database.DatabaseType == DatabaseType.PostgreSQL
-            ? @"(""EpisodeFiles"".""Quality""::json->>'quality')::int"
-            : @"CAST(JSON_EXTRACT(""EpisodeFiles"".""Quality"", '$.quality') AS INTEGER)";
+            ? @"(""IssueFiles"".""Quality""::json->>'quality')::int"
+            : @"CAST(JSON_EXTRACT(""IssueFiles"".""Quality"", '$.quality') AS INTEGER)";
 
         var builder = new SqlBuilder(_database.DatabaseType)
             .Select($@"{qualityExpression} AS QualityId,
-                        COUNT(*) AS EpisodeFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+                        COUNT(*) AS IssueFileCount,
+                        COALESCE(SUM(COALESCE(""IssueFiles"".""Size"", 0)), 0) AS SizeOnDisk")
             .GroupBy(qualityExpression);
 
-        if (seriesFilter != null)
+        if (newspaperFilter != null)
         {
-            builder.Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Join<IssueFile, Newspaper>((f, s) => f.NewspaperId == s.Id)
+                   .Where(newspaperFilter.Condition, newspaperFilter.Parameters);
         }
 
         return builder;
     }
 
-    private class SeriesFilter
+    private class NewspaperFilter
     {
         public string Condition { get; set; }
         public DynamicParameters Parameters { get; set; }
     }
 
-    private class SeriesCounts
+    private class NewspaperCounts
     {
-        public int SeriesCount { get; set; }
-        public int MonitoredSeriesCount { get; set; }
-        public int ContinuingSeriesCount { get; set; }
-        public int EndedSeriesCount { get; set; }
-        public int UpcomingSeriesCount { get; set; }
-        public int DeletedSeriesCount { get; set; }
-        public int StandardSeriesCount { get; set; }
-        public int DailySeriesCount { get; set; }
-        public int AnimeSeriesCount { get; set; }
+        public int NewspaperCount { get; set; }
+        public int MonitoredNewspaperCount { get; set; }
+        public int ContinuingNewspaperCount { get; set; }
+        public int EndedNewspaperCount { get; set; }
+        public int UpcomingNewspaperCount { get; set; }
+        public int DeletedNewspaperCount { get; set; }
+        public int StandardNewspaperCount { get; set; }
+        public int DailyNewspaperCount { get; set; }
+        public int AnimeNewspaperCount { get; set; }
     }
 
-    private class CompletedSeriesCounts
+    private class CompletedNewspaperCounts
     {
-        public int CompletedSeriesCount { get; set; }
+        public int CompletedNewspaperCount { get; set; }
     }
 
     private class SeasonCounts
@@ -492,18 +492,18 @@ public class StatisticsRepository : IStatisticsRepository
         public int CompletedSeasonCount { get; set; }
     }
 
-    private class EpisodeCounts
+    private class IssueCounts
     {
-        public int TotalEpisodeCount { get; set; }
-        public int MonitoredEpisodeCount { get; set; }
-        public int DownloadedEpisodeCount { get; set; }
-        public int MissingEpisodeCount { get; set; }
-        public int UnairedEpisodeCount { get; set; }
+        public int TotalIssueCount { get; set; }
+        public int MonitoredIssueCount { get; set; }
+        public int DownloadedIssueCount { get; set; }
+        public int MissingIssueCount { get; set; }
+        public int UnairedIssueCount { get; set; }
     }
 
-    private class EpisodeFileCounts
+    private class IssueFileCounts
     {
-        public int EpisodeFileCount { get; set; }
+        public int IssueFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
@@ -511,20 +511,20 @@ public class StatisticsRepository : IStatisticsRepository
     {
         public int QualityProfileId { get; set; }
         public string Name { get; set; }
-        public int SeriesCount { get; set; }
+        public int NewspaperCount { get; set; }
     }
 
     private class QualityProfileFileCounts
     {
         public int QualityProfileId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int IssueFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
     private class QualityCounts
     {
         public int QualityId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int IssueFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
@@ -532,13 +532,13 @@ public class StatisticsRepository : IStatisticsRepository
     {
         public int TagId { get; set; }
         public string Label { get; set; }
-        public int SeriesCount { get; set; }
+        public int NewspaperCount { get; set; }
     }
 
     private class TagFileCounts
     {
         public int TagId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int IssueFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 }

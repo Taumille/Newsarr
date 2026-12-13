@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Datastore.Migration
                                                     .WithColumn("Languages").AsString()
                                                     .WithColumn("Cutoff").AsInt32();
 
-            Alter.Table("Series").AddColumn("LanguageProfileId").AsInt32().WithDefaultValue(1);
+            Alter.Table("Newspaper").AddColumn("LanguageProfileId").AsInt32().WithDefaultValue(1);
 
             Execute.WithConnection(InsertDefaultLanguages);
 
@@ -47,15 +47,15 @@ namespace NzbDrone.Core.Datastore.Migration
                     insertNewLanguageProfileCmd.ExecuteNonQuery();
                 }
 
-                using (var updateSeriesCmd = conn.CreateCommand())
+                using (var updateNewspaperCmd = conn.CreateCommand())
                 {
                     foreach (var profileId in profile.ProfileIds)
                     {
-                        updateSeriesCmd.Transaction = tran;
-                        updateSeriesCmd.CommandText = "UPDATE \"Series\" SET \"LanguageProfileId\" = ? WHERE \"ProfileId\" = ?";
-                        updateSeriesCmd.AddParameter(profile.Id);
-                        updateSeriesCmd.AddParameter(profileId);
-                        updateSeriesCmd.ExecuteNonQuery();
+                        updateNewspaperCmd.Transaction = tran;
+                        updateNewspaperCmd.CommandText = "UPDATE \"Newspaper\" SET \"LanguageProfileId\" = ? WHERE \"ProfileId\" = ?";
+                        updateNewspaperCmd.AddParameter(profile.Id);
+                        updateNewspaperCmd.AddParameter(profileId);
+                        updateNewspaperCmd.ExecuteNonQuery();
                     }
                 }
             }

@@ -9,7 +9,7 @@ using NzbDrone.Core.Configuration.Events;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.IssueImport;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Security;
@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Configuration
 {
     public enum ConfigKey
     {
-        DownloadedEpisodesFolder
+        DownloadedIssuesFolder
     }
 
     public class ConfigService : IConfigService
@@ -85,10 +85,10 @@ namespace NzbDrone.Core.Configuration
             return _repository.Get(key.ToLower()) != null;
         }
 
-        public bool AutoUnmonitorPreviouslyDownloadedEpisodes
+        public bool AutoUnmonitorPreviouslyDownloadedIssues
         {
-            get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedEpisodes"); }
-            set { SetValue("AutoUnmonitorPreviouslyDownloadedEpisodes", value); }
+            get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedIssues"); }
+            set { SetValue("AutoUnmonitorPreviouslyDownloadedIssues", value); }
         }
 
         public int Retention
@@ -157,11 +157,11 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("AutoRedownloadFailedFromInteractiveSearch", value); }
         }
 
-        public bool CreateEmptySeriesFolders
+        public bool CreateEmptyNewspaperFolders
         {
-            get { return GetValueBoolean("CreateEmptySeriesFolders", false); }
+            get { return GetValueBoolean("CreateEmptyNewspaperFolders", false); }
 
-            set { SetValue("CreateEmptySeriesFolders", value); }
+            set { SetValue("CreateEmptyNewspaperFolders", value); }
         }
 
         public bool DeleteEmptyFolders
@@ -261,11 +261,11 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("RescanAfterRefresh", value); }
         }
 
-        public EpisodeTitleRequiredType EpisodeTitleRequired
+        public IssueTitleRequiredType IssueTitleRequired
         {
-            get { return GetValueEnum("EpisodeTitleRequired", EpisodeTitleRequiredType.Always); }
+            get { return GetValueEnum("IssueTitleRequired", IssueTitleRequiredType.Always); }
 
-            set { SetValue("EpisodeTitleRequired", value); }
+            set { SetValue("IssueTitleRequired", value); }
         }
 
         public string UserRejectedExtensions

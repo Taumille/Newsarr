@@ -25,9 +25,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         [FieldDefinition(1, Label = "AutoTaggingSpecificationRootFolder", Type = FieldType.RootFolder)]
         public string Value { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Series series)
+        protected override bool IsSatisfiedByWithoutNegate(Newspaper newspaper)
         {
-            return series.RootFolderPath.PathEquals(Value);
+            return newspaper.RootFolderPath.PathEquals(Value);
         }
 
         public override NzbDroneValidationResult Validate()

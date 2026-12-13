@@ -53,8 +53,8 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [TestCase("//server//folder")]
         public void should_be_able_to_add_root_dir(string path)
         {
-            Mocker.GetMock<ISeriesRepository>()
-                  .Setup(s => s.AllSeriesPaths())
+            Mocker.GetMock<INewspaperRepository>()
+                  .Setup(s => s.AllNewspaperPaths())
                   .Returns(new Dictionary<int, string>());
 
             var root = new RootFolder { Path = path.AsOsAgnostic() };
@@ -124,9 +124,9 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             var subFolders = new[]
                         {
-                            "Series1",
-                            "Series2",
-                            "Series3",
+                            "Newspaper1",
+                            "Newspaper2",
+                            "Newspaper3",
                             subFolder
                         };
 
@@ -136,8 +136,8 @@ namespace NzbDrone.Core.Test.RootFolderTests
                   .Setup(s => s.Get(It.IsAny<int>()))
                   .Returns(rootFolder);
 
-            Mocker.GetMock<ISeriesRepository>()
-                  .Setup(s => s.AllSeriesPaths())
+            Mocker.GetMock<INewspaperRepository>()
+                  .Setup(s => s.AllNewspaperPaths())
                   .Returns(new Dictionary<int, string>());
 
             Mocker.GetMock<IDiskProvider>()
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [Test]
         public void should_get_unmapped_folders_inside_letter_subfolder()
         {
-            _namingConfig.SeriesFolderFormat = "{Series TitleFirstCharacter}\\{Series Title}".AsOsAgnostic();
+            _namingConfig.NewspaperFolderFormat = "{Newspaper TitleFirstCharacter}\\{Newspaper Title}".AsOsAgnostic();
 
             var rootFolderPath = @"C:\Test\TV".AsOsAgnostic();
             var rootFolder = Builder<RootFolder>.CreateNew()
@@ -164,9 +164,9 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             var subFolders = new[]
             {
-                "Series1",
-                "Series2",
-                "Series3",
+                "Newspaper1",
+                "Newspaper2",
+                "Newspaper3",
             };
 
             var folders = subFolders.Select(f => Path.Combine(subFolderPath, f)).ToArray();
@@ -175,8 +175,8 @@ namespace NzbDrone.Core.Test.RootFolderTests
                 .Setup(s => s.Get(It.IsAny<int>()))
                 .Returns(rootFolder);
 
-            Mocker.GetMock<ISeriesRepository>()
-                .Setup(s => s.AllSeriesPaths())
+            Mocker.GetMock<INewspaperRepository>()
+                .Setup(s => s.AllNewspaperPaths())
                 .Returns(new Dictionary<int, string>());
 
             Mocker.GetMock<IDiskProvider>()

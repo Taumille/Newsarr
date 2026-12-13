@@ -7,33 +7,33 @@ using NzbDrone.Core.Datastore.Migration.Framework;
 namespace NzbDrone.Core.Datastore.Migration
 {
     [Migration(20)]
-    public class add_year_and_seasons_to_series : NzbDroneMigrationBase
+    public class add_year_and_seasons_to_newspaper : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Series").AddColumn("Year").AsInt32().Nullable();
-            Alter.Table("Series").AddColumn("Seasons").AsString().Nullable();
+            Alter.Table("Newspaper").AddColumn("Year").AsInt32().Nullable();
+            Alter.Table("Newspaper").AddColumn("Seasons").AsString().Nullable();
 
             Execute.WithConnection(ConvertSeasons);
         }
 
         private void ConvertSeasons(IDbConnection conn, IDbTransaction tran)
         {
-            using (var allSeriesCmd = conn.CreateCommand())
+            using (var allNewspaperCmd = conn.CreateCommand())
             {
-                allSeriesCmd.Transaction = tran;
-                allSeriesCmd.CommandText = "SELECT \"Id\" FROM \"Series\"";
-                using (var allSeriesReader = allSeriesCmd.ExecuteReader())
+                allNewspaperCmd.Transaction = tran;
+                allNewspaperCmd.CommandText = "SELECT \"Id\" FROM \"Newspaper\"";
+                using (var allNewspaperReader = allNewspaperCmd.ExecuteReader())
                 {
-                    while (allSeriesReader.Read())
+                    while (allNewspaperReader.Read())
                     {
-                        var seriesId = allSeriesReader.GetInt32(0);
+                        var newspaperId = allNewspaperReader.GetInt32(0);
                         var seasons = new List<dynamic>();
 
                         using (var seasonsCmd = conn.CreateCommand())
                         {
                             seasonsCmd.Transaction = tran;
-                            seasonsCmd.CommandText = $"SELECT \"SeasonNumber\", \"Monitored\" FROM \"Seasons\" WHERE \"SeriesId\" = {seriesId}";
+                            seasonsCmd.CommandText = $"SELECT \"SeasonNumber\", \"Monitored\" FROM \"Seasons\" WHERE \"NewspaperId\" = {newspaperId}";
 
                             using (var seasonReader = seasonsCmd.ExecuteReader())
                             {
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
                         using (var updateCmd = conn.CreateCommand())
                         {
-                            var text = $"UPDATE \"Series\" SET \"Seasons\" = '{seasons.ToJson()}' WHERE \"Id\" = {seriesId}";
+                            var text = $"UPDATE \"Newspaper\" SET \"Seasons\" = '{seasons.ToJson()}' WHERE \"Id\" = {newspaperId}";
 
                             updateCmd.Transaction = tran;
                             updateCmd.CommandText = text;

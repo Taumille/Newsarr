@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
 using Newsarr.Api.V3.System;
-using Newsarr.Api.V5.Series;
+using Newsarr.Api.V5.Newspaper;
 using Newsarr.Http;
 using Newsarr.Http.Authentication;
 using Newsarr.Http.ClientSchema;
@@ -92,7 +92,7 @@ namespace NzbDrone.Host
 
             // Register all controllers from the API and HTTP projects
             .AddApplicationPart(typeof(SystemController).Assembly)
-            .AddApplicationPart(typeof(SeriesLookupController).Assembly)
+            .AddApplicationPart(typeof(NewspaperLookupController).Assembly)
             .AddApplicationPart(typeof(StaticResourceController).Assembly)
             .AddJsonOptions(options =>
             {

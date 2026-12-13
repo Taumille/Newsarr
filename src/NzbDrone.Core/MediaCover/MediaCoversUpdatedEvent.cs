@@ -5,12 +5,12 @@ namespace NzbDrone.Core.MediaCover
 {
     public class MediaCoversUpdatedEvent : IEvent
     {
-        public Series Series { get; set; }
+        public Newspaper Newspaper { get; set; }
         public bool Updated { get; set; }
 
-        public MediaCoversUpdatedEvent(Series series, bool updated)
+        public MediaCoversUpdatedEvent(Newspaper newspaper, bool updated)
         {
-            Series = series;
+            Newspaper = newspaper;
             Updated = updated;
         }
     }

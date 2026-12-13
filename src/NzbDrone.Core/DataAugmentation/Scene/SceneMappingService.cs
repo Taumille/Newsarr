@@ -19,13 +19,13 @@ namespace NzbDrone.Core.DataAugmentation.Scene
         List<SceneMapping> FindByTvdbId(int tvdbId);
         SceneMapping FindSceneMapping(string sceneTitle, string releaseTitle, int sceneSeasonNumber);
         Dictionary<int, SceneMapping> FindSceneMappings(string sceneTitle, string releaseTitle, int tvdbId, IEnumerable<int> sceneSeasonNumbers);
-        int? GetSceneSeasonNumber(string seriesTitle, string releaseTitle);
+        int? GetSceneSeasonNumber(string newspaperTitle, string releaseTitle);
     }
 
     public class SceneMappingService : ISceneMappingService,
-                                       IHandle<SeriesRefreshStartingEvent>,
-                                       IHandle<SeriesAddedEvent>,
-                                       IHandle<SeriesImportedEvent>,
+                                       IHandle<NewspaperRefreshStartingEvent>,
+                                       IHandle<NewspaperAddedEvent>,
+                                       IHandle<NewspaperImportedEvent>,
                                        IExecute<UpdateSceneMappingCommand>
     {
         private readonly ISceneMappingRepository _repository;
@@ -70,9 +70,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return names;
         }
 
-        public int? FindTvdbId(string seriesTitle, string releaseTitle, int sceneSeasonNumber)
+        public int? FindTvdbId(string newspaperTitle, string releaseTitle, int sceneSeasonNumber)
         {
-            return FindSceneMapping(seriesTitle, releaseTitle, sceneSeasonNumber)?.TvdbId;
+            return FindSceneMapping(newspaperTitle, releaseTitle, sceneSeasonNumber)?.TvdbId;
         }
 
         public List<SceneMapping> FindByTvdbId(int tvdbId)
@@ -92,14 +92,14 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return mappings;
         }
 
-        public SceneMapping FindSceneMapping(string seriesTitle, string releaseTitle, int sceneSeasonNumber)
+        public SceneMapping FindSceneMapping(string newspaperTitle, string releaseTitle, int sceneSeasonNumber)
         {
-            if (seriesTitle.IsNullOrWhiteSpace())
+            if (newspaperTitle.IsNullOrWhiteSpace())
             {
                 return null;
             }
 
-            var mappings = FindMappings(seriesTitle, releaseTitle);
+            var mappings = FindMappings(newspaperTitle, releaseTitle);
 
             if (mappings == null)
             {
@@ -118,23 +118,23 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             if (distinctMappings.Count == 1)
             {
                 var mapping = distinctMappings.First();
-                _logger.Debug("Found scene mapping for: {0}. TVDB ID for mapping: {1}", seriesTitle, mapping.TvdbId);
+                _logger.Debug("Found scene mapping for: {0}. TVDB ID for mapping: {1}", newspaperTitle, mapping.TvdbId);
                 return distinctMappings.First();
             }
 
             throw new InvalidSceneMappingException(mappings, releaseTitle);
         }
 
-        public Dictionary<int, SceneMapping> FindSceneMappings(string seriesTitle, string releaseTitle, int tvdbId, IEnumerable<int> sceneSeasonNumbers)
+        public Dictionary<int, SceneMapping> FindSceneMappings(string newspaperTitle, string releaseTitle, int tvdbId, IEnumerable<int> sceneSeasonNumbers)
         {
             var result = new Dictionary<int, SceneMapping>();
 
-            if (seriesTitle.IsNullOrWhiteSpace())
+            if (newspaperTitle.IsNullOrWhiteSpace())
             {
                 return result;
             }
 
-            var mappings = FindMappings(seriesTitle, releaseTitle)?.Where(v => v.TvdbId == tvdbId).ToList();
+            var mappings = FindMappings(newspaperTitle, releaseTitle)?.Where(v => v.TvdbId == tvdbId).ToList();
 
             if (mappings == null || mappings.Empty())
             {
@@ -154,9 +154,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return result;
         }
 
-        public int? GetSceneSeasonNumber(string seriesTitle, string releaseTitle)
+        public int? GetSceneSeasonNumber(string newspaperTitle, string releaseTitle)
         {
-            return FindSceneMapping(seriesTitle, releaseTitle, -1)?.SceneSeasonNumber;
+            return FindSceneMapping(newspaperTitle, releaseTitle, -1)?.SceneSeasonNumber;
         }
 
         private void UpdateMappings()
@@ -189,7 +189,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 
                         foreach (var sceneMapping in mappings)
                         {
-                            sceneMapping.ParseTerm = sceneMapping.Title.CleanSeriesTitle();
+                            sceneMapping.ParseTerm = sceneMapping.Title.CleanNewspaperTitle();
                             sceneMapping.Type = providerType;
                         }
 
@@ -246,14 +246,14 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             _eventAggregator.PublishEvent(new SceneMappingsUpdatedEvent());
         }
 
-        private List<SceneMapping> FindMappings(string seriesTitle, string releaseTitle)
+        private List<SceneMapping> FindMappings(string newspaperTitle, string releaseTitle)
         {
             if (_getTvdbIdCache.Count == 0)
             {
                 RefreshCache();
             }
 
-            var candidates = _getTvdbIdCache.Find(seriesTitle.CleanSeriesTitle());
+            var candidates = _getTvdbIdCache.Find(newspaperTitle.CleanNewspaperTitle());
 
             if (candidates == null)
             {
@@ -268,7 +268,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             }
 
             var exactMatch = candidates.OrderByDescending(v => v.SeasonNumber)
-                                       .Where(v => v.Title == seriesTitle)
+                                       .Where(v => v.Title == newspaperTitle)
                                        .ToList();
 
             if (exactMatch.Any())
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                 return exactMatch;
             }
 
-            var closestMatch = candidates.OrderBy(v => seriesTitle.LevenshteinDistance(v.Title, 10, 1, 10))
+            var closestMatch = candidates.OrderBy(v => newspaperTitle.LevenshteinDistance(v.Title, 10, 1, 10))
                                          .ThenByDescending(v => v.SeasonNumber)
                                          .First();
 
@@ -338,7 +338,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return normalCandidates;
         }
 
-        public void Handle(SeriesRefreshStartingEvent message)
+        public void Handle(NewspaperRefreshStartingEvent message)
         {
             if (message.ManualTrigger && (_findByTvdbIdCache.IsExpired(TimeSpan.FromMinutes(1)) || !_updatedAfterStartup))
             {
@@ -346,7 +346,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             }
         }
 
-        public void Handle(SeriesAddedEvent message)
+        public void Handle(NewspaperAddedEvent message)
         {
             if (!_updatedAfterStartup)
             {
@@ -354,7 +354,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             }
         }
 
-        public void Handle(SeriesImportedEvent message)
+        public void Handle(NewspaperImportedEvent message)
         {
             if (!_updatedAfterStartup)
             {

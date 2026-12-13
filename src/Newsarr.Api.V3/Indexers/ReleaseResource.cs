@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Series;
+using Newsarr.Api.V3.Newspaper;
 using Newsarr.Http.REST;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Indexers;
@@ -36,14 +36,14 @@ namespace Newsarr.Api.V3.Indexers
         public List<Language> Languages { get; set; }
         public int LanguageWeight { get; set; }
         public string AirDate { get; set; }
-        public string SeriesTitle { get; set; }
-        public int[] EpisodeNumbers { get; set; }
-        public int[] AbsoluteEpisodeNumbers { get; set; }
+        public string NewspaperTitle { get; set; }
+        public int[] IssueNumbers { get; set; }
+        public int[] AbsoluteIssueNumbers { get; set; }
         public int? MappedSeasonNumber { get; set; }
-        public int[] MappedEpisodeNumbers { get; set; }
-        public int[] MappedAbsoluteEpisodeNumbers { get; set; }
-        public int? MappedSeriesId { get; set; }
-        public IEnumerable<ReleaseEpisodeResource> MappedEpisodeInfo { get; set; }
+        public int[] MappedIssueNumbers { get; set; }
+        public int[] MappedAbsoluteIssueNumbers { get; set; }
+        public int? MappedNewspaperId { get; set; }
+        public IEnumerable<ReleaseIssueResource> MappedIssueInfo { get; set; }
         public bool Approved { get; set; }
         public bool TemporarilyRejected { get; set; }
         public bool Rejected { get; set; }
@@ -56,7 +56,7 @@ namespace Newsarr.Api.V3.Indexers
         public string CommentUrl { get; set; }
         public string DownloadUrl { get; set; }
         public string InfoUrl { get; set; }
-        public bool EpisodeRequested { get; set; }
+        public bool IssueRequested { get; set; }
         public bool DownloadAllowed { get; set; }
         public int ReleaseWeight { get; set; }
         public List<CustomFormatResource> CustomFormats { get; set; }
@@ -72,19 +72,19 @@ namespace Newsarr.Api.V3.Indexers
 
         public bool IsDaily { get; set; }
         public bool IsAbsoluteNumbering { get; set; }
-        public bool IsPossibleSpecialEpisode { get; set; }
+        public bool IsPossibleSpecialIssue { get; set; }
         public bool Special { get; set; }
 
         // Sent when queuing an unknown release
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-        public int? SeriesId { get; set; }
+        public int? NewspaperId { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-        public int? EpisodeId { get; set; }
+        public int? IssueId { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-        public List<int> EpisodeIds { get; set; }
+        public List<int> IssueIds { get; set; }
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public int? DownloadClientId { get; set; }
@@ -100,16 +100,16 @@ namespace Newsarr.Api.V3.Indexers
     {
         public static ReleaseResource ToResource(this DownloadDecision model)
         {
-            var releaseInfo = model.RemoteEpisode.Release;
-            var parsedEpisodeInfo = model.RemoteEpisode.ParsedEpisodeInfo;
-            var remoteEpisode = model.RemoteEpisode;
-            var torrentInfo = (model.RemoteEpisode.Release as TorrentInfo) ?? new TorrentInfo();
+            var releaseInfo = model.RemoteIssue.Release;
+            var parsedIssueInfo = model.RemoteIssue.ParsedIssueInfo;
+            var remoteIssue = model.RemoteIssue;
+            var torrentInfo = (model.RemoteIssue.Release as TorrentInfo) ?? new TorrentInfo();
             var indexerFlags = torrentInfo.IndexerFlags;
 
             return new ReleaseResource
             {
                 Guid = releaseInfo.Guid,
-                Quality = parsedEpisodeInfo.Quality,
+                Quality = parsedIssueInfo.Quality,
 
                 // QualityWeight
                 Age = releaseInfo.Age,
@@ -118,22 +118,22 @@ namespace Newsarr.Api.V3.Indexers
                 Size = releaseInfo.Size,
                 IndexerId = releaseInfo.IndexerId,
                 Indexer = releaseInfo.Indexer,
-                ReleaseGroup = parsedEpisodeInfo.ReleaseGroup,
-                ReleaseHash = parsedEpisodeInfo.ReleaseHash,
+                ReleaseGroup = parsedIssueInfo.ReleaseGroup,
+                ReleaseHash = parsedIssueInfo.ReleaseHash,
                 Title = releaseInfo.Title,
-                FullSeason = parsedEpisodeInfo.FullSeason,
-                SeasonNumber = parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1),
-                SeasonNumbers = parsedEpisodeInfo.SeasonNumbers,
-                Languages = remoteEpisode.Languages,
-                AirDate = parsedEpisodeInfo.AirDate,
-                SeriesTitle = parsedEpisodeInfo.SeriesTitle,
-                EpisodeNumbers = parsedEpisodeInfo.EpisodeNumbers,
-                AbsoluteEpisodeNumbers = parsedEpisodeInfo.AbsoluteEpisodeNumbers,
-                MappedSeriesId = remoteEpisode.Series?.Id,
-                MappedSeasonNumber = remoteEpisode.Episodes.FirstOrDefault()?.SeasonNumber,
-                MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.EpisodeNumber).ToArray(),
-                MappedAbsoluteEpisodeNumbers = remoteEpisode.Episodes.Where(v => v.AbsoluteEpisodeNumber.HasValue).Select(v => v.AbsoluteEpisodeNumber.Value).ToArray(),
-                MappedEpisodeInfo = remoteEpisode.Episodes.Select(v => new ReleaseEpisodeResource(v)),
+                FullSeason = parsedIssueInfo.FullSeason,
+                SeasonNumber = parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1),
+                SeasonNumbers = parsedIssueInfo.SeasonNumbers,
+                Languages = remoteIssue.Languages,
+                AirDate = parsedIssueInfo.AirDate,
+                NewspaperTitle = parsedIssueInfo.NewspaperTitle,
+                IssueNumbers = parsedIssueInfo.IssueNumbers,
+                AbsoluteIssueNumbers = parsedIssueInfo.AbsoluteIssueNumbers,
+                MappedNewspaperId = remoteIssue.Newspaper?.Id,
+                MappedSeasonNumber = remoteIssue.Issues.FirstOrDefault()?.SeasonNumber,
+                MappedIssueNumbers = remoteIssue.Issues.Select(v => v.IssueNumber).ToArray(),
+                MappedAbsoluteIssueNumbers = remoteIssue.Issues.Where(v => v.AbsoluteIssueNumber.HasValue).Select(v => v.AbsoluteIssueNumber.Value).ToArray(),
+                MappedIssueInfo = remoteIssue.Issues.Select(v => new ReleaseIssueResource(v)),
                 Approved = model.Approved,
                 TemporarilyRejected = model.TemporarilyRejected,
                 Rejected = model.Rejected,
@@ -146,13 +146,13 @@ namespace Newsarr.Api.V3.Indexers
                 CommentUrl = releaseInfo.CommentUrl,
                 DownloadUrl = releaseInfo.DownloadUrl,
                 InfoUrl = releaseInfo.InfoUrl,
-                EpisodeRequested = remoteEpisode.EpisodeRequested,
-                DownloadAllowed = remoteEpisode.DownloadAllowed,
+                IssueRequested = remoteIssue.IssueRequested,
+                DownloadAllowed = remoteIssue.DownloadAllowed,
 
                 // ReleaseWeight
-                CustomFormatScore = remoteEpisode.CustomFormatScore,
-                CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
-                SceneMapping = remoteEpisode.SceneMapping.ToResource(),
+                CustomFormatScore = remoteIssue.CustomFormatScore,
+                CustomFormats = remoteIssue.CustomFormats?.ToResource(false),
+                SceneMapping = remoteIssue.SceneMapping.ToResource(),
 
                 MagnetUrl = torrentInfo.MagnetUrl,
                 InfoHash = torrentInfo.InfoHash,
@@ -161,10 +161,10 @@ namespace Newsarr.Api.V3.Indexers
                 Protocol = releaseInfo.DownloadProtocol,
                 IndexerFlags = (int)indexerFlags,
 
-                IsDaily = parsedEpisodeInfo.IsDaily,
-                IsAbsoluteNumbering = parsedEpisodeInfo.IsAbsoluteNumbering,
-                IsPossibleSpecialEpisode = parsedEpisodeInfo.IsPossibleSpecialEpisode,
-                Special = parsedEpisodeInfo.Special,
+                IsDaily = parsedIssueInfo.IsDaily,
+                IsAbsoluteNumbering = parsedIssueInfo.IsAbsoluteNumbering,
+                IsPossibleSpecialIssue = parsedIssueInfo.IsPossibleSpecialIssue,
+                Special = parsedIssueInfo.Special,
             };
         }
 
@@ -207,25 +207,25 @@ namespace Newsarr.Api.V3.Indexers
         }
     }
 
-    public class ReleaseEpisodeResource
+    public class ReleaseIssueResource
     {
         public int Id { get; set; }
         public int SeasonNumber { get; set; }
-        public int EpisodeNumber { get; set; }
-        public int? AbsoluteEpisodeNumber { get; set; }
+        public int IssueNumber { get; set; }
+        public int? AbsoluteIssueNumber { get; set; }
         public string Title { get; set; }
 
-        public ReleaseEpisodeResource()
+        public ReleaseIssueResource()
         {
         }
 
-        public ReleaseEpisodeResource(Episode episode)
+        public ReleaseIssueResource(Issue issue)
         {
-            Id = episode.Id;
-            SeasonNumber = episode.SeasonNumber;
-            EpisodeNumber = episode.EpisodeNumber;
-            AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
-            Title = episode.Title;
+            Id = issue.Id;
+            SeasonNumber = issue.SeasonNumber;
+            IssueNumber = issue.IssueNumber;
+            AbsoluteIssueNumber = issue.AbsoluteIssueNumber;
+            Title = issue.Title;
         }
     }
 }

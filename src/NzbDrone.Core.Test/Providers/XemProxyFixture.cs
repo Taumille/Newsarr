@@ -17,9 +17,9 @@ namespace NzbDrone.Core.Test.Providers
         }
 
         [Test]
-        public void get_series_ids()
+        public void get_newspaper_ids()
         {
-            var ids = Subject.GetXemSeriesIds();
+            var ids = Subject.GetXemNewspaperIds();
 
             ids.Should().NotBeEmpty();
             ids.Should().Contain(i => i == 73141);
@@ -34,9 +34,9 @@ namespace NzbDrone.Core.Test.Providers
 
         [TestCase(82807)]
         [TestCase(73141, Description = "American Dad!")]
-        public void should_get_mapping(int seriesId)
+        public void should_get_mapping(int newspaperId)
         {
-            var result = Subject.GetSceneTvdbMappings(seriesId);
+            var result = Subject.GetSceneTvdbMappings(newspaperId);
 
             result.Should().NotBeEmpty();
             result.Should().OnlyContain(c => c.Scene != null);
@@ -44,9 +44,9 @@ namespace NzbDrone.Core.Test.Providers
         }
 
         [TestCase(78916)]
-        public void should_filter_out_episodes_without_scene_mapping(int seriesId)
+        public void should_filter_out_issues_without_scene_mapping(int newspaperId)
         {
-            var result = Subject.GetSceneTvdbMappings(seriesId);
+            var result = Subject.GetSceneTvdbMappings(newspaperId);
 
             result.Should().NotContain(c => c.Tvdb == null);
         }

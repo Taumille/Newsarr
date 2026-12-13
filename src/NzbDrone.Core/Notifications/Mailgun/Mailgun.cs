@@ -37,21 +37,21 @@ namespace NzbDrone.Core.Notifications.Mailgun
             _proxy.SendNotification(IMPORT_COMPLETE_TITLE, message.Message, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
             var body = $"{deleteMessage.Message} deleted.";
 
             _proxy.SendNotification(EPISODE_DELETED_TITLE, body, Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
             var body = $"{message.Message}";
 
             _proxy.SendNotification(SERIES_ADDED_TITLE, body, Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             var body = $"{deleteMessage.Message}";
 

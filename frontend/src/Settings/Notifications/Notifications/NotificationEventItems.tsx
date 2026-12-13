@@ -24,10 +24,10 @@ function NotificationEventItems({
     onUpgrade,
     onImportComplete,
     onRename,
-    onSeriesAdd,
-    onSeriesDelete,
-    onEpisodeFileDelete,
-    onEpisodeFileDeleteForUpgrade,
+    onNewspaperAdd,
+    onNewspaperDelete,
+    onIssueFileDelete,
+    onIssueFileDeleteForUpgrade,
     onHealthIssue,
     onHealthRestored,
     onApplicationUpdate,
@@ -37,10 +37,10 @@ function NotificationEventItems({
     supportsOnUpgrade,
     supportsOnImportComplete,
     supportsOnRename,
-    supportsOnSeriesAdd,
-    supportsOnSeriesDelete,
-    supportsOnEpisodeFileDelete,
-    supportsOnEpisodeFileDeleteForUpgrade,
+    supportsOnNewspaperAdd,
+    supportsOnNewspaperDelete,
+    supportsOnIssueFileDelete,
+    supportsOnIssueFileDeleteForUpgrade,
     supportsOnApplicationUpdate,
     supportsOnManualInteractionRequired,
     supportsOnHealthIssue,
@@ -111,41 +111,41 @@ function NotificationEventItems({
 
           <div>
             <CheckInput
-              name="onSeriesAdd"
-              helpText={translate('OnSeriesAdd')}
-              isDisabled={!supportsOnSeriesAdd.value}
-              {...onSeriesAdd}
+              name="onNewspaperAdd"
+              helpText={translate('OnNewspaperAdd')}
+              isDisabled={!supportsOnNewspaperAdd.value}
+              {...onNewspaperAdd}
               onChange={onInputChange}
             />
           </div>
 
           <div>
             <CheckInput
-              name="onSeriesDelete"
-              helpText={translate('OnSeriesDelete')}
-              isDisabled={!supportsOnSeriesDelete.value}
-              {...onSeriesDelete}
+              name="onNewspaperDelete"
+              helpText={translate('OnNewspaperDelete')}
+              isDisabled={!supportsOnNewspaperDelete.value}
+              {...onNewspaperDelete}
               onChange={onInputChange}
             />
           </div>
 
           <div>
             <CheckInput
-              name="onEpisodeFileDelete"
-              helpText={translate('OnEpisodeFileDelete')}
-              isDisabled={!supportsOnEpisodeFileDelete.value}
-              {...onEpisodeFileDelete}
+              name="onIssueFileDelete"
+              helpText={translate('OnIssueFileDelete')}
+              isDisabled={!supportsOnIssueFileDelete.value}
+              {...onIssueFileDelete}
               onChange={onInputChange}
             />
           </div>
 
-          {onEpisodeFileDelete.value && (
+          {onIssueFileDelete.value && (
             <div>
               <CheckInput
-                name="onEpisodeFileDeleteForUpgrade"
-                helpText={translate('OnEpisodeFileDeleteForUpgrade')}
-                isDisabled={!supportsOnEpisodeFileDeleteForUpgrade.value}
-                {...onEpisodeFileDeleteForUpgrade}
+                name="onIssueFileDeleteForUpgrade"
+                helpText={translate('OnIssueFileDeleteForUpgrade')}
+                isDisabled={!supportsOnIssueFileDeleteForUpgrade.value}
+                {...onIssueFileDeleteForUpgrade}
                 onChange={onInputChange}
               />
             </div>

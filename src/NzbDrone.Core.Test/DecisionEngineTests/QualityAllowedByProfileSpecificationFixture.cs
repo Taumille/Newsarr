@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
     public class QualityAllowedByProfileSpecificationFixture : CoreTest<QualityAllowedByProfileSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteIssue _remoteIssue;
 
         public static object[] AllowedTestCases =
         {
@@ -34,14 +34,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeNewspaper = Builder<Newspaper>.CreateNew()
                          .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
                          .Build();
 
-            _remoteEpisode = new RemoteEpisode
+            _remoteIssue = new RemoteIssue
             {
-                Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                Newspaper = fakeNewspaper,
+                ParsedIssueInfo = new ParsedIssueInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
             };
         }
 
@@ -49,20 +49,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCaseSource(nameof(AllowedTestCases))]
         public void should_allow_if_quality_is_defined_in_profile(Quality qualityType)
         {
-            _remoteEpisode.ParsedEpisodeInfo.Quality.Quality = qualityType;
-            _remoteEpisode.Series.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.DVD, Quality.HDTV720p, Quality.Bluray1080p);
+            _remoteIssue.ParsedIssueInfo.Quality.Quality = qualityType;
+            _remoteIssue.Newspaper.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.DVD, Quality.HDTV720p, Quality.Bluray1080p);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         [TestCaseSource(nameof(DeniedTestCases))]
         public void should_not_allow_if_quality_is_not_defined_in_profile(Quality qualityType)
         {
-            _remoteEpisode.ParsedEpisodeInfo.Quality.Quality = qualityType;
-            _remoteEpisode.Series.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.DVD, Quality.HDTV720p, Quality.Bluray1080p);
+            _remoteIssue.ParsedIssueInfo.Quality.Quality = qualityType;
+            _remoteIssue.Newspaper.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.DVD, Quality.HDTV720p, Quality.Bluray1080p);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
     }
 }

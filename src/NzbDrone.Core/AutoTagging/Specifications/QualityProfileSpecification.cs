@@ -23,9 +23,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         [FieldDefinition(1, Label = "AutoTaggingSpecificationQualityProfile", Type = FieldType.QualityProfile)]
         public int Value { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Series series)
+        protected override bool IsSatisfiedByWithoutNegate(Newspaper newspaper)
         {
-            return Value == series.QualityProfileId;
+            return Value == newspaper.QualityProfileId;
         }
 
         public override NzbDroneValidationResult Validate()

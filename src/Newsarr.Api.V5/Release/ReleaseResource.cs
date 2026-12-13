@@ -1,5 +1,5 @@
 using Newsarr.Api.V5.CustomFormats;
-using Newsarr.Api.V5.Series;
+using Newsarr.Api.V5.Newspaper;
 using Newsarr.Http.REST;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
@@ -10,18 +10,18 @@ namespace Newsarr.Api.V5.Release;
 
 public class ReleaseResource : RestResource
 {
-    public ParsedEpisodeInfoResource? ParsedInfo { get; set; }
+    public ParsedIssueInfoResource? ParsedInfo { get; set; }
     public ReleaseInfoResource? Release { get; set; }
     public ReleaseDecisionResource? Decision { get; set; }
     public ReleaseHistoryResource? History { get; set; }
     public int QualityWeight { get; set; }
     public List<Language> Languages { get; set; } = [];
     public int? MappedSeasonNumber { get; set; }
-    public int[] MappedEpisodeNumbers { get; set; } = [];
-    public int[] MappedAbsoluteEpisodeNumbers { get; set; } = [];
-    public int? MappedSeriesId { get; set; }
-    public IEnumerable<ReleaseEpisodeResource> MappedEpisodeInfo { get; set; } = [];
-    public bool EpisodeRequested { get; set; }
+    public int[] MappedIssueNumbers { get; set; } = [];
+    public int[] MappedAbsoluteIssueNumbers { get; set; } = [];
+    public int? MappedNewspaperId { get; set; }
+    public IEnumerable<ReleaseIssueResource> MappedIssueInfo { get; set; } = [];
+    public bool IssueRequested { get; set; }
     public bool DownloadAllowed { get; set; }
     public int ReleaseWeight { get; set; }
     public List<CustomFormatResource>? CustomFormats { get; set; }
@@ -33,27 +33,27 @@ public static class ReleaseResourceMapper
 {
     public static ReleaseResource ToResource(this DownloadDecision model)
     {
-        var releaseInfo = model.RemoteEpisode.Release;
-        var parsedEpisodeInfo = model.RemoteEpisode.ParsedEpisodeInfo;
-        var remoteEpisode = model.RemoteEpisode;
+        var releaseInfo = model.RemoteIssue.Release;
+        var parsedIssueInfo = model.RemoteIssue.ParsedIssueInfo;
+        var remoteIssue = model.RemoteIssue;
 
         return new ReleaseResource
         {
-            ParsedInfo = parsedEpisodeInfo.ToResource(),
+            ParsedInfo = parsedIssueInfo.ToResource(),
             Release = releaseInfo.ToResource(),
             Decision = new ReleaseDecisionResource(model),
 
-            Languages = remoteEpisode.Languages,
-            MappedSeriesId = remoteEpisode.Series?.Id,
-            MappedSeasonNumber = remoteEpisode.Episodes.FirstOrDefault()?.SeasonNumber,
-            MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.EpisodeNumber).ToArray(),
-            MappedAbsoluteEpisodeNumbers = remoteEpisode.Episodes.Where(v => v.AbsoluteEpisodeNumber.HasValue).Select(v => v.AbsoluteEpisodeNumber!.Value).ToArray(),
-            MappedEpisodeInfo = remoteEpisode.Episodes.Select(v => new ReleaseEpisodeResource(v)),
-            EpisodeRequested = remoteEpisode.EpisodeRequested,
-            DownloadAllowed = remoteEpisode.DownloadAllowed,
-            CustomFormatScore = remoteEpisode.CustomFormatScore,
-            CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
-            SceneMapping = remoteEpisode.SceneMapping?.ToResource(),
+            Languages = remoteIssue.Languages,
+            MappedNewspaperId = remoteIssue.Newspaper?.Id,
+            MappedSeasonNumber = remoteIssue.Issues.FirstOrDefault()?.SeasonNumber,
+            MappedIssueNumbers = remoteIssue.Issues.Select(v => v.IssueNumber).ToArray(),
+            MappedAbsoluteIssueNumbers = remoteIssue.Issues.Where(v => v.AbsoluteIssueNumber.HasValue).Select(v => v.AbsoluteIssueNumber!.Value).ToArray(),
+            MappedIssueInfo = remoteIssue.Issues.Select(v => new ReleaseIssueResource(v)),
+            IssueRequested = remoteIssue.IssueRequested,
+            DownloadAllowed = remoteIssue.DownloadAllowed,
+            CustomFormatScore = remoteIssue.CustomFormatScore,
+            CustomFormats = remoteIssue.CustomFormats?.ToResource(false),
+            SceneMapping = remoteIssue.SceneMapping?.ToResource(),
         };
     }
 
@@ -78,24 +78,24 @@ public static class ReleaseResourceMapper
     }
 }
 
-public class ReleaseEpisodeResource
+public class ReleaseIssueResource
 {
     public int Id { get; set; }
     public int SeasonNumber { get; set; }
-    public int EpisodeNumber { get; set; }
-    public int? AbsoluteEpisodeNumber { get; set; }
+    public int IssueNumber { get; set; }
+    public int? AbsoluteIssueNumber { get; set; }
     public string? Title { get; set; }
 
-    public ReleaseEpisodeResource()
+    public ReleaseIssueResource()
     {
     }
 
-    public ReleaseEpisodeResource(Episode episode)
+    public ReleaseIssueResource(Issue issue)
     {
-        Id = episode.Id;
-        SeasonNumber = episode.SeasonNumber;
-        EpisodeNumber = episode.EpisodeNumber;
-        AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
-        Title = episode.Title;
+        Id = issue.Id;
+        SeasonNumber = issue.SeasonNumber;
+        IssueNumber = issue.IssueNumber;
+        AbsoluteIssueNumber = issue.AbsoluteIssueNumber;
+        Title = issue.Title;
     }
 }

@@ -19,10 +19,10 @@ function Notification({
   onUpgrade,
   onImportComplete,
   onRename,
-  onSeriesAdd,
-  onSeriesDelete,
-  onEpisodeFileDelete,
-  onEpisodeFileDeleteForUpgrade,
+  onNewspaperAdd,
+  onNewspaperDelete,
+  onIssueFileDelete,
+  onIssueFileDeleteForUpgrade,
   onHealthIssue,
   onHealthRestored,
   onApplicationUpdate,
@@ -32,10 +32,10 @@ function Notification({
   supportsOnUpgrade,
   supportsOnImportComplete,
   supportsOnRename,
-  supportsOnSeriesAdd,
-  supportsOnSeriesDelete,
-  supportsOnEpisodeFileDelete,
-  supportsOnEpisodeFileDeleteForUpgrade,
+  supportsOnNewspaperAdd,
+  supportsOnNewspaperDelete,
+  supportsOnIssueFileDelete,
+  supportsOnIssueFileDeleteForUpgrade,
   supportsOnHealthIssue,
   supportsOnHealthRestored,
   supportsOnApplicationUpdate,
@@ -79,9 +79,9 @@ function Notification({
     onHealthIssue ||
     onHealthRestored ||
     onApplicationUpdate ||
-    onSeriesAdd ||
-    onSeriesDelete ||
-    onEpisodeFileDelete ||
+    onNewspaperAdd ||
+    onNewspaperDelete ||
+    onIssueFileDelete ||
     onManualInteractionRequired;
 
   return (
@@ -144,29 +144,29 @@ function Notification({
           </Label>
         ) : null}
 
-        {supportsOnSeriesAdd && onSeriesAdd ? (
+        {supportsOnNewspaperAdd && onNewspaperAdd ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnSeriesAdd')}
+            {translate('OnNewspaperAdd')}
           </Label>
         ) : null}
 
-        {supportsOnSeriesDelete && onSeriesDelete ? (
+        {supportsOnNewspaperDelete && onNewspaperDelete ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnSeriesDelete')}
+            {translate('OnNewspaperDelete')}
           </Label>
         ) : null}
 
-        {supportsOnEpisodeFileDelete && onEpisodeFileDelete ? (
+        {supportsOnIssueFileDelete && onIssueFileDelete ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnEpisodeFileDelete')}
+            {translate('OnIssueFileDelete')}
           </Label>
         ) : null}
 
-        {supportsOnEpisodeFileDeleteForUpgrade &&
-        onEpisodeFileDelete &&
-        onEpisodeFileDeleteForUpgrade ? (
+        {supportsOnIssueFileDeleteForUpgrade &&
+        onIssueFileDelete &&
+        onIssueFileDeleteForUpgrade ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnEpisodeFileDeleteForUpgrade')}
+            {translate('OnIssueFileDeleteForUpgrade')}
           </Label>
         ) : null}
 

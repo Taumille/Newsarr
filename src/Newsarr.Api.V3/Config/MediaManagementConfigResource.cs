@@ -1,18 +1,18 @@
 using Newsarr.Http.REST;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.IssueImport;
 using NzbDrone.Core.Qualities;
 
 namespace Newsarr.Api.V3.Config
 {
     public class MediaManagementConfigResource : RestResource
     {
-        public bool AutoUnmonitorPreviouslyDownloadedEpisodes { get; set; }
+        public bool AutoUnmonitorPreviouslyDownloadedIssues { get; set; }
         public string RecycleBin { get; set; }
         public int RecycleBinCleanupDays { get; set; }
         public ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
-        public bool CreateEmptySeriesFolders { get; set; }
+        public bool CreateEmptyNewspaperFolders { get; set; }
         public bool DeleteEmptyFolders { get; set; }
         public FileDateType FileDate { get; set; }
         public RescanAfterRefreshType RescanAfterRefresh { get; set; }
@@ -21,7 +21,7 @@ namespace Newsarr.Api.V3.Config
         public string ChmodFolder { get; set; }
         public string ChownGroup { get; set; }
 
-        public EpisodeTitleRequiredType EpisodeTitleRequired { get; set; }
+        public IssueTitleRequiredType IssueTitleRequired { get; set; }
         public bool SkipFreeSpaceCheckWhenGrabbing { get; set; }
         public bool SkipFreeSpaceCheckWhenImporting { get; set; }
         public int MinimumFreeSpaceWhenImporting { get; set; }
@@ -42,11 +42,11 @@ namespace Newsarr.Api.V3.Config
         {
             return new MediaManagementConfigResource
             {
-                AutoUnmonitorPreviouslyDownloadedEpisodes = model.AutoUnmonitorPreviouslyDownloadedEpisodes,
+                AutoUnmonitorPreviouslyDownloadedIssues = model.AutoUnmonitorPreviouslyDownloadedIssues,
                 RecycleBin = model.RecycleBin,
                 RecycleBinCleanupDays = model.RecycleBinCleanupDays,
                 DownloadPropersAndRepacks = model.DownloadPropersAndRepacks,
-                CreateEmptySeriesFolders = model.CreateEmptySeriesFolders,
+                CreateEmptyNewspaperFolders = model.CreateEmptyNewspaperFolders,
                 DeleteEmptyFolders = model.DeleteEmptyFolders,
                 FileDate = model.FileDate,
                 RescanAfterRefresh = model.RescanAfterRefresh,
@@ -55,7 +55,7 @@ namespace Newsarr.Api.V3.Config
                 ChmodFolder = model.ChmodFolder,
                 ChownGroup = model.ChownGroup,
 
-                EpisodeTitleRequired = model.EpisodeTitleRequired,
+                IssueTitleRequired = model.IssueTitleRequired,
                 SkipFreeSpaceCheckWhenImporting = model.SkipFreeSpaceCheckWhenImporting,
                 SkipFreeSpaceCheckWhenGrabbing = model.SkipFreeSpaceCheckWhenGrabbing,
                 MinimumFreeSpaceWhenImporting = model.MinimumFreeSpaceWhenImporting,

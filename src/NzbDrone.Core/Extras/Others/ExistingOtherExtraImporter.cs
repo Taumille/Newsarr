@@ -4,7 +4,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Extras.Files;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation;
+using NzbDrone.Core.MediaFiles.IssueImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
 
@@ -28,12 +28,12 @@ namespace NzbDrone.Core.Extras.Others
 
         public override int Order => 2;
 
-        public override IEnumerable<ExtraFile> ProcessFiles(Series series, List<string> filesOnDisk, List<string> importedFiles, string fileNameBeforeRename)
+        public override IEnumerable<ExtraFile> ProcessFiles(Newspaper newspaper, List<string> filesOnDisk, List<string> importedFiles, string fileNameBeforeRename)
         {
-            _logger.Debug("Looking for existing extra files in {0}", series.Path);
+            _logger.Debug("Looking for existing extra files in {0}", newspaper.Path);
 
             var extraFiles = new List<OtherExtraFile>();
-            var filterResult = FilterAndClean(series, filesOnDisk, importedFiles, fileNameBeforeRename is not null);
+            var filterResult = FilterAndClean(newspaper, filesOnDisk, importedFiles, fileNameBeforeRename is not null);
 
             foreach (var possibleExtraFile in filterResult.FilesOnDisk)
             {
@@ -45,16 +45,16 @@ namespace NzbDrone.Core.Extras.Others
                     continue;
                 }
 
-                var localEpisode = new LocalEpisode
+                var localIssue = new LocalIssue
                                    {
-                                       FileEpisodeInfo = Parser.Parser.ParsePath(possibleExtraFile),
-                                       Series = series,
+                                       FileIssueInfo = Parser.Parser.ParsePath(possibleExtraFile),
+                                       Newspaper = newspaper,
                                        Path = possibleExtraFile
                                    };
 
                 try
                 {
-                    _aggregationService.Augment(localEpisode, null);
+                    _aggregationService.Augment(localIssue, null);
                 }
                 catch (AugmentingFailedException)
                 {
@@ -62,13 +62,13 @@ namespace NzbDrone.Core.Extras.Others
                     continue;
                 }
 
-                if (localEpisode.Episodes.Empty())
+                if (localIssue.Issues.Empty())
                 {
-                    _logger.Debug("Cannot find related episodes for: {0}", possibleExtraFile);
+                    _logger.Debug("Cannot find related issues for: {0}", possibleExtraFile);
                     continue;
                 }
 
-                if (localEpisode.Episodes.DistinctBy(e => e.EpisodeFileId).Count() > 1)
+                if (localIssue.Issues.DistinctBy(e => e.IssueFileId).Count() > 1)
                 {
                     _logger.Debug("Extra file: {0} does not match existing files.", possibleExtraFile);
                     continue;
@@ -76,10 +76,10 @@ namespace NzbDrone.Core.Extras.Others
 
                 var extraFile = new OtherExtraFile
                 {
-                    SeriesId = series.Id,
-                    SeasonNumber = localEpisode.SeasonNumber,
-                    EpisodeFileId = localEpisode.Episodes.First().EpisodeFileId,
-                    RelativePath = series.Path.GetRelativePath(possibleExtraFile),
+                    NewspaperId = newspaper.Id,
+                    SeasonNumber = localIssue.SeasonNumber,
+                    IssueFileId = localIssue.Issues.First().IssueFileId,
+                    RelativePath = newspaper.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension
                 };
 

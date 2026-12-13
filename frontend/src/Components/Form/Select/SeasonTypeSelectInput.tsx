@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { SeasonType } from 'Series/Series';
+import { SeasonType } from 'Newspaper/Newspaper';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import EnhancedSelectInput, {
@@ -18,22 +18,22 @@ export interface SeasonTypeSelectInputProps {
   onChange: (payload: InputChanged<string>) => void;
 }
 
-function getSeasonTypeHint(seasonCount: number, episodeCount: number) {
-  if (!episodeCount) {
+function getSeasonTypeHint(seasonCount: number, issueCount: number) {
+  if (!issueCount) {
     return seasonCount === 1
       ? translate('OneSeason')
       : translate('CountSeasons', { count: seasonCount });
   }
 
   if (seasonCount === 1) {
-    return episodeCount === 1
-      ? translate('OneSeasonOneEpisode')
-      : translate('OneSeasonCountEpisodes', { episodeCount });
+    return issueCount === 1
+      ? translate('OneSeasonOneIssue')
+      : translate('OneSeasonCountIssues', { issueCount });
   }
 
-  return episodeCount === 1
-    ? translate('CountSeasonsOneEpisode', { seasonCount })
-    : translate('CountSeasonsCountEpisodes', { seasonCount, episodeCount });
+  return issueCount === 1
+    ? translate('CountSeasonsOneIssue', { seasonCount })
+    : translate('CountSeasonsCountIssues', { seasonCount, issueCount });
 }
 
 export default function SeasonTypeSelectInput(
@@ -54,12 +54,12 @@ export default function SeasonTypeSelectInput(
         const seasonCount = seasonType.seasonNumbers.filter(
           (seasonNumber) => seasonNumber > 0
         ).length;
-        const { episodeCount } = seasonType;
+        const { issueCount } = seasonType;
 
         return {
           key: seasonType.type,
           value: seasonType.name,
-          hint: getSeasonTypeHint(seasonCount, episodeCount),
+          hint: getSeasonTypeHint(seasonCount, issueCount),
         };
       }
     );

@@ -8,7 +8,7 @@ interface ErrorPageProps {
   version: string;
   isLocalStorageSupported: boolean;
   translationsError: ApiError | null;
-  seriesError: ApiError | null;
+  newspaperError: ApiError | null;
   customFiltersError: ApiError | null;
   tagsError: ApiError | null;
   qualityProfilesError: ApiError | null;
@@ -21,7 +21,7 @@ function ErrorPage(props: ErrorPageProps) {
     version,
     isLocalStorageSupported,
     translationsError,
-    seriesError,
+    newspaperError,
     customFiltersError,
     tagsError,
     qualityProfilesError,
@@ -38,10 +38,10 @@ function ErrorPage(props: ErrorPageProps) {
       translationsError,
       translate('FailedToLoadTranslationsFromApi')
     );
-  } else if (seriesError) {
+  } else if (newspaperError) {
     errorMessage = getErrorMessage(
-      seriesError,
-      translate('FailedToLoadSeriesFromApi')
+      newspaperError,
+      translate('FailedToLoadNewspaperFromApi')
     );
   } else if (customFiltersError) {
     errorMessage = getErrorMessage(

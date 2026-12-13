@@ -47,12 +47,12 @@ namespace Newsarr.Api.V5.Queue
             var resource = new QueueStatusResource
             {
                 TotalCount = queue.Count + pending.Count,
-                Count = queue.Count(q => q.Series != null) + pending.Count,
-                UnknownCount = queue.Count(q => q.Series == null),
-                Errors = queue.Any(q => q.Series != null && q.TrackedDownloadStatus == TrackedDownloadStatus.Error),
-                Warnings = queue.Any(q => q.Series != null && q.TrackedDownloadStatus == TrackedDownloadStatus.Warning),
-                UnknownErrors = queue.Any(q => q.Series == null && q.TrackedDownloadStatus == TrackedDownloadStatus.Error),
-                UnknownWarnings = queue.Any(q => q.Series == null && q.TrackedDownloadStatus == TrackedDownloadStatus.Warning)
+                Count = queue.Count(q => q.Newspaper != null) + pending.Count,
+                UnknownCount = queue.Count(q => q.Newspaper == null),
+                Errors = queue.Any(q => q.Newspaper != null && q.TrackedDownloadStatus == TrackedDownloadStatus.Error),
+                Warnings = queue.Any(q => q.Newspaper != null && q.TrackedDownloadStatus == TrackedDownloadStatus.Warning),
+                UnknownErrors = queue.Any(q => q.Newspaper == null && q.TrackedDownloadStatus == TrackedDownloadStatus.Error),
+                UnknownWarnings = queue.Any(q => q.Newspaper == null && q.TrackedDownloadStatus == TrackedDownloadStatus.Warning)
             };
 
             _broadcastDebounce.Resume();

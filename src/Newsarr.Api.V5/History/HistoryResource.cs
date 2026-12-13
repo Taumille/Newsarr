@@ -1,6 +1,6 @@
 using Newsarr.Api.V5.CustomFormats;
-using Newsarr.Api.V5.Episodes;
-using Newsarr.Api.V5.Series;
+using Newsarr.Api.V5.Issues;
+using Newsarr.Api.V5.Newspaper;
 using Newsarr.Http.REST;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.History;
@@ -11,8 +11,8 @@ namespace Newsarr.Api.V5.History;
 
 public class HistoryResource : RestResource
 {
-    public int EpisodeId { get; set; }
-    public int SeriesId { get; set; }
+    public int IssueId { get; set; }
+    public int NewspaperId { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
     public required QualityModel Quality { get; set; }
@@ -21,24 +21,24 @@ public class HistoryResource : RestResource
     public bool QualityCutoffNotMet { get; set; }
     public DateTime Date { get; set; }
     public string? DownloadId { get; set; }
-    public EpisodeHistoryEventType EventType { get; set; }
+    public IssueHistoryEventType EventType { get; set; }
     public required Dictionary<string, string> Data { get; set; }
-    public EpisodeResource? Episode { get; set; }
-    public SeriesResource? Series { get; set; }
+    public IssueResource? Issue { get; set; }
+    public NewspaperResource? Newspaper { get; set; }
 }
 
 public static class HistoryResourceMapper
 {
-    public static HistoryResource ToResource(this EpisodeHistory model, ICustomFormatCalculationService formatCalculator)
+    public static HistoryResource ToResource(this IssueHistory model, ICustomFormatCalculationService formatCalculator)
     {
-        var customFormats = formatCalculator.ParseCustomFormat(model, model.Series);
-        var customFormatScore = model.Series.QualityProfile.Value.CalculateCustomFormatScore(customFormats);
+        var customFormats = formatCalculator.ParseCustomFormat(model, model.Newspaper);
+        var customFormatScore = model.Newspaper.QualityProfile.Value.CalculateCustomFormatScore(customFormats);
 
         return new HistoryResource
         {
             Id = model.Id,
-            EpisodeId = model.EpisodeId,
-            SeriesId = model.SeriesId,
+            IssueId = model.IssueId,
+            NewspaperId = model.NewspaperId,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
             Quality = model.Quality,

@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Parser
     {
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(LanguageParser));
 
-        private static readonly RegexReplace[] CleanSeriesTitleRegex = new[]
+        private static readonly RegexReplace[] CleanNewspaperTitleRegex = new[]
             {
                 new RegexReplace(@".*?[_. ](S\d{2}(?:E\d{2,4})*[_. ].*)", "$1", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
             };
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Parser
 
         public static List<Language> ParseLanguages(string title)
         {
-            foreach (var regex in CleanSeriesTitleRegex)
+            foreach (var regex in CleanNewspaperTitleRegex)
             {
                 if (regex.TryReplace(ref title))
                 {

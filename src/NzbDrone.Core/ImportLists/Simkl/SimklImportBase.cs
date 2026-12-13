@@ -54,7 +54,7 @@ namespace NzbDrone.Core.ImportLists.Simkl
             // Check to see if user has any activity since last sync, if not return empty to avoid work
             if (lastFetch.HasValue && lastActivity < lastFetch.Value.AddHours(-2))
             {
-                // mark failure to avoid deleting series due to emptiness
+                // mark failure to avoid deleting newspaper due to emptiness
                 return new ImportListFetchResult(new List<ImportListItemInfo>(), true);
             }
 

@@ -1,20 +1,20 @@
 import classNames from 'classnames';
 import moment from 'moment-timezone';
 import React, { useCallback, useState } from 'react';
-import { useQueueItemForEpisode } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useQueueItemForIssue } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import CalendarEventQueueDetails from 'Calendar/Events/CalendarEventQueueDetails';
 import getCalendarStatusLabel from 'Calendar/Events/getCalendarStatusLabel';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
-import episodeEntities from 'Episode/episodeEntities';
-import getFinaleTypeName from 'Episode/getFinaleTypeName';
-import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
+import IssueDetailsModal from 'Issue/IssueDetailsModal';
+import issueEntities from 'Issue/issueEntities';
+import getFinaleTypeName from 'Issue/getFinaleTypeName';
+import { useIssueFile } from 'IssueFile/IssueFileProvider';
 import { icons, kinds } from 'Helpers/Props';
-import SeriesPoster from 'Series/SeriesPoster';
-import { useSingleSeries } from 'Series/useSeries';
+import NewspaperPoster from 'Newspaper/NewspaperPoster';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatTime from 'Utilities/Date/formatTime';
@@ -24,12 +24,12 @@ import styles from './AgendaEvent.module.css';
 
 interface AgendaEventProps {
   id: number;
-  seriesId: number;
-  episodeFileId: number;
+  newspaperId: number;
+  issueFileId: number;
   title: string;
   seasonNumber: number;
-  episodeNumber: number;
-  absoluteEpisodeNumber?: number;
+  issueNumber: number;
+  absoluteIssueNumber?: number;
   airDateUtc: string;
   monitored: boolean;
   unverifiedSceneNumbering?: boolean;
@@ -41,12 +41,12 @@ interface AgendaEventProps {
 function AgendaEvent(props: AgendaEventProps) {
   const {
     id,
-    seriesId,
-    episodeFileId,
+    newspaperId,
+    issueFileId,
     title,
     seasonNumber,
-    episodeNumber,
-    absoluteEpisodeNumber,
+    issueNumber,
+    absoluteIssueNumber,
     airDateUtc,
     monitored,
     unverifiedSceneNumbering,
@@ -55,14 +55,14 @@ function AgendaEvent(props: AgendaEventProps) {
     grabbed,
   } = props;
 
-  const series = useSingleSeries(seriesId)!;
-  const episodeFile = useEpisodeFile(episodeFileId);
-  const queueItem = useQueueItemForEpisode(id);
+  const newspaper = useSingleNewspaper(newspaperId)!;
+  const issueFile = useIssueFile(issueFileId);
+  const queueItem = useQueueItemForIssue(id);
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
   const {
     showCoverArt,
-    showEpisodeInformation,
+    showIssueInformation,
     showFinaleIcon,
     showSpecialIcon,
     showCutoffUnmetIcon,
@@ -71,9 +71,9 @@ function AgendaEvent(props: AgendaEventProps) {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const startTime = moment(airDateUtc);
-  const endTime = moment(airDateUtc).add(series.runtime, 'minutes');
+  const endTime = moment(airDateUtc).add(newspaper.runtime, 'minutes');
   const downloading = !!(queueItem || grabbed);
-  const isMonitored = series.monitored && monitored;
+  const isMonitored = newspaper.monitored && monitored;
   const statusStyle = getStatusStyle(
     hasFile,
     downloading,
@@ -82,10 +82,10 @@ function AgendaEvent(props: AgendaEventProps) {
     isMonitored
   );
   const missingAbsoluteNumber =
-    series.seriesType === 'anime' && seasonNumber > 0 && !absoluteEpisodeNumber;
-  const eventLabel = translate('CalendarOpenEpisodeDetails', {
-    series: series.title,
-    episode: `${seasonNumber}x${padNumber(episodeNumber, 2)}`,
+    newspaper.newspaperType === 'anime' && seasonNumber > 0 && !absoluteIssueNumber;
+  const eventLabel = translate('CalendarOpenIssueDetails', {
+    newspaper: newspaper.title,
+    issue: `${seasonNumber}x${padNumber(issueNumber, 2)}`,
     title,
     airDate: formatDateTime(airDateUtc, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
@@ -108,10 +108,10 @@ function AgendaEvent(props: AgendaEventProps) {
       />
 
       {showCoverArt ? (
-        <SeriesPoster
+        <NewspaperPoster
           className={styles.cover}
-          images={series.images}
-          title={series.title}
+          images={newspaper.images}
+          title={newspaper.title}
           size={250}
           lazy={false}
         />
@@ -126,22 +126,22 @@ function AgendaEvent(props: AgendaEventProps) {
             })}
           </div>
 
-          <div className={styles.seriesTitle}>{series.title}</div>
+          <div className={styles.newspaperTitle}>{newspaper.title}</div>
 
-          {showEpisodeInformation ? (
-            <div className={styles.seasonEpisodeNumber}>
-              {seasonNumber}x{padNumber(episodeNumber, 2)}
-              {series.seriesType === 'anime' && absoluteEpisodeNumber && (
-                <span className={styles.absoluteEpisodeNumber}>
-                  ({absoluteEpisodeNumber})
+          {showIssueInformation ? (
+            <div className={styles.seasonIssueNumber}>
+              {seasonNumber}x{padNumber(issueNumber, 2)}
+              {newspaper.newspaperType === 'anime' && absoluteIssueNumber && (
+                <span className={styles.absoluteIssueNumber}>
+                  ({absoluteIssueNumber})
                 </span>
               )}
-              <div className={styles.episodeSeparator}> - </div>
+              <div className={styles.issueSeparator}> - </div>
             </div>
           ) : null}
 
-          <div className={styles.episodeTitle}>
-            {showEpisodeInformation ? title : null}
+          <div className={styles.issueTitle}>
+            {showIssueInformation ? title : null}
           </div>
 
           {missingAbsoluteNumber ? (
@@ -149,7 +149,7 @@ function AgendaEvent(props: AgendaEventProps) {
               className={styles.statusIcon}
               name={icons.WARNING}
               kind={kinds.WARNING}
-              title={translate('EpisodeMissingAbsoluteNumber')}
+              title={translate('IssueMissingAbsoluteNumber')}
             />
           ) : null}
 
@@ -172,13 +172,13 @@ function AgendaEvent(props: AgendaEventProps) {
             <Icon
               className={styles.statusIcon}
               name={icons.DOWNLOADING}
-              title={translate('EpisodeIsDownloading')}
+              title={translate('IssueIsDownloading')}
             />
           ) : null}
 
           {showCutoffUnmetIcon &&
-          episodeFile &&
-          episodeFile.qualityCutoffNotMet ? (
+          issueFile &&
+          issueFile.qualityCutoffNotMet ? (
             <Icon
               className={styles.statusIcon}
               name={icons.CUTOFF_NOT_MET}
@@ -187,14 +187,14 @@ function AgendaEvent(props: AgendaEventProps) {
             />
           ) : null}
 
-          {episodeNumber === 1 && seasonNumber > 0 && (
+          {issueNumber === 1 && seasonNumber > 0 && (
             <Icon
               className={styles.statusIcon}
               name={icons.PREMIERE}
               kind={kinds.INFO}
               title={
                 seasonNumber === 1
-                  ? translate('SeriesPremiere')
+                  ? translate('NewspaperPremiere')
                   : translate('SeasonPremiere')
               }
             />
@@ -204,16 +204,16 @@ function AgendaEvent(props: AgendaEventProps) {
             <Icon
               className={styles.statusIcon}
               name={
-                finaleType === 'series'
+                finaleType === 'newspaper'
                   ? icons.FINALE_SERIES
                   : icons.FINALE_SEASON
               }
-              kind={finaleType === 'series' ? kinds.DANGER : kinds.WARNING}
+              kind={finaleType === 'newspaper' ? kinds.DANGER : kinds.WARNING}
               title={getFinaleTypeName(finaleType)}
             />
           ) : null}
 
-          {showSpecialIcon && (episodeNumber === 0 || seasonNumber === 0) ? (
+          {showSpecialIcon && (issueNumber === 0 || seasonNumber === 0) ? (
             <Icon
               className={styles.statusIcon}
               name={icons.SPECIAL}
@@ -224,12 +224,12 @@ function AgendaEvent(props: AgendaEventProps) {
         </div>
       </div>
 
-      <EpisodeDetailsModal
+      <IssueDetailsModal
         isOpen={isDetailsModalOpen}
-        episodeId={id}
-        episodeEntity={episodeEntities.CALENDAR}
-        seriesId={series.id}
-        episodeTitle={title}
+        issueId={id}
+        issueEntity={issueEntities.CALENDAR}
+        newspaperId={newspaper.id}
+        issueTitle={title}
         onModalClose={handleDetailsModalClose}
       />
     </div>

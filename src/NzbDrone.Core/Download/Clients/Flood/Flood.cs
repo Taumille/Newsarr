@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Download.Clients.Flood
             _downloadSeedConfigProvider = downloadSeedConfigProvider;
         }
 
-        private static IEnumerable<string> HandleTags(RemoteEpisode remoteEpisode, FloodSettings settings)
+        private static IEnumerable<string> HandleTags(RemoteIssue remoteIssue, FloodSettings settings)
         {
             var result = new HashSet<string>();
 
@@ -55,25 +55,25 @@ namespace NzbDrone.Core.Download.Clients.Flood
                     switch (additionalTag)
                     {
                         case (int)AdditionalTags.TitleSlug:
-                            result.Add(remoteEpisode.Series.TitleSlug);
+                            result.Add(remoteIssue.Newspaper.TitleSlug);
                             break;
                         case (int)AdditionalTags.Quality:
-                            result.Add(remoteEpisode.ParsedEpisodeInfo.Quality.Quality.ToString());
+                            result.Add(remoteIssue.ParsedIssueInfo.Quality.Quality.ToString());
                             break;
                         case (int)AdditionalTags.Languages:
-                            result.UnionWith(remoteEpisode.Languages.ConvertAll(language => language.ToString()));
+                            result.UnionWith(remoteIssue.Languages.ConvertAll(language => language.ToString()));
                             break;
                         case (int)AdditionalTags.ReleaseGroup:
-                            result.Add(remoteEpisode.ParsedEpisodeInfo.ReleaseGroup);
+                            result.Add(remoteIssue.ParsedIssueInfo.ReleaseGroup);
                             break;
                         case (int)AdditionalTags.Year:
-                            result.Add(remoteEpisode.Series.Year.ToString());
+                            result.Add(remoteIssue.Newspaper.Year.ToString());
                             break;
                         case (int)AdditionalTags.Indexer:
-                            result.Add(remoteEpisode.Release.Indexer);
+                            result.Add(remoteIssue.Release.Indexer);
                             break;
                         case (int)AdditionalTags.Network:
-                            result.Add(remoteEpisode.Series.Network);
+                            result.Add(remoteIssue.Newspaper.Network);
                             break;
                         default:
                             throw new DownloadClientException("Unexpected additional tag ID");
@@ -87,16 +87,16 @@ namespace NzbDrone.Core.Download.Clients.Flood
         public override string Name => "Flood";
         public override ProviderMessage Message => new ProviderMessage(_localizationService.GetLocalizedString("DownloadClientFloodSettingsRemovalInfo"), ProviderMessageType.Info);
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteEpisode, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteIssue remoteIssue, string hash, string filename, byte[] fileContent)
         {
-            _proxy.AddTorrentByFile(Convert.ToBase64String(fileContent), HandleTags(remoteEpisode, Settings), Settings);
+            _proxy.AddTorrentByFile(Convert.ToBase64String(fileContent), HandleTags(remoteIssue, Settings), Settings);
 
             return hash;
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteEpisode, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteIssue remoteIssue, string hash, string magnetLink)
         {
-            _proxy.AddTorrentByUrl(magnetLink, HandleTags(remoteEpisode, Settings), Settings);
+            _proxy.AddTorrentByUrl(magnetLink, HandleTags(remoteIssue, Settings), Settings);
 
             return hash;
         }

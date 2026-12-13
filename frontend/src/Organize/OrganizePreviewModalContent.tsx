@@ -13,7 +13,7 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
 import formatSeason from 'Season/formatSeason';
-import { useSingleSeries } from 'Series/useSeries';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { useNamingSettings } from 'Settings/MediaManagement/Naming/useNamingSettings';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
@@ -32,13 +32,13 @@ function getValue(allSelected: boolean, allUnselected: boolean) {
 }
 
 export interface OrganizePreviewModalContentProps {
-  seriesId: number;
+  newspaperId: number;
   seasonNumber?: number;
   onModalClose: () => void;
 }
 
 function OrganizePreviewModalContentInner({
-  seriesId,
+  newspaperId,
   seasonNumber,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
@@ -48,7 +48,7 @@ function OrganizePreviewModalContentInner({
     isFetching: isPreviewFetching,
     isFetched: isPreviewFetched,
     error: previewError,
-  } = useOrganizePreview(seriesId, seasonNumber);
+  } = useOrganizePreview(newspaperId, seasonNumber);
 
   const {
     isFetching: isNamingFetching,
@@ -57,7 +57,7 @@ function OrganizePreviewModalContentInner({
     data: naming,
   } = useNamingSettings();
 
-  const series = useSingleSeries(seriesId)!;
+  const newspaper = useSingleNewspaper(newspaperId)!;
 
   const { allSelected, allUnselected, getSelectedIds, selectAll, unselectAll } =
     useSelect<OrganizePreviewModel>();
@@ -65,8 +65,8 @@ function OrganizePreviewModalContentInner({
   const isFetching = isPreviewFetching || isNamingFetching;
   const isPopulated = isPreviewFetched && isNamingFetched;
   const error = previewError || namingError;
-  const { renameEpisodes } = naming;
-  const episodeFormat = naming[`${series.seriesType}EpisodeFormat`];
+  const { renameIssues } = naming;
+  const issueFormat = naming[`${newspaper.newspaperType}IssueFormat`];
 
   const selectAllValue = getValue(allSelected, allUnselected);
 
@@ -87,11 +87,11 @@ function OrganizePreviewModalContentInner({
     executeCommand({
       name: CommandNames.RenameFiles,
       files,
-      seriesId,
+      newspaperId,
     });
 
     onModalClose();
-  }, [seriesId, getSelectedIds, executeCommand, onModalClose]);
+  }, [newspaperId, getSelectedIds, executeCommand, onModalClose]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -112,7 +112,7 @@ function OrganizePreviewModalContentInner({
 
         {!isFetching && isPopulated && !items.length ? (
           <div>
-            {renameEpisodes ? (
+            {renameIssues ? (
               <div>{translate('OrganizeNothingToRename')}</div>
             ) : (
               <div>{translate('OrganizeRenamingDisabled')}</div>
@@ -126,7 +126,7 @@ function OrganizePreviewModalContentInner({
               <div>
                 <InlineMarkdown
                   data={translate('OrganizeRelativePaths', {
-                    path: series.path,
+                    path: newspaper.path,
                   })}
                   blockClassName={styles.path}
                 />
@@ -134,8 +134,8 @@ function OrganizePreviewModalContentInner({
 
               <div>
                 <InlineMarkdown
-                  data={translate('OrganizeNamingPattern', { episodeFormat })}
-                  blockClassName={styles.episodeFormat}
+                  data={translate('OrganizeNamingPattern', { issueFormat })}
+                  blockClassName={styles.issueFormat}
                 />
               </div>
             </Alert>
@@ -144,8 +144,8 @@ function OrganizePreviewModalContentInner({
               {items.map((item) => {
                 return (
                   <OrganizePreviewRow
-                    key={item.episodeFileId}
-                    id={item.episodeFileId}
+                    key={item.issueFileId}
+                    id={item.issueFileId}
                     existingPath={item.existingPath}
                     newPath={item.newPath}
                   />
@@ -179,16 +179,16 @@ function OrganizePreviewModalContentInner({
 }
 
 function OrganizePreviewModalContent({
-  seriesId,
+  newspaperId,
   seasonNumber,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
-  const { items } = useOrganizePreview(seriesId, seasonNumber);
+  const { items } = useOrganizePreview(newspaperId, seasonNumber);
 
   return (
     <SelectProvider<OrganizePreviewModel> items={items}>
       <OrganizePreviewModalContentInner
-        seriesId={seriesId}
+        newspaperId={newspaperId}
         seasonNumber={seasonNumber}
         onModalClose={onModalClose}
       />

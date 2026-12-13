@@ -10,15 +10,15 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class IdFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
+        private Newspaper _newspaper;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _newspaper = Builder<Newspaper>
                       .CreateNew()
-                      .With(s => s.Title = "Series Title")
+                      .With(s => s.Title = "Newspaper Title")
                       .With(s => s.ImdbId = "tt12345")
                       .With(s => s.TvdbId = 12345)
                       .With(s => s.TvRageId = 54321)
@@ -33,37 +33,37 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_add_imdb_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({ImdbId})";
+            _namingConfig.NewspaperFolderFormat = "{Newspaper Title} ({ImdbId})";
 
-            Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.ImdbId})");
+            Subject.GetNewspaperFolder(_newspaper)
+                   .Should().Be($"Newspaper Title ({_newspaper.ImdbId})");
         }
 
         [Test]
         public void should_add_tvdb_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({TvdbId})";
+            _namingConfig.NewspaperFolderFormat = "{Newspaper Title} ({TvdbId})";
 
-            Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.TvdbId})");
+            Subject.GetNewspaperFolder(_newspaper)
+                   .Should().Be($"Newspaper Title ({_newspaper.TvdbId})");
         }
 
         [Test]
         public void should_add_tvmaze_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({TvMazeId})";
+            _namingConfig.NewspaperFolderFormat = "{Newspaper Title} ({TvMazeId})";
 
-            Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.TvMazeId})");
+            Subject.GetNewspaperFolder(_newspaper)
+                   .Should().Be($"Newspaper Title ({_newspaper.TvMazeId})");
         }
 
         [Test]
         public void should_add_tmdb_id()
         {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({TmdbId})";
+            _namingConfig.NewspaperFolderFormat = "{Newspaper Title} ({TmdbId})";
 
-            Subject.GetSeriesFolder(_series)
-                .Should().Be($"Series Title ({_series.TmdbId})");
+            Subject.GetNewspaperFolder(_newspaper)
+                .Should().Be($"Newspaper Title ({_newspaper.TmdbId})");
         }
     }
 }

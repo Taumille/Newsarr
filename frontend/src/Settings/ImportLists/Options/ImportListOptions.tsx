@@ -34,13 +34,13 @@ const cleanLibraryLevelOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'keepAndUnmonitor',
     get value() {
-      return translate('KeepAndUnmonitorSeries');
+      return translate('KeepAndUnmonitorNewspaper');
     },
   },
   {
     key: 'keepAndTag',
     get value() {
-      return translate('KeepAndTagSeries');
+      return translate('KeepAndTagNewspaper');
     },
   },
 ];

@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      AND EXISTS (
                                          SELECT 1 FROM ""MetadataFiles"" AS ""Other""
                                          WHERE ""Other"".""Type"" = 2
-                                         AND ""Other"".""SeriesId"" = ""MetadataFiles"".""SeriesId""
+                                         AND ""Other"".""NewspaperId"" = ""MetadataFiles"".""NewspaperId""
                                          AND ""Other"".""RelativePath"" = ""MetadataFiles"".""RelativePath""
                                          AND ""Other"".""Consumer"" <> ""MetadataFiles"".""Consumer""
                                      )");

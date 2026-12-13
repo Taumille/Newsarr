@@ -13,13 +13,13 @@ namespace NzbDrone.Core.Test.AutoTagging
     [TestFixture]
     public class AutoTaggingServiceFixture : CoreTest<AutoTaggingService>
     {
-        private Series _series;
+        private Newspaper _newspaper;
         private AutoTag _tag;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _newspaper = Builder<Newspaper>.CreateNew()
                                      .With(s => s.Genres = new List<string> { "Comedy" })
                                      .Build();
 
@@ -54,18 +54,18 @@ namespace NzbDrone.Core.Test.AutoTagging
         {
             GivenAutoTags(new List<AutoTag>());
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_newspaper);
 
             result.TagsToAdd.Should().BeEmpty();
             result.TagsToRemove.Should().BeEmpty();
         }
 
         [Test]
-        public void should_have_tags_to_add_if_series_does_not_have_match_tag()
+        public void should_have_tags_to_add_if_newspaper_does_not_have_match_tag()
         {
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_newspaper);
 
             result.TagsToAdd.Should().HaveCount(1);
             result.TagsToAdd.Should().Contain(1);
@@ -73,30 +73,30 @@ namespace NzbDrone.Core.Test.AutoTagging
         }
 
         [Test]
-        public void should_not_have_tags_to_remove_if_series_has_matching_tag_but_remove_is_false()
+        public void should_not_have_tags_to_remove_if_newspaper_has_matching_tag_but_remove_is_false()
         {
-            _series.Tags = new HashSet<int> { 1 };
-            _series.Genres = new List<string> { "NotComedy" };
+            _newspaper.Tags = new HashSet<int> { 1 };
+            _newspaper.Genres = new List<string> { "NotComedy" };
 
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_newspaper);
 
             result.TagsToAdd.Should().BeEmpty();
             result.TagsToRemove.Should().BeEmpty();
         }
 
         [Test]
-        public void should_have_tags_to_remove_if_series_has_matching_tag_and_remove_is_true()
+        public void should_have_tags_to_remove_if_newspaper_has_matching_tag_and_remove_is_true()
         {
-            _series.Tags = new HashSet<int> { 1 };
-            _series.Genres = new List<string> { "NotComedy" };
+            _newspaper.Tags = new HashSet<int> { 1 };
+            _newspaper.Genres = new List<string> { "NotComedy" };
 
             _tag.RemoveTagsAutomatically = true;
 
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_newspaper);
 
             result.TagsToAdd.Should().BeEmpty();
             result.TagsToRemove.Should().HaveCount(1);
@@ -104,17 +104,17 @@ namespace NzbDrone.Core.Test.AutoTagging
         }
 
         [Test]
-        public void should_have_tags_to_add_if_series_does_not_have_match_tag_and_series_matches_all_rules()
+        public void should_have_tags_to_add_if_newspaper_does_not_have_match_tag_and_newspaper_matches_all_rules()
         {
-            _tag.Specifications.Add(new SeriesTypeSpecification
+            _tag.Specifications.Add(new NewspaperTypeSpecification
                                     {
-                                        Name = "Series Type",
-                                        Value = (int)_series.SeriesType
+                                        Name = "Newspaper Type",
+                                        Value = (int)_newspaper.NewspaperType
                                     });
 
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_newspaper);
 
             result.TagsToAdd.Should().HaveCount(1);
             result.TagsToAdd.Should().Contain(1);
@@ -124,13 +124,13 @@ namespace NzbDrone.Core.Test.AutoTagging
         [Test]
         public void should_match_if_specification_is_negated()
         {
-            _series.Genres = new List<string> { "NotComedy" };
+            _newspaper.Genres = new List<string> { "NotComedy" };
 
             _tag.Specifications.First().Negate = true;
 
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_newspaper);
 
             result.TagsToAdd.Should().HaveCount(1);
             result.TagsToAdd.Should().Contain(1);

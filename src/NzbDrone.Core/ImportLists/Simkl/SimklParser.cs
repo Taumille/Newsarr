@@ -18,11 +18,11 @@ namespace NzbDrone.Core.ImportLists.Simkl
         {
             _importResponse = importResponse;
 
-            var series = new List<ImportListItemInfo>();
+            var newspaper = new List<ImportListItemInfo>();
 
             if (!PreProcess(_importResponse))
             {
-                return series;
+                return newspaper;
             }
 
             var jsonResponse = Json.Deserialize<SimklResponse>(_importResponse.Content);
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.ImportLists.Simkl
             // no shows were returned
             if (jsonResponse == null)
             {
-                return series;
+                return newspaper;
             }
 
             if (jsonResponse.Anime != null)
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.ImportLists.Simkl
                         continue;
                     }
 
-                    var item = MapSeries(show);
+                    var item = MapNewspaper(show);
 
                     if (item.TvdbId <= 0 && item.ImdbId.IsNullOrWhiteSpace() && item.TmdbId <= 0 && item.MalId <= 0)
                     {
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.ImportLists.Simkl
                         continue;
                     }
 
-                    series.Add(item);
+                    newspaper.Add(item);
                 }
             }
 
@@ -59,14 +59,14 @@ namespace NzbDrone.Core.ImportLists.Simkl
             {
                 foreach (var show in jsonResponse.Shows)
                 {
-                    series.Add(MapSeries(show));
+                    newspaper.Add(MapNewspaper(show));
                 }
             }
 
-            return series;
+            return newspaper;
         }
 
-        private static ImportListItemInfo MapSeries(SimklSeriesResource show)
+        private static ImportListItemInfo MapNewspaper(SimklNewspaperResource show)
         {
             var ids = show.Show.Ids;
 

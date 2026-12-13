@@ -69,13 +69,13 @@ function buildSections(): SectionEntry[] {
       to: '/settings/metadata',
       iconName: icons.CLIPBOARD,
       title: translate('Metadata'),
-      summary: translate('MetadataSettingsSeriesSummary'),
+      summary: translate('MetadataSettingsNewspaperSummary'),
     },
     {
       to: '/settings/metadatasource',
       iconName: icons.GLOBE,
       title: translate('MetadataSource'),
-      summary: translate('MetadataSourceSettingsSeriesSummary'),
+      summary: translate('MetadataSourceSettingsNewspaperSummary'),
     },
     {
       to: '/settings/tags',

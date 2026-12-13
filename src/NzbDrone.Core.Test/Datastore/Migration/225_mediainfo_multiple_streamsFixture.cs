@@ -20,21 +20,21 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     {
         var db = WithMigrationTestDb(c =>
         {
-            c.Insert.IntoTable("EpisodeFiles").Row(new
+            c.Insert.IntoTable("IssueFiles").Row(new
             {
-                SeriesId = 1,
+                NewspaperId = 1,
                 SeasonNumber = 1,
                 RelativePath = "Season 01/S01E05.mkv",
                 Size = 125.Megabytes(),
                 DateAdded = DateTime.UtcNow,
-                OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
+                OriginalFilePath = "Newspaper.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
                 ReleaseGroup = "Newsarr",
                 Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                 Languages = "[1]",
             });
         });
 
-        var items = db.Query<EpisodeFile225>("SELECT \"Id\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var items = db.Query<IssueFile225>("SELECT \"Id\", \"MediaInfo\" FROM \"IssueFiles\"");
 
         items.Should().HaveCount(1);
         items.First().MediaInfo.Should().BeNull();
@@ -45,14 +45,14 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     {
         var db = WithMigrationTestDb(c =>
         {
-            c.Insert.IntoTable("EpisodeFiles").Row(new
+            c.Insert.IntoTable("IssueFiles").Row(new
             {
-                SeriesId = 1,
+                NewspaperId = 1,
                 SeasonNumber = 1,
                 RelativePath = "Season 01/S01E05.mkv",
                 Size = 125.Megabytes(),
                 DateAdded = DateTime.UtcNow,
-                OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
+                OriginalFilePath = "Newspaper.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
                 ReleaseGroup = "Newsarr",
                 Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                 Languages = "[1]",
@@ -72,7 +72,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             });
         });
 
-        var items = db.Query<EpisodeFile225>("SELECT \"Id\", \"RelativePath\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var items = db.Query<IssueFile225>("SELECT \"Id\", \"RelativePath\", \"MediaInfo\" FROM \"IssueFiles\"");
 
         items.Should().HaveCount(1);
 
@@ -102,14 +102,14 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     {
         var db = WithMigrationTestDb(c =>
         {
-            c.Insert.IntoTable("EpisodeFiles").Row(new
+            c.Insert.IntoTable("IssueFiles").Row(new
             {
-                SeriesId = 1,
+                NewspaperId = 1,
                 SeasonNumber = 1,
                 RelativePath = "Season 01/S01E05.mkv",
                 Size = 125.Megabytes(),
                 DateAdded = DateTime.UtcNow,
-                OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
+                OriginalFilePath = "Newspaper.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
                 ReleaseGroup = "Newsarr",
                 Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                 Languages = "[1]",
@@ -129,7 +129,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             });
         });
 
-        var items = db.Query<EpisodeFile225>("SELECT \"Id\", \"RelativePath\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var items = db.Query<IssueFile225>("SELECT \"Id\", \"RelativePath\", \"MediaInfo\" FROM \"IssueFiles\"");
 
         items.Should().HaveCount(1);
 
@@ -159,14 +159,14 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     {
         var db = WithMigrationTestDb(c =>
         {
-            c.Insert.IntoTable("EpisodeFiles").Row(new
+            c.Insert.IntoTable("IssueFiles").Row(new
             {
-                SeriesId = 1,
+                NewspaperId = 1,
                 SeasonNumber = 1,
                 RelativePath = "Season 01/S01E05.mkv",
                 Size = 125.Megabytes(),
                 DateAdded = DateTime.UtcNow,
-                OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
+                OriginalFilePath = "Newspaper.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
                 ReleaseGroup = "Newsarr",
                 Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                 Languages = "[1]",
@@ -179,7 +179,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
             });
         });
 
-        var items = db.Query<EpisodeFile225>("SELECT \"Id\", \"MediaInfo\" FROM \"EpisodeFiles\"");
+        var items = db.Query<IssueFile225>("SELECT \"Id\", \"MediaInfo\" FROM \"IssueFiles\"");
 
         items.Should().HaveCount(1);
         items.First().MediaInfo.Should().BeNull();
@@ -188,7 +188,7 @@ public class mediainfo_multiple_streamsFixture : MigrationTest<mediainfo_multipl
     }
 }
 
-internal class EpisodeFile225
+internal class IssueFile225
 {
     public int Id { get; set; }
     public string RelativePath { get; set; }

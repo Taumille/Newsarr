@@ -22,7 +22,7 @@ function TheTvdb() {
           description={
             <InlineMarkdown
               data={translate(
-                'SeriesAndEpisodeInformationIsProvidedByTheTVDB',
+                'NewspaperAndIssueInformationIsProvidedByTheTVDB',
                 {
                   url: 'https://www.thetvdb.com/subscribe',
                 }

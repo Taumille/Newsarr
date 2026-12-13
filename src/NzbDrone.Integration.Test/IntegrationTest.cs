@@ -19,7 +19,7 @@ namespace NzbDrone.Integration.Test
 
         protected NzbDroneRunner _runner;
 
-        public override string SeriesRootFolder => GetTempDirectory("SeriesRootFolder");
+        public override string NewspaperRootFolder => GetTempDirectory("NewspaperRootFolder");
 
         protected int Port { get; private set; }
 

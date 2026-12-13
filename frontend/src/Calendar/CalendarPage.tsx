@@ -16,18 +16,18 @@ import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
-import Episode from 'Episode/Episode';
-import EpisodeFileProvider from 'EpisodeFile/EpisodeFileProvider';
+import Issue from 'Issue/Issue';
+import IssueFileProvider from 'IssueFile/IssueFileProvider';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import { align, icons } from 'Helpers/Props';
-import NoSeries from 'Series/NoSeries';
-import { useHasSeries } from 'Series/useSeries';
+import NoNewspaper from 'Newspaper/NoNewspaper';
+import { useHasNewspaper } from 'Newspaper/useNewspaper';
 import selectUniqueIds from 'Utilities/Object/selectUniqueIds';
 import translate from 'Utilities/String/translate';
 import Calendar from './Calendar';
 import CalendarFilterModal from './CalendarFilterModal';
-import CalendarMissingEpisodeSearchButton from './CalendarMissingEpisodeSearchButton';
+import CalendarMissingIssueSearchButton from './CalendarMissingIssueSearchButton';
 import { setCalendarOption, useCalendarOption } from './calendarOptionsStore';
 import CalendarLinkModal from './iCal/CalendarLinkModal';
 import Legend from './Legend/Legend';
@@ -51,14 +51,14 @@ function CalendarPage() {
 
   const isRssSyncExecuting = useCommandExecuting(CommandNames.RssSync);
   const customFilters = useCustomFiltersList('calendar');
-  const hasSeries = useHasSeries();
+  const hasNewspaper = useHasNewspaper();
 
   const [pageContentRef, { width }] = useMeasure();
   const [isCalendarLinkModalOpen, setIsCalendarLinkModalOpen] = useState(false);
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
 
   const isMeasured = width > 0;
-  const PageComponent = hasSeries ? Calendar : NoSeries;
+  const PageComponent = hasNewspaper ? Calendar : NoNewspaper;
 
   const handleGetCalendarLinkPress = useCallback(() => {
     setIsCalendarLinkModalOpen(true);
@@ -86,12 +86,12 @@ function CalendarPage() {
     setCalendarOption('selectedFilterKey', key);
   }, []);
 
-  const episodeIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(data, 'id');
+  const issueIds = useMemo(() => {
+    return selectUniqueIds<Issue, number>(data, 'id');
   }, [data]);
 
-  const episodeFileIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(data, 'episodeFileId');
+  const issueFileIds = useMemo(() => {
+    return selectUniqueIds<Issue, number>(data, 'issueFileId');
   }, [data]);
 
   useEffect(() => {
@@ -109,8 +109,8 @@ function CalendarPage() {
 
   return (
     <CalendarPageProvider
-      episodeIds={episodeIds}
-      episodeFileIds={episodeFileIds}
+      issueIds={issueIds}
+      issueFileIds={issueFileIds}
     >
       <PageContent title={translate('Calendar')}>
         <PageToolbar>
@@ -138,7 +138,7 @@ function CalendarPage() {
           />
 
           <ToolbarItem id="search-missing" priority={1} groupId="left-b">
-            <CalendarMissingEpisodeSearchButton />
+            <CalendarMissingIssueSearchButton />
           </ToolbarItem>
 
           <PageToolbarSpacer />
@@ -155,7 +155,7 @@ function CalendarPage() {
           <ToolbarItem id="filter" pinned={true}>
             <FilterMenu
               alignMenu={align.RIGHT}
-              isDisabled={!hasSeries}
+              isDisabled={!hasNewspaper}
               selectedFilterKey={selectedFilterKey}
               filters={FILTERS}
               customFilters={customFilters}
@@ -171,7 +171,7 @@ function CalendarPage() {
           innerClassName={styles.calendarInnerPageBody}
         >
           {isMeasured ? <PageComponent totalItems={0} /> : <div />}
-          {hasSeries && <Legend />}
+          {hasNewspaper && <Legend />}
         </PageContentBody>
 
         <CalendarLinkModal
@@ -191,15 +191,15 @@ function CalendarPage() {
 export default CalendarPage;
 
 function CalendarPageProvider({
-  episodeIds,
-  episodeFileIds,
+  issueIds,
+  issueFileIds,
   children,
-}: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
+}: PropsWithChildren<{ issueIds: number[]; issueFileIds: number[] }>) {
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
-      <EpisodeFileProvider episodeFileIds={episodeFileIds}>
+    <QueueDetailsProvider issueIds={issueIds}>
+      <IssueFileProvider issueFileIds={issueFileIds}>
         {children}
-      </EpisodeFileProvider>
+      </IssueFileProvider>
     </QueueDetailsProvider>
   );
 }

@@ -1,0 +1,202 @@
+using System.Text.Json.Serialization;
+using Newsarr.Http.REST;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.Tv;
+using Swashbuckle.AspNetCore.Annotations;
+
+namespace Newsarr.Api.V5.Newspaper;
+
+public class NewspaperResource : RestResource
+{
+    public string? Title { get; set; }
+    public List<AlternateTitleResource>? AlternateTitles { get; set; }
+    public string? SortTitle { get; set; }
+    public NewspaperStatusType Status { get; set; }
+    public bool Ended => Status == NewspaperStatusType.Ended;
+    public string? ProfileName { get; set; }
+    public string? Overview { get; set; }
+    public DateTime? NextAiring { get; set; }
+    public DateTime? PreviousAiring { get; set; }
+    public string? Network { get; set; }
+    public string? AirTime { get; set; }
+    public List<MediaCover>? Images { get; set; }
+    public Language? Language { get; set; }
+    public Language? OriginalLanguage { get; set; }
+    public string? RemotePoster { get; set; }
+    public string? SeasonType { get; set; }
+    public List<SeasonResource> Seasons { get; set; } = [];
+    public List<SeasonTypeResource> SeasonTypes { get; set; } = [];
+    public List<NewspaperTranslationResource> Translations { get; set; } = [];
+    public int Year { get; set; }
+    public string? Path { get; set; }
+    public string? PendingPath { get; set; }
+    public int QualityProfileId { get; set; }
+    public bool SeasonFolder { get; set; }
+    public bool Monitored { get; set; }
+    public NewItemMonitorTypes MonitorNewItems { get; set; }
+    public bool UseSceneNumbering { get; set; }
+    public int Runtime { get; set; }
+    public int TvdbId { get; set; }
+    public int TvRageId { get; set; }
+    public int TvMazeId { get; set; }
+    public int TmdbId { get; set; }
+    public string? Issn { get; set; }
+    public string? IssnL { get; set; }
+    public PublicationIntervalType PublicationInterval { get; set; }
+    public List<int>? PublicationDays { get; set; }
+    public HashSet<int>? MalIds { get; set; }
+    public HashSet<int>? AniListIds { get; set; }
+    public DateTime? FirstAired { get; set; }
+    public DateTime? LastAired { get; set; }
+    public NewspaperTypes NewspaperType { get; set; }
+    public string? OriginalTitle { get; set; }
+    public string? CleanTitle { get; set; }
+    public string? CleanOriginalTitle { get; set; }
+    public string? ImdbId { get; set; }
+    public string? TitleSlug { get; set; }
+    public string? RootFolderPath { get; set; }
+    public string? Folder { get; set; }
+    public List<NewspaperFolderResource> Folders { get; set; } = [];
+    public string? Certification { get; set; }
+    public List<string>? Genres { get; set; }
+    public string? OriginalCountry { get; set; }
+    public HashSet<int>? Tags { get; set; }
+    public DateTime Added { get; set; }
+    public AddNewspaperOptions? AddOptions { get; set; }
+    public Ratings? Ratings { get; set; }
+    public NewspaperStatisticsResource? Statistics { get; set; }
+    public bool? IssuesChanged { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    [SwaggerIgnore]
+    public bool? IsExcluded { get; set; }
+}
+
+public static class NewspaperResourceMapper
+{
+    public static NewspaperResource ToResource(this NzbDrone.Core.Tv.Newspaper model, bool includeSeasonImages = false)
+    {
+        return new NewspaperResource
+        {
+            Id = model.Id,
+            Title = model.Title,
+            SortTitle = model.SortTitle,
+            Status = model.Status,
+            Overview = model.Overview,
+            Network = model.Network,
+            AirTime = model.AirTime,
+            Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
+            Language = model.Language ?? Language.English,
+            SeasonType = model.SeasonType,
+            Seasons = model.Seasons.ToResource(includeSeasonImages),
+            SeasonTypes = model.SeasonTypes.ToResource(),
+            Translations = model.Translations.ToResource(),
+            Year = model.Year,
+            OriginalCountry = model.OriginalCountry,
+            OriginalLanguage = model.OriginalLanguage,
+            Path = model.Path,
+            PendingPath = model.PendingPath,
+            QualityProfileId = model.QualityProfileId,
+            SeasonFolder = model.SeasonFolder,
+            Monitored = model.Monitored,
+            MonitorNewItems = model.MonitorNewItems,
+            UseSceneNumbering = model.UseSceneNumbering,
+            Runtime = model.Runtime,
+            TvdbId = model.TvdbId,
+            TvRageId = model.TvRageId,
+            TvMazeId = model.TvMazeId,
+            TmdbId = model.TmdbId,
+            Issn = model.Issn,
+            IssnL = model.IssnL,
+            PublicationInterval = model.PublicationInterval,
+            PublicationDays = model.PublicationDays,
+            MalIds = model.MalIds,
+            AniListIds = model.AniListIds,
+            FirstAired = model.FirstAired,
+            LastAired = model.LastAired,
+            NewspaperType = model.NewspaperType,
+            OriginalTitle = model.OriginalTitle,
+            CleanTitle = model.CleanTitle,
+            CleanOriginalTitle = model.CleanOriginalTitle,
+            ImdbId = model.ImdbId,
+            TitleSlug = model.TitleSlug,
+            Certification = model.Certification,
+            Genres = model.Genres,
+            Tags = model.Tags,
+            Added = model.Added,
+            AddOptions = model.AddOptions,
+            Ratings = model.Ratings
+        };
+    }
+
+    public static NzbDrone.Core.Tv.Newspaper ToModel(this NewspaperResource resource)
+    {
+        return new NzbDrone.Core.Tv.Newspaper
+        {
+            Id = resource.Id,
+            Title = resource.Title,
+            SortTitle = resource.SortTitle,
+            Status = resource.Status,
+            Overview = resource.Overview,
+            Network = resource.Network,
+            AirTime = resource.AirTime,
+            Images = resource.Images,
+            Language = resource.Language,
+            SeasonType = resource.SeasonType,
+            Seasons = resource.Seasons?.ToModel() ?? [],
+            Year = resource.Year,
+            OriginalLanguage = resource.OriginalLanguage,
+            Path = resource.Path,
+            QualityProfileId = resource.QualityProfileId,
+            SeasonFolder = resource.SeasonFolder,
+            Monitored = resource.Monitored,
+            MonitorNewItems = resource.MonitorNewItems,
+            UseSceneNumbering = resource.UseSceneNumbering,
+            Runtime = resource.Runtime,
+            TvdbId = resource.TvdbId,
+            TvRageId = resource.TvRageId,
+            TvMazeId = resource.TvMazeId,
+            TmdbId = resource.TmdbId,
+            Issn = resource.Issn,
+            IssnL = resource.IssnL,
+            PublicationInterval = resource.PublicationInterval,
+            PublicationDays = resource.PublicationDays,
+            MalIds = resource.MalIds,
+            AniListIds = resource.AniListIds,
+            FirstAired = resource.FirstAired,
+            NewspaperType = resource.NewspaperType,
+            OriginalTitle = resource.OriginalTitle,
+            CleanTitle = resource.CleanTitle,
+            CleanOriginalTitle = resource.CleanOriginalTitle,
+            ImdbId = resource.ImdbId,
+            TitleSlug = resource.TitleSlug,
+            RootFolderPath = resource.RootFolderPath,
+            Certification = resource.Certification,
+            Genres = resource.Genres,
+            Tags = resource.Tags,
+            Added = resource.Added,
+            AddOptions = resource.AddOptions,
+            Ratings = resource.Ratings
+        };
+    }
+
+    public static NzbDrone.Core.Tv.Newspaper ToModel(this NewspaperResource resource, NzbDrone.Core.Tv.Newspaper newspaper)
+    {
+        var updatedNewspaper = resource.ToModel();
+
+        newspaper.ApplyChanges(updatedNewspaper);
+
+        return newspaper;
+    }
+
+    public static List<NewspaperResource> ToResource(this IEnumerable<NzbDrone.Core.Tv.Newspaper> newspaper,
+        bool includeSeasonImages = false)
+    {
+        return newspaper.Select(s => ToResource(s, includeSeasonImages)).ToList();
+    }
+
+    public static List<NzbDrone.Core.Tv.Newspaper> ToModel(this IEnumerable<NewspaperResource> resources)
+    {
+        return resources.Select(ToModel).ToList();
+    }
+}

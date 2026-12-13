@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var db = WithMigrationTestDb();
 
             db.Query("SELECT * FROM \"ScheduledTasks\"").Should().BeEmpty();
-            db.Query("SELECT * FROM \"Series\"").Should().BeEmpty();
+            db.Query("SELECT * FROM \"Newspaper\"").Should().BeEmpty();
         }
 
         [Test]
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("ScheduledTasks").Row(new
                 {
-                    TypeName = "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand",
+                    TypeName = "NzbDrone.Core.Tv.Commands.RefreshNewspaperCommand",
                     Interval = 10,
                     LastExecution = "2000-01-01 00:00:00"
                 });
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
 
             var jobs = db.Query<ScheduledTasks75>("SELECT \"TypeName\", \"LastExecution\" FROM \"ScheduledTasks\"");
 
-            jobs.Single(c => c.TypeName == "NzbDrone.Core.Tv.Commands.RefreshSeriesCommand")
+            jobs.Single(c => c.TypeName == "NzbDrone.Core.Tv.Commands.RefreshNewspaperCommand")
                 .LastExecution.Year.Should()
                 .Be(2014);
 
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_reset_series_last_sync_time()
+        public void should_reset_newspaper_last_sync_time()
         {
             var db = WithMigrationTestDb(c =>
             {
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Language = 1
                 });
 
-                c.Insert.IntoTable("Series").Row(new
+                c.Insert.IntoTable("Newspaper").Row(new
                 {
                     TvdbId = 1,
                     TvRageId =1,
@@ -74,13 +74,13 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Monitored = true,
                     SeasonFolder = true,
                     Runtime = 0,
-                    SeriesType = 0,
+                    NewspaperType = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     ProfileId = 1
                 });
 
-                c.Insert.IntoTable("Series").Row(new
+                c.Insert.IntoTable("Newspaper").Row(new
                 {
                     TvdbId = 2,
                     TvRageId = 2,
@@ -92,16 +92,16 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                     Monitored = true,
                     SeasonFolder = true,
                     Runtime = 0,
-                    SeriesType = 0,
+                    NewspaperType = 0,
                     UseSceneNumbering = false,
                     LastInfoSync = "2000-01-01 00:00:00",
                     ProfileId = 1
                 });
             });
 
-            var series = db.Query<Series69>("SELECT \"LastInfoSync\" FROM \"Series\"");
+            var newspaper = db.Query<Newspaper69>("SELECT \"LastInfoSync\" FROM \"Newspaper\"");
 
-            series.Should().OnlyContain(c => c.LastInfoSync.Value.Year == 2014);
+            newspaper.Should().OnlyContain(c => c.LastInfoSync.Value.Year == 2014);
         }
     }
 }

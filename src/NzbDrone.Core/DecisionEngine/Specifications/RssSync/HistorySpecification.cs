@@ -32,7 +32,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria != null)
             {
@@ -41,16 +41,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             }
 
             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
-            var qualityProfile = subject.Series.QualityProfile.Value;
+            var qualityProfile = subject.Newspaper.QualityProfile.Value;
 
             _logger.Debug("Performing history status check on report");
 
-            foreach (var episode in subject.Episodes)
+            foreach (var issue in subject.Issues)
             {
-                _logger.Debug("Checking current status of episode [{0}] in history", episode.Id);
-                var mostRecent = _historyService.MostRecentForEpisode(episode.Id);
+                _logger.Debug("Checking current status of issue [{0}] in history", issue.Id);
+                var mostRecent = _historyService.MostRecentForIssue(issue.Id);
 
-                if (mostRecent != null && mostRecent.EventType == EpisodeHistoryEventType.Grabbed)
+                if (mostRecent != null && mostRecent.EventType == IssueHistoryEventType.Grabbed)
                 {
                     var recent = mostRecent.Date.After(DateTime.UtcNow.AddHours(-12));
 
@@ -59,21 +59,21 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                         continue;
                     }
 
-                    var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Series);
+                    var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Newspaper);
 
-                    // The series will be the same as the one in history since it's the same episode.
-                    // Instead of fetching the series from the DB reuse the known series.
+                    // The newspaper will be the same as the one in history since it's the same issue.
+                    // Instead of fetching the newspaper from the DB reuse the known newspaper.
                     var cutoffUnmet = _upgradableSpecification.CutoffNotMet(
-                        subject.Series.QualityProfile,
+                        subject.Newspaper.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedEpisodeInfo.Quality);
+                        subject.ParsedIssueInfo.Quality);
 
                     var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(
-                        subject.Series.QualityProfile,
+                        subject.Newspaper.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedEpisodeInfo.Quality,
+                        subject.ParsedIssueInfo.Quality,
                         subject.CustomFormats);
 
                     if (!cutoffUnmet)

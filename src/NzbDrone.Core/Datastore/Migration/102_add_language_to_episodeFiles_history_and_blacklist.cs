@@ -11,11 +11,11 @@ using NzbDrone.Core.Languages;
 namespace NzbDrone.Core.Datastore.Migration
 {
     [Migration(102)]
-    public class add_language_to_episodeFiles_history_and_blacklist : NzbDroneMigrationBase
+    public class add_language_to_issueFiles_history_and_blacklist : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("EpisodeFiles")
+            Alter.Table("IssueFiles")
                  .AddColumn("Language").AsInt32().NotNullable().WithDefaultValue(0);
 
             Alter.Table("History")
@@ -42,59 +42,59 @@ namespace NzbDrone.Core.Datastore.Migration
                     while (profilesReader.Read())
                     {
                         var profileId = profilesReader.GetInt32(0);
-                        var episodeLanguage = Language.English.Id;
+                        var issueLanguage = Language.English.Id;
                         try
                         {
-                            episodeLanguage = profilesReader.GetInt32(1);
+                            issueLanguage = profilesReader.GetInt32(1);
                         }
                         catch (InvalidCastException e)
                         {
                             _logger.Debug("Language field not found in Profiles, using English as default." + e.Message);
                         }
 
-                        profileLanguages[profileId] = episodeLanguage;
+                        profileLanguages[profileId] = issueLanguage;
                     }
                 }
             }
 
-            var seriesLanguages = new Dictionary<int, int>();
-            using (var getSeriesCmd = conn.CreateCommand())
+            var newspaperLanguages = new Dictionary<int, int>();
+            using (var getNewspaperCmd = conn.CreateCommand())
             {
-                getSeriesCmd.Transaction = tran;
-                getSeriesCmd.CommandText = "SELECT \"Id\", \"ProfileId\" FROM \"Series\"";
-                using (var seriesReader = getSeriesCmd.ExecuteReader())
+                getNewspaperCmd.Transaction = tran;
+                getNewspaperCmd.CommandText = "SELECT \"Id\", \"ProfileId\" FROM \"Newspaper\"";
+                using (var newspaperReader = getNewspaperCmd.ExecuteReader())
                 {
-                    while (seriesReader.Read())
+                    while (newspaperReader.Read())
                     {
-                        var seriesId = seriesReader.GetInt32(0);
-                        var seriesProfileId = seriesReader.GetInt32(1);
+                        var newspaperId = newspaperReader.GetInt32(0);
+                        var newspaperProfileId = newspaperReader.GetInt32(1);
 
-                        seriesLanguages[seriesId] = profileLanguages.GetValueOrDefault(seriesProfileId, Language.English.Id);
+                        newspaperLanguages[newspaperId] = profileLanguages.GetValueOrDefault(newspaperProfileId, Language.English.Id);
                     }
                 }
             }
 
-            foreach (var group in seriesLanguages.GroupBy(v => v.Value, v => v.Key))
+            foreach (var group in newspaperLanguages.GroupBy(v => v.Value, v => v.Key))
             {
                 var language = new List<Language> { Language.FindById(group.Key) };
 
-                var seriesIds = group.Select(v => v.ToString()).Join(",");
+                var newspaperIds = group.Select(v => v.ToString()).Join(",");
 
-                using (var updateEpisodeFilesCmd = conn.CreateCommand())
+                using (var updateIssueFilesCmd = conn.CreateCommand())
                 {
-                    updateEpisodeFilesCmd.Transaction = tran;
-                    updateEpisodeFilesCmd.CommandText = $"UPDATE \"EpisodeFiles\" SET \"Language\" = ? WHERE \"SeriesId\" IN ({seriesIds})";
-                    var param = updateEpisodeFilesCmd.CreateParameter();
+                    updateIssueFilesCmd.Transaction = tran;
+                    updateIssueFilesCmd.CommandText = $"UPDATE \"IssueFiles\" SET \"Language\" = ? WHERE \"NewspaperId\" IN ({newspaperIds})";
+                    var param = updateIssueFilesCmd.CreateParameter();
                     languageConverter.SetValue(param, language);
-                    updateEpisodeFilesCmd.Parameters.Add(param);
+                    updateIssueFilesCmd.Parameters.Add(param);
 
-                    updateEpisodeFilesCmd.ExecuteNonQuery();
+                    updateIssueFilesCmd.ExecuteNonQuery();
                 }
 
                 using (var updateHistoryCmd = conn.CreateCommand())
                 {
                     updateHistoryCmd.Transaction = tran;
-                    updateHistoryCmd.CommandText = $"UPDATE \"History\" SET \"Language\" = ? WHERE \"SeriesId\" IN ({seriesIds})";
+                    updateHistoryCmd.CommandText = $"UPDATE \"History\" SET \"Language\" = ? WHERE \"NewspaperId\" IN ({newspaperIds})";
                     var param = updateHistoryCmd.CreateParameter();
                     languageConverter.SetValue(param, language);
                     updateHistoryCmd.Parameters.Add(param);
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 using (var updateBlacklistCmd = conn.CreateCommand())
                 {
                     updateBlacklistCmd.Transaction = tran;
-                    updateBlacklistCmd.CommandText = $"UPDATE \"Blacklist\" SET \"Language\" = ? WHERE \"SeriesId\" IN ({seriesIds})";
+                    updateBlacklistCmd.CommandText = $"UPDATE \"Blacklist\" SET \"Language\" = ? WHERE \"NewspaperId\" IN ({newspaperIds})";
                     var param = updateBlacklistCmd.CreateParameter();
                     languageConverter.SetValue(param, language);
                     updateBlacklistCmd.Parameters.Add(param);

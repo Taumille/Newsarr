@@ -15,15 +15,15 @@ namespace NzbDrone.Core.Test.DiskSpace
     [TestFixture]
     public class DiskSpaceServiceFixture : CoreTest<DiskSpaceService>
     {
-        private string _seriesFolder;
-        private string _seriesFolder2;
+        private string _newspaperFolder;
+        private string _newspaperFolder2;
         private string _rootFolder;
 
         [SetUp]
         public void SetUp()
         {
-            _seriesFolder = @"G:\fasdlfsdf\series".AsOsAgnostic();
-            _seriesFolder2 = @"G:\fasdlfsdf\series2".AsOsAgnostic();
+            _newspaperFolder = @"G:\fasdlfsdf\newspaper".AsOsAgnostic();
+            _newspaperFolder2 = @"G:\fasdlfsdf\newspaper2".AsOsAgnostic();
             _rootFolder = @"G:\fasdlfsdf".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
@@ -42,20 +42,20 @@ namespace NzbDrone.Core.Test.DiskSpace
                   .Setup(v => v.GetTotalSize(It.IsAny<string>()))
                   .Returns(0);
 
-            GivenSeries();
+            GivenNewspaper();
         }
 
-        private void GivenSeries(params string[] seriesPaths)
+        private void GivenNewspaper(params string[] newspaperPaths)
         {
-            Mocker.GetMock<ISeriesService>()
-                .Setup(v => v.GetAllSeriesPaths())
-                .Returns(new Dictionary<int, string>(seriesPaths.Select((value, i) => new KeyValuePair<int, string>(i, value))));
+            Mocker.GetMock<INewspaperService>()
+                .Setup(v => v.GetAllNewspaperPaths())
+                .Returns(new Dictionary<int, string>(newspaperPaths.Select((value, i) => new KeyValuePair<int, string>(i, value))));
         }
 
-        private void GivenRootFolder(string seriesPath, string rootFolderPath)
+        private void GivenRootFolder(string newspaperPath, string rootFolderPath)
         {
             Mocker.GetMock<IRootFolderService>()
-                .Setup(v => v.GetBestRootFolderPath(seriesPath))
+                .Setup(v => v.GetBestRootFolderPath(newspaperPath))
                 .Returns(rootFolderPath);
         }
 
@@ -67,10 +67,10 @@ namespace NzbDrone.Core.Test.DiskSpace
         }
 
         [Test]
-        public void should_check_diskspace_for_series_folders()
+        public void should_check_diskspace_for_newspaper_folders()
         {
-            GivenSeries(_seriesFolder);
-            GivenRootFolder(_seriesFolder, _rootFolder);
+            GivenNewspaper(_newspaperFolder);
+            GivenRootFolder(_newspaperFolder, _rootFolder);
             GivenExistingFolder(_rootFolder);
 
             var freeSpace = Subject.GetFreeSpace();
@@ -81,9 +81,9 @@ namespace NzbDrone.Core.Test.DiskSpace
         [Test]
         public void should_check_diskspace_for_same_root_folder_only_once()
         {
-            GivenSeries(_seriesFolder, _seriesFolder2);
-            GivenRootFolder(_seriesFolder, _rootFolder);
-            GivenRootFolder(_seriesFolder2, _rootFolder);
+            GivenNewspaper(_newspaperFolder, _newspaperFolder2);
+            GivenRootFolder(_newspaperFolder, _rootFolder);
+            GivenRootFolder(_newspaperFolder2, _rootFolder);
             GivenExistingFolder(_rootFolder);
 
             var freeSpace = Subject.GetFreeSpace();
@@ -95,10 +95,10 @@ namespace NzbDrone.Core.Test.DiskSpace
         }
 
         [Test]
-        public void should_not_check_diskspace_for_missing_series_root_folders()
+        public void should_not_check_diskspace_for_missing_newspaper_root_folders()
         {
-            GivenSeries(_seriesFolder);
-            GivenRootFolder(_seriesFolder, _rootFolder);
+            GivenNewspaper(_newspaperFolder);
+            GivenRootFolder(_newspaperFolder, _rootFolder);
 
             var freeSpace = Subject.GetFreeSpace();
 

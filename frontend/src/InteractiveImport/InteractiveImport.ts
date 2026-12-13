@@ -1,24 +1,24 @@
 import ModelBase from 'App/ModelBase';
-import Episode from 'Episode/Episode';
+import Issue from 'Issue/Issue';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import Series from 'Series/Series';
+import Newspaper from 'Newspaper/Newspaper';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Rejection from 'typings/Rejection';
 
 export interface InteractiveImportCommandOptions {
   path: string;
   folderName: string;
-  seriesId: number;
-  episodeIds: number[];
+  newspaperId: number;
+  issueIds: number[];
   releaseGroup?: string;
   quality: QualityModel;
   languages: Language[];
   indexerFlags: number;
   releaseType: ReleaseType;
   downloadId?: string;
-  episodeFileId?: number;
+  issueFileId?: number;
 }
 
 interface InteractiveImport extends ModelBase {
@@ -30,15 +30,15 @@ interface InteractiveImport extends ModelBase {
   releaseGroup: string;
   quality: QualityModel;
   languages: Language[];
-  series?: Series;
+  newspaper?: Newspaper;
   seasonNumber: number;
-  episodes: Episode[];
+  issues: Issue[];
   qualityWeight: number;
   customFormats: CustomFormat[];
   indexerFlags: number;
   releaseType: ReleaseType;
   rejections: Rejection[];
-  episodeFileId?: number;
+  issueFileId?: number;
   downloadId?: string;
 }
 

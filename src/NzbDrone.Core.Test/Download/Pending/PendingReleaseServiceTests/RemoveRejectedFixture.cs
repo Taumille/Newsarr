@@ -24,20 +24,20 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemoveRejectedFixture : CoreTest<PendingReleaseService>
     {
         private DownloadDecision _temporarilyRejected;
-        private Series _series;
-        private Episode _episode;
+        private Newspaper _newspaper;
+        private Issue _issue;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private RemoteEpisode _remoteEpisode;
+        private ParsedIssueInfo _parsedIssueInfo;
+        private RemoteIssue _remoteIssue;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _newspaper = Builder<Newspaper>.CreateNew()
                                      .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _issue = Builder<Issue>.CreateNew()
                                        .Build();
 
             _profile = new QualityProfile
@@ -52,40 +52,40 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                                    },
                        };
 
-            _series.QualityProfile = new LazyLoaded<QualityProfile>(_profile);
+            _newspaper.QualityProfile = new LazyLoaded<QualityProfile>(_profile);
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew().Build();
-            _parsedEpisodeInfo.Quality = new QualityModel(Quality.HDTV720p);
+            _parsedIssueInfo = Builder<ParsedIssueInfo>.CreateNew().Build();
+            _parsedIssueInfo.Quality = new QualityModel(Quality.HDTV720p);
 
-            _remoteEpisode = new RemoteEpisode();
-            _remoteEpisode.Episodes = new List<Episode> { _episode };
-            _remoteEpisode.Series = _series;
-            _remoteEpisode.ParsedEpisodeInfo = _parsedEpisodeInfo;
-            _remoteEpisode.Release = _release;
+            _remoteIssue = new RemoteIssue();
+            _remoteIssue.Issues = new List<Issue> { _issue };
+            _remoteIssue.Newspaper = _newspaper;
+            _remoteIssue.ParsedIssueInfo = _parsedIssueInfo;
+            _remoteIssue.Release = _release;
 
-            _temporarilyRejected = new DownloadDecision(_remoteEpisode, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
+            _temporarilyRejected = new DownloadDecision(_remoteIssue, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
 
             Mocker.GetMock<IPendingReleaseRepository>()
                   .Setup(s => s.All())
                   .Returns(new List<PendingRelease>());
 
-            Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.GetSeries(It.IsAny<int>()))
-                  .Returns(_series);
+            Mocker.GetMock<INewspaperService>()
+                  .Setup(s => s.GetNewspaper(It.IsAny<int>()))
+                  .Returns(_newspaper);
 
-            Mocker.GetMock<ISeriesService>()
-                  .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Series> { _series });
-
-            Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Episode> { _episode } });
+            Mocker.GetMock<INewspaperService>()
+                  .Setup(s => s.GetNewspaper(It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Newspaper> { _newspaper });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _series, true, null))
-                  .Returns(new List<Episode> { _episode });
+                  .Setup(s => s.Map(It.IsAny<ParsedIssueInfo>(), It.IsAny<Newspaper>()))
+                  .Returns(new RemoteIssue { Issues = new List<Issue> { _issue } });
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetIssues(It.IsAny<ParsedIssueInfo>(), _newspaper, true, null))
+                  .Returns(new List<Issue> { _issue });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                   .Setup(s => s.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))
@@ -100,10 +100,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
-                                                   .With(h => h.SeriesId = _series.Id)
+                                                   .With(h => h.NewspaperId = _newspaper.Id)
                                                    .With(h => h.Title = title)
                                                    .With(h => h.Release = release)
-                                                   .With(h => h.ParsedEpisodeInfo = new ParsedEpisodeInfo())
+                                                   .With(h => h.ParsedIssueInfo = new ParsedIssueInfo())
                                                    .Build();
 
             Mocker.GetMock<IPendingReleaseRepository>()

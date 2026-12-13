@@ -617,9 +617,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
         {
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteIssue = CreateRemoteIssue();
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteIssue, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }
@@ -629,10 +629,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
         {
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
-            remoteEpisode.Release.DownloadUrl = magnetUrl;
+            var remoteIssue = CreateRemoteIssue();
+            remoteIssue.Release.DownloadUrl = magnetUrl;
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteIssue, CreateIndexer());
 
             id.Should().Be(expectedHash);
         }
@@ -644,10 +644,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
                   .Setup(s => s.GetConfig(It.IsAny<QBittorrentSettings>()))
                   .Returns(new QBittorrentPreferences() { DhtEnabled = false });
 
-            var remoteEpisode = CreateRemoteEpisode();
-            remoteEpisode.Release.DownloadUrl = "magnet:?xt=urn:btih:ZPBPA2P6ROZPKRHK44D5OW6NHXU5Z6KR";
+            var remoteIssue = CreateRemoteIssue();
+            remoteIssue.Release.DownloadUrl = "magnet:?xt=urn:btih:ZPBPA2P6ROZPKRHK44D5OW6NHXU5Z6KR";
 
-            Assert.ThrowsAsync<ReleaseDownloadException>(async () => await Subject.Download(remoteEpisode, CreateIndexer()));
+            Assert.ThrowsAsync<ReleaseDownloadException>(async () => await Subject.Download(remoteIssue, CreateIndexer()));
         }
 
         [Test]
@@ -657,10 +657,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
                   .Setup(s => s.GetConfig(It.IsAny<QBittorrentSettings>()))
                   .Returns(new QBittorrentPreferences() { DhtEnabled = false });
 
-            var remoteEpisode = CreateRemoteEpisode();
-            remoteEpisode.Release.DownloadUrl = "magnet:?xt=urn:btih:ZPBPA2P6ROZPKRHK44D5OW6NHXU5Z6KR&tr=udp://abc";
+            var remoteIssue = CreateRemoteIssue();
+            remoteIssue.Release.DownloadUrl = "magnet:?xt=urn:btih:ZPBPA2P6ROZPKRHK44D5OW6NHXU5Z6KR&tr=udp://abc";
 
-            Assert.DoesNotThrowAsync(async () => await Subject.Download(remoteEpisode, CreateIndexer()));
+            Assert.DoesNotThrowAsync(async () => await Subject.Download(remoteIssue, CreateIndexer()));
 
             Mocker.GetMock<IQBittorrentProxy>()
                   .Verify(s => s.AddTorrentFromUrl(It.IsAny<string>(), It.IsAny<TorrentSeedConfiguration>(), It.IsAny<QBittorrentSettings>()), Times.Once());
@@ -672,9 +672,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
             GivenHighPriority();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteIssue = CreateRemoteIssue();
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteIssue, CreateIndexer());
 
             Mocker.GetMock<IQBittorrentProxy>()
                   .Verify(v => v.MoveTorrentToTopInQueue(It.IsAny<string>(), It.IsAny<QBittorrentSettings>()), Times.Once());
@@ -690,9 +690,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
                   .Setup(v => v.MoveTorrentToTopInQueue(It.IsAny<string>(), It.IsAny<QBittorrentSettings>()))
                   .Throws(new HttpException(new HttpResponse(new HttpRequest("http://me.local/"), new HttpHeader(), Array.Empty<byte>(), System.Net.HttpStatusCode.Forbidden)));
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteIssue = CreateRemoteIssue();
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteIssue, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
 
@@ -752,9 +752,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
             GivenRedirectToMagnet();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteIssue = CreateRemoteIssue();
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteIssue, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }
@@ -765,9 +765,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
             GivenRedirectToTorrent();
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteIssue = CreateRemoteIssue();
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteIssue, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }
@@ -1180,16 +1180,16 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
             Subject.Definition.Settings.As<QBittorrentSettings>().SeedTimeType = (int)seedTimeType;
         }
 
-        protected RemoteEpisode CreateRemoteEpisodeWithSeedConfiguration(TimeSpan seedTime)
+        protected RemoteIssue CreateRemoteIssueWithSeedConfiguration(TimeSpan seedTime)
         {
-            var remoteEpisode = CreateRemoteEpisode();
-            remoteEpisode.SeedConfiguration = new TorrentSeedConfiguration
+            var remoteIssue = CreateRemoteIssue();
+            remoteIssue.SeedConfiguration = new TorrentSeedConfiguration
             {
                 Ratio = 1.5,
                 SeedTime = seedTime
             };
 
-            return remoteEpisode;
+            return remoteIssue;
         }
 
         protected Dictionary<string, string> GetFormParameters(List<HttpRequest> requests, string resource)
@@ -1208,9 +1208,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
         {
             var requests = GivenQBittorrentProxyV2(new Version(2, 11, 0));
 
-            var remoteEpisode = CreateRemoteEpisodeWithSeedConfiguration(TimeSpan.FromMinutes(60));
+            var remoteIssue = CreateRemoteIssueWithSeedConfiguration(TimeSpan.FromMinutes(60));
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             var form = GetFormParameters(requests, "/api/v2/torrents/add");
 
@@ -1226,9 +1226,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
 
             var requests = GivenQBittorrentProxyV2(new Version(2, 11, 0));
 
-            var remoteEpisode = CreateRemoteEpisodeWithSeedConfiguration(TimeSpan.FromMinutes(60));
+            var remoteIssue = CreateRemoteIssueWithSeedConfiguration(TimeSpan.FromMinutes(60));
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             var form = GetFormParameters(requests, "/api/v2/torrents/add");
 
@@ -1244,9 +1244,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
 
             var requests = GivenQBittorrentProxyV2(new Version(major, minor, build));
 
-            var remoteEpisode = CreateRemoteEpisodeWithSeedConfiguration(TimeSpan.FromMinutes(60));
+            var remoteIssue = CreateRemoteIssueWithSeedConfiguration(TimeSpan.FromMinutes(60));
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             var form = GetFormParameters(requests, "/api/v2/torrents/add");
 
@@ -1262,10 +1262,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
 
             var requests = GivenQBittorrentProxyV2(new Version(2, 11, 0));
 
-            var remoteEpisode = CreateRemoteEpisodeWithSeedConfiguration(TimeSpan.FromMinutes(60));
-            remoteEpisode.Release.DownloadUrl = "magnet:?xt=urn:btih:ZPBPA2P6ROZPKRHK44D5OW6NHXU5Z6KR&tr=udp";
+            var remoteIssue = CreateRemoteIssueWithSeedConfiguration(TimeSpan.FromMinutes(60));
+            remoteIssue.Release.DownloadUrl = "magnet:?xt=urn:btih:ZPBPA2P6ROZPKRHK44D5OW6NHXU5Z6KR&tr=udp";
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             var form = GetFormParameters(requests, "/api/v2/torrents/add");
 
@@ -1280,9 +1280,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
 
             var requests = GivenQBittorrentProxyV2(new Version(2, 11, 0));
 
-            var remoteEpisode = CreateRemoteEpisodeWithSeedConfiguration(TimeSpan.FromDays(7));
+            var remoteIssue = CreateRemoteIssueWithSeedConfiguration(TimeSpan.FromDays(7));
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             var form = GetFormParameters(requests, "/api/v2/torrents/add");
 
@@ -1297,10 +1297,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
 
             var requests = GivenQBittorrentProxyV2(new Version(2, 11, 0));
 
-            var remoteEpisode = CreateRemoteEpisode();
-            remoteEpisode.SeedConfiguration = new TorrentSeedConfiguration { Ratio = 1.5 };
+            var remoteIssue = CreateRemoteIssue();
+            remoteIssue.SeedConfiguration = new TorrentSeedConfiguration { Ratio = 1.5 };
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             var form = GetFormParameters(requests, "/api/v2/torrents/add");
 
@@ -1317,9 +1317,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
             // qBittorrent 4.5.x
             var requests = GivenQBittorrentProxyV2(new Version(2, 8, 19));
 
-            var remoteEpisode = CreateRemoteEpisodeWithSeedConfiguration(TimeSpan.FromMinutes(60));
+            var remoteIssue = CreateRemoteIssueWithSeedConfiguration(TimeSpan.FromMinutes(60));
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             var form = GetFormParameters(requests, "/api/v2/torrents/add");
 
@@ -1337,9 +1337,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
             // Before api v2.8.1 share limits are set with a separate call after the torrent is added
             var requests = GivenQBittorrentProxyV2(new Version(2, 2, 0));
 
-            var remoteEpisode = CreateRemoteEpisodeWithSeedConfiguration(TimeSpan.FromMinutes(60));
+            var remoteIssue = CreateRemoteIssueWithSeedConfiguration(TimeSpan.FromMinutes(60));
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             var addForm = GetFormParameters(requests, "/api/v2/torrents/add");
 

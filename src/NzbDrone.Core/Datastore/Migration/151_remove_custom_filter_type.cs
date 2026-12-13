@@ -8,9 +8,9 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Update.Table("CustomFilters").Set(new { Type = "series" }).Where(new { Type = "seriesIndex" });
-            Update.Table("CustomFilters").Set(new { Type = "series" }).Where(new { Type = "seriesEditor" });
-            Update.Table("CustomFilters").Set(new { Type = "series" }).Where(new { Type = "seasonPass" });
+            Update.Table("CustomFilters").Set(new { Type = "newspaper" }).Where(new { Type = "newspaperIndex" });
+            Update.Table("CustomFilters").Set(new { Type = "newspaper" }).Where(new { Type = "newspaperEditor" });
+            Update.Table("CustomFilters").Set(new { Type = "newspaper" }).Where(new { Type = "seasonPass" });
         }
     }
 }

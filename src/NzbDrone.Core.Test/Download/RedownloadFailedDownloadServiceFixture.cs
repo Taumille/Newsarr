@@ -14,49 +14,49 @@ namespace NzbDrone.Core.Test.Download
     [TestFixture]
     public class RedownloadFailedDownloadServiceFixture : CoreTest<RedownloadFailedDownloadService>
     {
-        private List<Episode> _episodes;
+        private List<Issue> _issues;
 
         [SetUp]
         public void Setup()
         {
-            _episodes = Enumerable.Range(1, 3)
-                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Episode { Id = (s * 10) + e, SeriesId = 1, SeasonNumber = s, EpisodeNumber = e }))
+            _issues = Enumerable.Range(1, 3)
+                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Issue { Id = (s * 10) + e, NewspaperId = 1, SeasonNumber = s, IssueNumber = e }))
                 .ToList();
 
             Mocker.GetMock<IConfigService>()
                   .SetupGet(s => s.AutoRedownloadFailed)
                   .Returns(true);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<IEnumerable<int>>()))
-                  .Returns<IEnumerable<int>>(ids => _episodes.Where(e => ids.Contains(e.Id)).ToList());
+            Mocker.GetMock<IIssueService>()
+                  .Setup(s => s.GetIssues(It.IsAny<IEnumerable<int>>()))
+                  .Returns<IEnumerable<int>>(ids => _issues.Where(e => ids.Contains(e.Id)).ToList());
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.GetEpisodesBySeason(1, It.IsAny<int>()))
-                  .Returns<int, int>((_, seasonNumber) => _episodes.Where(e => e.SeasonNumber == seasonNumber).ToList());
+            Mocker.GetMock<IIssueService>()
+                  .Setup(s => s.GetIssuesBySeason(1, It.IsAny<int>()))
+                  .Returns<int, int>((_, seasonNumber) => _issues.Where(e => e.SeasonNumber == seasonNumber).ToList());
         }
 
-        private void GivenFailedDownload(IEnumerable<Episode> episodes)
+        private void GivenFailedDownload(IEnumerable<Issue> issues)
         {
             Subject.Handle(new DownloadFailedEvent
             {
-                SeriesId = 1,
-                EpisodeIds = episodes.Select(e => e.Id).ToList()
+                NewspaperId = 1,
+                IssueIds = issues.Select(e => e.Id).ToList()
             });
         }
 
         private void VerifySeasonSearch(int seasonNumber)
         {
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.Is<SeasonSearchCommand>(c => c.SeriesId == 1 && c.SeasonNumber == seasonNumber), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                  .Verify(v => v.Push(It.Is<SeasonSearchCommand>(c => c.NewspaperId == 1 && c.SeasonNumber == seasonNumber), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
-        private void VerifyEpisodeSearch(IEnumerable<Episode> episodes)
+        private void VerifyIssueSearch(IEnumerable<Issue> issues)
         {
-            var episodeIds = episodes.Select(e => e.Id).ToList();
+            var issueIds = issues.Select(e => e.Id).ToList();
 
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.Is<EpisodeSearchCommand>(c => c.EpisodeIds.SequenceEqual(episodeIds)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                  .Verify(v => v.Push(It.Is<IssueSearchCommand>(c => c.IssueIds.SequenceEqual(issueIds)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
         private void VerifyNoSeasonSearch()
@@ -65,10 +65,10 @@ namespace NzbDrone.Core.Test.Download
                   .Verify(v => v.Push(It.IsAny<SeasonSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
-        private void VerifyNoEpisodeSearch()
+        private void VerifyNoIssueSearch()
         {
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.IsAny<EpisodeSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+                  .Verify(v => v.Push(It.IsAny<IssueSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         [Test]
@@ -78,67 +78,67 @@ namespace NzbDrone.Core.Test.Download
                   .SetupGet(s => s.AutoRedownloadFailed)
                   .Returns(false);
 
-            GivenFailedDownload(_episodes);
+            GivenFailedDownload(_issues);
 
             VerifyNoSeasonSearch();
-            VerifyNoEpisodeSearch();
+            VerifyNoIssueSearch();
         }
 
         [Test]
-        public void should_search_for_episode_if_download_contained_one_episode()
+        public void should_search_for_issue_if_download_contained_one_issue()
         {
-            var episodes = _episodes.Take(1).ToList();
+            var issues = _issues.Take(1).ToList();
 
-            GivenFailedDownload(episodes);
+            GivenFailedDownload(issues);
 
-            VerifyEpisodeSearch(episodes);
+            VerifyIssueSearch(issues);
             VerifyNoSeasonSearch();
         }
 
         [Test]
         public void should_search_for_season_if_download_contained_entire_season()
         {
-            GivenFailedDownload(_episodes.Where(e => e.SeasonNumber == 2));
+            GivenFailedDownload(_issues.Where(e => e.SeasonNumber == 2));
 
             VerifySeasonSearch(2);
-            VerifyNoEpisodeSearch();
+            VerifyNoIssueSearch();
         }
 
         [Test]
-        public void should_search_for_episodes_if_download_contained_part_of_a_season()
+        public void should_search_for_issues_if_download_contained_part_of_a_season()
         {
-            _episodes.Add(new Episode { Id = 13, SeriesId = 1, SeasonNumber = 1, EpisodeNumber = 3 });
+            _issues.Add(new Issue { Id = 13, NewspaperId = 1, SeasonNumber = 1, IssueNumber = 3 });
 
-            var episodes = _episodes.Where(e => e.SeasonNumber == 1).Take(2).ToList();
+            var issues = _issues.Where(e => e.SeasonNumber == 1).Take(2).ToList();
 
-            GivenFailedDownload(episodes);
+            GivenFailedDownload(issues);
 
-            VerifyEpisodeSearch(episodes);
+            VerifyIssueSearch(issues);
             VerifyNoSeasonSearch();
         }
 
         [Test]
         public void should_search_for_each_season_if_download_contained_multiple_entire_seasons()
         {
-            GivenFailedDownload(_episodes);
+            GivenFailedDownload(_issues);
 
             VerifySeasonSearch(1);
             VerifySeasonSearch(2);
             VerifySeasonSearch(3);
-            VerifyNoEpisodeSearch();
+            VerifyNoIssueSearch();
         }
 
         [Test]
-        public void should_search_for_episodes_of_partial_seasons_in_multi_season_download()
+        public void should_search_for_issues_of_partial_seasons_in_multi_season_download()
         {
-            var partialSeasonEpisode = _episodes.Single(e => e.SeasonNumber == 3 && e.EpisodeNumber == 1);
-            var episodes = _episodes.Where(e => e.SeasonNumber < 3).Append(partialSeasonEpisode).ToList();
+            var partialSeasonIssue = _issues.Single(e => e.SeasonNumber == 3 && e.IssueNumber == 1);
+            var issues = _issues.Where(e => e.SeasonNumber < 3).Append(partialSeasonIssue).ToList();
 
-            GivenFailedDownload(episodes);
+            GivenFailedDownload(issues);
 
             VerifySeasonSearch(1);
             VerifySeasonSearch(2);
-            VerifyEpisodeSearch([partialSeasonEpisode]);
+            VerifyIssueSearch([partialSeasonIssue]);
         }
     }
 }

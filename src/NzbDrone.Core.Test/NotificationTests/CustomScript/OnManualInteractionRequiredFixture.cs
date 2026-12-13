@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
         public void Setup()
         {
             _manualInteractionRequiredMessage = Builder<ManualInteractionRequiredMessage>.CreateNew()
-                .With(m => m.Series = Builder<Series>.CreateNew().Build())
+                .With(m => m.Newspaper = Builder<Newspaper>.CreateNew().Build())
                 .With(m => m.TrackedDownload = Builder<TrackedDownload>.CreateNew().Build())
                 .Build();
 
@@ -42,14 +42,14 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
         }
 
         [Test]
-        public void should_not_throw_when_series_is_null()
+        public void should_not_throw_when_newspaper_is_null()
         {
-            _manualInteractionRequiredMessage.Series = null;
+            _manualInteractionRequiredMessage.Newspaper = null;
 
             Subject.OnManualInteractionRequired(_manualInteractionRequiredMessage);
 
             Mocker.GetMock<IProcessProvider>()
-                .Verify(v => v.StartAndCapture(It.IsAny<string>(), It.IsAny<string>(), It.Is<StringDictionary>(d => !d.ContainsKey("Newsarr_Series_Id"))), Times.Once());
+                .Verify(v => v.StartAndCapture(It.IsAny<string>(), It.IsAny<string>(), It.Is<StringDictionary>(d => !d.ContainsKey("Newsarr_Newspaper_Id"))), Times.Once());
         }
 
         [Test]

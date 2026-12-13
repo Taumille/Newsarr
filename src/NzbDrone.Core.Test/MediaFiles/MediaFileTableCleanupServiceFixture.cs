@@ -15,117 +15,117 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class MediaFileTableCleanupServiceFixture : CoreTest<MediaFileTableCleanupService>
     {
         private const string DELETED_PATH = "ANY FILE WITH THIS PATH IS CONSIDERED DELETED!";
-        private List<Episode> _episodes;
-        private Series _series;
+        private List<Issue> _issues;
+        private Newspaper _newspaper;
 
         [SetUp]
         public void SetUp()
         {
-            _episodes = Builder<Episode>.CreateListOfSize(10)
+            _issues = Builder<Issue>.CreateListOfSize(10)
                   .Build()
                   .ToList();
 
-            _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\Series".AsOsAgnostic())
+            _newspaper = Builder<Newspaper>.CreateNew()
+                                     .With(s => s.Path = @"C:\Test\TV\Newspaper".AsOsAgnostic())
                                      .Build();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(e => e.FileExists(It.Is<string>(c => !c.Contains(DELETED_PATH))))
                   .Returns(true);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                  .Returns(_episodes);
+            Mocker.GetMock<IIssueService>()
+                  .Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
+                  .Returns(_issues);
         }
 
-        private void GivenEpisodeFiles(IEnumerable<EpisodeFile> episodeFiles)
+        private void GivenIssueFiles(IEnumerable<IssueFile> issueFiles)
         {
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                  .Returns(episodeFiles.ToList());
+                  .Setup(c => c.GetFilesByNewspaper(It.IsAny<int>()))
+                  .Returns(issueFiles.ToList());
         }
 
-        private void GivenFilesAreNotAttachedToEpisode()
+        private void GivenFilesAreNotAttachedToIssue()
         {
-            _episodes.ForEach(e => e.EpisodeFileId = 0);
+            _issues.ForEach(e => e.IssueFileId = 0);
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
-                  .Returns(_episodes);
+            Mocker.GetMock<IIssueService>()
+                  .Setup(c => c.GetIssueByNewspaper(It.IsAny<int>()))
+                  .Returns(_issues);
         }
 
-        private List<string> FilesOnDisk(IEnumerable<EpisodeFile> episodeFiles)
+        private List<string> FilesOnDisk(IEnumerable<IssueFile> issueFiles)
         {
-            return episodeFiles.Select(e => Path.Combine(_series.Path, e.RelativePath)).ToList();
+            return issueFiles.Select(e => Path.Combine(_newspaper.Path, e.RelativePath)).ToList();
         }
 
         [Test]
         public void should_skip_files_that_exist_in_disk()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(10)
+            var issueFiles = Builder<IssueFile>.CreateListOfSize(10)
                 .Build();
 
-            GivenEpisodeFiles(episodeFiles);
+            GivenIssueFiles(issueFiles);
 
-            Subject.Clean(_series, FilesOnDisk(episodeFiles));
+            Subject.Clean(_newspaper, FilesOnDisk(issueFiles));
 
-            Mocker.GetMock<IEpisodeService>().Verify(c => c.UpdateEpisode(It.IsAny<Episode>()), Times.Never());
+            Mocker.GetMock<IIssueService>().Verify(c => c.UpdateIssue(It.IsAny<Issue>()), Times.Never());
         }
 
         [Test]
         public void should_delete_non_existent_files()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(10)
+            var issueFiles = Builder<IssueFile>.CreateListOfSize(10)
                 .Random(2)
                 .With(c => c.RelativePath = DELETED_PATH)
                 .Build();
 
-            GivenEpisodeFiles(episodeFiles);
+            GivenIssueFiles(issueFiles);
 
-            Subject.Clean(_series, FilesOnDisk(episodeFiles.Where(e => e.RelativePath != DELETED_PATH)));
+            Subject.Clean(_newspaper, FilesOnDisk(issueFiles.Where(e => e.RelativePath != DELETED_PATH)));
 
-            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.Is<EpisodeFile>(e => e.RelativePath == DELETED_PATH), DeleteMediaFileReason.MissingFromDisk), Times.Exactly(2));
+            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.Is<IssueFile>(e => e.RelativePath == DELETED_PATH), DeleteMediaFileReason.MissingFromDisk), Times.Exactly(2));
         }
 
         [Test]
-        public void should_delete_files_that_dont_belong_to_any_episodes()
+        public void should_delete_files_that_dont_belong_to_any_issues()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(10)
+            var issueFiles = Builder<IssueFile>.CreateListOfSize(10)
                                 .Random(10)
                                 .With(c => c.RelativePath = "ExistingPath")
                                 .Build();
 
-            GivenEpisodeFiles(episodeFiles);
-            GivenFilesAreNotAttachedToEpisode();
+            GivenIssueFiles(issueFiles);
+            GivenFilesAreNotAttachedToIssue();
 
-            Subject.Clean(_series, FilesOnDisk(episodeFiles));
+            Subject.Clean(_newspaper, FilesOnDisk(issueFiles));
 
-            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.IsAny<EpisodeFile>(), DeleteMediaFileReason.NoLinkedEpisodes), Times.Exactly(10));
+            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.IsAny<IssueFile>(), DeleteMediaFileReason.NoLinkedIssues), Times.Exactly(10));
         }
 
         [Test]
-        public void should_unlink_episode_when_episodeFile_does_not_exist()
+        public void should_unlink_issue_when_issueFile_does_not_exist()
         {
-            GivenEpisodeFiles(new List<EpisodeFile>());
+            GivenIssueFiles(new List<IssueFile>());
 
-            Subject.Clean(_series, new List<string>());
+            Subject.Clean(_newspaper, new List<string>());
 
-            Mocker.GetMock<IEpisodeService>().Verify(c => c.UpdateEpisode(It.Is<Episode>(e => e.EpisodeFileId == 0)), Times.Exactly(10));
+            Mocker.GetMock<IIssueService>().Verify(c => c.UpdateIssue(It.Is<Issue>(e => e.IssueFileId == 0)), Times.Exactly(10));
         }
 
         [Test]
-        public void should_not_update_episode_when_episodeFile_exists()
+        public void should_not_update_issue_when_issueFile_exists()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(10)
+            var issueFiles = Builder<IssueFile>.CreateListOfSize(10)
                                 .Random(10)
                                 .With(c => c.RelativePath = "ExistingPath")
                                 .Build();
 
-            GivenEpisodeFiles(episodeFiles);
+            GivenIssueFiles(issueFiles);
 
-            Subject.Clean(_series, FilesOnDisk(episodeFiles));
+            Subject.Clean(_newspaper, FilesOnDisk(issueFiles));
 
-            Mocker.GetMock<IEpisodeService>().Verify(c => c.UpdateEpisode(It.IsAny<Episode>()), Times.Never());
+            Mocker.GetMock<IIssueService>().Verify(c => c.UpdateIssue(It.IsAny<Issue>()), Times.Never());
         }
     }
 }

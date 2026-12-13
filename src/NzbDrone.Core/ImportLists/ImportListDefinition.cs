@@ -11,11 +11,11 @@ namespace NzbDrone.Core.ImportLists
         private static readonly MemberwiseEqualityComparer<ImportListDefinition> Comparer = MemberwiseEqualityComparer<ImportListDefinition>.ByProperties;
 
         public bool EnableAutomaticAdd { get; set; }
-        public bool SearchForMissingEpisodes { get; set; }
+        public bool SearchForMissingIssues { get; set; }
         public MonitorTypes ShouldMonitor { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
-        public SeriesTypes SeriesType { get; set; }
+        public NewspaperTypes NewspaperType { get; set; }
         public Language Language { get; set; }
         public bool SeasonFolder { get; set; }
         public string RootFolderPath { get; set; }

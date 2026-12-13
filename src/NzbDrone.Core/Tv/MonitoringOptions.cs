@@ -5,8 +5,8 @@ namespace NzbDrone.Core.Tv
 {
     public class MonitoringOptions : IEmbeddedDocument
     {
-        public bool IgnoreEpisodesWithFiles { get; set; }
-        public bool IgnoreEpisodesWithoutFiles { get; set; }
+        public bool IgnoreIssuesWithFiles { get; set; }
+        public bool IgnoreIssuesWithoutFiles { get; set; }
         public MonitorTypes Monitor { get; set; }
     }
 

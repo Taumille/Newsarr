@@ -15,14 +15,14 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Plex
 
         public PlexMetadataSettings()
         {
-            SeriesPlexMatchFile = true;
+            NewspaperPlexMatchFile = true;
         }
 
-        [FieldDefinition(0, Label = "MetadataPlexSettingsSeriesPlexMatchFile", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "MetadataPlexSettingsSeriesPlexMatchFileHelpText")]
-        public bool SeriesPlexMatchFile { get; set; }
+        [FieldDefinition(0, Label = "MetadataPlexSettingsNewspaperPlexMatchFile", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "MetadataPlexSettingsNewspaperPlexMatchFileHelpText")]
+        public bool NewspaperPlexMatchFile { get; set; }
 
-        [FieldDefinition(0, Label = "MetadataPlexSettingsEpisodeMappings", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "MetadataPlexSettingsEpisodeMappingsHelpText")]
-        public bool EpisodeMappings { get; set; }
+        [FieldDefinition(0, Label = "MetadataPlexSettingsIssueMappings", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "MetadataPlexSettingsIssueMappingsHelpText")]
+        public bool IssueMappings { get; set; }
 
         public NzbDroneValidationResult Validate()
         {

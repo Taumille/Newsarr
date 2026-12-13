@@ -10,8 +10,8 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Commands;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.MediaFiles.Events;
+using NzbDrone.Core.MediaFiles.IssueImport;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
@@ -22,7 +22,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDiskScanService
     {
-        void Scan(Series series);
+        void Scan(Newspaper newspaper);
         string[] GetVideoFiles(string path, bool allDirectories = true);
         string[] GetNonVideoFiles(string path, bool allDirectories = true);
         List<string> FilterPaths(string basePath, IEnumerable<string> files, bool filterExtras = true);
@@ -30,13 +30,13 @@ namespace NzbDrone.Core.MediaFiles
 
     public class DiskScanService :
         IDiskScanService,
-        IExecute<RescanSeriesCommand>
+        IExecute<RescanNewspaperCommand>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IMakeImportDecision _importDecisionMaker;
-        private readonly IImportApprovedEpisodes _importApprovedEpisodes;
+        private readonly IImportApprovedIssues _importApprovedIssues;
         private readonly IConfigService _configService;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
@@ -46,9 +46,9 @@ namespace NzbDrone.Core.MediaFiles
 
         public DiskScanService(IDiskProvider diskProvider,
                                IMakeImportDecision importDecisionMaker,
-                               IImportApprovedEpisodes importApprovedEpisodes,
+                               IImportApprovedIssues importApprovedIssues,
                                IConfigService configService,
-                               ISeriesService seriesService,
+                               INewspaperService newspaperService,
                                IMediaFileService mediaFileService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
                                IRootFolderService rootFolderService,
@@ -58,9 +58,9 @@ namespace NzbDrone.Core.MediaFiles
         {
             _diskProvider = diskProvider;
             _importDecisionMaker = importDecisionMaker;
-            _importApprovedEpisodes = importApprovedEpisodes;
+            _importApprovedIssues = importApprovedIssues;
             _configService = configService;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _mediaFileService = mediaFileService;
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _rootFolderService = rootFolderService;
@@ -74,82 +74,82 @@ namespace NzbDrone.Core.MediaFiles
         private static readonly Regex ExcludedExtraFilesRegex = new Regex(@"(-(trailer|other|behindthescenes|deleted|featurette|interview|scene|short)\.[^.]+$)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex ExcludedFilesRegex = new Regex(@"^\.(_|unmanic|DS_Store$)|^Thumbs\.db$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public void Scan(Series series)
+        public void Scan(Newspaper newspaper)
         {
-            var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
+            var rootFolder = _rootFolderService.GetBestRootFolderPath(newspaper.Path);
 
-            var seriesFolderExists = _diskProvider.FolderExists(series.Path);
+            var newspaperFolderExists = _diskProvider.FolderExists(newspaper.Path);
 
-            if (!seriesFolderExists)
+            if (!newspaperFolderExists)
             {
                 if (!_diskProvider.FolderExists(rootFolder))
                 {
-                    _logger.Warn("Series' root folder ({0}) doesn't exist.", rootFolder);
-                    _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.RootFolderDoesNotExist));
+                    _logger.Warn("Newspaper' root folder ({0}) doesn't exist.", rootFolder);
+                    _eventAggregator.PublishEvent(new NewspaperScanSkippedEvent(newspaper, NewspaperScanSkippedReason.RootFolderDoesNotExist));
                     return;
                 }
 
                 if (_diskProvider.FolderEmpty(rootFolder))
                 {
-                    _logger.Warn("Series' root folder ({0}) is empty.", rootFolder);
-                    _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.RootFolderIsEmpty));
+                    _logger.Warn("Newspaper' root folder ({0}) is empty.", rootFolder);
+                    _eventAggregator.PublishEvent(new NewspaperScanSkippedEvent(newspaper, NewspaperScanSkippedReason.RootFolderIsEmpty));
                     return;
                 }
             }
 
-            _logger.ProgressInfo("Scanning {0}", series.Title);
+            _logger.ProgressInfo("Scanning {0}", newspaper.Title);
 
-            if (!seriesFolderExists)
+            if (!newspaperFolderExists)
             {
-                if (_configService.CreateEmptySeriesFolders)
+                if (_configService.CreateEmptyNewspaperFolders)
                 {
                     if (_configService.DeleteEmptyFolders)
                     {
-                        _logger.Debug("Not creating missing series folder: {0} because delete empty series folders is enabled", series.Path);
+                        _logger.Debug("Not creating missing newspaper folder: {0} because delete empty newspaper folders is enabled", newspaper.Path);
                     }
                     else
                     {
-                        _logger.Debug("Creating missing series folder: {0}", series.Path);
+                        _logger.Debug("Creating missing newspaper folder: {0}", newspaper.Path);
 
-                        _diskProvider.CreateFolder(series.Path);
-                        SetPermissions(series.Path);
+                        _diskProvider.CreateFolder(newspaper.Path);
+                        SetPermissions(newspaper.Path);
                     }
                 }
                 else
                 {
-                    _logger.Debug("Series folder doesn't exist: {0}", series.Path);
+                    _logger.Debug("Newspaper folder doesn't exist: {0}", newspaper.Path);
                 }
 
-                CleanMediaFiles(series, new List<string>());
-                CompletedScanning(series, new List<string>());
+                CleanMediaFiles(newspaper, new List<string>());
+                CompletedScanning(newspaper, new List<string>());
 
                 return;
             }
 
             var videoFilesStopwatch = Stopwatch.StartNew();
-            var mediaFileList = FilterPaths(series.Path, GetVideoFiles(series.Path)).ToList();
+            var mediaFileList = FilterPaths(newspaper.Path, GetVideoFiles(newspaper.Path)).ToList();
             videoFilesStopwatch.Stop();
-            _logger.Trace("Finished getting episode files for: {0} [{1}]", series, videoFilesStopwatch.Elapsed);
+            _logger.Trace("Finished getting issue files for: {0} [{1}]", newspaper, videoFilesStopwatch.Elapsed);
 
-            CleanMediaFiles(series, mediaFileList);
+            CleanMediaFiles(newspaper, mediaFileList);
 
-            var seriesFiles = _mediaFileService.GetFilesBySeries(series.Id);
-            var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFileList, seriesFiles, series);
+            var newspaperFiles = _mediaFileService.GetFilesByNewspaper(newspaper.Id);
+            var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFileList, newspaperFiles, newspaper);
 
             var decisionsStopwatch = Stopwatch.StartNew();
-            var decisions = _importDecisionMaker.GetImportDecisions(unmappedFiles, series, false);
+            var decisions = _importDecisionMaker.GetImportDecisions(unmappedFiles, newspaper, false);
             decisionsStopwatch.Stop();
-            _logger.Trace("Import decisions complete for: {0} [{1}]", series, decisionsStopwatch.Elapsed);
-            _importApprovedEpisodes.Import(decisions, false);
+            _logger.Trace("Import decisions complete for: {0} [{1}]", newspaper, decisionsStopwatch.Elapsed);
+            _importApprovedIssues.Import(decisions, false);
 
             // Update existing files that have a different file size
 
             var fileInfoStopwatch = Stopwatch.StartNew();
-            var filesToUpdate = new List<EpisodeFile>();
+            var filesToUpdate = new List<IssueFile>();
 
-            foreach (var file in seriesFiles)
+            foreach (var file in newspaperFiles)
             {
-                var path = Path.Combine(series.Path, file.RelativePath);
+                var path = Path.Combine(newspaper.Path, file.RelativePath);
                 var fileSize = _diskProvider.GetFileSize(path);
 
                 if (file.Size == fileSize)
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 file.Size = fileSize;
 
-                if (!_updateMediaInfoService.Update(file, series))
+                if (!_updateMediaInfoService.Update(file, newspaper))
                 {
                     filesToUpdate.Add(file);
                 }
@@ -172,31 +172,31 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             fileInfoStopwatch.Stop();
-            _logger.Trace("Reprocessing existing files complete for: {0} [{1}]", series, decisionsStopwatch.Elapsed);
+            _logger.Trace("Reprocessing existing files complete for: {0} [{1}]", newspaper, decisionsStopwatch.Elapsed);
 
-            RemoveEmptySeriesFolder(series.Path);
+            RemoveEmptyNewspaperFolder(newspaper.Path);
 
             var possibleExtraFiles = new List<string>();
 
-            if (_diskProvider.FolderExists(series.Path))
+            if (_diskProvider.FolderExists(newspaper.Path))
             {
-                var extraFiles = GetNonVideoFiles(series.Path);
-                possibleExtraFiles = FilterPaths(series.Path, extraFiles);
+                var extraFiles = GetNonVideoFiles(newspaper.Path);
+                possibleExtraFiles = FilterPaths(newspaper.Path, extraFiles);
             }
 
-            CompletedScanning(series, possibleExtraFiles);
+            CompletedScanning(newspaper, possibleExtraFiles);
         }
 
-        private void CleanMediaFiles(Series series, List<string> mediaFileList)
+        private void CleanMediaFiles(Newspaper newspaper, List<string> mediaFileList)
         {
-            _logger.Debug("{0} Cleaning up media files in DB", series);
-            _mediaFileTableCleanupService.Clean(series, mediaFileList);
+            _logger.Debug("{0} Cleaning up media files in DB", newspaper);
+            _mediaFileTableCleanupService.Clean(newspaper, mediaFileList);
         }
 
-        private void CompletedScanning(Series series, List<string> possibleExtraFiles)
+        private void CompletedScanning(Newspaper newspaper, List<string> possibleExtraFiles)
         {
-            _logger.Info("Completed scanning disk for {0}", series.Title);
-            _eventAggregator.PublishEvent(new SeriesScannedEvent(series, possibleExtraFiles));
+            _logger.Info("Completed scanning disk for {0}", newspaper.Title);
+            _eventAggregator.PublishEvent(new NewspaperScannedEvent(newspaper, possibleExtraFiles));
         }
 
         public string[] GetVideoFiles(string path, bool allDirectories = true)
@@ -285,7 +285,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private void RemoveEmptySeriesFolder(string path)
+        private void RemoveEmptyNewspaperFolder(string path)
         {
             if (_configService.DeleteEmptyFolders)
             {
@@ -298,20 +298,20 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public void Execute(RescanSeriesCommand message)
+        public void Execute(RescanNewspaperCommand message)
         {
-            if (message.SeriesId.HasValue)
+            if (message.NewspaperId.HasValue)
             {
-                var series = _seriesService.GetSeries(message.SeriesId.Value);
-                Scan(series);
+                var newspaper = _newspaperService.GetNewspaper(message.NewspaperId.Value);
+                Scan(newspaper);
             }
             else
             {
-                var allSeries = _seriesService.GetAllSeries();
+                var allNewspaper = _newspaperService.GetAllNewspaper();
 
-                foreach (var series in allSeries)
+                foreach (var newspaper in allNewspaper)
                 {
-                    Scan(series);
+                    Scan(newspaper);
                 }
             }
         }

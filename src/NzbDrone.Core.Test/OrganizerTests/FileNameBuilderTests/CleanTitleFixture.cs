@@ -15,30 +15,30 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class CleanTitleFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private Episode _episode;
-        private EpisodeFile _episodeFile;
+        private Newspaper _newspaper;
+        private Issue _issue;
+        private IssueFile _issueFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _newspaper = Builder<Newspaper>
                     .CreateNew()
                     .With(s => s.Title = "South Park")
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _issue = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.IssueNumber = 6)
+                            .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "NewsarrTest" };
+            _issueFile = new IssueFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "NewsarrTest" };
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameIssues = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -83,17 +83,17 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("Joker: Folie à deux", "Joker Folie a deux")]
         public void should_get_expected_title_back(string title, string expected)
         {
-            _series.Title = title;
-            _namingConfig.StandardEpisodeFormat = "{Series CleanTitle}";
+            _newspaper.Title = title;
+            _namingConfig.StandardIssueFormat = "{Newspaper CleanTitle}";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Issue> { _issue }, _newspaper, _issueFile)
                    .Should().Be(expected);
         }
 
         [Test]
-        public void should_use_and_as_separator_for_multiple_episodes()
+        public void should_use_and_as_separator_for_multiple_issues()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var issues = Builder<Issue>.CreateListOfSize(2)
                                            .TheFirst(1)
                                            .With(e => e.Title = "Surrender Benson")
                                            .TheNext(1)
@@ -101,10 +101,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                                            .Build()
                                            .ToList();
 
-            _namingConfig.StandardEpisodeFormat = "{Episode CleanTitle}";
+            _namingConfig.StandardIssueFormat = "{Issue CleanTitle}";
 
-            Subject.BuildFileName(episodes, _series, _episodeFile)
-                   .Should().Be(episodes.First().Title + " and " + episodes.Last().Title);
+            Subject.BuildFileName(issues, _newspaper, _issueFile)
+                   .Should().Be(issues.First().Title + " and " + issues.Last().Title);
         }
     }
 }

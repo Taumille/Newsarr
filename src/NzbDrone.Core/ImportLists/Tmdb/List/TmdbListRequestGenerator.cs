@@ -8,13 +8,13 @@ public class TmdbListRequestGenerator(TmdbListSettings settings, int maxPages) :
     public ImportListPageableRequestChain GetListItems()
     {
         var pageableRequests = new ImportListPageableRequestChain();
-        pageableRequests.Add(GetSeriesRequests());
+        pageableRequests.Add(GetNewspaperRequests());
         return pageableRequests;
     }
 
-    private IEnumerable<ImportListRequest> GetSeriesRequests()
+    private IEnumerable<ImportListRequest> GetNewspaperRequests()
     {
-        var builder = CreateSeriesRequestsBuilder();
+        var builder = CreateNewspaperRequestsBuilder();
 
         for (var i = 1; i <= maxPages; i++)
         {
@@ -23,7 +23,7 @@ public class TmdbListRequestGenerator(TmdbListSettings settings, int maxPages) :
         }
     }
 
-    private HttpRequestBuilder CreateSeriesRequestsBuilder()
+    private HttpRequestBuilder CreateNewspaperRequestsBuilder()
     {
         return new HttpRequestBuilder(settings.BaseUrl)
             .Accept(HttpAccept.Json)

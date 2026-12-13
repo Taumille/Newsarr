@@ -34,13 +34,13 @@ namespace NzbDrone.Core.ImportLists.Sonarr
 
         public override ImportListFetchResult Fetch()
         {
-            var series = new List<ImportListItemInfo>();
+            var newspaper = new List<ImportListItemInfo>();
             var anyFailure = false;
             try
             {
-                var remoteSeries = _sonarrV3Proxy.GetSeries(Settings);
+                var remoteNewspaper = _sonarrV3Proxy.GetNewspaper(Settings);
 
-                foreach (var item in remoteSeries)
+                foreach (var item in remoteNewspaper)
                 {
                     if (Settings.ProfileIds.Any() && !Settings.ProfileIds.Contains(item.QualityProfileId))
                     {
@@ -77,7 +77,7 @@ namespace NzbDrone.Core.ImportLists.Sonarr
                         }).ToList();
                     }
 
-                    series.Add(info);
+                    newspaper.Add(info);
                 }
 
                 _importListStatusService.RecordSuccess(Definition.Id);
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.ImportLists.Sonarr
                 anyFailure = true;
             }
 
-            return new ImportListFetchResult(CleanupListItems(series), anyFailure);
+            return new ImportListFetchResult(CleanupListItems(newspaper), anyFailure);
         }
 
         public override object RequestAction(string action, IDictionary<string, string> query)

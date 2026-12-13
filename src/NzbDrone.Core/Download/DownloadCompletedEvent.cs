@@ -10,17 +10,17 @@ namespace NzbDrone.Core.Download
     public class DownloadCompletedEvent : IEvent
     {
         public TrackedDownload TrackedDownload { get; private set; }
-        public Series Series { get; private set; }
-        public List<Episode> Episodes { get; private set; }
-        public List<EpisodeFile> EpisodeFiles { get; private set; }
+        public Newspaper Newspaper { get; private set; }
+        public List<Issue> Issues { get; private set; }
+        public List<IssueFile> IssueFiles { get; private set; }
         public GrabbedReleaseInfo Release { get; private set; }
 
-        public DownloadCompletedEvent(TrackedDownload trackedDownload, Series series, List<Episode> episodes, List<EpisodeFile> episodeFiles, GrabbedReleaseInfo release)
+        public DownloadCompletedEvent(TrackedDownload trackedDownload, Newspaper newspaper, List<Issue> issues, List<IssueFile> issueFiles, GrabbedReleaseInfo release)
         {
             TrackedDownload = trackedDownload;
-            Series = series;
-            Episodes = episodes;
-            EpisodeFiles = episodeFiles;
+            Newspaper = newspaper;
+            Issues = issues;
+            IssueFiles = issueFiles;
             Release = release;
         }
     }

@@ -14,43 +14,43 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
     [TestFixture]
     public class TrackedDownloadAlreadyImportedFixture : CoreTest<TrackedDownloadAlreadyImported>
     {
-        private List<Episode> _episodes;
+        private List<Issue> _issues;
         private TrackedDownload _trackedDownload;
-        private List<EpisodeHistory> _historyItems;
+        private List<IssueHistory> _historyItems;
 
         [SetUp]
         public void Setup()
         {
-            _episodes = new List<Episode>();
+            _issues = new List<Issue>();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(r => r.Issues = _issues)
                                                       .Build();
 
             var downloadItem = Builder<DownloadClientItem>.CreateNew()
                                                          .Build();
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
-                                                       .With(t => t.RemoteEpisode = remoteEpisode)
+                                                       .With(t => t.RemoteIssue = remoteIssue)
                                                        .With(t => t.DownloadItem = downloadItem)
                                                        .Build();
 
-            _historyItems = new List<EpisodeHistory>();
+            _historyItems = new List<IssueHistory>();
         }
 
-        public void GivenEpisodes(int count)
+        public void GivenIssues(int count)
         {
-            _episodes.AddRange(Builder<Episode>.CreateListOfSize(count)
+            _issues.AddRange(Builder<Issue>.CreateListOfSize(count)
                                                .BuildList());
         }
 
-        public void GivenHistoryForEpisode(Episode episode, params EpisodeHistoryEventType[] eventTypes)
+        public void GivenHistoryForIssue(Issue issue, params IssueHistoryEventType[] eventTypes)
         {
             foreach (var eventType in eventTypes)
             {
                 _historyItems.Add(
-                    Builder<EpisodeHistory>.CreateNew()
-                                            .With(h => h.EpisodeId = episode.Id)
+                    Builder<IssueHistory>.CreateNew()
+                                            .With(h => h.IssueId = issue.Id)
                                             .With(h => h.EventType = eventType)
                                             .Build());
             }
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_return_false_if_there_is_no_history()
         {
-            GivenEpisodes(1);
+            GivenIssues(1);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -67,11 +67,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_return_false_if_single_episode_download_is_not_imported()
+        public void should_return_false_if_single_issue_download_is_not_imported()
         {
-            GivenEpisodes(1);
+            GivenIssues(1);
 
-            GivenHistoryForEpisode(_episodes[0], EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForIssue(_issues[0], IssueHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -79,12 +79,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_return_false_if_no_episode_in_multi_episode_download_is_imported()
+        public void should_return_false_if_no_issue_in_multi_issue_download_is_imported()
         {
-            GivenEpisodes(2);
+            GivenIssues(2);
 
-            GivenHistoryForEpisode(_episodes[0], EpisodeHistoryEventType.Grabbed);
-            GivenHistoryForEpisode(_episodes[1], EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForIssue(_issues[0], IssueHistoryEventType.Grabbed);
+            GivenHistoryForIssue(_issues[1], IssueHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -92,12 +92,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_should_return_false_if_only_one_episode_in_multi_episode_download_is_imported()
+        public void should_should_return_false_if_only_one_issue_in_multi_issue_download_is_imported()
         {
-            GivenEpisodes(2);
+            GivenIssues(2);
 
-            GivenHistoryForEpisode(_episodes[0], EpisodeHistoryEventType.DownloadFolderImported, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryForEpisode(_episodes[1], EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForIssue(_issues[0], IssueHistoryEventType.DownloadFolderImported, IssueHistoryEventType.Grabbed);
+            GivenHistoryForIssue(_issues[1], IssueHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -105,11 +105,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_return_true_if_single_episode_download_is_imported()
+        public void should_return_true_if_single_issue_download_is_imported()
         {
-            GivenEpisodes(1);
+            GivenIssues(1);
 
-            GivenHistoryForEpisode(_episodes[0], EpisodeHistoryEventType.DownloadFolderImported, EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForIssue(_issues[0], IssueHistoryEventType.DownloadFolderImported, IssueHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -117,12 +117,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_return_true_if_multi_episode_download_is_imported()
+        public void should_return_true_if_multi_issue_download_is_imported()
         {
-            GivenEpisodes(2);
+            GivenIssues(2);
 
-            GivenHistoryForEpisode(_episodes[0], EpisodeHistoryEventType.DownloadFolderImported, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryForEpisode(_episodes[1], EpisodeHistoryEventType.DownloadFolderImported, EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForIssue(_issues[0], IssueHistoryEventType.DownloadFolderImported, IssueHistoryEventType.Grabbed);
+            GivenHistoryForIssue(_issues[1], IssueHistoryEventType.DownloadFolderImported, IssueHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()

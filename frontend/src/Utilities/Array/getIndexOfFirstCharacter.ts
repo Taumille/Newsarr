@@ -1,9 +1,9 @@
-import Series from 'Series/Series';
+import Newspaper from 'Newspaper/Newspaper';
 
 const STARTS_WITH_NUMBER_REGEX = /^\d/;
 
 export default function getIndexOfFirstCharacter(
-  items: Series[],
+  items: Newspaper[],
   character: string
 ) {
   return items.findIndex((item) => {

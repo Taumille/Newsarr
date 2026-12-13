@@ -31,9 +31,9 @@ import IndexerSelectInput, {
 import LanguageSelectInput, {
   LanguageSelectInputProps,
 } from './Select/LanguageSelectInput';
-import MonitorEpisodesSelectInput, {
-  MonitorEpisodesSelectInputProps,
-} from './Select/MonitorEpisodesSelectInput';
+import MonitorIssuesSelectInput, {
+  MonitorIssuesSelectInputProps,
+} from './Select/MonitorIssuesSelectInput';
 import MonitorNewItemsSelectInput, {
   MonitorNewItemsSelectInputProps,
 } from './Select/MonitorNewItemsSelectInput';
@@ -49,12 +49,12 @@ import RootFolderSelectInput, {
 import SeasonTypeSelectInput, {
   SeasonTypeSelectInputProps,
 } from './Select/SeasonTypeSelectInput';
-import SeriesTypeSelectInput, {
-  SeriesTypeSelectInputProps,
-} from './Select/SeriesTypeSelectInput';
+import NewspaperTypeSelectInput, {
+  NewspaperTypeSelectInputProps,
+} from './Select/NewspaperTypeSelectInput';
 import UMaskInput, { UMaskInputProps } from './Select/UMaskInput';
 import DeviceInput, { DeviceInputProps } from './Tag/DeviceInput';
-import SeriesTagInput, { SeriesTagInputProps } from './Tag/SeriesTagInput';
+import NewspaperTagInput, { NewspaperTagInputProps } from './Tag/NewspaperTagInput';
 import TagSelectInput, { TagSelectInputProps } from './Tag/TagSelectInput';
 import TextTagInput, { TextTagInputProps } from './Tag/TextTagInput';
 import TextArea, { TextAreaProps } from './TextArea';
@@ -75,7 +75,7 @@ const componentMap: Record<InputType, ElementType> = {
   indexerSelect: IndexerSelectInput,
   keyValueList: KeyValueListInput,
   languageSelect: LanguageSelectInput,
-  monitorEpisodesSelect: MonitorEpisodesSelectInput,
+  monitorIssuesSelect: MonitorIssuesSelectInput,
   monitorNewItemsSelect: MonitorNewItemsSelectInput,
   number: NumberInput,
   oauth: OAuthInput,
@@ -85,9 +85,9 @@ const componentMap: Record<InputType, ElementType> = {
   rootFolderSelect: RootFolderSelectInput,
   seasonTypeSelect: SeasonTypeSelectInput,
   select: EnhancedSelectInput,
-  seriesTag: SeriesTagInput,
-  seriesTypeSelect: SeriesTypeSelectInput,
-  tag: SeriesTagInput,
+  newspaperTag: NewspaperTagInput,
+  newspaperTypeSelect: NewspaperTypeSelectInput,
+  tag: NewspaperTagInput,
   tagSelect: TagSelectInput,
   text: TextInput,
   textArea: TextArea,
@@ -121,8 +121,8 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? KeyValueListInputProps
   : C extends 'languageSelect'
   ? LanguageSelectInputProps
-  : C extends 'monitorEpisodesSelect'
-  ? MonitorEpisodesSelectInputProps
+  : C extends 'monitorIssuesSelect'
+  ? MonitorIssuesSelectInputProps
   : C extends 'monitorNewItemsSelect'
   ? MonitorNewItemsSelectInputProps
   : C extends 'number'
@@ -142,12 +142,12 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   : C extends 'select'
   ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
     EnhancedSelectInputProps<any, V>
-  : C extends 'seriesTag'
-  ? SeriesTagInputProps<V>
-  : C extends 'seriesTypeSelect'
-  ? SeriesTypeSelectInputProps
+  : C extends 'newspaperTag'
+  ? NewspaperTagInputProps<V>
+  : C extends 'newspaperTypeSelect'
+  ? NewspaperTypeSelectInputProps
   : C extends 'tag'
-  ? SeriesTagInputProps<V>
+  ? NewspaperTagInputProps<V>
   : C extends 'tagSelect'
   ? TagSelectInputProps
   : C extends 'text'

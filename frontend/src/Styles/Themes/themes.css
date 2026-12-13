@@ -167,7 +167,7 @@
   --popoverTitleBorderInverseColor: oklch(32% 0.012 260);
   --popoverShadowInverseColor: oklch(0% 0 0 / 0.32);
 
-  /* Calendar, series, progress */
+  /* Calendar, newspaper, progress */
   --calendarTodayBackgroundColor: oklch(94% 0.006 240);
   --calendarTodayColor: oklch(56% 0.130 215);
   --calendarDownloadedColor: oklch(62% 0.170 148);
@@ -187,18 +187,18 @@
   --calendarColorImpairedFullColorPattern: none;
   --calendarColorImpairedFullColorDiagonalPattern: none;
   --tableRowHoverBackgroundColor: oklch(0% 0 0 / 0.04);
-  --addSeriesBackgroundColor: var(--paperWarm);
-  --seriesBackgroundColor: var(--paperWarm);
+  --addNewspaperBackgroundColor: var(--paperWarm);
+  --newspaperBackgroundColor: var(--paperWarm);
 
   /* Sit on artwork, so theme-independent: no dark-block override */
-  --seriesOverlayBackdrop: oklch(15% 0.008 260 / 0.82);
-  --seriesOverlayInk: oklch(90% 0.007 260);
+  --newspaperOverlayBackdrop: oklch(15% 0.008 260 / 0.82);
+  --newspaperOverlayInk: oklch(90% 0.007 260);
   --posterSelectBackgroundColor: oklch(32% 0.012 260);
 
   --searchIconContainerBackgroundColor: var(--paper);
   --collapseButtonBackgroundColor: var(--paper);
   --seasonBackgroundColor: var(--paperCard);
-  --episodesBackgroundColor: var(--paper);
+  --issuesBackgroundColor: var(--paper);
   --progressBarFrontTextColor: oklch(100% 0 0);
   --progressBarBackTextColor: oklch(32% 0.012 260);
   --progressBarBackgroundColor: var(--hairline);
@@ -389,7 +389,7 @@
   --popoverTitleBorderInverseColor: oklch(66% 0.011 260);
   --popoverShadowInverseColor: oklch(0% 0 0 / 0.32);
 
-  /* Calendar, series, progress */
+  /* Calendar, newspaper, progress */
   --calendarTodayBackgroundColor: var(--paperWarm);
   --calendarTodayColor: var(--accent);
   --calendarDownloadedColor: oklch(66% 0.115 148);
@@ -404,12 +404,12 @@
   --colorImpairedGradient: oklch(33% 0.015 260);
   --calendarColorImpairedFullColorGradient: oklch(97% 0.002 247 / 0.07);
   --tableRowHoverBackgroundColor: oklch(100% 0 0 / 0.04);
-  --addSeriesBackgroundColor: oklch(27% 0.014 260);
-  --seriesBackgroundColor: oklch(27% 0.014 260);
+  --addNewspaperBackgroundColor: oklch(27% 0.014 260);
+  --newspaperBackgroundColor: oklch(27% 0.014 260);
   --searchIconContainerBackgroundColor: oklch(27% 0.014 260);
   --collapseButtonBackgroundColor: oklch(27% 0.014 260);
   --seasonBackgroundColor: oklch(29% 0.015 260);
-  --episodesBackgroundColor: oklch(27% 0.014 260);
+  --issuesBackgroundColor: oklch(27% 0.014 260);
   --progressBarFrontTextColor: oklch(90% 0.007 260);
   --progressBarBackTextColor: oklch(90% 0.007 260);
   --progressBarBackgroundColor: oklch(36% 0.016 260);

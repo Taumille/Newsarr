@@ -8,15 +8,15 @@ import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
-import Episode from 'Episode/Episode';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import getReleaseTypeName from 'Episode/getReleaseTypeName';
-import IndexerFlags from 'Episode/IndexerFlags';
+import Issue from 'Issue/Issue';
+import IssueFormats from 'Issue/IssueFormats';
+import IssueLanguages from 'Issue/IssueLanguages';
+import IssueQuality from 'Issue/IssueQuality';
+import getReleaseTypeName from 'Issue/getReleaseTypeName';
+import IndexerFlags from 'Issue/IndexerFlags';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
-import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
-import { SelectedEpisode } from 'InteractiveImport/Episode/SelectEpisodeModalContent';
+import SelectIssueModal from 'InteractiveImport/Issue/SelectIssueModal';
+import { SelectedIssue } from 'InteractiveImport/Issue/SelectIssueModalContent';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import InteractiveImport from 'InteractiveImport/InteractiveImport';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
@@ -25,11 +25,11 @@ import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleas
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import SelectReleaseTypeModal from 'InteractiveImport/ReleaseType/SelectReleaseTypeModal';
 import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
-import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
+import SelectNewspaperModal from 'InteractiveImport/Newspaper/SelectNewspaperModal';
 import { useUpdateInteractiveImportItem } from 'InteractiveImport/useInteractiveImport';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import Series from 'Series/Series';
+import Newspaper from 'Newspaper/Newspaper';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { SelectStateInputProps } from 'typings/props';
 import Rejection from 'typings/Rejection';
@@ -40,9 +40,9 @@ import InteractiveImportRowCellPlaceholder from './InteractiveImportRowCellPlace
 import styles from './InteractiveImportRow.module.css';
 
 type SelectType =
-  | 'series'
+  | 'newspaper'
   | 'season'
-  | 'episode'
+  | 'issue'
   | 'releaseGroup'
   | 'quality'
   | 'language'
@@ -50,16 +50,16 @@ type SelectType =
   | 'releaseType';
 
 type SelectedChangeProps = SelectStateInputProps & {
-  hasEpisodeFileId: boolean;
+  hasIssueFileId: boolean;
 };
 
 interface InteractiveImportRowProps {
   id: number;
-  allowSeriesChange: boolean;
+  allowNewspaperChange: boolean;
   relativePath: string;
-  series?: Series;
+  newspaper?: Newspaper;
   seasonNumber?: number;
-  episodes?: Episode[];
+  issues?: Issue[];
   releaseGroup?: string;
   quality?: QualityModel;
   languages?: Language[];
@@ -70,7 +70,7 @@ interface InteractiveImportRowProps {
   indexerFlags: number;
   rejections: Rejection[];
   columns: Column[];
-  episodeFileId?: number;
+  issueFileId?: number;
   isReprocessing?: boolean;
   modalTitle: string;
   onReprocessItems: (ids: number[]) => void;
@@ -81,11 +81,11 @@ interface InteractiveImportRowProps {
 function InteractiveImportRow(props: InteractiveImportRowProps) {
   const {
     id,
-    allowSeriesChange,
+    allowNewspaperChange,
     relativePath,
-    series,
+    newspaper,
     seasonNumber,
-    episodes = [],
+    issues = [],
     quality,
     languages,
     releaseGroup,
@@ -97,7 +97,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     rejections,
     isReprocessing,
     modalTitle,
-    episodeFileId,
+    issueFileId,
     columns,
     onReprocessItems,
     onSelectedChange,
@@ -108,8 +108,8 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   const isSelected = useIsSelected(id);
   const { updateInteractiveImportItem } = useUpdateInteractiveImportItem();
 
-  const isSeriesColumnVisible = useMemo(
-    () => columns.find((c) => c.name === 'series')?.isVisible ?? false,
+  const isNewspaperColumnVisible = useMemo(
+    () => columns.find((c) => c.name === 'newspaper')?.isVisible ?? false,
     [columns]
   );
   const isIndexerFlagsColumnVisible = useMemo(
@@ -124,17 +124,17 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   useEffect(
     () => {
       if (
-        allowSeriesChange &&
-        series &&
+        allowNewspaperChange &&
+        newspaper &&
         seasonNumber != null &&
-        episodes.length &&
+        issues.length &&
         quality &&
         languages &&
         size > 0
       ) {
         onSelectedChange({
           id,
-          hasEpisodeFileId: !!episodeFileId,
+          hasIssueFileId: !!issueFileId,
           value: true,
           shiftKey: false,
         });
@@ -146,9 +146,9 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
 
   useEffect(() => {
     const isValid = !!(
-      series &&
+      newspaper &&
       seasonNumber != null &&
-      episodes.length &&
+      issues.length &&
       quality &&
       languages
     );
@@ -160,9 +160,9 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     }
   }, [
     id,
-    series,
+    newspaper,
     seasonNumber,
-    episodes,
+    issues,
     quality,
     languages,
     isSelected,
@@ -173,37 +173,37 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     (result: SelectStateInputProps) => {
       onSelectedChange({
         ...result,
-        hasEpisodeFileId: !!episodeFileId,
+        hasIssueFileId: !!issueFileId,
       });
     },
-    [episodeFileId, onSelectedChange]
+    [issueFileId, onSelectedChange]
   );
 
   const selectRowAfterChange = useCallback(() => {
     if (!isSelected) {
       onSelectedChange({
         id,
-        hasEpisodeFileId: !!episodeFileId,
+        hasIssueFileId: !!issueFileId,
         value: true,
         shiftKey: false,
       });
     }
-  }, [id, episodeFileId, isSelected, onSelectedChange]);
+  }, [id, issueFileId, isSelected, onSelectedChange]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
   }, [setSelectModalOpen]);
 
-  const onSelectSeriesPress = useCallback(() => {
-    setSelectModalOpen('series');
+  const onSelectNewspaperPress = useCallback(() => {
+    setSelectModalOpen('newspaper');
   }, [setSelectModalOpen]);
 
-  const onSeriesSelect = useCallback(
-    (series: Series) => {
+  const onNewspaperSelect = useCallback(
+    (newspaper: Newspaper) => {
       updateInteractiveImportItem(id, {
-        series,
+        newspaper,
         seasonNumber: undefined,
-        episodes: [],
+        issues: [],
       });
 
       onReprocessItems([id]);
@@ -227,7 +227,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     (seasonNumber: number) => {
       updateInteractiveImportItem(id, {
         seasonNumber,
-        episodes: [],
+        issues: [],
       });
 
       onReprocessItems([id]);
@@ -243,14 +243,14 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const onSelectEpisodePress = useCallback(() => {
-    setSelectModalOpen('episode');
+  const onSelectIssuePress = useCallback(() => {
+    setSelectModalOpen('issue');
   }, [setSelectModalOpen]);
 
-  const onEpisodesSelect = useCallback(
-    (selectedEpisodes: SelectedEpisode[]) => {
-      const episodes = selectedEpisodes[0].episodes;
-      updateInteractiveImportItem(id, { episodes });
+  const onIssuesSelect = useCallback(
+    (selectedIssues: SelectedIssue[]) => {
+      const issues = selectedIssues[0].issues;
+      updateInteractiveImportItem(id, { issues });
       onReprocessItems([id]);
 
       setSelectModalOpen(null);
@@ -370,29 +370,29 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const seriesTitle = series ? series.title : '';
-  const isAnime = series?.seriesType === 'anime';
+  const newspaperTitle = newspaper ? newspaper.title : '';
+  const isAnime = newspaper?.newspaperType === 'anime';
 
-  const episodeInfo = episodes.map((episode) => {
+  const issueInfo = issues.map((issue) => {
     return (
-      <div key={episode.id}>
-        {episode.episodeNumber}
+      <div key={issue.id}>
+        {issue.issueNumber}
 
-        {isAnime && episode.absoluteEpisodeNumber != null
-          ? ` (${episode.absoluteEpisodeNumber})`
+        {isAnime && issue.absoluteIssueNumber != null
+          ? ` (${issue.absoluteIssueNumber})`
           : ''}
 
-        {` - ${episode.title}`}
+        {` - ${issue.title}`}
       </div>
     );
   });
 
   const requiresSeasonNumber = isNaN(Number(seasonNumber));
-  const showSeriesPlaceholder = isSelected && !series;
+  const showNewspaperPlaceholder = isSelected && !newspaper;
   const showSeasonNumberPlaceholder =
-    isSelected && !!series && requiresSeasonNumber && !isReprocessing;
-  const showEpisodeNumbersPlaceholder =
-    isSelected && Number.isInteger(seasonNumber) && !episodes.length;
+    isSelected && !!newspaper && requiresSeasonNumber && !isReprocessing;
+  const showIssueNumbersPlaceholder =
+    isSelected && Number.isInteger(seasonNumber) && !issues.length;
   const showReleaseGroupPlaceholder = isSelected && !releaseGroup;
   const showQualityPlaceholder = isSelected && !quality;
   const showLanguagePlaceholder = isSelected && !languages;
@@ -410,25 +410,25 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {relativePath}
       </TableRowCell>
 
-      {isSeriesColumnVisible ? (
+      {isNewspaperColumnVisible ? (
         <TableRowCellButton
-          isDisabled={!allowSeriesChange}
+          isDisabled={!allowNewspaperChange}
           title={
-            allowSeriesChange ? translate('ClickToChangeSeries') : undefined
+            allowNewspaperChange ? translate('ClickToChangeNewspaper') : undefined
           }
-          onPress={onSelectSeriesPress}
+          onPress={onSelectNewspaperPress}
         >
-          {showSeriesPlaceholder ? (
+          {showNewspaperPlaceholder ? (
             <InteractiveImportRowCellPlaceholder />
           ) : (
-            seriesTitle
+            newspaperTitle
           )}
         </TableRowCellButton>
       ) : null}
 
       <TableRowCellButton
-        isDisabled={!series}
-        title={series ? translate('ClickToChangeSeason') : undefined}
+        isDisabled={!newspaper}
+        title={newspaper ? translate('ClickToChangeSeason') : undefined}
         onPress={onSelectSeasonPress}
       >
         {showSeasonNumberPlaceholder ? (
@@ -443,18 +443,18 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       </TableRowCellButton>
 
       <TableRowCellButton
-        isDisabled={!series || requiresSeasonNumber}
+        isDisabled={!newspaper || requiresSeasonNumber}
         title={
-          series && !requiresSeasonNumber
-            ? translate('ClickToChangeEpisode')
+          newspaper && !requiresSeasonNumber
+            ? translate('ClickToChangeIssue')
             : undefined
         }
-        onPress={onSelectEpisodePress}
+        onPress={onSelectIssuePress}
       >
-        {showEpisodeNumbersPlaceholder ? (
+        {showIssueNumbersPlaceholder ? (
           <InteractiveImportRowCellPlaceholder />
         ) : (
-          episodeInfo
+          issueInfo
         )}
       </TableRowCellButton>
 
@@ -477,7 +477,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {showQualityPlaceholder && <InteractiveImportRowCellPlaceholder />}
 
         {!showQualityPlaceholder && !!quality && (
-          <EpisodeQuality className={styles.label} quality={quality} />
+          <IssueQuality className={styles.label} quality={quality} />
         )}
       </TableRowCellButton>
 
@@ -489,7 +489,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {showLanguagePlaceholder && <InteractiveImportRowCellPlaceholder />}
 
         {!showLanguagePlaceholder && !!languages && (
-          <EpisodeLanguages className={styles.label} languages={languages} />
+          <IssueLanguages className={styles.label} languages={languages} />
         )}
       </TableRowCellButton>
 
@@ -512,7 +512,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
             title={translate('CustomFormats')}
             body={
               <div className={styles.customFormatTooltip}>
-                <EpisodeFormats formats={customFormats} />
+                <IssueFormats formats={customFormats} />
               </div>
             }
             position={tooltipPositions.LEFT}
@@ -561,30 +561,30 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         ) : null}
       </TableRowCell>
 
-      <SelectSeriesModal
-        isOpen={selectModalOpen === 'series'}
+      <SelectNewspaperModal
+        isOpen={selectModalOpen === 'newspaper'}
         modalTitle={modalTitle}
-        onSeriesSelect={onSeriesSelect}
+        onNewspaperSelect={onNewspaperSelect}
         onModalClose={onSelectModalClose}
       />
 
       <SelectSeasonModal
         isOpen={selectModalOpen === 'season'}
-        seriesId={series?.id}
+        newspaperId={newspaper?.id}
         modalTitle={modalTitle}
         onSeasonSelect={onSeasonSelect}
         onModalClose={onSelectModalClose}
       />
 
-      <SelectEpisodeModal
-        isOpen={selectModalOpen === 'episode'}
+      <SelectIssueModal
+        isOpen={selectModalOpen === 'issue'}
         selectedIds={[id]}
-        seriesId={series?.id}
+        newspaperId={newspaper?.id}
         isAnime={isAnime}
         seasonNumbers={seasonNumber == null ? undefined : [seasonNumber]}
         selectedDetails={relativePath}
         modalTitle={modalTitle}
-        onEpisodesSelect={onEpisodesSelect}
+        onIssuesSelect={onIssuesSelect}
         onModalClose={onSelectModalClose}
       />
 

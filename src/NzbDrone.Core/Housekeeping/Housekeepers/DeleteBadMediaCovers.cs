@@ -12,19 +12,19 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
     public class DeleteBadMediaCovers : IHousekeepingTask
     {
         private readonly IMetadataFileService _metaFileService;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         public DeleteBadMediaCovers(IMetadataFileService metaFileService,
-                                    ISeriesService seriesService,
+                                    INewspaperService newspaperService,
                                     IDiskProvider diskProvider,
                                     IConfigService configService,
                                     Logger logger)
         {
             _metaFileService = metaFileService;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _diskProvider = diskProvider;
             _configService = configService;
             _logger = logger;
@@ -37,11 +37,11 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                 return;
             }
 
-            var series = _seriesService.GetAllSeriesPaths();
+            var newspaper = _newspaperService.GetAllNewspaperPaths();
 
-            foreach (var show in series)
+            foreach (var show in newspaper)
             {
-                var images = _metaFileService.GetFilesBySeries(show.Key)
+                var images = _metaFileService.GetFilesByNewspaper(show.Key)
                     .Where(c => c.LastUpdated > new DateTime(2014, 12, 27) && c.RelativePath.EndsWith(".jpg", StringComparison.InvariantCultureIgnoreCase));
 
                 foreach (var image in images)

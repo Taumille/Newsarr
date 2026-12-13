@@ -10,75 +10,75 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IMediaFileTableCleanupService
     {
-        void Clean(Series series, List<string> filesOnDisk);
+        void Clean(Newspaper newspaper, List<string> filesOnDisk);
     }
 
     public class MediaFileTableCleanupService : IMediaFileTableCleanupService
     {
         private readonly IMediaFileService _mediaFileService;
-        private readonly IEpisodeService _episodeService;
+        private readonly IIssueService _issueService;
         private readonly Logger _logger;
 
         public MediaFileTableCleanupService(IMediaFileService mediaFileService,
-                                            IEpisodeService episodeService,
+                                            IIssueService issueService,
                                             Logger logger)
         {
             _mediaFileService = mediaFileService;
-            _episodeService = episodeService;
+            _issueService = issueService;
             _logger = logger;
         }
 
-        public void Clean(Series series, List<string> filesOnDisk)
+        public void Clean(Newspaper newspaper, List<string> filesOnDisk)
         {
-            var seriesFiles = _mediaFileService.GetFilesBySeries(series.Id);
-            var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+            var newspaperFiles = _mediaFileService.GetFilesByNewspaper(newspaper.Id);
+            var issues = _issueService.GetIssueByNewspaper(newspaper.Id);
 
             var filesOnDiskKeys = new HashSet<string>(filesOnDisk, PathEqualityComparer.Instance);
 
-            foreach (var seriesFile in seriesFiles)
+            foreach (var newspaperFile in newspaperFiles)
             {
-                var episodeFile = seriesFile;
-                var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
+                var issueFile = newspaperFile;
+                var issueFilePath = Path.Combine(newspaper.Path, issueFile.RelativePath);
 
                 try
                 {
-                    if (!filesOnDiskKeys.Contains(episodeFilePath))
+                    if (!filesOnDiskKeys.Contains(issueFilePath))
                     {
-                        _logger.Debug("File [{0}] no longer exists on disk, removing from db", episodeFilePath);
-                        _mediaFileService.Delete(seriesFile, DeleteMediaFileReason.MissingFromDisk);
+                        _logger.Debug("File [{0}] no longer exists on disk, removing from db", issueFilePath);
+                        _mediaFileService.Delete(newspaperFile, DeleteMediaFileReason.MissingFromDisk);
                         continue;
                     }
 
-                    if (episodes.None(e => e.EpisodeFileId == episodeFile.Id))
+                    if (issues.None(e => e.IssueFileId == issueFile.Id))
                     {
-                        _logger.Debug("File [{0}] is not assigned to any episodes, removing from db", episodeFilePath);
-                        _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.NoLinkedEpisodes);
+                        _logger.Debug("File [{0}] is not assigned to any issues, removing from db", issueFilePath);
+                        _mediaFileService.Delete(issueFile, DeleteMediaFileReason.NoLinkedIssues);
                         continue;
                     }
 
-// var localEpsiode = _parsingService.GetLocalEpisode(episodeFile.Path, series);
+// var localEpsiode = _parsingService.GetLocalIssue(issueFile.Path, newspaper);
 //
-//                    if (localEpsiode == null || episodes.Count != localEpsiode.Episodes.Count)
+//                    if (localEpsiode == null || issues.Count != localEpsiode.Issues.Count)
 //                    {
-//                        _logger.Debug("File [{0}] parsed episodes has changed, removing from db", episodeFile.Path);
-//                        _mediaFileService.Delete(episodeFile);
+//                        _logger.Debug("File [{0}] parsed issues has changed, removing from db", issueFile.Path);
+//                        _mediaFileService.Delete(issueFile);
 //                        continue;
 //                    }
                 }
                 catch (Exception ex)
                 {
-                    _logger.Error(ex, "Unable to cleanup EpisodeFile in DB: {0}", episodeFile.Id);
+                    _logger.Error(ex, "Unable to cleanup IssueFile in DB: {0}", issueFile.Id);
                 }
             }
 
-            foreach (var e in episodes)
+            foreach (var e in issues)
             {
-                var episode = e;
+                var issue = e;
 
-                if (episode.EpisodeFileId > 0 && seriesFiles.None(f => f.Id == episode.EpisodeFileId))
+                if (issue.IssueFileId > 0 && newspaperFiles.None(f => f.Id == issue.IssueFileId))
                 {
-                    episode.EpisodeFileId = 0;
-                    _episodeService.UpdateEpisode(episode);
+                    issue.IssueFileId = 0;
+                    _issueService.UpdateIssue(issue);
                 }
             }
         }

@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
             mapper.Execute(@"DELETE FROM ""ExtraFiles""
                                      WHERE ""Id"" NOT IN (
                                          SELECT MAX(""Id"") FROM ""ExtraFiles""
-                                         GROUP BY ""SeriesId"", ""RelativePath""
+                                         GROUP BY ""NewspaperId"", ""RelativePath""
                                      )");
         }
     }

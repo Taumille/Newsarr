@@ -11,12 +11,12 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
     {
         private static CustomFormatInput GivenRelease(string title)
         {
-            var parsedEpisodeInfo = Parser.Parser.ParseTitle(title);
+            var parsedIssueInfo = Parser.Parser.ParseTitle(title);
 
             return new CustomFormatInput
             {
-                EpisodeInfo = parsedEpisodeInfo,
-                ReleaseType = parsedEpisodeInfo.ReleaseType
+                IssueInfo = parsedIssueInfo,
+                ReleaseType = parsedIssueInfo.ReleaseType
             };
         }
 
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         {
             Subject.Value = (int)ReleaseType.MultiSeasonPack;
 
-            Subject.IsSatisfiedBy(GivenRelease("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp")).Should().BeTrue();
+            Subject.IsSatisfiedBy(GivenRelease("Newspaper.Title.S01-S03.1080p.BluRay.x264-RlsGrp")).Should().BeTrue();
         }
 
         [Test]
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         {
             Subject.Value = (int)ReleaseType.MultiSeasonPack;
 
-            Subject.IsSatisfiedBy(GivenRelease("Series.Title.S01.1080p.BluRay.x264-RlsGrp")).Should().BeFalse();
+            Subject.IsSatisfiedBy(GivenRelease("Newspaper.Title.S01.1080p.BluRay.x264-RlsGrp")).Should().BeFalse();
         }
 
         [Test]
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         {
             Subject.Value = (int)ReleaseType.SeasonPack;
 
-            Subject.IsSatisfiedBy(GivenRelease("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp")).Should().BeFalse();
+            Subject.IsSatisfiedBy(GivenRelease("Newspaper.Title.S01-S03.1080p.BluRay.x264-RlsGrp")).Should().BeFalse();
         }
 
         [Test]
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         {
             Subject.Value = (int)ReleaseType.SeasonPack;
 
-            Subject.IsSatisfiedBy(GivenRelease("Series.Title.S01.1080p.BluRay.x264-RlsGrp")).Should().BeTrue();
+            Subject.IsSatisfiedBy(GivenRelease("Newspaper.Title.S01.1080p.BluRay.x264-RlsGrp")).Should().BeTrue();
         }
 
         [Test]

@@ -2,7 +2,7 @@ namespace Newsarr.Api.V5.Wanted;
 
 public enum CutoffSubresource
 {
-    Series,
-    EpisodeFile,
+    Newspaper,
+    IssueFile,
     Images
 }

@@ -20,12 +20,12 @@ namespace NzbDrone.Core.ImportLists.MyAnimeList
         {
             var pageableReq = new ImportListPageableRequestChain();
 
-            pageableReq.Add(GetSeriesRequest());
+            pageableReq.Add(GetNewspaperRequest());
 
             return pageableReq;
         }
 
-        private IEnumerable<ImportListRequest> GetSeriesRequest()
+        private IEnumerable<ImportListRequest> GetNewspaperRequest()
         {
             var status = (MyAnimeListStatus)Settings.ListStatus;
             var requestBuilder = new HttpRequestBuilder(Settings.BaseUrl.Trim());

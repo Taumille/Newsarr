@@ -12,14 +12,14 @@ namespace Newsarr.Http.Extensions
         // See src/Readarr.Api.V1/Queue/QueueModule.cs
         private static readonly HashSet<string> VALID_SORT_KEYS = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            "series.sortname", // Workaround authors table properties not being added on isValidSortKey call
-            "episode.title", // Deprecated
-            "episode.airDateUtc", // Deprecated
-            "episode.language", // Deprecated
+            "newspaper.sortname", // Workaround authors table properties not being added on isValidSortKey call
+            "issue.title", // Deprecated
+            "issue.airDateUtc", // Deprecated
+            "issue.language", // Deprecated
             "timeleft",
             "estimatedCompletionTime",
             "protocol",
-            "episode",
+            "issue",
             "indexer",
             "downloadClient",
             "quality",

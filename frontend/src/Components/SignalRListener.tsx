@@ -10,10 +10,10 @@ import { setAppValue, setVersion } from 'App/appStore';
 import ModelBase from 'App/ModelBase';
 import Command from 'Commands/Command';
 import { useUpdateCommand } from 'Commands/useCommands';
-import Episode from 'Episode/Episode';
-import { EpisodeFile } from 'EpisodeFile/EpisodeFile';
+import Issue from 'Issue/Issue';
+import { IssueFile } from 'IssueFile/IssueFile';
 import { PagedQueryResponse } from 'Helpers/Hooks/usePagedApiQuery';
-import Series from 'Series/Series';
+import Newspaper from 'Newspaper/Newspaper';
 import { DownloadClientModel } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import { ImportListModel } from 'Settings/ImportLists/ImportLists/useImportLists';
 import { IndexerModel } from 'Settings/Indexers/useIndexers';
@@ -76,7 +76,7 @@ function SignalRListener() {
 
     // Repopulate the page (if a repopulator is set) to ensure things
     // are in sync after reconnecting.
-    queryClient.invalidateQueries({ queryKey: ['/series'] });
+    queryClient.invalidateQueries({ queryKey: ['/newspaper'] });
     queryClient.invalidateQueries({ queryKey: ['/command'] });
 
     repopulatePage();
@@ -107,7 +107,7 @@ function SignalRListener() {
 
     if (name === 'calendar') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Episode;
+        const updatedItem = body.resource as Issue;
         updateQueryClientItem(queryClient, ['/calendar'], updatedItem, true);
 
         return;
@@ -148,29 +148,29 @@ function SignalRListener() {
       return;
     }
 
-    if (name === 'episode') {
+    if (name === 'issue') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Episode;
+        const updatedItem = body.resource as Issue;
 
-        updateQueryClientItem(queryClient, ['/episode'], updatedItem, false);
+        updateQueryClientItem(queryClient, ['/issue'], updatedItem, false);
       }
 
       return;
     }
 
-    if (name === 'episodefile') {
+    if (name === 'issuefile') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as EpisodeFile;
+        const updatedItem = body.resource as IssueFile;
 
-        updateQueryClientItem(queryClient, ['/episodeFile'], updatedItem, true);
+        updateQueryClientItem(queryClient, ['/issueFile'], updatedItem, true);
 
         // Repopulate the page to handle recently imported file
-        repopulatePage('episodeFileUpdated');
+        repopulatePage('issueFileUpdated');
       } else if (body.action === 'deleted') {
         const id = body.resource.id;
 
-        removeQueryClientItem(queryClient, ['/episodeFile'], id);
-        repopulatePage('episodeFileDeleted');
+        removeQueryClientItem(queryClient, ['/issueFile'], id);
+        repopulatePage('issueFileDeleted');
       }
 
       return;
@@ -265,15 +265,15 @@ function SignalRListener() {
       return;
     }
 
-    if (name === 'series') {
+    if (name === 'newspaper') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Series;
+        const updatedItem = body.resource as Newspaper;
 
-        updateQueryClientItem(queryClient, ['/series'], updatedItem, true);
+        updateQueryClientItem(queryClient, ['/newspaper'], updatedItem, true);
 
-        repopulatePage('seriesUpdated');
+        repopulatePage('newspaperUpdated');
       } else if (body.action === 'deleted') {
-        removeQueryClientItem(queryClient, ['/series'], body.resource.id);
+        removeQueryClientItem(queryClient, ['/newspaper'], body.resource.id);
       }
 
       return;
@@ -300,10 +300,10 @@ function SignalRListener() {
         return;
       }
 
-      updatePagedItem<Episode>(
+      updatePagedItem<Issue>(
         queryClient,
         ['/wanted/cutoff'],
-        body.resource as Episode
+        body.resource as Issue
       );
 
       return;
@@ -314,10 +314,10 @@ function SignalRListener() {
         return;
       }
 
-      updatePagedItem<Episode>(
+      updatePagedItem<Issue>(
         queryClient,
         ['/wanted/missing'],
-        body.resource as Episode
+        body.resource as Issue
       );
 
       return;

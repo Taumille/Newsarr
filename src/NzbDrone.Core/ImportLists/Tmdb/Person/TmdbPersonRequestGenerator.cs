@@ -8,11 +8,11 @@ public class TmdbPersonRequestGenerator(TmdbPersonSettings settings) : IImportLi
     public ImportListPageableRequestChain GetListItems()
     {
         var pageableRequests = new ImportListPageableRequestChain();
-        pageableRequests.Add(GetSeriesRequests());
+        pageableRequests.Add(GetNewspaperRequests());
         return pageableRequests;
     }
 
-    private IEnumerable<ImportListRequest> GetSeriesRequests()
+    private IEnumerable<ImportListRequest> GetNewspaperRequests()
     {
         var builder = new HttpRequestBuilder(settings.BaseUrl)
             .Accept(HttpAccept.Json)

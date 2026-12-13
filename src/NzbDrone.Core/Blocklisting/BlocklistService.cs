@@ -15,10 +15,10 @@ namespace NzbDrone.Core.Blocklisting
 {
     public interface IBlocklistService
     {
-        bool Blocklisted(int seriesId, ReleaseInfo release);
-        bool BlocklistedTorrentHash(int seriesId, string hash);
+        bool Blocklisted(int newspaperId, ReleaseInfo release);
+        bool BlocklistedTorrentHash(int newspaperId, string hash);
         PagingSpec<Blocklist> Paged(PagingSpec<Blocklist> pagingSpec);
-        void Block(RemoteEpisode remoteEpisode, string message, string source);
+        void Block(RemoteIssue remoteIssue, string message, string source);
         void Delete(int id);
         void Delete(List<int> ids);
     }
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Blocklisting
     public class BlocklistService : IBlocklistService,
                                     IExecute<ClearBlocklistCommand>,
                                     IHandle<DownloadFailedEvent>,
-                                    IHandleAsync<SeriesDeletedEvent>
+                                    IHandleAsync<NewspaperDeletedEvent>
     {
         private readonly IBlocklistRepository _blocklistRepository;
 
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Blocklisting
             _blocklistRepository = blocklistRepository;
         }
 
-        public bool Blocklisted(int seriesId, ReleaseInfo release)
+        public bool Blocklisted(int newspaperId, ReleaseInfo release)
         {
             if (release.DownloadProtocol == DownloadProtocol.Torrent)
             {
@@ -46,24 +46,24 @@ namespace NzbDrone.Core.Blocklisting
 
                 if (torrentInfo.InfoHash.IsNotNullOrWhiteSpace())
                 {
-                    var blocklistedByTorrentInfohash = _blocklistRepository.BlocklistedByTorrentInfoHash(seriesId, torrentInfo.InfoHash);
+                    var blocklistedByTorrentInfohash = _blocklistRepository.BlocklistedByTorrentInfoHash(newspaperId, torrentInfo.InfoHash);
 
                     return blocklistedByTorrentInfohash.Any(b => SameTorrent(b, torrentInfo));
                 }
 
-                return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
+                return _blocklistRepository.BlocklistedByTitle(newspaperId, release.Title)
                     .Where(b => b.Protocol == DownloadProtocol.Torrent)
                     .Any(b => SameTorrent(b, torrentInfo));
             }
 
-            return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
+            return _blocklistRepository.BlocklistedByTitle(newspaperId, release.Title)
                 .Where(b => b.Protocol == DownloadProtocol.Usenet)
                 .Any(b => SameNzb(b, release));
         }
 
-        public bool BlocklistedTorrentHash(int seriesId, string hash)
+        public bool BlocklistedTorrentHash(int newspaperId, string hash)
         {
-            return _blocklistRepository.BlocklistedByTorrentInfoHash(seriesId, hash).Any(b =>
+            return _blocklistRepository.BlocklistedByTorrentInfoHash(newspaperId, hash).Any(b =>
                 b.TorrentInfoHash.Equals(hash, StringComparison.InvariantCultureIgnoreCase));
         }
 
@@ -72,25 +72,25 @@ namespace NzbDrone.Core.Blocklisting
             return _blocklistRepository.GetPaged(pagingSpec);
         }
 
-        public void Block(RemoteEpisode remoteEpisode, string message, string source)
+        public void Block(RemoteIssue remoteIssue, string message, string source)
         {
             var blocklist = new Blocklist
                             {
-                                SeriesId = remoteEpisode.Series.Id,
-                                EpisodeIds = remoteEpisode.Episodes.Select(e => e.Id).ToList(),
-                                SourceTitle =  remoteEpisode.Release.Title,
-                                Quality = remoteEpisode.ParsedEpisodeInfo.Quality,
+                                NewspaperId = remoteIssue.Newspaper.Id,
+                                IssueIds = remoteIssue.Issues.Select(e => e.Id).ToList(),
+                                SourceTitle =  remoteIssue.Release.Title,
+                                Quality = remoteIssue.ParsedIssueInfo.Quality,
                                 Date = DateTime.UtcNow,
-                                PublishedDate = remoteEpisode.Release.PublishDate,
-                                Size = remoteEpisode.Release.Size,
-                                Indexer = remoteEpisode.Release.Indexer,
-                                Protocol = remoteEpisode.Release.DownloadProtocol,
+                                PublishedDate = remoteIssue.Release.PublishDate,
+                                Size = remoteIssue.Release.Size,
+                                Indexer = remoteIssue.Release.Indexer,
+                                Protocol = remoteIssue.Release.DownloadProtocol,
                                 Message = message,
                                 Source = source,
-                                Languages = remoteEpisode.ParsedEpisodeInfo.Languages
+                                Languages = remoteIssue.ParsedIssueInfo.Languages
                             };
 
-            if (remoteEpisode.Release is TorrentInfo torrentRelease)
+            if (remoteIssue.Release is TorrentInfo torrentRelease)
             {
                 blocklist.TorrentInfoHash = torrentRelease.InfoHash;
             }
@@ -127,8 +127,8 @@ namespace NzbDrone.Core.Blocklisting
         {
             var blocklist = new Blocklist
             {
-                SeriesId = message.SeriesId,
-                EpisodeIds = message.EpisodeIds,
+                NewspaperId = message.NewspaperId,
+                IssueIds = message.IssueIds,
                 SourceTitle = message.SourceTitle,
                 Quality = message.Quality,
                 Date = DateTime.UtcNow,
@@ -157,9 +157,9 @@ namespace NzbDrone.Core.Blocklisting
             _blocklistRepository.Insert(blocklist);
         }
 
-        public void HandleAsync(SeriesDeletedEvent message)
+        public void HandleAsync(NewspaperDeletedEvent message)
         {
-            _blocklistRepository.DeleteForSeriesIds(message.Series.Select(m => m.Id).ToList());
+            _blocklistRepository.DeleteForNewspaperIds(message.Newspaper.Select(m => m.Id).ToList());
         }
     }
 }

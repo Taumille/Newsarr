@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Datastore.Migration
             using (var getUnmonitoredSeasonFilter = conn.CreateCommand())
             {
                 getUnmonitoredSeasonFilter.Transaction = tran;
-                getUnmonitoredSeasonFilter.CommandText = "SELECT \"Id\", \"Filters\" FROM \"CustomFilters\" WHERE \"Type\" = 'series'";
+                getUnmonitoredSeasonFilter.CommandText = "SELECT \"Id\", \"Filters\" FROM \"CustomFilters\" WHERE \"Type\" = 'newspaper'";
 
                 using (var reader = getUnmonitoredSeasonFilter.ExecuteReader())
                 {

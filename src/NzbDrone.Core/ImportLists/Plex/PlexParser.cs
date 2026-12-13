@@ -19,11 +19,11 @@ namespace NzbDrone.Core.ImportLists.Plex
 
             _importResponse = importResponse;
 
-            var series = new List<ImportListItemInfo>();
+            var newspaper = new List<ImportListItemInfo>();
 
             if (!PreProcess(_importResponse))
             {
-                return series;
+                return newspaper;
             }
 
             items = Json.Deserialize<PlexResponse<PlexWatchlistRespone>>(_importResponse.Content)
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.ImportLists.Plex
                 int.TryParse(tvdbIdString, out var tvdbId);
                 int.TryParse(tmdbIdString, out var tmdbId);
 
-                series.Add(new ImportListItemInfo
+                newspaper.Add(new ImportListItemInfo
                 {
                     TvdbId = tvdbId,
                     TmdbId = tmdbId,
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.ImportLists.Plex
                 });
             }
 
-            return series;
+            return newspaper;
         }
 
         protected virtual bool PreProcess(ImportListResponse importListResponse)

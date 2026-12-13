@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Episodes;
+using Newsarr.Api.V3.Issues;
 using Newsarr.Http;
 using Newsarr.Http.REST;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
+using NzbDrone.Core.MediaFiles.IssueImport.Manual;
 using NzbDrone.Core.Qualities;
 
 namespace Newsarr.Api.V3.ManualImport
@@ -24,14 +24,14 @@ namespace Newsarr.Api.V3.ManualImport
 
         [HttpGet]
         [Produces("application/json")]
-        public List<ManualImportResource> GetMediaFiles(string folder, string downloadId, int? seriesId, int? seasonNumber, bool filterExistingFiles = true)
+        public List<ManualImportResource> GetMediaFiles(string folder, string downloadId, int? newspaperId, int? seasonNumber, bool filterExistingFiles = true)
         {
-            if (seriesId.HasValue && downloadId.IsNullOrWhiteSpace())
+            if (newspaperId.HasValue && downloadId.IsNullOrWhiteSpace())
             {
-                return _manualImportService.GetMediaFiles(seriesId.Value, seasonNumber).ToResource().Select(AddQualityWeight).ToList();
+                return _manualImportService.GetMediaFiles(newspaperId.Value, seasonNumber).ToResource().Select(AddQualityWeight).ToList();
             }
 
-            return _manualImportService.GetMediaFiles(folder, downloadId, seriesId, filterExistingFiles).ToResource().Select(AddQualityWeight).ToList();
+            return _manualImportService.GetMediaFiles(folder, downloadId, newspaperId, filterExistingFiles).ToResource().Select(AddQualityWeight).ToList();
         }
 
         [HttpPost]
@@ -45,10 +45,10 @@ namespace Newsarr.Api.V3.ManualImport
 
             foreach (var item in items)
             {
-                var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.SeriesId, item.SeasonNumber, item.EpisodeIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
+                var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.NewspaperId, item.SeasonNumber, item.IssueIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
 
                 item.SeasonNumber = processedItem.SeasonNumber;
-                item.Episodes = processedItem.Episodes.ToResource();
+                item.Issues = processedItem.Issues.ToResource();
                 item.ReleaseType = processedItem.ReleaseType;
                 item.IndexerFlags = processedItem.IndexerFlags;
                 item.Rejections = processedItem.Rejections.Select(r => r.ToResource());
@@ -56,7 +56,7 @@ namespace Newsarr.Api.V3.ManualImport
                 item.CustomFormatScore = processedItem.CustomFormatScore;
 
                 // Only set the language/quality if they're unknown and languages were returned.
-                // Languages won't be returned when reprocessing if the season/episode isn't filled in yet and we don't want to return no languages to the client.
+                // Languages won't be returned when reprocessing if the season/issue isn't filled in yet and we don't want to return no languages to the client.
                 if (item.Languages.Count <= 1 && (item.Languages.SingleOrDefault() ?? Language.Unknown) == Language.Unknown && processedItem.Languages.Any())
                 {
                     item.Languages = processedItem.Languages;
@@ -72,8 +72,8 @@ namespace Newsarr.Api.V3.ManualImport
                     item.ReleaseGroup = processedItem.ReleaseGroup;
                 }
 
-                // Clear episode IDs in favour of the full episode
-                item.EpisodeIds = null;
+                // Clear issue IDs in favour of the full issue
+                item.IssueIds = null;
             }
 
             return items;

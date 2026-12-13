@@ -7,10 +7,10 @@ namespace NzbDrone.Core.Indexers.BroadcastheNet
         public string GroupName { get; set; }
         public int GroupID { get; set; }
         public int TorrentID { get; set; }
-        public int SeriesID { get; set; }
-        public string Series { get; set; }
-        public string SeriesBanner { get; set; }
-        public string SeriesPoster { get; set; }
+        public int NewspaperID { get; set; }
+        public string Newspaper { get; set; }
+        public string NewspaperBanner { get; set; }
+        public string NewspaperPoster { get; set; }
         public string YoutubeTrailer { get; set; }
         public string Category { get; set; }
         public int? Snatched { get; set; }

@@ -19,26 +19,26 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
             var searchCriteria = information.SearchCriteria;
 
-            if (searchCriteria == null || searchCriteria.Episodes.Count == 1)
+            if (searchCriteria == null || searchCriteria.Issues.Count == 1)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            if (subject.Release.SeasonSearchMaximumSingleEpisodeAge > 0)
+            if (subject.Release.SeasonSearchMaximumSingleIssueAge > 0)
             {
-                if (subject.Series.SeriesType == SeriesTypes.Standard && !subject.ParsedEpisodeInfo.FullSeason && subject.Episodes.Count >= 1)
+                if (subject.Newspaper.NewspaperType == NewspaperTypes.Standard && !subject.ParsedIssueInfo.FullSeason && subject.Issues.Count >= 1)
                 {
-                    // test against episodes of the same season in the current search, and make sure they have an air date
-                    var subset = searchCriteria.Episodes.Where(e => e.AirDateUtc.HasValue && e.SeasonNumber == subject.Episodes.First().SeasonNumber).ToList();
+                    // test against issues of the same season in the current search, and make sure they have an air date
+                    var subset = searchCriteria.Issues.Where(e => e.AirDateUtc.HasValue && e.SeasonNumber == subject.Issues.First().SeasonNumber).ToList();
 
-                    if (subset.Count > 0 && subset.Max(e => e.AirDateUtc).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.SeasonSearchMaximumSingleEpisodeAge)))
+                    if (subset.Count > 0 && subset.Max(e => e.AirDateUtc).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.SeasonSearchMaximumSingleIssueAge)))
                     {
-                        _logger.Debug("Release {0}: last episode in this season aired more than {1} days ago, season pack required.", subject.Release.Title, subject.Release.SeasonSearchMaximumSingleEpisodeAge);
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.NotSeasonPack, "Last episode in this season aired more than {0} days ago, season pack required.", subject.Release.SeasonSearchMaximumSingleEpisodeAge);
+                        _logger.Debug("Release {0}: last issue in this season aired more than {1} days ago, season pack required.", subject.Release.Title, subject.Release.SeasonSearchMaximumSingleIssueAge);
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.NotSeasonPack, "Last issue in this season aired more than {0} days ago, season pack required.", subject.Release.SeasonSearchMaximumSingleIssueAge);
                     }
                 }
             }

@@ -6,12 +6,12 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
+import IssueFormats from 'Issue/IssueFormats';
+import IssueLanguages from 'Issue/IssueLanguages';
+import IssueQuality from 'Issue/IssueQuality';
 import { icons, kinds } from 'Helpers/Props';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
-import { useSingleSeries } from 'Series/useSeries';
+import NewspaperTitleLink from 'Newspaper/NewspaperTitleLink';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import Blocklist from 'typings/Blocklist';
 import { SelectStateInputProps } from 'typings/props';
 import translate from 'Utilities/String/translate';
@@ -25,7 +25,7 @@ interface BlocklistRowProps extends Blocklist {
 
 function BlocklistRow({
   id,
-  seriesId,
+  newspaperId,
   sourceTitle,
   languages,
   quality,
@@ -37,7 +37,7 @@ function BlocklistRow({
   source,
   columns,
 }: BlocklistRowProps) {
-  const series = useSingleSeries(seriesId);
+  const newspaper = useSingleNewspaper(newspaperId);
   const { isRemoving, removeBlocklistItem } = useRemoveBlocklistItem(id);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const { toggleSelected, useIsSelected } = useSelect<Blocklist>();
@@ -62,7 +62,7 @@ function BlocklistRow({
     removeBlocklistItem();
   }, [removeBlocklistItem]);
 
-  if (!series) {
+  if (!newspaper) {
     return null;
   }
 
@@ -86,13 +86,13 @@ function BlocklistRow({
           return null;
         }
 
-        if (name === 'series.sortTitle') {
+        if (name === 'newspaper.sortTitle') {
           return (
             <TableRowCell key={name}>
-              <SeriesTitleLink
-                seriesId={series.id}
-                titleSlug={series.titleSlug}
-                title={series.title}
+              <NewspaperTitleLink
+                newspaperId={newspaper.id}
+                titleSlug={newspaper.titleSlug}
+                title={newspaper.title}
               />
             </TableRowCell>
           );
@@ -105,7 +105,7 @@ function BlocklistRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <EpisodeLanguages languages={languages} />
+              <IssueLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -113,7 +113,7 @@ function BlocklistRow({
         if (name === 'quality') {
           return (
             <TableRowCell key={name} className={styles.quality}>
-              <EpisodeQuality quality={quality} />
+              <IssueQuality quality={quality} />
             </TableRowCell>
           );
         }
@@ -121,7 +121,7 @@ function BlocklistRow({
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <IssueFormats formats={customFormats} />
             </TableRowCell>
           );
         }

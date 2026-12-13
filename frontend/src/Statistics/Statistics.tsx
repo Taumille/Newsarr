@@ -41,29 +41,29 @@ function Statistics() {
       return [];
     }
 
-    const downloadedPercent = data.totalEpisodeCount
+    const downloadedPercent = data.totalIssueCount
       ? roundNumber(
-          (data.downloadedEpisodeCount / data.totalEpisodeCount) * 100
+          (data.downloadedIssueCount / data.totalIssueCount) * 100
         )
       : 0;
 
-    const wantedEpisodeCount =
-      data.downloadedEpisodeCount + data.missingEpisodeCount;
-    const completedPercent = wantedEpisodeCount
-      ? roundNumber((data.downloadedEpisodeCount / wantedEpisodeCount) * 100)
+    const wantedIssueCount =
+      data.downloadedIssueCount + data.missingIssueCount;
+    const completedPercent = wantedIssueCount
+      ? roundNumber((data.downloadedIssueCount / wantedIssueCount) * 100)
       : 0;
 
-    const averageSizePerEpisode = data.episodeFileCount
-      ? data.sizeOnDisk / data.episodeFileCount
+    const averageSizePerIssue = data.issueFileCount
+      ? data.sizeOnDisk / data.issueFileCount
       : 0;
 
     return [
       {
-        label: translate('Series'),
-        value: data.seriesCount.toLocaleString(),
-        secondary: `${data.monitoredSeriesCount.toLocaleString()} ${translate(
+        label: translate('Newspaper'),
+        value: data.newspaperCount.toLocaleString(),
+        secondary: `${data.monitoredNewspaperCount.toLocaleString()} ${translate(
           'Monitored'
-        )} · ${data.completedSeriesCount.toLocaleString()} ${translate(
+        )} · ${data.completedNewspaperCount.toLocaleString()} ${translate(
           'Completed'
         )}`,
       },
@@ -75,27 +75,27 @@ function Statistics() {
         )}`,
       },
       {
-        label: translate('TotalEpisodes'),
-        value: data.totalEpisodeCount.toLocaleString(),
-        secondary: `${data.monitoredEpisodeCount.toLocaleString()} ${translate(
+        label: translate('TotalIssues'),
+        value: data.totalIssueCount.toLocaleString(),
+        secondary: `${data.monitoredIssueCount.toLocaleString()} ${translate(
           'Monitored'
         )}`,
       },
       {
-        label: translate('EpisodeFiles'),
-        value: data.episodeFileCount.toLocaleString(),
+        label: translate('IssueFiles'),
+        value: data.issueFileCount.toLocaleString(),
         secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
       },
       {
-        label: translate('MissingEpisodes'),
-        value: data.missingEpisodeCount.toLocaleString(),
+        label: translate('MissingIssues'),
+        value: data.missingIssueCount.toLocaleString(),
         secondary: `${completedPercent}% ${translate('Completed')}`,
       },
       {
         label: translate('SizeOnDisk'),
         value: formatBytes(data.sizeOnDisk),
-        secondary: `${formatBytes(averageSizePerEpisode)} ${translate(
-          'AverageSizePerEpisode'
+        secondary: `${formatBytes(averageSizePerIssue)} ${translate(
+          'AverageSizePerIssue'
         )}`,
       },
     ];
@@ -109,22 +109,22 @@ function Statistics() {
     return [
       {
         label: translate('Continuing'),
-        value: data.continuingSeriesCount,
+        value: data.continuingNewspaperCount,
         color: colors.successColor,
       },
       {
         label: translate('Ended'),
-        value: data.endedSeriesCount,
+        value: data.endedNewspaperCount,
         color: colors.bar,
       },
       {
         label: translate('Upcoming'),
-        value: data.upcomingSeriesCount,
+        value: data.upcomingNewspaperCount,
         color: colors.warningColor,
       },
       {
         label: translate('Deleted'),
-        value: data.deletedSeriesCount,
+        value: data.deletedNewspaperCount,
         color: colors.dangerColor,
       },
     ];
@@ -138,49 +138,49 @@ function Statistics() {
     return [
       {
         label: translate('Standard'),
-        value: data.standardSeriesCount,
+        value: data.standardNewspaperCount,
         color: colors.bar,
       },
       {
         label: translate('Daily'),
-        value: data.dailySeriesCount,
+        value: data.dailyNewspaperCount,
         color: colors.warningColor,
       },
       {
         label: translate('Anime'),
-        value: data.animeSeriesCount,
+        value: data.animeNewspaperCount,
         color: colors.palette[4],
       },
     ];
   }, [colors, data]);
 
-  const episodeItems = useMemo<DoughnutChartItem[]>(() => {
+  const issueItems = useMemo<DoughnutChartItem[]>(() => {
     if (!data) {
       return [];
     }
 
     const otherCount = Math.max(
       0,
-      data.totalEpisodeCount -
-        data.downloadedEpisodeCount -
-        data.missingEpisodeCount -
-        data.unairedEpisodeCount
+      data.totalIssueCount -
+        data.downloadedIssueCount -
+        data.missingIssueCount -
+        data.unairedIssueCount
     );
 
     return [
       {
         label: translate('Downloaded'),
-        value: data.downloadedEpisodeCount,
+        value: data.downloadedIssueCount,
         color: colors.successColor,
       },
       {
         label: translate('Missing'),
-        value: data.missingEpisodeCount,
+        value: data.missingIssueCount,
         color: colors.dangerColor,
       },
       {
         label: translate('Unaired'),
-        value: data.unairedEpisodeCount,
+        value: data.unairedIssueCount,
         color: colors.palette[6],
       },
       {
@@ -199,11 +199,11 @@ function Statistics() {
     return data.qualityProfileStatistics.map((profile) => {
       return {
         label: profile.name,
-        value: profile.seriesCount,
+        value: profile.newspaperCount,
         tooltipLines: [
           `${translate(
-            'EpisodeFiles'
-          )}: ${profile.episodeFileCount.toLocaleString()}`,
+            'IssueFiles'
+          )}: ${profile.issueFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(profile.sizeOnDisk)}`,
         ],
       };
@@ -218,7 +218,7 @@ function Statistics() {
     return data.qualityStatistics.map((quality) => {
       return {
         label: quality.quality.name,
-        value: quality.episodeFileCount,
+        value: quality.issueFileCount,
         tooltipLines: [
           `${translate('SizeOnDisk')}: ${formatBytes(quality.sizeOnDisk)}`,
         ],
@@ -234,11 +234,11 @@ function Statistics() {
     return data.tagStatistics.map((tag) => {
       return {
         label: tag.label,
-        value: tag.seriesCount,
+        value: tag.newspaperCount,
         tooltipLines: [
           `${translate(
-            'EpisodeFiles'
-          )}: ${tag.episodeFileCount.toLocaleString()}`,
+            'IssueFiles'
+          )}: ${tag.issueFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(tag.sizeOnDisk)}`,
         ],
       };
@@ -280,18 +280,18 @@ function Statistics() {
 
             <div className={styles.charts}>
               <DoughnutChart
-                title={translate('SeriesByStatus')}
+                title={translate('NewspaperByStatus')}
                 items={statusItems}
               />
 
               <DoughnutChart
-                title={translate('SeriesType')}
+                title={translate('NewspaperType')}
                 items={typeItems}
               />
 
               <DoughnutChart
-                title={translate('Episodes')}
-                items={episodeItems}
+                title={translate('Issues')}
+                items={issueItems}
               />
             </div>
 
@@ -302,12 +302,12 @@ function Statistics() {
               />
 
               <BarChart
-                title={translate('EpisodeQualities')}
+                title={translate('IssueQualities')}
                 items={qualityItems}
               />
 
               {tagItems.length ? (
-                <BarChart title={translate('SeriesTags')} items={tagItems} />
+                <BarChart title={translate('NewspaperTags')} items={tagItems} />
               ) : null}
             </div>
           </div>

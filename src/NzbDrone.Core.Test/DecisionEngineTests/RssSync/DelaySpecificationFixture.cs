@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private QualityProfile _profile;
         private DelayProfile _delayProfile;
-        private RemoteEpisode _remoteEpisode;
+        private RemoteIssue _remoteIssue;
 
         [SetUp]
         public void Setup()
@@ -41,12 +41,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                                  .With(d => d.PreferredProtocol = DownloadProtocol.Usenet)
                                                  .Build();
 
-            var series = Builder<Series>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew()
                                         .With(s => s.QualityProfile = _profile)
                                         .Build();
 
-            _remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                   .With(r => r.Series = series)
+            _remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                   .With(r => r.Newspaper = newspaper)
                                                    .Build();
 
             _profile.Items = new List<QualityProfileQualityItem>();
@@ -56,31 +56,31 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _profile.Cutoff = Quality.WEBDL720p.Id;
 
-            _remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
-            _remoteEpisode.Release = new ReleaseInfo();
-            _remoteEpisode.Release.DownloadProtocol = DownloadProtocol.Usenet;
+            _remoteIssue.ParsedIssueInfo = new ParsedIssueInfo();
+            _remoteIssue.Release = new ReleaseInfo();
+            _remoteIssue.Release.DownloadProtocol = DownloadProtocol.Usenet;
 
-            _remoteEpisode.Episodes = Builder<Episode>.CreateListOfSize(1).Build().ToList();
-            _remoteEpisode.Episodes.First().EpisodeFileId = 0;
+            _remoteIssue.Issues = Builder<Issue>.CreateListOfSize(1).Build().ToList();
+            _remoteIssue.Issues.First().IssueFileId = 0;
 
             Mocker.GetMock<IDelayProfileService>()
                   .Setup(s => s.BestForTags(It.IsAny<HashSet<int>>()))
                   .Returns(_delayProfile);
 
             Mocker.GetMock<IPendingReleaseService>()
-                  .Setup(s => s.GetPendingRemoteEpisodes(It.IsAny<int>()))
-                  .Returns(new List<RemoteEpisode>());
+                  .Setup(s => s.GetPendingRemoteIssues(It.IsAny<int>()))
+                  .Returns(new List<RemoteIssue>());
         }
 
         private void GivenExistingFile(QualityModel quality, Language language)
         {
-            _remoteEpisode.Episodes.First().EpisodeFileId = 1;
+            _remoteIssue.Issues.First().IssueFileId = 1;
 
-            _remoteEpisode.Episodes.First().EpisodeFile = new EpisodeFile
+            _remoteIssue.Issues.First().IssueFile = new IssueFile
             {
                 Quality = quality,
                 Languages = new List<Language> { language },
-                SceneName = "Series.Title.S01E01.720p.HDTV.x264-Newsarr"
+                SceneName = "Newspaper.Title.S01E01.720p.HDTV.x264-Newsarr"
             };
         }
 
@@ -94,18 +94,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_true_when_user_invoked_search()
         {
-            Subject.IsSatisfiedBy(new RemoteEpisode(), new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria { UserInvokedSearch = true })).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(new RemoteIssue(), new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria { UserInvokedSearch = true })).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_system_invoked_search_and_release_is_younger_than_delay()
         {
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.SDTV);
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.SDTV);
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria())).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria())).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -113,19 +113,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             _delayProfile.UsenetDelay = 0;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_quality_and_language_is_last_allowed_in_profile_and_bypass_disabled()
         {
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray720p);
-            _remoteEpisode.ParsedEpisodeInfo.Languages = new List<Language> { Language.French };
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.Bluray720p);
+            _remoteIssue.ParsedIssueInfo.Languages = new List<Language> { Language.French };
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -134,44 +134,44 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfHighestQuality = true;
 
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray720p);
-            _remoteEpisode.ParsedEpisodeInfo.Languages = new List<Language> { Language.French };
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.Bluray720p);
+            _remoteIssue.ParsedIssueInfo.Languages = new List<Language> { Language.French };
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_when_release_is_older_than_delay()
         {
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.HDTV720p);
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.HDTV720p);
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
 
             _delayProfile.UsenetDelay = 60;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_release_is_younger_than_delay()
         {
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.SDTV);
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.SDTV);
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_true_when_release_is_a_proper_for_existing_episode()
+        public void should_be_true_when_release_is_a_proper_for_existing_issue()
         {
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2));
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2));
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.HDTV720p), Language.English);
             GivenUpgradeForExistingFile();
@@ -182,17 +182,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_true_when_release_is_a_real_for_existing_episode()
+        public void should_be_true_when_release_is_a_real_for_existing_issue()
         {
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.PreferAndUpgrade);
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(real: 1));
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(real: 1));
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.HDTV720p), Language.English);
             GivenUpgradeForExistingFile();
@@ -203,7 +203,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -212,8 +212,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotUpgrade);
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2));
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2));
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.HDTV720p), Language.English);
             GivenUpgradeForExistingFile();
@@ -224,58 +224,58 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_false_when_release_is_proper_for_existing_episode_of_different_quality()
+        public void should_be_false_when_release_is_proper_for_existing_issue_of_different_quality()
         {
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL720p, new Revision(version: 2));
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.ParsedIssueInfo.Quality = new QualityModel(Quality.WEBDL720p, new Revision(version: 2));
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.HDTV720p), Language.English);
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_when_custom_format_score_is_above_minimum_but_bypass_disabled()
         {
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
-            _remoteEpisode.CustomFormatScore = 100;
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.CustomFormatScore = 100;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_when_custom_format_score_is_above_minimum_and_bypass_enabled_but_under_minimum()
         {
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
-            _remoteEpisode.CustomFormatScore = 5;
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.CustomFormatScore = 5;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfAboveCustomFormatScore = true;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_true_when_custom_format_score_is_above_minimum_and_bypass_enabled()
         {
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow;
-            _remoteEpisode.CustomFormatScore = 100;
+            _remoteIssue.Release.PublishDate = DateTime.UtcNow;
+            _remoteIssue.CustomFormatScore = 100;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfAboveCustomFormatScore = true;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteIssue, new()).Accepted.Should().BeTrue();
         }
     }
 }

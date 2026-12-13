@@ -17,12 +17,12 @@ namespace NzbDrone.Core.Download.History
     }
 
     public class DownloadHistoryService : IDownloadHistoryService,
-                                          IHandle<EpisodeGrabbedEvent>,
-                                          IHandle<EpisodeImportedEvent>,
+                                          IHandle<IssueGrabbedEvent>,
+                                          IHandle<IssueImportedEvent>,
                                           IHandle<DownloadCompletedEvent>,
                                           IHandle<DownloadFailedEvent>,
                                           IHandle<DownloadIgnoredEvent>,
-                                          IHandle<SeriesDeletedEvent>
+                                          IHandle<NewspaperDeletedEvent>
     {
         private readonly IDownloadHistoryRepository _repository;
         private readonly IHistoryService _historyService;
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Download.History
                               .FirstOrDefault(d => d.EventType == DownloadHistoryEventType.DownloadGrabbed);
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(IssueGrabbedEvent message)
         {
             // Don't store grabbed events for clients that don't download IDs
             if (message.DownloadId.IsNullOrWhiteSpace())
@@ -103,25 +103,25 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadGrabbed,
-                SeriesId = message.Episode.Series.Id,
+                NewspaperId = message.Issue.Newspaper.Id,
                 DownloadId = message.DownloadId,
-                SourceTitle = message.Episode.Release.Title,
+                SourceTitle = message.Issue.Release.Title,
                 Date = DateTime.UtcNow,
-                Protocol = message.Episode.Release.DownloadProtocol,
-                IndexerId = message.Episode.Release.IndexerId,
+                Protocol = message.Issue.Release.DownloadProtocol,
+                IndexerId = message.Issue.Release.IndexerId,
                 DownloadClientId = message.DownloadClientId,
-                Release =  message.Episode.Release
+                Release =  message.Issue.Release
             };
 
-            history.Data.Add("Indexer", message.Episode.Release.Indexer);
+            history.Data.Add("Indexer", message.Issue.Release.Indexer);
             history.Data.Add("DownloadClient", message.DownloadClient);
             history.Data.Add("DownloadClientName", message.DownloadClientName);
-            history.Data.Add("CustomFormatScore", message.Episode.CustomFormatScore.ToString());
+            history.Data.Add("CustomFormatScore", message.Issue.CustomFormatScore.ToString());
 
             _repository.Insert(history);
         }
 
-        public void Handle(EpisodeImportedEvent message)
+        public void Handle(IssueImportedEvent message)
         {
             if (!message.NewDownload)
             {
@@ -146,9 +146,9 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.FileImported,
-                SeriesId = message.ImportedEpisode.SeriesId,
+                NewspaperId = message.ImportedIssue.NewspaperId,
                 DownloadId = downloadId,
-                SourceTitle = message.EpisodeInfo.Path,
+                SourceTitle = message.IssueInfo.Path,
                 Date = DateTime.UtcNow,
                 Protocol = message.DownloadClientInfo.Protocol,
                 DownloadClientId = message.DownloadClientInfo.Id
@@ -156,8 +156,8 @@ namespace NzbDrone.Core.Download.History
 
             history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
             history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
-            history.Data.Add("SourcePath", message.EpisodeInfo.Path);
-            history.Data.Add("DestinationPath", Path.Combine(message.EpisodeInfo.Series.Path, message.ImportedEpisode.RelativePath));
+            history.Data.Add("SourcePath", message.IssueInfo.Path);
+            history.Data.Add("DestinationPath", Path.Combine(message.IssueInfo.Newspaper.Path, message.ImportedIssue.RelativePath));
 
             _repository.Insert(history);
         }
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadImported,
-                SeriesId = message.Series.Id,
+                NewspaperId = message.Newspaper.Id,
                 DownloadId = downloadItem.DownloadId,
                 SourceTitle = downloadItem.Title,
                 Date = DateTime.UtcNow,
@@ -194,7 +194,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadFailed,
-                SeriesId = message.SeriesId,
+                NewspaperId = message.NewspaperId,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.SourceTitle,
                 Date = DateTime.UtcNow,
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadIgnored,
-                SeriesId = message.SeriesId,
+                NewspaperId = message.NewspaperId,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.SourceTitle,
                 Date = DateTime.UtcNow,
@@ -227,9 +227,9 @@ namespace NzbDrone.Core.Download.History
             _repository.Insert(history);
         }
 
-        public void Handle(SeriesDeletedEvent message)
+        public void Handle(NewspaperDeletedEvent message)
         {
-            _repository.DeleteBySeriesIds(message.Series.Select(m => m.Id).ToList());
+            _repository.DeleteByNewspaperIds(message.Newspaper.Select(m => m.Id).ToList());
         }
     }
 }

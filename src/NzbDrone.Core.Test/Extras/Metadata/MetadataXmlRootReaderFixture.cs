@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata
 
         private string GivenFile(string contents)
         {
-            var path = Path.Combine(TempFolder, "episode.xml");
+            var path = Path.Combine(TempFolder, "issue.xml");
             File.WriteAllText(path, contents);
 
             return path;

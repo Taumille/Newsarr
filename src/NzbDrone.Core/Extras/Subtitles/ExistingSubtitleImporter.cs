@@ -5,7 +5,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Extras.Files;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation;
+using NzbDrone.Core.MediaFiles.IssueImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
 
@@ -29,12 +29,12 @@ namespace NzbDrone.Core.Extras.Subtitles
 
         public override int Order => 1;
 
-        public override IEnumerable<ExtraFile> ProcessFiles(Series series, List<string> filesOnDisk, List<string> importedFiles, string fileNameBeforeRename)
+        public override IEnumerable<ExtraFile> ProcessFiles(Newspaper newspaper, List<string> filesOnDisk, List<string> importedFiles, string fileNameBeforeRename)
         {
-            _logger.Debug("Looking for existing subtitle files in {0}", series.Path);
+            _logger.Debug("Looking for existing subtitle files in {0}", newspaper.Path);
 
             var subtitleFiles = new List<SubtitleFile>();
-            var filterResult = FilterAndClean(series, filesOnDisk, importedFiles, fileNameBeforeRename is not null);
+            var filterResult = FilterAndClean(newspaper, filesOnDisk, importedFiles, fileNameBeforeRename is not null);
 
             foreach (var possibleSubtitleFile in filterResult.FilesOnDisk)
             {
@@ -42,17 +42,17 @@ namespace NzbDrone.Core.Extras.Subtitles
 
                 if (SubtitleFileExtensions.Extensions.Contains(extension))
                 {
-                    var localEpisode = new LocalEpisode
+                    var localIssue = new LocalIssue
                     {
-                        FileEpisodeInfo = Parser.Parser.ParsePath(possibleSubtitleFile),
-                        Series = series,
+                        FileIssueInfo = Parser.Parser.ParsePath(possibleSubtitleFile),
+                        Newspaper = newspaper,
                         Path = possibleSubtitleFile,
                         FileNameBeforeRename = fileNameBeforeRename
                     };
 
                     try
                     {
-                        _aggregationService.Augment(localEpisode, null);
+                        _aggregationService.Augment(localIssue, null);
                     }
                     catch (AugmentingFailedException)
                     {
@@ -60,31 +60,31 @@ namespace NzbDrone.Core.Extras.Subtitles
                         continue;
                     }
 
-                    if (localEpisode.Episodes.Empty())
+                    if (localIssue.Issues.Empty())
                     {
-                        _logger.Debug("Cannot find related episodes for: {0}", possibleSubtitleFile);
+                        _logger.Debug("Cannot find related issues for: {0}", possibleSubtitleFile);
                         continue;
                     }
 
-                    if (localEpisode.Episodes.DistinctBy(e => e.EpisodeFileId).Count() > 1)
+                    if (localIssue.Issues.DistinctBy(e => e.IssueFileId).Count() > 1)
                     {
                         _logger.Debug("Subtitle file: {0} does not match existing files.", possibleSubtitleFile);
                         continue;
                     }
 
-                    var firstEpisode = localEpisode.Episodes.First();
+                    var firstIssue = localIssue.Issues.First();
 
                     var subtitleFile = new SubtitleFile
                                        {
-                                           SeriesId = series.Id,
-                                           SeasonNumber = localEpisode.SeasonNumber,
-                                           EpisodeFileId = firstEpisode.EpisodeFileId,
-                                           RelativePath = series.Path.GetRelativePath(possibleSubtitleFile),
-                                           Language = localEpisode.SubtitleInfo?.Language ?? Language.Unknown,
-                                           LanguageTags = localEpisode.SubtitleInfo?.LanguageTags ?? new List<string>(),
-                                           Title = localEpisode.SubtitleInfo?.Title,
+                                           NewspaperId = newspaper.Id,
+                                           SeasonNumber = localIssue.SeasonNumber,
+                                           IssueFileId = firstIssue.IssueFileId,
+                                           RelativePath = newspaper.Path.GetRelativePath(possibleSubtitleFile),
+                                           Language = localIssue.SubtitleInfo?.Language ?? Language.Unknown,
+                                           LanguageTags = localIssue.SubtitleInfo?.LanguageTags ?? new List<string>(),
+                                           Title = localIssue.SubtitleInfo?.Title,
                                            Extension = extension,
-                                           Copy = localEpisode.SubtitleInfo?.Copy ?? 0
+                                           Copy = localIssue.SubtitleInfo?.Copy ?? 0
                                        };
 
                     subtitleFiles.Add(subtitleFile);

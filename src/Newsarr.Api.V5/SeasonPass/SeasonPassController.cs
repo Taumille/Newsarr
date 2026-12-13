@@ -9,49 +9,49 @@ namespace Newsarr.Api.V5.SeasonPass;
 [V5ApiController]
 public class SeasonPassController : Controller
 {
-    private readonly ISeriesService _seriesService;
-    private readonly IEpisodeMonitoredService _episodeMonitoredService;
+    private readonly INewspaperService _newspaperService;
+    private readonly IIssueMonitoredService _issueMonitoredService;
 
-    public SeasonPassController(ISeriesService seriesService, IEpisodeMonitoredService episodeMonitoredService)
+    public SeasonPassController(INewspaperService newspaperService, IIssueMonitoredService issueMonitoredService)
     {
-        _seriesService = seriesService;
-        _episodeMonitoredService = episodeMonitoredService;
+        _newspaperService = newspaperService;
+        _issueMonitoredService = issueMonitoredService;
     }
 
     [HttpPost]
     [Consumes("application/json")]
     public NoContent UpdateAll([FromBody] SeasonPassResource resource)
     {
-        var seriesToUpdate = _seriesService.GetSeries(resource.Series.Select(s => s.Id));
+        var newspaperToUpdate = _newspaperService.GetNewspaper(resource.Newspaper.Select(s => s.Id));
 
-        foreach (var s in resource.Series)
+        foreach (var s in resource.Newspaper)
         {
-            var series = seriesToUpdate.Single(c => c.Id == s.Id);
+            var newspaper = newspaperToUpdate.Single(c => c.Id == s.Id);
 
             if (s.Monitored.HasValue)
             {
-                series.Monitored = s.Monitored.Value;
+                newspaper.Monitored = s.Monitored.Value;
             }
 
             if (s.Seasons.Any())
             {
-                foreach (var seriesSeason in series.Seasons)
+                foreach (var newspaperSeason in newspaper.Seasons)
                 {
-                    var season = s.Seasons.FirstOrDefault(c => c.SeasonNumber == seriesSeason.SeasonNumber);
+                    var season = s.Seasons.FirstOrDefault(c => c.SeasonNumber == newspaperSeason.SeasonNumber);
 
                     if (season != null)
                     {
-                        seriesSeason.Monitored = season.Monitored;
+                        newspaperSeason.Monitored = season.Monitored;
                     }
                 }
             }
 
             if (resource.MonitoringOptions != null && resource.MonitoringOptions.Monitor == MonitorTypes.None)
             {
-                series.Monitored = false;
+                newspaper.Monitored = false;
             }
 
-            _episodeMonitoredService.SetEpisodeMonitoredStatus(series, resource.MonitoringOptions.ToModel());
+            _issueMonitoredService.SetIssueMonitoredStatus(newspaper, resource.MonitoringOptions.ToModel());
         }
 
         return TypedResults.NoContent();

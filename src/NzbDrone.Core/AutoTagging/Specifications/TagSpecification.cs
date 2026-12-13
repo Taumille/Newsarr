@@ -20,12 +20,12 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         public override int Order => 1;
         public override string ImplementationName => "Tag";
 
-        [FieldDefinition(1, Label = "AutoTaggingSpecificationTag", Type = FieldType.SeriesTag)]
+        [FieldDefinition(1, Label = "AutoTaggingSpecificationTag", Type = FieldType.NewspaperTag)]
         public int Value { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Series series)
+        protected override bool IsSatisfiedByWithoutNegate(Newspaper newspaper)
         {
-            return series.Tags.Contains(Value);
+            return newspaper.Tags.Contains(Value);
         }
 
         public override NzbDroneValidationResult Validate()

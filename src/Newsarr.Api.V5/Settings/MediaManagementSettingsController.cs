@@ -16,7 +16,7 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
         PathExistsValidator pathExistsValidator,
         FolderChmodValidator folderChmodValidator,
         FolderWritableValidator folderWritableValidator,
-        SeriesPathValidator seriesPathValidator,
+        NewspaperPathValidator newspaperPathValidator,
         StartupFolderValidator startupFolderValidator,
         SystemFolderValidator systemFolderValidator,
         RootFolderAncestorValidator rootFolderAncestorValidator,
@@ -36,7 +36,7 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
                                                   .SetValidator(rootFolderAncestorValidator)
                                                   .SetValidator(startupFolderValidator)
                                                   .SetValidator(systemFolderValidator)
-                                                  .SetValidator(seriesPathValidator)
+                                                  .SetValidator(newspaperPathValidator)
                                                   .When(c => !string.IsNullOrWhiteSpace(c.RecycleBin));
 
         SharedValidator.RuleFor(c => c.ScriptImportPath).IsValidPath().When(c => c.UseScriptImport);

@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
     {
         private const int TVDB_ID = 5;
         private XbmcSettings _settings;
-        private List<TvShow> _xbmcSeries;
+        private List<TvShow> _xbmcNewspaper;
 
         [SetUp]
         public void Setup()
@@ -23,15 +23,15 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
             _settings = Builder<XbmcSettings>.CreateNew()
                                              .Build();
 
-            _xbmcSeries = Builder<TvShow>.CreateListOfSize(3)
+            _xbmcNewspaper = Builder<TvShow>.CreateListOfSize(3)
                                          .TheFirst(1)
                                          .With(s => s.ImdbNumber = TVDB_ID.ToString())
                                          .Build()
                                          .ToList();
 
             Mocker.GetMock<IXbmcJsonApiProxy>()
-                  .Setup(s => s.GetSeries(_settings))
-                  .Returns(_xbmcSeries);
+                  .Setup(s => s.GetNewspaper(_settings))
+                  .Returns(_xbmcNewspaper);
 
             Mocker.GetMock<IXbmcJsonApiProxy>()
                   .Setup(s => s.GetActivePlayers(_settings))
@@ -39,27 +39,27 @@ namespace NzbDrone.Core.Test.NotificationTests.Xbmc.Json
         }
 
         [Test]
-        public void should_update_using_series_path()
+        public void should_update_using_newspaper_path()
         {
-            var series = Builder<Series>.CreateNew()
+            var newspaper = Builder<Newspaper>.CreateNew()
                                         .With(s => s.TvdbId = TVDB_ID)
                                         .Build();
 
-            Subject.Update(_settings, series);
+            Subject.Update(_settings, newspaper);
 
             Mocker.GetMock<IXbmcJsonApiProxy>()
                   .Verify(v => v.UpdateLibrary(_settings, It.IsAny<string>()), Times.Once());
         }
 
         [Test]
-        public void should_update_all_paths_when_series_path_not_found()
+        public void should_update_all_paths_when_newspaper_path_not_found()
         {
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeNewspaper = Builder<Newspaper>.CreateNew()
                                             .With(s => s.TvdbId = 1000)
                                             .With(s => s.Title = "Not 30 Rock")
                                             .Build();
 
-            Subject.Update(_settings, fakeSeries);
+            Subject.Update(_settings, fakeNewspaper);
 
             Mocker.GetMock<IXbmcJsonApiProxy>()
                    .Verify(v => v.UpdateLibrary(_settings, null), Times.Once());

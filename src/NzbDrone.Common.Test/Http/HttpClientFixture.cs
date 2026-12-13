@@ -402,7 +402,7 @@ namespace NzbDrone.Common.Test.Http
         {
             var file = GetTempFilePath();
 
-            var url = "https://sonarr.tv/img/slider/seriesdetails.png";
+            var url = "https://sonarr.tv/img/slider/newspaperdetails.png";
 
             await Subject.DownloadFileAsync(url, file);
 
@@ -420,7 +420,7 @@ namespace NzbDrone.Common.Test.Http
             var file = GetTempFilePath();
 
             var request = new HttpRequestBuilder($"https://{_httpBinHost}/redirect-to")
-                .AddQueryParam("url", $"https://sonarr.tv/img/slider/seriesdetails.png")
+                .AddQueryParam("url", $"https://sonarr.tv/img/slider/newspaperdetails.png")
                 .Build();
 
             await Subject.DownloadFileAsync(request.Url.FullUri, file);

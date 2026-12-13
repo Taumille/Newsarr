@@ -48,7 +48,7 @@ function EditReleaseProfileModalContent({
     ignored,
     airDateRestriction,
     airDateGracePeriod,
-    allowSeasonPackWithoutAllEpisodesAired,
+    allowSeasonPackWithoutAllIssuesAired,
     indexerIds,
     tags,
     excludedTags,
@@ -171,23 +171,23 @@ function EditReleaseProfileModalContent({
 
             <FormRow>
               <FormLabel>
-                {translate('AllowSeasonPackWithoutAllEpisodesAired')}
+                {translate('AllowSeasonPackWithoutAllIssuesAired')}
               </FormLabel>
               <FormInputHelpText
                 text={translate(
-                  'AllowSeasonPackWithoutAllEpisodesAiredHelpText'
+                  'AllowSeasonPackWithoutAllIssuesAiredHelpText'
                 )}
               />
               <FormInputHelpText
                 text={translate(
-                  'AllowSeasonPackWithoutAllEpisodesAiredHelpTextWarning'
+                  'AllowSeasonPackWithoutAllIssuesAiredHelpTextWarning'
                 )}
                 isWarning={true}
               />
               <FormInput
-                {...allowSeasonPackWithoutAllEpisodesAired}
+                {...allowSeasonPackWithoutAllIssuesAired}
                 type={inputTypes.CHECK}
-                name="allowSeasonPackWithoutAllEpisodesAired"
+                name="allowSeasonPackWithoutAllIssuesAired"
                 onChange={handleInputChange}
               />
             </FormRow>
@@ -214,7 +214,7 @@ function EditReleaseProfileModalContent({
             <FormRow>
               <FormLabel>{translate('Tags')}</FormLabel>
               <FormInputHelpText
-                text={translate('ReleaseProfileTagSeriesHelpText')}
+                text={translate('ReleaseProfileTagNewspaperHelpText')}
               />
               <FormInput
                 type={inputTypes.TAG}
@@ -227,7 +227,7 @@ function EditReleaseProfileModalContent({
             <FormRow>
               <FormLabel>{translate('ExcludedTags')}</FormLabel>
               <FormInputHelpText
-                text={translate('ReleaseProfileExcludedTagSeriesHelpText')}
+                text={translate('ReleaseProfileExcludedTagNewspaperHelpText')}
               />
               <FormInput
                 type={inputTypes.TAG}

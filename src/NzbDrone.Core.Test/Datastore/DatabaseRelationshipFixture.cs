@@ -30,41 +30,41 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void one_to_one()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var issueFile = Builder<IssueFile>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.Quality = new QualityModel())
                 .BuildNew();
 
-            Db.Insert(episodeFile);
+            Db.Insert(issueFile);
 
-            var episode = Builder<Episode>.CreateNew()
-                                          .With(c => c.EpisodeFileId = episodeFile.Id)
+            var issue = Builder<Issue>.CreateNew()
+                                          .With(c => c.IssueFileId = issueFile.Id)
                                           .BuildNew();
 
-            Db.Insert(episode);
+            Db.Insert(issue);
 
-            var loadedEpisodeFile = Db.Single<Episode>().EpisodeFile.Value;
+            var loadedIssueFile = Db.Single<Issue>().IssueFile.Value;
 
-            loadedEpisodeFile.Should().NotBeNull();
-            loadedEpisodeFile.Should().BeEquivalentTo(episodeFile,
+            loadedIssueFile.Should().NotBeNull();
+            loadedIssueFile.Should().BeEquivalentTo(issueFile,
                 options => options
                     .IncludingAllRuntimeProperties()
                     .Excluding(c => c.DateAdded)
                     .Excluding(c => c.Path)
-                    .Excluding(c => c.Series)
-                    .Excluding(c => c.Episodes));
+                    .Excluding(c => c.Newspaper)
+                    .Excluding(c => c.Issues));
         }
 
         [Test]
         public void one_to_one_should_not_query_db_if_foreign_key_is_zero()
         {
-            var episode = Builder<Episode>.CreateNew()
-                                          .With(c => c.EpisodeFileId = 0)
+            var issue = Builder<Issue>.CreateNew()
+                                          .With(c => c.IssueFileId = 0)
                                           .BuildNew();
 
-            Db.Insert(episode);
+            Db.Insert(issue);
 
-            Db.Single<Episode>().EpisodeFile.Value.Should().BeNull();
+            Db.Single<Issue>().IssueFile.Value.Should().BeNull();
         }
 
         [Test]
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.Datastore
         {
             var quality = new QualityModel { Quality = Quality.Bluray720p, Revision = new Revision(version: 2) };
 
-            var history = Builder<EpisodeHistory>.CreateNew()
+            var history = Builder<IssueHistory>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.Id = 0)
                 .With(c => c.Quality = quality)
@@ -80,14 +80,14 @@ namespace NzbDrone.Core.Test.Datastore
 
             Db.Insert(history);
 
-            var loadedQuality = Db.Single<EpisodeHistory>().Quality;
+            var loadedQuality = Db.Single<IssueHistory>().Quality;
             loadedQuality.Should().Be(quality);
         }
 
         [Test]
         public void embedded_list_of_document_with_json()
         {
-            var history = Builder<EpisodeHistory>.CreateListOfSize(2)
+            var history = Builder<IssueHistory>.CreateListOfSize(2)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Languages = new List<Language> { Language.English })
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.Datastore
 
             Db.InsertMany(history);
 
-            var returnedHistory = Db.All<EpisodeHistory>();
+            var returnedHistory = Db.All<IssueHistory>();
 
             returnedHistory[0].Quality.Quality.Should().Be(Quality.HDTV1080p);
         }

@@ -31,32 +31,32 @@ namespace NzbDrone.Core.Notifications.Gotify
 
         public override void OnGrab(GrabMessage message)
         {
-            SendNotification(EPISODE_GRABBED_TITLE, message.Message, message.Series);
+            SendNotification(EPISODE_GRABBED_TITLE, message.Message, message.Newspaper);
         }
 
         public override void OnDownload(DownloadMessage message)
         {
-            SendNotification(EPISODE_DOWNLOADED_TITLE, message.Message, message.Series);
+            SendNotification(EPISODE_DOWNLOADED_TITLE, message.Message, message.Newspaper);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            SendNotification(IMPORT_COMPLETE_TITLE, message.Message, message.Series);
+            SendNotification(IMPORT_COMPLETE_TITLE, message.Message, message.Newspaper);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage message)
+        public override void OnIssueFileDelete(IssueDeleteMessage message)
         {
-            SendNotification(EPISODE_DELETED_TITLE, message.Message, message.Series);
+            SendNotification(EPISODE_DELETED_TITLE, message.Message, message.Newspaper);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
-            SendNotification(SERIES_ADDED_TITLE, message.Message, message.Series);
+            SendNotification(SERIES_ADDED_TITLE, message.Message, message.Newspaper);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage message)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage message)
         {
-            SendNotification(SERIES_DELETED_TITLE, message.Message, message.Series);
+            SendNotification(SERIES_DELETED_TITLE, message.Message, message.Newspaper);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Notifications.Gotify
 
         public override void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
         {
-            SendNotification(MANUAL_INTERACTION_REQUIRED_TITLE, message.Message, message.Series);
+            SendNotification(MANUAL_INTERACTION_REQUIRED_TITLE, message.Message, message.Newspaper);
         }
 
         public override ValidationResult Test()
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Notifications.Gotify
                     Priority = Settings.Priority
                 };
 
-                if (Settings.IncludeSeriesPoster)
+                if (Settings.IncludeNewspaperPoster)
                 {
                     isMarkdown = true;
 
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Notifications.Gotify
             return new ValidationResult(failures);
         }
 
-        private void SendNotification(string title, string message, Series series)
+        private void SendNotification(string title, string message, Newspaper newspaper)
         {
             var isMarkdown = false;
             var sb = new StringBuilder();
@@ -141,11 +141,11 @@ namespace NzbDrone.Core.Notifications.Gotify
                 Priority = Settings.Priority
             };
 
-            if (series != null)
+            if (newspaper != null)
             {
-                if (Settings.IncludeSeriesPoster)
+                if (Settings.IncludeNewspaperPoster)
                 {
-                    var poster = series.Images.FirstOrDefault(x => x.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
+                    var poster = newspaper.Images.FirstOrDefault(x => x.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
 
                     if (poster != null)
                     {
@@ -166,28 +166,28 @@ namespace NzbDrone.Core.Notifications.Gotify
                         var linkText = "";
                         var linkUrl = "";
 
-                        if (linkType == MetadataLinkType.Imdb && series.ImdbId.IsNotNullOrWhiteSpace())
+                        if (linkType == MetadataLinkType.Imdb && newspaper.ImdbId.IsNotNullOrWhiteSpace())
                         {
                             linkText = "IMDb";
-                            linkUrl = $"https://www.imdb.com/title/{series.ImdbId}";
+                            linkUrl = $"https://www.imdb.com/title/{newspaper.ImdbId}";
                         }
 
-                        if (linkType == MetadataLinkType.Tvdb && series.TvdbId > 0)
+                        if (linkType == MetadataLinkType.Tvdb && newspaper.TvdbId > 0)
                         {
                             linkText = "TVDb";
-                            linkUrl = $"http://www.thetvdb.com/?tab=series&id={series.TvdbId}";
+                            linkUrl = $"http://www.thetvdb.com/?tab=newspaper&id={newspaper.TvdbId}";
                         }
 
-                        if (linkType == MetadataLinkType.Trakt && series.TvdbId > 0)
+                        if (linkType == MetadataLinkType.Trakt && newspaper.TvdbId > 0)
                         {
                             linkText = "Trakt";
-                            linkUrl = $"http://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show";
+                            linkUrl = $"http://trakt.tv/search/tvdb/{newspaper.TvdbId}?id_type=show";
                         }
 
-                        if (linkType == MetadataLinkType.Tvmaze && series.TvMazeId > 0)
+                        if (linkType == MetadataLinkType.Tvmaze && newspaper.TvMazeId > 0)
                         {
                             linkText = "TVMaze";
-                            linkUrl = $"http://www.tvmaze.com/shows/{series.TvMazeId}/_";
+                            linkUrl = $"http://www.tvmaze.com/shows/{newspaper.TvMazeId}/_";
                         }
 
                         sb.AppendLine($"[{linkText}]({linkUrl})");

@@ -8,7 +8,7 @@ using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.IssueImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -31,12 +31,12 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                                                     .With(h => h.Title = "Drone.S01E01.HDTV")
                                                     .Build();
 
-            var remoteEpisode = BuildRemoteEpisode();
+            var remoteIssue = BuildRemoteIssue();
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
                     .With(c => c.State = TrackedDownloadState.Downloading)
                     .With(c => c.DownloadItem = completed)
-                    .With(c => c.RemoteEpisode = remoteEpisode)
+                    .With(c => c.RemoteIssue = remoteIssue)
                     .Build();
 
             Mocker.GetMock<IDownloadClient>()
@@ -53,19 +53,19 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(_trackedDownload.DownloadItem.DownloadId))
-                  .Returns(new List<EpisodeHistory>());
+                  .Returns(new List<IssueHistory>());
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
-                  .Returns(new FindSeriesResult(remoteEpisode.Series, SeriesMatchType.Title));
+                  .Setup(s => s.GetNewspaperMatch("Drone.S01E01.HDTV"))
+                  .Returns(new FindNewspaperResult(remoteIssue.Newspaper, NewspaperMatchType.Title));
         }
 
-        private RemoteEpisode BuildRemoteEpisode()
+        private RemoteIssue BuildRemoteIssue()
         {
-            return new RemoteEpisode
+            return new RemoteIssue
             {
-                Series = new Series(),
-                Episodes = new List<Episode> { new Episode { Id = 1 } }
+                Newspaper = new Newspaper(),
+                Issues = new List<Issue> { new Issue { Id = 1 } }
             };
         }
 
@@ -73,14 +73,14 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(_trackedDownload.DownloadItem.DownloadId))
-                .Returns(new List<EpisodeHistory>());
+                .Returns(new List<IssueHistory>());
         }
 
-        private void GivenSeriesMatch()
+        private void GivenNewspaperMatch()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
-                  .Returns(new FindSeriesResult(_trackedDownload.RemoteEpisode.Series, SeriesMatchType.Title));
+                  .Setup(s => s.GetNewspaperMatch(It.IsAny<string>()))
+                  .Returns(new FindNewspaperResult(_trackedDownload.RemoteIssue.Newspaper, NewspaperMatchType.Title));
         }
 
         private void GivenABadlyNamedDownload()
@@ -89,18 +89,18 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             _trackedDownload.DownloadItem.Title = "Droned Pilot"; // Set a badly named download
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.Is<string>(i => i == "1234")))
-                  .Returns(new List<EpisodeHistory>
+                  .Returns(new List<IssueHistory>
                   {
-                      new EpisodeHistory() { SourceTitle = "Droned S01E01", EventType = EpisodeHistoryEventType.Grabbed }
+                      new IssueHistory() { SourceTitle = "Droned S01E01", EventType = IssueHistoryEventType.Grabbed }
                   });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
-                  .Returns(new FindSeriesResult((Series)null, SeriesMatchType.Title));
+                  .Setup(s => s.GetNewspaperMatch(It.IsAny<string>()))
+                  .Returns(new FindNewspaperResult((Newspaper)null, NewspaperMatchType.Title));
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch("Droned S01E01"))
-                  .Returns(new FindSeriesResult(BuildRemoteEpisode().Series, SeriesMatchType.Title));
+                  .Setup(s => s.GetNewspaperMatch("Droned S01E01"))
+                  .Returns(new FindNewspaperResult(BuildRemoteIssue().Newspaper, NewspaperMatchType.Title));
         }
 
         [TestCase(DownloadItemStatus.Downloading)]
@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             _trackedDownload.DownloadItem.Category = "tv";
             GivenNoGrabbedHistory();
-            GivenSeriesMatch();
+            GivenNewspaperMatch();
 
             Subject.Check(_trackedDownload);
 
@@ -155,11 +155,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             GivenABadlyNamedDownload();
 
-            Mocker.GetMock<IDownloadedEpisodesImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+            Mocker.GetMock<IDownloadedIssuesImportService>()
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Newspaper>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv" }))
+                               new ImportResult(new ImportDecision(new LocalIssue { Path = @"C:\TestPath\Droned.S01E01.mkv" }))
                            });
 
             Subject.Check(_trackedDownload);
@@ -171,8 +171,8 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_process_when_there_is_a_title_mismatch()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
-                  .Returns(new FindSeriesResult((Series)null, SeriesMatchType.Title));
+                  .Setup(s => s.GetNewspaperMatch("Drone.S01E01.HDTV"))
+                  .Returns(new FindNewspaperResult((Newspaper)null, NewspaperMatchType.Title));
 
             Subject.Check(_trackedDownload);
 

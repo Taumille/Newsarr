@@ -18,14 +18,14 @@ using NzbDrone.Core.Update.History.Events;
 namespace NzbDrone.Core.Notifications
 {
     public class NotificationService
-        : IHandle<EpisodeGrabbedEvent>,
-          IHandle<EpisodeImportedEvent>,
+        : IHandle<IssueGrabbedEvent>,
+          IHandle<IssueImportedEvent>,
           IHandle<DownloadCompletedEvent>,
           IHandle<UntrackedDownloadCompletedEvent>,
-          IHandle<SeriesRenamedEvent>,
-          IHandle<SeriesAddCompletedEvent>,
-          IHandle<SeriesDeletedEvent>,
-          IHandle<EpisodeFileDeletedEvent>,
+          IHandle<NewspaperRenamedEvent>,
+          IHandle<NewspaperAddCompletedEvent>,
+          IHandle<NewspaperDeletedEvent>,
+          IHandle<IssueFileDeletedEvent>,
           IHandle<HealthCheckFailedEvent>,
           IHandle<HealthCheckRestoredEvent>,
           IHandle<UpdateInstalledEvent>,
@@ -46,48 +46,48 @@ namespace NzbDrone.Core.Notifications
             _logger = logger;
         }
 
-        private string GetMessage(Series series, List<Episode> episodes, QualityModel quality)
+        private string GetMessage(Newspaper newspaper, List<Issue> issues, QualityModel quality)
         {
-            var qualityString = GetQualityString(series, quality);
+            var qualityString = GetQualityString(newspaper, quality);
 
-            if (episodes.Empty())
+            if (issues.Empty())
             {
-                return $"{series.Title} - [{qualityString}]";
+                return $"{newspaper.Title} - [{qualityString}]";
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (newspaper.NewspaperType == NewspaperTypes.Daily)
             {
-                var episode = episodes.First();
+                var issue = issues.First();
 
-                return $"{series.Title} - {episode.AirDate} - {episode.Title} [{qualityString}]";
+                return $"{newspaper.Title} - {issue.AirDate} - {issue.Title} [{qualityString}]";
             }
 
-            if (episodes.Select(e => e.SeasonNumber).Distinct().Count() > 1)
+            if (issues.Select(e => e.SeasonNumber).Distinct().Count() > 1)
             {
-                return GetFullSeasonMessage(series, episodes, quality);
+                return GetFullSeasonMessage(newspaper, issues, quality);
             }
 
-            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));
+            var issueNumbers = string.Concat(issues.Select(e => $"x{e.IssueNumber:00}"));
 
-            var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
+            var issueTitles = string.Join(" + ", issues.Select(e => e.Title));
 
-            return $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles} [{qualityString}]";
+            return $"{newspaper.Title} - {issues.First().SeasonNumber}{issueNumbers} - {issueTitles} [{qualityString}]";
         }
 
-        private string GetFullSeasonMessage(Series series, List<Episode> episodes, QualityModel quality)
+        private string GetFullSeasonMessage(Newspaper newspaper, List<Issue> issues, QualityModel quality)
         {
-            var qualityString = GetQualityString(series, quality);
+            var qualityString = GetQualityString(newspaper, quality);
 
-            return $"{series.Title} - {SeasonNumbersFormatter.Format(episodes.Select(e => e.SeasonNumber))} [{qualityString}]";
+            return $"{newspaper.Title} - {SeasonNumbersFormatter.Format(issues.Select(e => e.SeasonNumber))} [{qualityString}]";
         }
 
-        private string GetQualityString(Series series, QualityModel quality)
+        private string GetQualityString(Newspaper newspaper, QualityModel quality)
         {
             var qualityString = quality.Quality.ToString();
 
             if (quality.Revision.Version > 1)
             {
-                if (series.SeriesType == SeriesTypes.Anime)
+                if (newspaper.NewspaperType == NewspaperTypes.Anime)
                 {
                     qualityString += " v" + quality.Revision.Version;
                 }
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Notifications
             return qualityString;
         }
 
-        private bool ShouldHandleSeries(ProviderDefinition definition, Series series)
+        private bool ShouldHandleNewspaper(ProviderDefinition definition, Newspaper newspaper)
         {
             if (definition.Tags.Empty())
             {
@@ -108,19 +108,19 @@ namespace NzbDrone.Core.Notifications
                 return true;
             }
 
-            if (series == null)
+            if (newspaper == null)
             {
-                _logger.Debug("{0} has tags but the series is unknown. Notification will not be sent", definition.Name);
+                _logger.Debug("{0} has tags but the newspaper is unknown. Notification will not be sent", definition.Name);
                 return false;
             }
 
-            if (definition.Tags.Intersect(series.Tags).Any())
+            if (definition.Tags.Intersect(newspaper.Tags).Any())
             {
-                _logger.Debug("Notification and series have one or more intersecting tags.");
+                _logger.Debug("Notification and newspaper have one or more intersecting tags.");
                 return true;
             }
 
-            _logger.Debug("{0} does not have any intersecting tags with {1}. Notification will not be sent.", definition.Name, series.Title);
+            _logger.Debug("{0} does not have any intersecting tags with {1}. Notification will not be sent.", definition.Name, newspaper.Title);
             return false;
         }
 
@@ -139,14 +139,14 @@ namespace NzbDrone.Core.Notifications
             return false;
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(IssueGrabbedEvent message)
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.Episode.Series, message.Episode.Episodes, message.Episode.ParsedEpisodeInfo.Quality),
-                Series = message.Episode.Series,
-                Quality = message.Episode.ParsedEpisodeInfo.Quality,
-                Episode = message.Episode,
+                Message = GetMessage(message.Issue.Newspaper, message.Issue.Issues, message.Issue.ParsedIssueInfo.Quality),
+                Newspaper = message.Issue.Newspaper,
+                Quality = message.Issue.ParsedIssueInfo.Quality,
+                Issue = message.Issue,
                 DownloadClientType = message.DownloadClient,
                 DownloadClientName = message.DownloadClientName,
                 DownloadId = message.DownloadId
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleSeries(notification.Definition, message.Episode.Series))
+                    if (!ShouldHandleNewspaper(notification.Definition, message.Issue.Newspaper))
                     {
                         continue;
                     }
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(EpisodeImportedEvent message)
+        public void Handle(IssueImportedEvent message)
         {
             if (!message.NewDownload)
             {
@@ -181,22 +181,22 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new DownloadMessage
             {
-                Message = GetMessage(message.EpisodeInfo.Series, message.EpisodeInfo.Episodes, message.EpisodeInfo.Quality),
-                Series = message.EpisodeInfo.Series,
-                EpisodeInfo = message.EpisodeInfo,
-                EpisodeFile = message.ImportedEpisode,
+                Message = GetMessage(message.IssueInfo.Newspaper, message.IssueInfo.Issues, message.IssueInfo.Quality),
+                Newspaper = message.IssueInfo.Newspaper,
+                IssueInfo = message.IssueInfo,
+                IssueFile = message.ImportedIssue,
                 OldFiles = message.OldFiles,
-                SourcePath = message.EpisodeInfo.Path,
+                SourcePath = message.IssueInfo.Path,
                 DownloadClientInfo = message.DownloadClientInfo,
                 DownloadId = message.DownloadId,
-                Release = message.EpisodeInfo.Release
+                Release = message.IssueInfo.Release
             };
 
             foreach (var notification in _notificationFactory.OnDownloadEnabled())
             {
                 try
                 {
-                    if (ShouldHandleSeries(notification.Definition, message.EpisodeInfo.Series))
+                    if (ShouldHandleNewspaper(notification.Definition, message.IssueInfo.Newspaper))
                     {
                         if (downloadMessage.OldFiles.Empty() || ((NotificationDefinition)notification.Definition).OnUpgrade)
                         {
@@ -215,32 +215,32 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(DownloadCompletedEvent message)
         {
-            var series = message.Series;
-            var episodes = message.Episodes;
-            var parsedEpisodeInfo = message.TrackedDownload.RemoteEpisode.ParsedEpisodeInfo;
+            var newspaper = message.Newspaper;
+            var issues = message.Issues;
+            var parsedIssueInfo = message.TrackedDownload.RemoteIssue.ParsedIssueInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedEpisodeInfo.FullSeason
-                    ? GetFullSeasonMessage(series, episodes, parsedEpisodeInfo.Quality)
-                    : GetMessage(series, episodes, parsedEpisodeInfo.Quality),
-                Series = series,
-                Episodes = episodes,
-                EpisodeFiles = message.EpisodeFiles,
+                Message = parsedIssueInfo.FullSeason
+                    ? GetFullSeasonMessage(newspaper, issues, parsedIssueInfo.Quality)
+                    : GetMessage(newspaper, issues, parsedIssueInfo.Quality),
+                Newspaper = newspaper,
+                Issues = issues,
+                IssueFiles = message.IssueFiles,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem.DownloadClientInfo,
                 DownloadId = message.TrackedDownload.DownloadItem.DownloadId,
                 Release = message.Release,
                 SourcePath = message.TrackedDownload.DownloadItem.OutputPath.FullPath,
-                DestinationPath = message.EpisodeFiles.Select(e => Path.Join(series.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
-                ReleaseGroup = parsedEpisodeInfo.ReleaseGroup,
-                ReleaseQuality = parsedEpisodeInfo.Quality
+                DestinationPath = message.IssueFiles.Select(e => Path.Join(newspaper.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
+                ReleaseGroup = parsedIssueInfo.ReleaseGroup,
+                ReleaseQuality = parsedIssueInfo.Quality
             };
 
             foreach (var notification in _notificationFactory.OnImportCompleteEnabled())
             {
                 try
                 {
-                    if (ShouldHandleSeries(notification.Definition, series))
+                    if (ShouldHandleNewspaper(notification.Definition, newspaper))
                     {
                         if (((NotificationDefinition)notification.Definition).OnImportComplete)
                         {
@@ -259,30 +259,30 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(UntrackedDownloadCompletedEvent message)
         {
-            var series = message.Series;
-            var episodes = message.Episodes;
-            var parsedEpisodeInfo = message.ParsedEpisodeInfo;
+            var newspaper = message.Newspaper;
+            var issues = message.Issues;
+            var parsedIssueInfo = message.ParsedIssueInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedEpisodeInfo.FullSeason
-                    ? GetFullSeasonMessage(series, episodes, parsedEpisodeInfo.Quality)
-                    : GetMessage(series, episodes, parsedEpisodeInfo.Quality),
-                Series = series,
-                Episodes = episodes,
-                EpisodeFiles = message.EpisodeFiles,
+                Message = parsedIssueInfo.FullSeason
+                    ? GetFullSeasonMessage(newspaper, issues, parsedIssueInfo.Quality)
+                    : GetMessage(newspaper, issues, parsedIssueInfo.Quality),
+                Newspaper = newspaper,
+                Issues = issues,
+                IssueFiles = message.IssueFiles,
                 SourcePath = message.SourcePath,
-                SourceTitle = parsedEpisodeInfo.ReleaseTitle,
-                DestinationPath = message.EpisodeFiles.Select(e => Path.Join(series.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
-                ReleaseGroup = parsedEpisodeInfo.ReleaseGroup,
-                ReleaseQuality = parsedEpisodeInfo.Quality
+                SourceTitle = parsedIssueInfo.ReleaseTitle,
+                DestinationPath = message.IssueFiles.Select(e => Path.Join(newspaper.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
+                ReleaseGroup = parsedIssueInfo.ReleaseGroup,
+                ReleaseQuality = parsedIssueInfo.Quality
             };
 
             foreach (var notification in _notificationFactory.OnImportCompleteEnabled())
             {
                 try
                 {
-                    if (ShouldHandleSeries(notification.Definition, series))
+                    if (ShouldHandleNewspaper(notification.Definition, newspaper))
                     {
                         if (((NotificationDefinition)notification.Definition).OnImportComplete)
                         {
@@ -299,15 +299,15 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(SeriesRenamedEvent message)
+        public void Handle(NewspaperRenamedEvent message)
         {
             foreach (var notification in _notificationFactory.OnRenameEnabled())
             {
                 try
                 {
-                    if (ShouldHandleSeries(notification.Definition, message.Series))
+                    if (ShouldHandleNewspaper(notification.Definition, message.Newspaper))
                     {
-                        notification.OnRename(message.Series, message.RenamedFiles);
+                        notification.OnRename(message.Newspaper, message.RenamedFiles);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
                     }
                 }
@@ -343,12 +343,12 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(ManualInteractionRequiredEvent message)
         {
-            var series = message.Episode?.Series;
+            var newspaper = message.Issue?.Newspaper;
             var mess = "";
 
-            if (series != null)
+            if (newspaper != null)
             {
-                mess = GetMessage(series, message.Episode.Episodes, message.Episode.ParsedEpisodeInfo.Quality);
+                mess = GetMessage(newspaper, message.Issue.Issues, message.Issue.ParsedIssueInfo.Quality);
             }
 
             if (mess.IsNullOrWhiteSpace() && message.TrackedDownload.DownloadItem != null)
@@ -364,9 +364,9 @@ namespace NzbDrone.Core.Notifications
             var manualInteractionMessage = new ManualInteractionRequiredMessage
             {
                 Message = mess,
-                Series = series,
-                Quality = message.Episode?.ParsedEpisodeInfo?.Quality,
-                Episode = message.Episode,
+                Newspaper = newspaper,
+                Quality = message.Issue?.ParsedIssueInfo?.Quality,
+                Issue = message.Issue,
                 TrackedDownload = message.TrackedDownload,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem?.DownloadClientInfo,
                 DownloadId = message.TrackedDownload.DownloadItem?.DownloadId,
@@ -377,7 +377,7 @@ namespace NzbDrone.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleSeries(notification.Definition, message.Episode?.Series))
+                    if (!ShouldHandleNewspaper(notification.Definition, message.Issue?.Newspaper))
                     {
                         continue;
                     }
@@ -393,30 +393,30 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(IssueFileDeletedEvent message)
         {
-            if (message.EpisodeFile.Episodes.Value.Empty())
+            if (message.IssueFile.Issues.Value.Empty())
             {
-                _logger.Trace("Skipping notification for deleted file without an episode (episode metadata was removed)");
+                _logger.Trace("Skipping notification for deleted file without an issue (issue metadata was removed)");
 
                 return;
             }
 
-            var deleteMessage = new EpisodeDeleteMessage();
-            deleteMessage.Message = GetMessage(message.EpisodeFile.Series, message.EpisodeFile.Episodes, message.EpisodeFile.Quality);
-            deleteMessage.Series = message.EpisodeFile.Series;
-            deleteMessage.EpisodeFile = message.EpisodeFile;
+            var deleteMessage = new IssueDeleteMessage();
+            deleteMessage.Message = GetMessage(message.IssueFile.Newspaper, message.IssueFile.Issues, message.IssueFile.Quality);
+            deleteMessage.Newspaper = message.IssueFile.Newspaper;
+            deleteMessage.IssueFile = message.IssueFile;
             deleteMessage.Reason = message.Reason;
 
-            foreach (var notification in _notificationFactory.OnEpisodeFileDeleteEnabled())
+            foreach (var notification in _notificationFactory.OnIssueFileDeleteEnabled())
             {
                 try
                 {
-                    if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnEpisodeFileDeleteForUpgrade)
+                    if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnIssueFileDeleteForUpgrade)
                     {
-                        if (ShouldHandleSeries(notification.Definition, deleteMessage.EpisodeFile.Series))
+                        if (ShouldHandleNewspaper(notification.Definition, deleteMessage.IssueFile.Newspaper))
                         {
-                            notification.OnEpisodeFileDelete(deleteMessage);
+                            notification.OnIssueFileDelete(deleteMessage);
                             _notificationStatusService.RecordSuccess(notification.Definition.Id);
                         }
                     }
@@ -424,58 +424,58 @@ namespace NzbDrone.Core.Notifications
                 catch (Exception ex)
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
-                    _logger.Warn(ex, "Unable to send OnEpisodeFileDelete notification to: " + notification.Definition.Name);
+                    _logger.Warn(ex, "Unable to send OnIssueFileDelete notification to: " + notification.Definition.Name);
                 }
             }
         }
 
-        public void Handle(SeriesAddCompletedEvent message)
+        public void Handle(NewspaperAddCompletedEvent message)
         {
-            var series = message.Series;
-            var addMessage = new SeriesAddMessage
+            var newspaper = message.Newspaper;
+            var addMessage = new NewspaperAddMessage
             {
-                Series = series,
-                Message = series.Title
+                Newspaper = newspaper,
+                Message = newspaper.Title
             };
 
-            foreach (var notification in _notificationFactory.OnSeriesAddEnabled())
+            foreach (var notification in _notificationFactory.OnNewspaperAddEnabled())
             {
                 try
                 {
-                    if (ShouldHandleSeries(notification.Definition, series))
+                    if (ShouldHandleNewspaper(notification.Definition, newspaper))
                     {
-                        notification.OnSeriesAdd(addMessage);
+                        notification.OnNewspaperAdd(addMessage);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
                     }
                 }
                 catch (Exception ex)
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
-                    _logger.Warn(ex, "Unable to send OnSeriesAdd notification to: " + notification.Definition.Name);
+                    _logger.Warn(ex, "Unable to send OnNewspaperAdd notification to: " + notification.Definition.Name);
                 }
             }
         }
 
-        public void Handle(SeriesDeletedEvent message)
+        public void Handle(NewspaperDeletedEvent message)
         {
-            foreach (var series in message.Series)
+            foreach (var newspaper in message.Newspaper)
             {
-                var deleteMessage = new SeriesDeleteMessage(series, message.DeleteFiles);
+                var deleteMessage = new NewspaperDeleteMessage(newspaper, message.DeleteFiles);
 
-                foreach (var notification in _notificationFactory.OnSeriesDeleteEnabled())
+                foreach (var notification in _notificationFactory.OnNewspaperDeleteEnabled())
                 {
                     try
                     {
-                        if (ShouldHandleSeries(notification.Definition, deleteMessage.Series))
+                        if (ShouldHandleNewspaper(notification.Definition, deleteMessage.Newspaper))
                         {
-                            notification.OnSeriesDelete(deleteMessage);
+                            notification.OnNewspaperDelete(deleteMessage);
                             _notificationStatusService.RecordSuccess(notification.Definition.Id);
                         }
                     }
                     catch (Exception ex)
                     {
                         _notificationStatusService.RecordFailure(notification.Definition.Id);
-                        _logger.Warn(ex, "Unable to send OnSeriesDelete notification to: " + notification.Definition.Name);
+                        _logger.Warn(ex, "Unable to send OnNewspaperDelete notification to: " + notification.Definition.Name);
                     }
                 }
             }

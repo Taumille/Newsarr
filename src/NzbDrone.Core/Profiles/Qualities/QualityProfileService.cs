@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Profiles.Qualities
         private readonly IQualityProfileRepository _qualityProfileRepository;
         private readonly IImportListFactory _importListFactory;
         private readonly ICustomFormatService _formatService;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IQualityProfileRankService _rankService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Profiles.Qualities
         public QualityProfileService(IQualityProfileRepository qualityProfileRepository,
                                      IImportListFactory importListFactory,
                                      ICustomFormatService formatService,
-                                     ISeriesService seriesService,
+                                     INewspaperService newspaperService,
                                      IQualityProfileRankService rankService,
                                      IEventAggregator eventAggregator,
                                      Logger logger)
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Profiles.Qualities
             _qualityProfileRepository = qualityProfileRepository;
             _importListFactory = importListFactory;
             _formatService = formatService;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _rankService = rankService;
             _eventAggregator = eventAggregator;
             _logger = logger;
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Profiles.Qualities
 
         public void Delete(int id)
         {
-            if (_seriesService.GetAllSeries().Any(c => c.QualityProfileId == id) || _importListFactory.All().Any(c => c.QualityProfileId == id))
+            if (_newspaperService.GetAllNewspaper().Any(c => c.QualityProfileId == id) || _importListFactory.All().Any(c => c.QualityProfileId == id))
             {
                 var profile = _qualityProfileRepository.Get(id);
                 throw new QualityProfileInUseException(profile.Name);

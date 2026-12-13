@@ -20,14 +20,14 @@ namespace NzbDrone.Core.Organizer
 {
     public interface IBuildFileNames
     {
-        string BuildFileName(List<Episode> episodes, Series series, EpisodeFile episodeFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildFilePath(List<Episode> episodes, Series series, EpisodeFile episodeFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildSeasonPath(Series series, int seasonNumber);
-        string GetSeriesFolder(Series series, NamingConfig namingConfig = null);
-        string GetSeriesFolder(Series series, string title, NamingConfig namingConfig = null);
-        string GetSeasonFolder(Series series, int seasonNumber, NamingConfig namingConfig = null);
-        bool RequiresEpisodeTitle(Series series, List<Episode> episodes);
-        bool RequiresAbsoluteEpisodeNumber();
+        string BuildFileName(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildFilePath(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildSeasonPath(Newspaper newspaper, int seasonNumber);
+        string GetNewspaperFolder(Newspaper newspaper, NamingConfig namingConfig = null);
+        string GetNewspaperFolder(Newspaper newspaper, string title, NamingConfig namingConfig = null);
+        string GetSeasonFolder(Newspaper newspaper, int seasonNumber, NamingConfig namingConfig = null);
+        bool RequiresIssueTitle(Newspaper newspaper, List<Issue> issues);
+        bool RequiresAbsoluteIssueNumber();
     }
 
     public class FileNameBuilder : IBuildFileNames
@@ -39,34 +39,34 @@ namespace NzbDrone.Core.Organizer
         private readonly IQualityDefinitionService _qualityDefinitionService;
         private readonly IUpdateMediaInfo _mediaInfoUpdater;
         private readonly ICustomFormatCalculationService _formatCalculator;
-        private readonly ICached<EpisodeFormat[]> _episodeFormatCache;
-        private readonly ICached<AbsoluteEpisodeFormat[]> _absoluteEpisodeFormatCache;
-        private readonly ICached<bool> _requiresEpisodeTitleCache;
-        private readonly ICached<bool> _requiresAbsoluteEpisodeNumberCache;
-        private readonly ICached<bool> _patternHasEpisodeIdentifierCache;
+        private readonly ICached<IssueFormat[]> _issueFormatCache;
+        private readonly ICached<AbsoluteIssueFormat[]> _absoluteIssueFormatCache;
+        private readonly ICached<bool> _requiresIssueTitleCache;
+        private readonly ICached<bool> _requiresAbsoluteIssueNumberCache;
+        private readonly ICached<bool> _patternHasIssueIdentifierCache;
         private readonly Logger _logger;
 
         private static readonly Regex TitleRegex = new Regex(@"(?<escaped>\{\{|\}\})|\{(?<prefix>[- ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[ ,a-z0-9+-]+(?<![- ])))?(?<suffix>[- ._)\]]*)\}",
                                                              RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-        public static readonly Regex EpisodeRegex = new Regex(@"(?<episode>\{episode(?:\:0+)?})",
+        public static readonly Regex IssueRegex = new Regex(@"(?<issue>\{issue(?:\:0+)?})",
                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex SeasonRegex = new Regex(@"(?<season>\{season(?:\:0+)?})",
                                                               RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        private static readonly Regex AbsoluteEpisodeRegex = new Regex(@"(?<absolute>\{absolute(?:\:0+)?})",
+        private static readonly Regex AbsoluteIssueRegex = new Regex(@"(?<absolute>\{absolute(?:\:0+)?})",
                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex SeasonEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<seasonEpisode>s?{season(?:\:0+)?}(?<episodeSeparator>[- ._]?[ex])(?<episode>{episode(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
+        public static readonly Regex SeasonIssuePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<seasonIssue>s?{season(?:\:0+)?}(?<issueSeparator>[- ._]?[ex])(?<issue>{issue(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex AbsoluteEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
+        public static readonly Regex AbsoluteIssuePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
                                                                     RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex AirDateRegex = new Regex(@"\{Air(\s|\W|_)Date\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex SeriesTitleRegex = new Regex(@"(?<token>\{(?:Series)(?<separator>[- ._])(Clean)?Title(The)?(Without)?(Year)?(?::(?<customFormat>[0-9-]+))?\})",
+        public static readonly Regex NewspaperTitleRegex = new Regex(@"(?<token>\{(?:Newspaper)(?<separator>[- ._])(Clean)?Title(The)?(Without)?(Year)?(?::(?<customFormat>[0-9-]+))?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex FileNameCleanupRegex = new Regex(@"([- ._])(\1)+", RegexOptions.Compiled);
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Organizer
         // TODO: Support Written numbers (One, Two, etc) and Roman Numerals (I, II, III etc)
         private static readonly Regex MultiPartCleanupRegex = new Regex(@"(?:\:?\s?(?:\(\d+\)|(Part|Pt\.?)\s?\d+))$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        private static readonly char[] EpisodeTitleTrimCharacters = new[] { ' ', '.', '?' };
+        private static readonly char[] IssueTitleTrimCharacters = new[] { ' ', '.', '?' };
 
         private static readonly Regex TitlePrefixRegex = new Regex(@"^(The|An|A) (.*?)((?: *\([^)]+\))*)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -126,55 +126,55 @@ namespace NzbDrone.Core.Organizer
             _qualityDefinitionService = qualityDefinitionService;
             _mediaInfoUpdater = mediaInfoUpdater;
             _formatCalculator = formatCalculator;
-            _episodeFormatCache = cacheManager.GetCache<EpisodeFormat[]>(GetType(), "episodeFormat");
-            _absoluteEpisodeFormatCache = cacheManager.GetCache<AbsoluteEpisodeFormat[]>(GetType(), "absoluteEpisodeFormat");
-            _requiresEpisodeTitleCache = cacheManager.GetCache<bool>(GetType(), "requiresEpisodeTitle");
-            _requiresAbsoluteEpisodeNumberCache = cacheManager.GetCache<bool>(GetType(), "requiresAbsoluteEpisodeNumber");
-            _patternHasEpisodeIdentifierCache = cacheManager.GetCache<bool>(GetType(), "patternHasEpisodeIdentifier");
+            _issueFormatCache = cacheManager.GetCache<IssueFormat[]>(GetType(), "issueFormat");
+            _absoluteIssueFormatCache = cacheManager.GetCache<AbsoluteIssueFormat[]>(GetType(), "absoluteIssueFormat");
+            _requiresIssueTitleCache = cacheManager.GetCache<bool>(GetType(), "requiresIssueTitle");
+            _requiresAbsoluteIssueNumberCache = cacheManager.GetCache<bool>(GetType(), "requiresAbsoluteIssueNumber");
+            _patternHasIssueIdentifierCache = cacheManager.GetCache<bool>(GetType(), "patternHasIssueIdentifier");
             _logger = logger;
         }
 
-        private string BuildFileName(List<Episode> episodes, Series series, EpisodeFile episodeFile, string extension, int maxPath, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        private string BuildFileName(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, string extension, int maxPath, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             if (namingConfig == null)
             {
                 namingConfig = _namingConfigService.GetConfig();
             }
 
-            if (!namingConfig.RenameEpisodes)
+            if (!namingConfig.RenameIssues)
             {
-                return GetOriginalTitle(episodeFile, true) + extension;
+                return GetOriginalTitle(issueFile, true) + extension;
             }
 
-            if (namingConfig.StandardEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Standard)
+            if (namingConfig.StandardIssueFormat.IsNullOrWhiteSpace() && newspaper.NewspaperType == NewspaperTypes.Standard)
             {
-                throw new NamingFormatException("Standard episode format cannot be empty");
+                throw new NamingFormatException("Standard issue format cannot be empty");
             }
 
-            if (namingConfig.DailyEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Daily)
+            if (namingConfig.DailyIssueFormat.IsNullOrWhiteSpace() && newspaper.NewspaperType == NewspaperTypes.Daily)
             {
-                throw new NamingFormatException("Daily episode format cannot be empty");
+                throw new NamingFormatException("Daily issue format cannot be empty");
             }
 
-            if (namingConfig.AnimeEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Anime)
+            if (namingConfig.AnimeIssueFormat.IsNullOrWhiteSpace() && newspaper.NewspaperType == NewspaperTypes.Anime)
             {
-                throw new NamingFormatException("Anime episode format cannot be empty");
+                throw new NamingFormatException("Anime issue format cannot be empty");
             }
 
-            var pattern = namingConfig.StandardEpisodeFormat;
+            var pattern = namingConfig.StandardIssueFormat;
 
-            episodes = episodes.OrderBy(e => e.SeasonNumber).ThenBy(e => e.EpisodeNumber).ToList();
+            issues = issues.OrderBy(e => e.SeasonNumber).ThenBy(e => e.IssueNumber).ToList();
 
-            if (series.SeriesType == SeriesTypes.Daily && episodes.First().SeasonNumber > 0)
+            if (newspaper.NewspaperType == NewspaperTypes.Daily && issues.First().SeasonNumber > 0)
             {
-                pattern = namingConfig.DailyEpisodeFormat;
+                pattern = namingConfig.DailyIssueFormat;
             }
 
-            if (series.SeriesType == SeriesTypes.Anime &&
-                (episodes.All(e => e.AbsoluteEpisodeNumber.HasValue) ||
-                !RequiresAbsoluteEpisodeNumber()))
+            if (newspaper.NewspaperType == NewspaperTypes.Anime &&
+                (issues.All(e => e.AbsoluteIssueNumber.HasValue) ||
+                !RequiresAbsoluteIssueNumber()))
             {
-                pattern = namingConfig.AnimeEpisodeFormat;
+                pattern = namingConfig.AnimeIssueFormat;
             }
 
             var splitPatterns = pattern.Split(new char[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
@@ -184,22 +184,22 @@ namespace NzbDrone.Core.Organizer
             {
                 var splitPattern = splitPatterns[i];
                 var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
-                var patternHasEpisodeIdentifier = GetPatternHasEpisodeIdentifier(splitPattern);
+                var patternHasIssueIdentifier = GetPatternHasIssueIdentifier(splitPattern);
 
-                splitPattern = AddSeasonEpisodeNumberingTokens(splitPattern, tokenHandlers, episodes, namingConfig);
-                splitPattern = AddAbsoluteNumberingTokens(splitPattern, tokenHandlers, series, episodes, namingConfig);
+                splitPattern = AddSeasonIssueNumberingTokens(splitPattern, tokenHandlers, issues, namingConfig);
+                splitPattern = AddAbsoluteNumberingTokens(splitPattern, tokenHandlers, newspaper, issues, namingConfig);
                 splitPattern = splitPattern.Replace("...", "{{ellipsis}}");
 
-                UpdateMediaInfoIfNeeded(splitPattern, episodeFile, series);
+                UpdateMediaInfoIfNeeded(splitPattern, issueFile, newspaper);
 
-                AddSeriesTokens(tokenHandlers, series, series.Title);
-                AddIdTokens(tokenHandlers, series);
-                AddEpisodeTokens(tokenHandlers, episodes);
-                AddEpisodeTitlePlaceholderTokens(tokenHandlers);
-                AddEpisodeFileTokens(tokenHandlers, episodeFile, !patternHasEpisodeIdentifier || episodeFile.Id == 0);
-                AddQualityTokens(tokenHandlers, series, episodeFile);
-                AddMediaInfoTokens(tokenHandlers, episodeFile);
-                AddCustomFormats(tokenHandlers, series, episodeFile, customFormats);
+                AddNewspaperTokens(tokenHandlers, newspaper, newspaper.Title);
+                AddIdTokens(tokenHandlers, newspaper);
+                AddIssueTokens(tokenHandlers, issues);
+                AddIssueTitlePlaceholderTokens(tokenHandlers);
+                AddIssueFileTokens(tokenHandlers, issueFile, !patternHasIssueIdentifier || issueFile.Id == 0);
+                AddQualityTokens(tokenHandlers, newspaper, issueFile);
+                AddMediaInfoTokens(tokenHandlers, issueFile);
+                AddCustomFormats(tokenHandlers, newspaper, issueFile, customFormats);
 
                 var component = ReplaceTokens(splitPattern, tokenHandlers, namingConfig, true).Trim();
                 var maxPathSegmentLength = Math.Min(LongPathSupport.MaxFileNameLength, maxPath);
@@ -208,9 +208,9 @@ namespace NzbDrone.Core.Organizer
                     maxPathSegmentLength -= extension.GetByteCount();
                 }
 
-                var maxEpisodeTitleLength = maxPathSegmentLength - GetLengthWithoutEpisodeTitle(component, namingConfig);
+                var maxIssueTitleLength = maxPathSegmentLength - GetLengthWithoutIssueTitle(component, namingConfig);
 
-                AddEpisodeTitleTokens(tokenHandlers, episodes, maxEpisodeTitleLength);
+                AddIssueTitleTokens(tokenHandlers, issues, maxIssueTitleLength);
                 component = ReplaceTokens(component, tokenHandlers, namingConfig).Trim();
 
                 component = FileNameCleanupRegex.Replace(component, match => match.Captures[0].Value[0].ToString());
@@ -224,29 +224,29 @@ namespace NzbDrone.Core.Organizer
             return string.Join(Path.DirectorySeparatorChar.ToString(), components) + extension;
         }
 
-        public string BuildFileName(List<Episode> episodes, Series series, EpisodeFile episodeFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildFileName(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
-            return BuildFileName(episodes, series, episodeFile, extension, LongPathSupport.MaxFilePathLength, namingConfig, customFormats);
+            return BuildFileName(issues, newspaper, issueFile, extension, LongPathSupport.MaxFilePathLength, namingConfig, customFormats);
         }
 
-        public string BuildFilePath(List<Episode> episodes, Series series, EpisodeFile episodeFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildFilePath(List<Issue> issues, Newspaper newspaper, IssueFile issueFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
-            var seasonPath = BuildSeasonPath(series, episodes.First().SeasonNumber);
+            var seasonPath = BuildSeasonPath(newspaper, issues.First().SeasonNumber);
             var remainingPathLength = LongPathSupport.MaxFilePathLength - seasonPath.GetByteCount() - 1;
-            var fileName = BuildFileName(episodes, series, episodeFile, extension, remainingPathLength, namingConfig, customFormats);
+            var fileName = BuildFileName(issues, newspaper, issueFile, extension, remainingPathLength, namingConfig, customFormats);
 
             return Path.Combine(seasonPath, fileName);
         }
 
-        public string BuildSeasonPath(Series series, int seasonNumber)
+        public string BuildSeasonPath(Newspaper newspaper, int seasonNumber)
         {
-            var path = series.Path;
+            var path = newspaper.Path;
 
-            if (series.SeasonFolder)
+            if (newspaper.SeasonFolder)
             {
-                var seasonFolder = GetSeasonFolder(series, seasonNumber);
+                var seasonFolder = GetSeasonFolder(newspaper, seasonNumber);
 
                 seasonFolder = CleanFileName(seasonFolder);
 
@@ -256,12 +256,12 @@ namespace NzbDrone.Core.Organizer
             return path;
         }
 
-        public string GetSeriesFolder(Series series, NamingConfig namingConfig = null)
+        public string GetNewspaperFolder(Newspaper newspaper, NamingConfig namingConfig = null)
         {
-            return GetSeriesFolder(series, series.Title, namingConfig);
+            return GetNewspaperFolder(newspaper, newspaper.Title, namingConfig);
         }
 
-        public string GetSeriesFolder(Series series, string title, NamingConfig namingConfig = null)
+        public string GetNewspaperFolder(Newspaper newspaper, string title, NamingConfig namingConfig = null)
         {
             if (namingConfig == null)
             {
@@ -270,10 +270,10 @@ namespace NzbDrone.Core.Organizer
 
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
-            AddSeriesTokens(tokenHandlers, series, title);
-            AddIdTokens(tokenHandlers, series);
+            AddNewspaperTokens(tokenHandlers, newspaper, title);
+            AddIdTokens(tokenHandlers, newspaper);
 
-            var folderName = ReplaceTokens(namingConfig.SeriesFolderFormat, tokenHandlers, namingConfig);
+            var folderName = ReplaceTokens(namingConfig.NewspaperFolderFormat, tokenHandlers, namingConfig);
 
             folderName = CleanFolderName(folderName);
             folderName = ReplaceReservedDeviceNames(folderName);
@@ -282,18 +282,18 @@ namespace NzbDrone.Core.Organizer
             return folderName;
         }
 
-        public string GetSeasonFolder(Series series, int seasonNumber, NamingConfig namingConfig = null)
+        public string GetSeasonFolder(Newspaper newspaper, int seasonNumber, NamingConfig namingConfig = null)
         {
             if (namingConfig == null)
             {
                 namingConfig = _namingConfigService.GetConfig();
             }
 
-            var title = series.Seasons.FirstOrDefault(s => s.SeasonNumber == seasonNumber)?.Title;
+            var title = newspaper.Seasons.FirstOrDefault(s => s.SeasonNumber == seasonNumber)?.Title;
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
-            AddSeriesTokens(tokenHandlers, series, series.Title);
-            AddIdTokens(tokenHandlers, series);
+            AddNewspaperTokens(tokenHandlers, newspaper, newspaper.Title);
+            AddIdTokens(tokenHandlers, newspaper);
             AddSeasonNumberToken(tokenHandlers, seasonNumber);
             AddSeasonTitleToken(tokenHandlers, title);
 
@@ -404,27 +404,27 @@ namespace NzbDrone.Core.Organizer
             return name.Trim(' ', '.');
         }
 
-        public bool RequiresEpisodeTitle(Series series, List<Episode> episodes)
+        public bool RequiresIssueTitle(Newspaper newspaper, List<Issue> issues)
         {
             var namingConfig = _namingConfigService.GetConfig();
-            var pattern = namingConfig.StandardEpisodeFormat;
+            var pattern = namingConfig.StandardIssueFormat;
 
-            if (!namingConfig.RenameEpisodes)
+            if (!namingConfig.RenameIssues)
             {
                 return false;
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
+            if (newspaper.NewspaperType == NewspaperTypes.Daily)
             {
-                pattern = namingConfig.DailyEpisodeFormat;
+                pattern = namingConfig.DailyIssueFormat;
             }
 
-            if (series.SeriesType == SeriesTypes.Anime && episodes.All(e => e.AbsoluteEpisodeNumber.HasValue))
+            if (newspaper.NewspaperType == NewspaperTypes.Anime && issues.All(e => e.AbsoluteIssueNumber.HasValue))
             {
-                pattern = namingConfig.AnimeEpisodeFormat;
+                pattern = namingConfig.AnimeIssueFormat;
             }
 
-            return _requiresEpisodeTitleCache.Get(pattern, () =>
+            return _requiresIssueTitleCache.Get(pattern, () =>
             {
                 var matches = TitleRegex.Matches(pattern);
 
@@ -432,8 +432,8 @@ namespace NzbDrone.Core.Organizer
                 {
                     var token = match.Groups["token"].Value;
 
-                    if (FileNameBuilderTokenEqualityComparer.Instance.Equals(token, "{Episode Title}") ||
-                        FileNameBuilderTokenEqualityComparer.Instance.Equals(token, "{Episode CleanTitle}"))
+                    if (FileNameBuilderTokenEqualityComparer.Instance.Equals(token, "{Issue Title}") ||
+                        FileNameBuilderTokenEqualityComparer.Instance.Equals(token, "{Issue CleanTitle}"))
                     {
                         return true;
                     }
@@ -443,158 +443,158 @@ namespace NzbDrone.Core.Organizer
             });
         }
 
-        public bool RequiresAbsoluteEpisodeNumber()
+        public bool RequiresAbsoluteIssueNumber()
         {
             var namingConfig = _namingConfigService.GetConfig();
-            var pattern = namingConfig.AnimeEpisodeFormat;
+            var pattern = namingConfig.AnimeIssueFormat;
 
-            return _requiresAbsoluteEpisodeNumberCache.Get(pattern, () =>
+            return _requiresAbsoluteIssueNumberCache.Get(pattern, () =>
             {
-                var matches = AbsoluteEpisodeRegex.Matches(pattern);
+                var matches = AbsoluteIssueRegex.Matches(pattern);
 
                 return matches.Count > 0;
             });
         }
 
-        private void AddSeriesTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, string title)
+        private void AddNewspaperTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Newspaper newspaper, string title)
         {
-            tokenHandlers["{Series Title}"] = m => Truncate(title, m.CustomFormat);
-            tokenHandlers["{Series CleanTitle}"] = m => Truncate(CleanTitle(title), m.CustomFormat);
-            tokenHandlers["{Series TitleYear}"] = m => Truncate(TitleYear(title, series.Year), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleYear}"] = m => Truncate(CleanTitle(TitleYear(title, series.Year)), m.CustomFormat);
-            tokenHandlers["{Series TitleWithoutYear}"] = m => Truncate(TitleWithoutYear(title), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleWithoutYear}"] = m => Truncate(CleanTitle(TitleWithoutYear(title)), m.CustomFormat);
-            tokenHandlers["{Series TitleThe}"] = m => Truncate(TitleThe(title), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleThe}"] = m => Truncate(CleanTitleThe(title), m.CustomFormat);
-            tokenHandlers["{Series TitleTheYear}"] = m => Truncate(TitleYear(TitleThe(title), series.Year), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleTheYear}"] = m => Truncate(CleanTitleTheYear(title, series.Year), m.CustomFormat);
-            tokenHandlers["{Series TitleTheWithoutYear}"] = m => Truncate(TitleWithoutYear(TitleThe(title)), m.CustomFormat);
-            tokenHandlers["{Series CleanTitleTheWithoutYear}"] = m => Truncate(CleanTitleThe(TitleWithoutYear(title)), m.CustomFormat);
-            tokenHandlers["{Series TitleFirstCharacter}"] = m => Truncate(TitleFirstCharacter(TitleThe(title)), m.CustomFormat);
-            tokenHandlers["{Series Year}"] = m => series.Year.ToString();
+            tokenHandlers["{Newspaper Title}"] = m => Truncate(title, m.CustomFormat);
+            tokenHandlers["{Newspaper CleanTitle}"] = m => Truncate(CleanTitle(title), m.CustomFormat);
+            tokenHandlers["{Newspaper TitleYear}"] = m => Truncate(TitleYear(title, newspaper.Year), m.CustomFormat);
+            tokenHandlers["{Newspaper CleanTitleYear}"] = m => Truncate(CleanTitle(TitleYear(title, newspaper.Year)), m.CustomFormat);
+            tokenHandlers["{Newspaper TitleWithoutYear}"] = m => Truncate(TitleWithoutYear(title), m.CustomFormat);
+            tokenHandlers["{Newspaper CleanTitleWithoutYear}"] = m => Truncate(CleanTitle(TitleWithoutYear(title)), m.CustomFormat);
+            tokenHandlers["{Newspaper TitleThe}"] = m => Truncate(TitleThe(title), m.CustomFormat);
+            tokenHandlers["{Newspaper CleanTitleThe}"] = m => Truncate(CleanTitleThe(title), m.CustomFormat);
+            tokenHandlers["{Newspaper TitleTheYear}"] = m => Truncate(TitleYear(TitleThe(title), newspaper.Year), m.CustomFormat);
+            tokenHandlers["{Newspaper CleanTitleTheYear}"] = m => Truncate(CleanTitleTheYear(title, newspaper.Year), m.CustomFormat);
+            tokenHandlers["{Newspaper TitleTheWithoutYear}"] = m => Truncate(TitleWithoutYear(TitleThe(title)), m.CustomFormat);
+            tokenHandlers["{Newspaper CleanTitleTheWithoutYear}"] = m => Truncate(CleanTitleThe(TitleWithoutYear(title)), m.CustomFormat);
+            tokenHandlers["{Newspaper TitleFirstCharacter}"] = m => Truncate(TitleFirstCharacter(TitleThe(title)), m.CustomFormat);
+            tokenHandlers["{Newspaper Year}"] = m => newspaper.Year.ToString();
         }
 
-        private string AddSeasonEpisodeNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Episode> episodes, NamingConfig namingConfig)
+        private string AddSeasonIssueNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Issue> issues, NamingConfig namingConfig)
         {
-            var episodeFormats = GetEpisodeFormat(pattern).DistinctBy(v => v.SeasonEpisodePattern).ToList();
+            var issueFormats = GetIssueFormat(pattern).DistinctBy(v => v.SeasonIssuePattern).ToList();
 
             var index = 1;
-            foreach (var episodeFormat in episodeFormats)
+            foreach (var issueFormat in issueFormats)
             {
-                var seasonEpisodePattern = episodeFormat.SeasonEpisodePattern;
+                var seasonIssuePattern = issueFormat.SeasonIssuePattern;
                 string formatPattern;
 
-                switch ((MultiEpisodeStyle)namingConfig.MultiEpisodeStyle)
+                switch ((MultiIssueStyle)namingConfig.MultiIssueStyle)
                 {
-                    case MultiEpisodeStyle.Duplicate:
-                        formatPattern = episodeFormat.Separator + episodeFormat.SeasonEpisodePattern;
-                        seasonEpisodePattern = FormatNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                    case MultiIssueStyle.Duplicate:
+                        formatPattern = issueFormat.Separator + issueFormat.SeasonIssuePattern;
+                        seasonIssuePattern = FormatNumberTokens(seasonIssuePattern, formatPattern, issues);
                         break;
 
-                    case MultiEpisodeStyle.Repeat:
-                        formatPattern = episodeFormat.EpisodeSeparator + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                    case MultiIssueStyle.Repeat:
+                        formatPattern = issueFormat.IssueSeparator + issueFormat.IssuePattern;
+                        seasonIssuePattern = FormatNumberTokens(seasonIssuePattern, formatPattern, issues);
                         break;
 
-                    case MultiEpisodeStyle.Scene:
-                        formatPattern = "-" + episodeFormat.EpisodeSeparator + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                    case MultiIssueStyle.Scene:
+                        formatPattern = "-" + issueFormat.IssueSeparator + issueFormat.IssuePattern;
+                        seasonIssuePattern = FormatNumberTokens(seasonIssuePattern, formatPattern, issues);
                         break;
 
-                    case MultiEpisodeStyle.Range:
-                        formatPattern = "-" + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatRangeNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                    case MultiIssueStyle.Range:
+                        formatPattern = "-" + issueFormat.IssuePattern;
+                        seasonIssuePattern = FormatRangeNumberTokens(seasonIssuePattern, formatPattern, issues);
                         break;
 
-                    case MultiEpisodeStyle.PrefixedRange:
-                        formatPattern = "-" + episodeFormat.EpisodeSeparator + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatRangeNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                    case MultiIssueStyle.PrefixedRange:
+                        formatPattern = "-" + issueFormat.IssueSeparator + issueFormat.IssuePattern;
+                        seasonIssuePattern = FormatRangeNumberTokens(seasonIssuePattern, formatPattern, issues);
                         break;
 
-                    // MultiEpisodeStyle.Extend
+                    // MultiIssueStyle.Extend
                     default:
-                        formatPattern = "-" + episodeFormat.EpisodePattern;
-                        seasonEpisodePattern = FormatNumberTokens(seasonEpisodePattern, formatPattern, episodes);
+                        formatPattern = "-" + issueFormat.IssuePattern;
+                        seasonIssuePattern = FormatNumberTokens(seasonIssuePattern, formatPattern, issues);
                         break;
                 }
 
-                var token = string.Format("{{Season Episode{0}}}", index++);
-                pattern = pattern.Replace(episodeFormat.SeasonEpisodePattern, token);
-                tokenHandlers[token] = m => seasonEpisodePattern;
+                var token = string.Format("{{Season Issue{0}}}", index++);
+                pattern = pattern.Replace(issueFormat.SeasonIssuePattern, token);
+                tokenHandlers[token] = m => seasonIssuePattern;
             }
 
-            AddSeasonNumberToken(tokenHandlers, episodes.First().SeasonNumber);
+            AddSeasonNumberToken(tokenHandlers, issues.First().SeasonNumber);
 
-            if (episodes.Count > 1)
+            if (issues.Count > 1)
             {
-                tokenHandlers["{Episode}"] = m => episodes.First().EpisodeNumber.ToString(m.CustomFormat) + "-" + episodes.Last().EpisodeNumber.ToString(m.CustomFormat);
+                tokenHandlers["{Issue}"] = m => issues.First().IssueNumber.ToString(m.CustomFormat) + "-" + issues.Last().IssueNumber.ToString(m.CustomFormat);
             }
             else
             {
-                tokenHandlers["{Episode}"] = m => episodes.First().EpisodeNumber.ToString(m.CustomFormat);
+                tokenHandlers["{Issue}"] = m => issues.First().IssueNumber.ToString(m.CustomFormat);
             }
 
             return pattern;
         }
 
-        private string AddAbsoluteNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, List<Episode> episodes, NamingConfig namingConfig)
+        private string AddAbsoluteNumberingTokens(string pattern, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Newspaper newspaper, List<Issue> issues, NamingConfig namingConfig)
         {
-            var absoluteEpisodeFormats = GetAbsoluteFormat(pattern).DistinctBy(v => v.AbsoluteEpisodePattern).ToList();
+            var absoluteIssueFormats = GetAbsoluteFormat(pattern).DistinctBy(v => v.AbsoluteIssuePattern).ToList();
 
             var index = 1;
-            foreach (var absoluteEpisodeFormat in absoluteEpisodeFormats)
+            foreach (var absoluteIssueFormat in absoluteIssueFormats)
             {
-                if (series.SeriesType != SeriesTypes.Anime || episodes.Any(e => !e.AbsoluteEpisodeNumber.HasValue))
+                if (newspaper.NewspaperType != NewspaperTypes.Anime || issues.Any(e => !e.AbsoluteIssueNumber.HasValue))
                 {
-                    pattern = pattern.Replace(absoluteEpisodeFormat.AbsoluteEpisodePattern, "");
+                    pattern = pattern.Replace(absoluteIssueFormat.AbsoluteIssuePattern, "");
                     continue;
                 }
 
-                var absoluteEpisodePattern = absoluteEpisodeFormat.AbsoluteEpisodePattern;
+                var absoluteIssuePattern = absoluteIssueFormat.AbsoluteIssuePattern;
                 string formatPattern;
 
-                switch ((MultiEpisodeStyle)namingConfig.MultiEpisodeStyle)
+                switch ((MultiIssueStyle)namingConfig.MultiIssueStyle)
                 {
-                    case MultiEpisodeStyle.Duplicate:
-                        formatPattern = absoluteEpisodeFormat.Separator + absoluteEpisodeFormat.AbsoluteEpisodePattern;
-                        absoluteEpisodePattern = FormatAbsoluteNumberTokens(absoluteEpisodePattern, formatPattern, episodes);
+                    case MultiIssueStyle.Duplicate:
+                        formatPattern = absoluteIssueFormat.Separator + absoluteIssueFormat.AbsoluteIssuePattern;
+                        absoluteIssuePattern = FormatAbsoluteNumberTokens(absoluteIssuePattern, formatPattern, issues);
                         break;
 
-                    case MultiEpisodeStyle.Repeat:
-                        var repeatSeparator = absoluteEpisodeFormat.Separator.Trim().IsNullOrWhiteSpace() ? " " : absoluteEpisodeFormat.Separator.Trim();
+                    case MultiIssueStyle.Repeat:
+                        var repeatSeparator = absoluteIssueFormat.Separator.Trim().IsNullOrWhiteSpace() ? " " : absoluteIssueFormat.Separator.Trim();
 
-                        formatPattern = repeatSeparator + absoluteEpisodeFormat.AbsoluteEpisodePattern;
-                        absoluteEpisodePattern = FormatAbsoluteNumberTokens(absoluteEpisodePattern, formatPattern, episodes);
+                        formatPattern = repeatSeparator + absoluteIssueFormat.AbsoluteIssuePattern;
+                        absoluteIssuePattern = FormatAbsoluteNumberTokens(absoluteIssuePattern, formatPattern, issues);
                         break;
 
-                    case MultiEpisodeStyle.Scene:
-                        formatPattern = "-" + absoluteEpisodeFormat.AbsoluteEpisodePattern;
-                        absoluteEpisodePattern = FormatAbsoluteNumberTokens(absoluteEpisodePattern, formatPattern, episodes);
+                    case MultiIssueStyle.Scene:
+                        formatPattern = "-" + absoluteIssueFormat.AbsoluteIssuePattern;
+                        absoluteIssuePattern = FormatAbsoluteNumberTokens(absoluteIssuePattern, formatPattern, issues);
                         break;
 
-                    case MultiEpisodeStyle.Range:
-                    case MultiEpisodeStyle.PrefixedRange:
-                        formatPattern = "-" + absoluteEpisodeFormat.AbsoluteEpisodePattern;
-                        var eps = new List<Episode> { episodes.First() };
+                    case MultiIssueStyle.Range:
+                    case MultiIssueStyle.PrefixedRange:
+                        formatPattern = "-" + absoluteIssueFormat.AbsoluteIssuePattern;
+                        var eps = new List<Issue> { issues.First() };
 
-                        if (episodes.Count > 1)
+                        if (issues.Count > 1)
                         {
-                            eps.Add(episodes.Last());
+                            eps.Add(issues.Last());
                         }
 
-                        absoluteEpisodePattern = FormatAbsoluteNumberTokens(absoluteEpisodePattern, formatPattern, eps);
+                        absoluteIssuePattern = FormatAbsoluteNumberTokens(absoluteIssuePattern, formatPattern, eps);
                         break;
 
-                        // MultiEpisodeStyle.Extend
+                        // MultiIssueStyle.Extend
                     default:
-                        formatPattern = "-" + absoluteEpisodeFormat.AbsoluteEpisodePattern;
-                        absoluteEpisodePattern = FormatAbsoluteNumberTokens(absoluteEpisodePattern, formatPattern, episodes);
+                        formatPattern = "-" + absoluteIssueFormat.AbsoluteIssuePattern;
+                        absoluteIssuePattern = FormatAbsoluteNumberTokens(absoluteIssuePattern, formatPattern, issues);
                         break;
                 }
 
                 var token = string.Format("{{Absolute Pattern{0}}}", index++);
-                pattern = pattern.Replace(absoluteEpisodeFormat.AbsoluteEpisodePattern, token);
-                tokenHandlers[token] = m => absoluteEpisodePattern;
+                pattern = pattern.Replace(absoluteIssueFormat.AbsoluteIssuePattern, token);
+                tokenHandlers[token] = m => absoluteIssuePattern;
             }
 
             return pattern;
@@ -611,11 +611,11 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Season CleanTitle}"] = m => title.IsNullOrWhiteSpace() ? string.Empty : Truncate(CleanTitle(title), m.CustomFormat);
         }
 
-        private void AddEpisodeTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Episode> episodes)
+        private void AddIssueTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Issue> issues)
         {
-            if (!episodes.First().AirDate.IsNullOrWhiteSpace())
+            if (!issues.First().AirDate.IsNullOrWhiteSpace())
             {
-                tokenHandlers["{Air Date}"] = m => episodes.First().AirDate.Replace('-', ' ');
+                tokenHandlers["{Air Date}"] = m => issues.First().AirDate.Replace('-', ' ');
             }
             else
             {
@@ -623,31 +623,31 @@ namespace NzbDrone.Core.Organizer
             }
         }
 
-        private void AddEpisodeTitlePlaceholderTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers)
+        private void AddIssueTitlePlaceholderTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers)
         {
-            tokenHandlers["{Episode Title}"] = m => null;
-            tokenHandlers["{Episode CleanTitle}"] = m => null;
+            tokenHandlers["{Issue Title}"] = m => null;
+            tokenHandlers["{Issue CleanTitle}"] = m => null;
         }
 
-        private void AddEpisodeTitleTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Episode> episodes, int maxLength)
+        private void AddIssueTitleTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Issue> issues, int maxLength)
         {
-            tokenHandlers["{Episode Title}"] = m => GetEpisodeTitle(GetEpisodeTitles(episodes), "+", maxLength, m.CustomFormat);
-            tokenHandlers["{Episode CleanTitle}"] = m => GetEpisodeTitle(GetEpisodeTitles(episodes).Select(CleanTitle).ToList(), "and", maxLength, m.CustomFormat);
+            tokenHandlers["{Issue Title}"] = m => GetIssueTitle(GetIssueTitles(issues), "+", maxLength, m.CustomFormat);
+            tokenHandlers["{Issue CleanTitle}"] = m => GetIssueTitle(GetIssueTitles(issues).Select(CleanTitle).ToList(), "and", maxLength, m.CustomFormat);
         }
 
-        private void AddEpisodeFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, EpisodeFile episodeFile, bool useCurrentFilenameAsFallback)
+        private void AddIssueFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, IssueFile issueFile, bool useCurrentFilenameAsFallback)
         {
-            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(episodeFile, useCurrentFilenameAsFallback);
-            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(episodeFile, useCurrentFilenameAsFallback);
-            tokenHandlers["{Release Group}"] = m => episodeFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Newsarr") : Truncate(episodeFile.ReleaseGroup, m.CustomFormat);
-            tokenHandlers["{Release Hash}"] = m => episodeFile.ReleaseHash ?? string.Empty;
+            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(issueFile, useCurrentFilenameAsFallback);
+            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(issueFile, useCurrentFilenameAsFallback);
+            tokenHandlers["{Release Group}"] = m => issueFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Newsarr") : Truncate(issueFile.ReleaseGroup, m.CustomFormat);
+            tokenHandlers["{Release Hash}"] = m => issueFile.ReleaseHash ?? string.Empty;
         }
 
-        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, EpisodeFile episodeFile)
+        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Newspaper newspaper, IssueFile issueFile)
         {
-            var qualityTitle = _qualityDefinitionService.Get(episodeFile.Quality.Quality).Title;
-            var qualityProper = GetQualityProper(series, episodeFile.Quality);
-            var qualityReal = GetQualityReal(series, episodeFile.Quality);
+            var qualityTitle = _qualityDefinitionService.Get(issueFile.Quality.Quality).Title;
+            var qualityProper = GetQualityProper(newspaper, issueFile.Quality);
+            var qualityReal = GetQualityReal(newspaper, issueFile.Quality);
 
             tokenHandlers["{Quality Full}"] = m => string.Format("{0} {1} {2}", qualityTitle, qualityProper, qualityReal);
             tokenHandlers["{Quality Title}"] = m => qualityTitle;
@@ -662,24 +662,24 @@ namespace NzbDrone.Core.Organizer
             { MediaInfoVideoDynamicRangeTypeToken, 11 }
         };
 
-        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, EpisodeFile episodeFile)
+        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, IssueFile issueFile)
         {
-            if (episodeFile.MediaInfo == null)
+            if (issueFile.MediaInfo == null)
             {
-                _logger.Trace("Media info is unavailable for {0}", episodeFile);
+                _logger.Trace("Media info is unavailable for {0}", issueFile);
 
                 return;
             }
 
-            var sceneName = episodeFile.GetSceneOrFileName();
+            var sceneName = issueFile.GetSceneOrFileName();
 
-            var videoCodec = MediaInfoFormatter.FormatVideoCodec(episodeFile.MediaInfo, sceneName);
-            var audioCodec = MediaInfoFormatter.FormatAudioCodec(episodeFile.MediaInfo.PrimaryAudioStream, sceneName);
-            var audioChannels = MediaInfoFormatter.FormatAudioChannels(episodeFile.MediaInfo.PrimaryAudioStream);
-            var audioLanguages = episodeFile.MediaInfo.AudioStreams?.Select(l => l.Language).ToList() ?? [];
-            var subtitles = episodeFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ToList() ?? [];
+            var videoCodec = MediaInfoFormatter.FormatVideoCodec(issueFile.MediaInfo, sceneName);
+            var audioCodec = MediaInfoFormatter.FormatAudioCodec(issueFile.MediaInfo.PrimaryAudioStream, sceneName);
+            var audioChannels = MediaInfoFormatter.FormatAudioChannels(issueFile.MediaInfo.PrimaryAudioStream);
+            var audioLanguages = issueFile.MediaInfo.AudioStreams?.Select(l => l.Language).ToList() ?? [];
+            var subtitles = issueFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ToList() ?? [];
 
-            var videoBitDepth = episodeFile.MediaInfo.VideoBitDepth > 0 ? episodeFile.MediaInfo.VideoBitDepth.ToString() : 8.ToString();
+            var videoBitDepth = issueFile.MediaInfo.VideoBitDepth > 0 ? issueFile.MediaInfo.VideoBitDepth.ToString() : 8.ToString();
             var audioChannelsFormatted = audioChannels > 0 ?
                                 audioChannels.ToString("F1", CultureInfo.InvariantCulture) :
                                 string.Empty;
@@ -702,17 +702,17 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{MediaInfo Full}"] = m => $"{videoCodec} {audioCodec}{GetLanguagesToken(audioLanguages, m.CustomFormat, true, true)} {GetLanguagesToken(subtitles, m.CustomFormat, false, true)}";
 
             tokenHandlers[MediaInfoVideoDynamicRangeToken] =
-                m => MediaInfoFormatter.FormatVideoDynamicRange(episodeFile.MediaInfo);
+                m => MediaInfoFormatter.FormatVideoDynamicRange(issueFile.MediaInfo);
             tokenHandlers[MediaInfoVideoDynamicRangeTypeToken] =
-                m => MediaInfoFormatter.FormatVideoDynamicRangeType(episodeFile.MediaInfo);
+                m => MediaInfoFormatter.FormatVideoDynamicRangeType(issueFile.MediaInfo);
         }
 
-        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series, EpisodeFile episodeFile, List<CustomFormat> customFormats = null)
+        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Newspaper newspaper, IssueFile issueFile, List<CustomFormat> customFormats = null)
         {
             if (customFormats == null)
             {
-                episodeFile.Series = series;
-                customFormats = _formatCalculator.ParseCustomFormat(episodeFile, series);
+                issueFile.Newspaper = newspaper;
+                customFormats = _formatCalculator.ParseCustomFormat(issueFile, newspaper);
             }
 
             tokenHandlers["{Custom Formats}"] = m => GetCustomFormatsToken(customFormats, m.CustomFormat);
@@ -727,12 +727,12 @@ namespace NzbDrone.Core.Organizer
             };
         }
 
-        private void AddIdTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Series series)
+        private void AddIdTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Newspaper newspaper)
         {
-            tokenHandlers["{ImdbId}"] = m => series.ImdbId ?? string.Empty;
-            tokenHandlers["{TvdbId}"] = m => series.TvdbId.ToString();
-            tokenHandlers["{TvMazeId}"] = m => series.TvMazeId > 0 ? series.TvMazeId.ToString() : string.Empty;
-            tokenHandlers["{TmdbId}"] = m => series.TmdbId > 0 ? series.TmdbId.ToString() : string.Empty;
+            tokenHandlers["{ImdbId}"] = m => newspaper.ImdbId ?? string.Empty;
+            tokenHandlers["{TvdbId}"] = m => newspaper.TvdbId.ToString();
+            tokenHandlers["{TvMazeId}"] = m => newspaper.TvMazeId > 0 ? newspaper.TvMazeId.ToString() : string.Empty;
+            tokenHandlers["{TmdbId}"] = m => newspaper.TmdbId > 0 ? newspaper.TmdbId.ToString() : string.Empty;
         }
 
         private string GetCustomFormatsToken(List<CustomFormat> customFormats, string filter)
@@ -827,14 +827,14 @@ namespace NzbDrone.Core.Organizer
             }
         }
 
-        private void UpdateMediaInfoIfNeeded(string pattern, EpisodeFile episodeFile, Series series)
+        private void UpdateMediaInfoIfNeeded(string pattern, IssueFile issueFile, Newspaper newspaper)
         {
-            if (series.Path.IsNullOrWhiteSpace())
+            if (newspaper.Path.IsNullOrWhiteSpace())
             {
                 return;
             }
 
-            var schemaRevision = episodeFile.MediaInfo != null ? episodeFile.MediaInfo.SchemaRevision : 0;
+            var schemaRevision = issueFile.MediaInfo != null ? issueFile.MediaInfo.SchemaRevision : 0;
             var matches = TitleRegex.Matches(pattern);
 
             var shouldUpdateMediaInfo = matches.Cast<Match>()
@@ -843,7 +843,7 @@ namespace NzbDrone.Core.Organizer
 
             if (shouldUpdateMediaInfo)
             {
-                _mediaInfoUpdater.Update(episodeFile, series);
+                _mediaInfoUpdater.Update(issueFile, newspaper);
             }
         }
 
@@ -926,44 +926,44 @@ namespace NzbDrone.Core.Organizer
             return replacementText;
         }
 
-        private string FormatNumberTokens(string basePattern, string formatPattern, List<Episode> episodes)
+        private string FormatNumberTokens(string basePattern, string formatPattern, List<Issue> issues)
         {
             var pattern = string.Empty;
 
-            for (var i = 0; i < episodes.Count; i++)
+            for (var i = 0; i < issues.Count; i++)
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
 
-                pattern += EpisodeRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["episode"].Value, episodes[i].EpisodeNumber));
+                pattern += IssueRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["issue"].Value, issues[i].IssueNumber));
             }
 
-            return ReplaceSeasonTokens(pattern, episodes.First().SeasonNumber);
+            return ReplaceSeasonTokens(pattern, issues.First().SeasonNumber);
         }
 
-        private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Episode> episodes)
+        private string FormatAbsoluteNumberTokens(string basePattern, string formatPattern, List<Issue> issues)
         {
             var pattern = string.Empty;
 
-            for (var i = 0; i < episodes.Count; i++)
+            for (var i = 0; i < issues.Count; i++)
             {
                 var patternToReplace = i == 0 ? basePattern : formatPattern;
 
-                pattern += AbsoluteEpisodeRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, episodes[i].AbsoluteEpisodeNumber.Value));
+                pattern += AbsoluteIssueRegex.Replace(patternToReplace, match => ReplaceNumberToken(match.Groups["absolute"].Value, issues[i].AbsoluteIssueNumber.Value));
             }
 
-            return ReplaceSeasonTokens(pattern, episodes.First().SeasonNumber);
+            return ReplaceSeasonTokens(pattern, issues.First().SeasonNumber);
         }
 
-        private string FormatRangeNumberTokens(string seasonEpisodePattern, string formatPattern, List<Episode> episodes)
+        private string FormatRangeNumberTokens(string seasonIssuePattern, string formatPattern, List<Issue> issues)
         {
-            var eps = new List<Episode> { episodes.First() };
+            var eps = new List<Issue> { issues.First() };
 
-            if (episodes.Count > 1)
+            if (issues.Count > 1)
             {
-                eps.Add(episodes.Last());
+                eps.Add(issues.Last());
             }
 
-            return FormatNumberTokens(seasonEpisodePattern, formatPattern, eps);
+            return FormatNumberTokens(seasonIssuePattern, formatPattern, eps);
         }
 
         private string ReplaceSeasonTokens(string pattern, int seasonNumber)
@@ -982,38 +982,38 @@ namespace NzbDrone.Core.Organizer
             return value.ToString(split[1]);
         }
 
-        private EpisodeFormat[] GetEpisodeFormat(string pattern)
+        private IssueFormat[] GetIssueFormat(string pattern)
         {
-            return _episodeFormatCache.Get(pattern, () => SeasonEpisodePatternRegex.Matches(pattern).OfType<Match>()
-                .Select(match => new EpisodeFormat
+            return _issueFormatCache.Get(pattern, () => SeasonIssuePatternRegex.Matches(pattern).OfType<Match>()
+                .Select(match => new IssueFormat
                 {
-                    EpisodeSeparator = match.Groups["episodeSeparator"].Value,
+                    IssueSeparator = match.Groups["issueSeparator"].Value,
                     Separator = match.Groups["separator"].Value,
-                    EpisodePattern = match.Groups["episode"].Value,
-                    SeasonEpisodePattern = match.Groups["seasonEpisode"].Value,
+                    IssuePattern = match.Groups["issue"].Value,
+                    SeasonIssuePattern = match.Groups["seasonIssue"].Value,
                 }).ToArray());
         }
 
-        private AbsoluteEpisodeFormat[] GetAbsoluteFormat(string pattern)
+        private AbsoluteIssueFormat[] GetAbsoluteFormat(string pattern)
         {
-            return _absoluteEpisodeFormatCache.Get(pattern, () => AbsoluteEpisodePatternRegex.Matches(pattern).OfType<Match>()
-                .Select(match => new AbsoluteEpisodeFormat
+            return _absoluteIssueFormatCache.Get(pattern, () => AbsoluteIssuePatternRegex.Matches(pattern).OfType<Match>()
+                .Select(match => new AbsoluteIssueFormat
                 {
                     Separator = match.Groups["separator"].Value.IsNotNullOrWhiteSpace() ? match.Groups["separator"].Value : "-",
-                    AbsoluteEpisodePattern = match.Groups["absolute"].Value
+                    AbsoluteIssuePattern = match.Groups["absolute"].Value
                 }).ToArray());
         }
 
-        private bool GetPatternHasEpisodeIdentifier(string pattern)
+        private bool GetPatternHasIssueIdentifier(string pattern)
         {
-            return _patternHasEpisodeIdentifierCache.Get(pattern, () =>
+            return _patternHasIssueIdentifierCache.Get(pattern, () =>
             {
-                if (SeasonEpisodePatternRegex.IsMatch(pattern))
+                if (SeasonIssuePatternRegex.IsMatch(pattern))
                 {
                     return true;
                 }
 
-                if (AbsoluteEpisodePatternRegex.IsMatch(pattern))
+                if (AbsoluteIssuePatternRegex.IsMatch(pattern))
                 {
                     return true;
                 }
@@ -1027,24 +1027,24 @@ namespace NzbDrone.Core.Organizer
             });
         }
 
-        private List<string> GetEpisodeTitles(List<Episode> episodes)
+        private List<string> GetIssueTitles(List<Issue> issues)
         {
-            if (episodes.Count == 1)
+            if (issues.Count == 1)
             {
                 return new List<string>
                        {
-                           episodes.First().Title.TrimEnd(EpisodeTitleTrimCharacters)
+                           issues.First().Title.TrimEnd(IssueTitleTrimCharacters)
                        };
             }
 
-            var titles = episodes.Select(c => c.Title.TrimEnd(EpisodeTitleTrimCharacters))
-                                 .Select(CleanupEpisodeTitle)
+            var titles = issues.Select(c => c.Title.TrimEnd(IssueTitleTrimCharacters))
+                                 .Select(CleanupIssueTitle)
                                  .Distinct()
                                  .ToList();
 
             if (titles.All(t => t.IsNullOrWhiteSpace()))
             {
-                titles = episodes.Select(c => c.Title.TrimEnd(EpisodeTitleTrimCharacters))
+                titles = issues.Select(c => c.Title.TrimEnd(IssueTitleTrimCharacters))
                                  .Distinct()
                                  .ToList();
             }
@@ -1052,7 +1052,7 @@ namespace NzbDrone.Core.Organizer
             return titles;
         }
 
-        private string GetEpisodeTitle(List<string> titles, string separator, int maxLength, string formatter)
+        private string GetIssueTitle(List<string> titles, string separator, int maxLength, string formatter)
         {
             var maxFormatterLength = GetMaxLengthFromFormatter(formatter);
 
@@ -1096,17 +1096,17 @@ namespace NzbDrone.Core.Organizer
             return $"{firstTitle.Truncate(maxLength - 3).TrimEnd(' ', '.')}{{ellipsis}}";
         }
 
-        private string CleanupEpisodeTitle(string title)
+        private string CleanupIssueTitle(string title)
         {
-            // this will remove (1),(2) from the end of multi part episodes.
+            // this will remove (1),(2) from the end of multi part issues.
             return MultiPartCleanupRegex.Replace(title, string.Empty).Trim();
         }
 
-        private string GetQualityProper(Series series, QualityModel quality)
+        private string GetQualityProper(Newspaper newspaper, QualityModel quality)
         {
             if (quality.Revision.Version > 1)
             {
-                if (series.SeriesType == SeriesTypes.Anime)
+                if (newspaper.NewspaperType == NewspaperTypes.Anime)
                 {
                     return "v" + quality.Revision.Version;
                 }
@@ -1117,7 +1117,7 @@ namespace NzbDrone.Core.Organizer
             return string.Empty;
         }
 
-        private string GetQualityReal(Series series, QualityModel quality)
+        private string GetQualityReal(Newspaper newspaper, QualityModel quality)
         {
             if (quality.Revision.Real > 0)
             {
@@ -1127,36 +1127,36 @@ namespace NzbDrone.Core.Organizer
             return string.Empty;
         }
 
-        private string GetOriginalTitle(EpisodeFile episodeFile, bool useCurrentFilenameAsFallback)
+        private string GetOriginalTitle(IssueFile issueFile, bool useCurrentFilenameAsFallback)
         {
-            if (episodeFile.SceneName.IsNullOrWhiteSpace())
+            if (issueFile.SceneName.IsNullOrWhiteSpace())
             {
-                return CleanFileName(GetOriginalFileName(episodeFile, useCurrentFilenameAsFallback));
+                return CleanFileName(GetOriginalFileName(issueFile, useCurrentFilenameAsFallback));
             }
 
-            return CleanFileName(episodeFile.SceneName);
+            return CleanFileName(issueFile.SceneName);
         }
 
-        private string GetOriginalFileName(EpisodeFile episodeFile, bool useCurrentFilenameAsFallback)
+        private string GetOriginalFileName(IssueFile issueFile, bool useCurrentFilenameAsFallback)
         {
             if (!useCurrentFilenameAsFallback)
             {
                 return string.Empty;
             }
 
-            if (episodeFile.RelativePath.IsNullOrWhiteSpace())
+            if (issueFile.RelativePath.IsNullOrWhiteSpace())
             {
-                return Path.GetFileNameWithoutExtension(episodeFile.Path);
+                return Path.GetFileNameWithoutExtension(issueFile.Path);
             }
 
-            return Path.GetFileNameWithoutExtension(episodeFile.RelativePath);
+            return Path.GetFileNameWithoutExtension(issueFile.RelativePath);
         }
 
-        private int GetLengthWithoutEpisodeTitle(string pattern, NamingConfig namingConfig)
+        private int GetLengthWithoutIssueTitle(string pattern, NamingConfig namingConfig)
         {
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
-            tokenHandlers["{Episode Title}"] = m => string.Empty;
-            tokenHandlers["{Episode CleanTitle}"] = m => string.Empty;
+            tokenHandlers["{Issue Title}"] = m => string.Empty;
+            tokenHandlers["{Issue CleanTitle}"] = m => string.Empty;
             tokenHandlers["{ellipsis}"] = m => "...";
 
             var result = ReplaceTokens(pattern, tokenHandlers, namingConfig);
@@ -1270,7 +1270,7 @@ namespace NzbDrone.Core.Organizer
         }
     }
 
-    public enum MultiEpisodeStyle
+    public enum MultiIssueStyle
     {
         Extend = 0,
         Duplicate = 1,

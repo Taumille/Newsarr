@@ -15,23 +15,23 @@ namespace NzbDrone.Core.Extras.Metadata.Consumers.Wdtv
 
         public WdtvMetadataSettings()
         {
-            EpisodeMetadata = true;
-            SeriesImages = true;
+            IssueMetadata = true;
+            NewspaperImages = true;
             SeasonImages = true;
-            EpisodeImages = true;
+            IssueImages = true;
         }
 
-        [FieldDefinition(0, Label = "MetadataSettingsEpisodeMetadata", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "Season##\\filename.xml")]
-        public bool EpisodeMetadata { get; set; }
+        [FieldDefinition(0, Label = "MetadataSettingsIssueMetadata", Type = FieldType.Checkbox, Section = MetadataSectionType.Metadata, HelpText = "Season##\\filename.xml")]
+        public bool IssueMetadata { get; set; }
 
-        [FieldDefinition(1, Label = "MetadataSettingsSeriesImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "folder.jpg")]
-        public bool SeriesImages { get; set; }
+        [FieldDefinition(1, Label = "MetadataSettingsNewspaperImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "folder.jpg")]
+        public bool NewspaperImages { get; set; }
 
         [FieldDefinition(2, Label = "MetadataSettingsSeasonImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "Season##\\folder.jpg")]
         public bool SeasonImages { get; set; }
 
-        [FieldDefinition(3, Label = "MetadataSettingsEpisodeImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "Season##\\filename.metathumb")]
-        public bool EpisodeImages { get; set; }
+        [FieldDefinition(3, Label = "MetadataSettingsIssueImages", Type = FieldType.Checkbox, Section = MetadataSectionType.Image, HelpText = "Season##\\filename.metathumb")]
+        public bool IssueImages { get; set; }
 
         public bool IsValid => true;
 

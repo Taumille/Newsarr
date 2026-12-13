@@ -14,44 +14,44 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
 
         public void Clean()
         {
-            DeleteDuplicateSeriesMetadata();
-            DeleteDuplicateEpisodeMetadata();
-            DeleteDuplicateEpisodeImages();
+            DeleteDuplicateNewspaperMetadata();
+            DeleteDuplicateIssueMetadata();
+            DeleteDuplicateIssueImages();
         }
 
-        private void DeleteDuplicateSeriesMetadata()
+        private void DeleteDuplicateNewspaperMetadata()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                          SELECT MIN(""Id"") FROM ""MetadataFiles""
                                          WHERE ""Type"" = 1
-                                         GROUP BY ""SeriesId"", ""Consumer""
-                                         HAVING COUNT(""SeriesId"") > 1
+                                         GROUP BY ""NewspaperId"", ""Consumer""
+                                         HAVING COUNT(""NewspaperId"") > 1
                                      )");
         }
 
-        private void DeleteDuplicateEpisodeMetadata()
+        private void DeleteDuplicateIssueMetadata()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                          SELECT MIN(""Id"") FROM ""MetadataFiles""
                                          WHERE ""Type"" = 2
-                                         GROUP BY ""EpisodeFileId"", ""Consumer""
-                                         HAVING COUNT(""EpisodeFileId"") > 1
+                                         GROUP BY ""IssueFileId"", ""Consumer""
+                                         HAVING COUNT(""IssueFileId"") > 1
                                      )");
         }
 
-        private void DeleteDuplicateEpisodeImages()
+        private void DeleteDuplicateIssueImages()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                                      WHERE ""Id"" IN (
                                          SELECT MIN(""Id"") FROM ""MetadataFiles""
                                          WHERE ""Type"" = 5
-                                         GROUP BY ""EpisodeFileId"", ""Consumer""
-                                         HAVING COUNT(""EpisodeFileId"") > 1
+                                         GROUP BY ""IssueFileId"", ""Consumer""
+                                         HAVING COUNT(""IssueFileId"") > 1
                                      )");
         }
     }

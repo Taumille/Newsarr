@@ -377,7 +377,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         }
 
         [Test]
-        public void should_find_scene_mapping_for_each_season_of_series()
+        public void should_find_scene_mapping_for_each_season_of_newspaper()
         {
             var mappings = new List<SceneMapping>
             {
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         }
 
         [Test]
-        public void should_ignore_scene_mappings_for_other_series_when_finding_mapping_for_each_season()
+        public void should_ignore_scene_mappings_for_other_newspaper_when_finding_mapping_for_each_season()
         {
             var mappings = new List<SceneMapping>
             {
@@ -412,7 +412,7 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
         }
 
         [Test]
-        public void should_not_throw_if_multiple_series_share_title_when_finding_mapping_for_each_season()
+        public void should_not_throw_if_multiple_newspaper_share_title_when_finding_mapping_for_each_season()
         {
             var mappings = new List<SceneMapping>
             {

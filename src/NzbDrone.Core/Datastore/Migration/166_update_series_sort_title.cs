@@ -6,7 +6,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Datastore.Migration
 {
     [Migration(166)]
-    public class update_series_sort_title : NzbDroneMigrationBase
+    public class update_newspaper_sort_title : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
         {
@@ -15,24 +15,24 @@ namespace NzbDrone.Core.Datastore.Migration
 
         private void UpdateSortTitles(IDbConnection conn, IDbTransaction tran)
         {
-            using (var getSeriesCmd = conn.CreateCommand())
+            using (var getNewspaperCmd = conn.CreateCommand())
             {
-                getSeriesCmd.Transaction = tran;
-                getSeriesCmd.CommandText = "SELECT \"Id\", \"TvdbId\", \"Title\" FROM \"Series\"";
-                using (var seriesReader = getSeriesCmd.ExecuteReader())
+                getNewspaperCmd.Transaction = tran;
+                getNewspaperCmd.CommandText = "SELECT \"Id\", \"TvdbId\", \"Title\" FROM \"Newspaper\"";
+                using (var newspaperReader = getNewspaperCmd.ExecuteReader())
                 {
-                    while (seriesReader.Read())
+                    while (newspaperReader.Read())
                     {
-                        var id = seriesReader.GetInt32(0);
-                        var tvdbId = seriesReader.GetInt32(1);
-                        var title = seriesReader.GetString(2);
+                        var id = newspaperReader.GetInt32(0);
+                        var tvdbId = newspaperReader.GetInt32(1);
+                        var title = newspaperReader.GetString(2);
 
-                        var sortTitle = SeriesTitleNormalizer.Normalize(title, tvdbId);
+                        var sortTitle = NewspaperTitleNormalizer.Normalize(title, tvdbId);
 
                         using (var updateCmd = conn.CreateCommand())
                         {
                             updateCmd.Transaction = tran;
-                            updateCmd.CommandText = "UPDATE \"Series\" SET \"SortTitle\" = ? WHERE \"Id\" = ?";
+                            updateCmd.CommandText = "UPDATE \"Newspaper\" SET \"SortTitle\" = ? WHERE \"Id\" = ?";
                             updateCmd.AddParameter(sortTitle);
                             updateCmd.AddParameter(id);
 

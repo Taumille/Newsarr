@@ -1,6 +1,6 @@
 using Newsarr.Api.V5.CustomFormats;
-using Newsarr.Api.V5.Episodes;
-using Newsarr.Api.V5.Series;
+using Newsarr.Api.V5.Issues;
+using Newsarr.Api.V5.Newspaper;
 using Newsarr.Http.REST;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Indexers;
@@ -12,11 +12,11 @@ namespace Newsarr.Api.V5.Queue
 {
     public class QueueResource : RestResource
     {
-        public int? SeriesId { get; set; }
-        public IEnumerable<int> EpisodeIds { get; set; } = [];
+        public int? NewspaperId { get; set; }
+        public IEnumerable<int> IssueIds { get; set; } = [];
         public List<QueueSeasonResource> Seasons { get; set; } = [];
-        public SeriesResource? Series { get; set; }
-        public List<EpisodeResource>? Episodes { get; set; }
+        public NewspaperResource? Newspaper { get; set; }
+        public List<IssueResource>? Issues { get; set; }
         public List<Language> Languages { get; set; } = [];
         public QualityModel Quality { get; set; } = new(NzbDrone.Core.Qualities.Quality.Unknown);
         public List<CustomFormatResource> CustomFormats { get; set; } = [];
@@ -38,34 +38,34 @@ namespace Newsarr.Api.V5.Queue
         public bool DownloadClientHasPostImportCategory { get; set; }
         public string? Indexer { get; set; }
         public string? OutputPath { get; set; }
-        public int EpisodesWithFilesCount { get; set; }
+        public int IssuesWithFilesCount { get; set; }
         public bool IsFullSeason { get; set; }
     }
 
     public static class QueueResourceMapper
     {
-        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeSeries, bool includeEpisodes)
+        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeNewspaper, bool includeIssues)
         {
-            var customFormats = model.RemoteEpisode?.CustomFormats;
-            var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormats = model.RemoteIssue?.CustomFormats;
+            var customFormatScore = model.Newspaper?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new QueueResource
             {
                 Id = model.Id,
-                SeriesId = model.Series?.Id,
-                EpisodeIds = model.Episodes?.Select(e => e.Id).ToList() ?? [],
-                Seasons = model.Episodes?
+                NewspaperId = model.Newspaper?.Id,
+                IssueIds = model.Issues?.Select(e => e.Id).ToList() ?? [],
+                Seasons = model.Issues?
                     .GroupBy(e => e.SeasonNumber)
                     .OrderBy(g => g.Key)
                     .Select(g => new QueueSeasonResource
                     {
                         SeasonNumber = g.Key,
-                        EpisodeCount = g.Count(),
-                        EpisodesWithFilesCount = g.Count(e => e.HasFile)
+                        IssueCount = g.Count(),
+                        IssuesWithFilesCount = g.Count(e => e.HasFile)
                     })
                     .ToList() ?? [],
-                Series = includeSeries && model.Series != null ? model.Series.ToResource() : null,
-                Episodes = includeEpisodes ? model.Episodes?.ToResource() : null,
+                Newspaper = includeNewspaper && model.Newspaper != null ? model.Newspaper.ToResource() : null,
+                Issues = includeIssues ? model.Issues?.ToResource() : null,
                 Languages = model.Languages,
                 Quality = model.Quality,
                 CustomFormats = customFormats?.ToResource(false) ?? [],
@@ -87,14 +87,14 @@ namespace Newsarr.Api.V5.Queue
                 DownloadClientHasPostImportCategory = model.DownloadClientHasPostImportCategory,
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
-                EpisodesWithFilesCount = model.Episodes?.Count(e => e.HasFile) ?? 0,
-                IsFullSeason = model.RemoteEpisode?.ParsedEpisodeInfo?.FullSeason ?? false
+                IssuesWithFilesCount = model.Issues?.Count(e => e.HasFile) ?? 0,
+                IsFullSeason = model.RemoteIssue?.ParsedIssueInfo?.FullSeason ?? false
             };
         }
 
-        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeSeries, bool includeEpisode)
+        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeNewspaper, bool includeIssue)
         {
-            return models.Select((m) => ToResource(m, includeSeries, includeEpisode)).ToList();
+            return models.Select((m) => ToResource(m, includeNewspaper, includeIssue)).ToList();
         }
     }
 }

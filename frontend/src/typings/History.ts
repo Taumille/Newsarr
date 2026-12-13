@@ -4,11 +4,11 @@ import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomForm
 
 export type HistoryEventType =
   | 'grabbed'
-  | 'seriesFolderImported'
+  | 'newspaperFolderImported'
   | 'downloadFolderImported'
   | 'downloadFailed'
-  | 'episodeFileDeleted'
-  | 'episodeFileRenamed'
+  | 'issueFileDeleted'
+  | 'issueFileRenamed'
   | 'downloadIgnored';
 
 export interface GrabbedHistoryData {
@@ -28,7 +28,7 @@ export interface GrabbedHistoryData {
   tvRageId: string;
   protocol: string;
   customFormatScore?: string;
-  seriesMatchType: string;
+  newspaperMatchType: string;
   releaseSource: string;
   indexerFlags: string;
   releaseType: string;
@@ -49,13 +49,13 @@ export interface DownloadFolderImportedHistory {
   size: string;
 }
 
-export interface EpisodeFileDeletedHistory {
+export interface IssueFileDeletedHistory {
   customFormatScore?: string;
   reason: 'Manual' | 'MissingFromDisk' | 'Upgrade';
   size: string;
 }
 
-export interface EpisodeFileRenamedHistory {
+export interface IssueFileRenamedHistory {
   sourcePath: string;
   sourceRelativePath: string;
   path: string;
@@ -70,13 +70,13 @@ export type HistoryData =
   | GrabbedHistoryData
   | DownloadFailedHistory
   | DownloadFolderImportedHistory
-  | EpisodeFileDeletedHistory
-  | EpisodeFileRenamedHistory
+  | IssueFileDeletedHistory
+  | IssueFileRenamedHistory
   | DownloadIgnoredHistory;
 
 export default interface History {
-  episodeId: number;
-  seriesId: number;
+  issueId: number;
+  newspaperId: number;
   sourceTitle: string;
   languages: Language[];
   quality: QualityModel;

@@ -21,15 +21,15 @@ namespace NzbDrone.Core.Datastore.Migration
 
         private void FixPendingReleases(IDbConnection conn, IDbTransaction tran)
         {
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedEpisodeInfo161>());
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedEpisodeInfo162>());
-            var rows = conn.Query<ParsedEpisodeInfoData161>("SELECT \"Id\", \"ParsedEpisodeInfo\" from \"PendingReleases\"");
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedIssueInfo161>());
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedIssueInfo162>());
+            var rows = conn.Query<ParsedIssueInfoData161>("SELECT \"Id\", \"ParsedIssueInfo\" from \"PendingReleases\"");
 
-            var newRows = new List<ParsedEpisodeInfoData162>();
+            var newRows = new List<ParsedIssueInfoData162>();
 
             foreach (var row in rows)
             {
-                var old = row.ParsedEpisodeInfo;
+                var old = row.ParsedIssueInfo;
 
                 var newQuality = new QualityModel162
                 {
@@ -37,16 +37,16 @@ namespace NzbDrone.Core.Datastore.Migration
                     Revision = old.Quality.Revision
                 };
 
-                var correct = new ParsedEpisodeInfo162
+                var correct = new ParsedIssueInfo162
                 {
-                    SeriesTitle = old.SeriesTitle,
-                    SeriesTitleInfo = old.SeriesTitleInfo,
+                    NewspaperTitle = old.NewspaperTitle,
+                    NewspaperTitleInfo = old.NewspaperTitleInfo,
                     Quality = newQuality,
                     SeasonNumber = old.SeasonNumber,
                     SeasonPart = old.SeasonPart,
-                    EpisodeNumbers = old.EpisodeNumbers,
-                    AbsoluteEpisodeNumbers = old.AbsoluteEpisodeNumbers,
-                    SpecialAbsoluteEpisodeNumbers = old.SpecialAbsoluteEpisodeNumbers,
+                    IssueNumbers = old.IssueNumbers,
+                    AbsoluteIssueNumbers = old.AbsoluteIssueNumbers,
+                    SpecialAbsoluteIssueNumbers = old.SpecialAbsoluteIssueNumbers,
                     Language = old.Language?.Id ?? 0,
                     FullSeason = old.FullSeason,
                     IsPartialSeason = old.IsPartialSeason,
@@ -58,36 +58,36 @@ namespace NzbDrone.Core.Datastore.Migration
                     ReleaseTokens = old.ReleaseTokens,
                     IsDaily = old.IsDaily,
                     IsAbsoluteNumbering = old.IsAbsoluteNumbering,
-                    IsPossibleSpecialEpisode = old.IsPossibleSpecialEpisode,
+                    IsPossibleSpecialIssue = old.IsPossibleSpecialIssue,
                     IsPossibleSceneSeasonSpecial = old.IsPossibleSceneSeasonSpecial
                 };
 
-                newRows.Add(new ParsedEpisodeInfoData162
+                newRows.Add(new ParsedIssueInfoData162
                 {
                     Id = row.Id,
-                    ParsedEpisodeInfo = correct
+                    ParsedIssueInfo = correct
                 });
             }
 
-            var sql = $"UPDATE \"PendingReleases\" SET \"ParsedEpisodeInfo\" = @ParsedEpisodeInfo WHERE \"Id\" = @Id";
+            var sql = $"UPDATE \"PendingReleases\" SET \"ParsedIssueInfo\" = @ParsedIssueInfo WHERE \"Id\" = @Id";
 
             conn.Execute(sql, newRows, transaction: tran);
         }
 
-        private class ParsedEpisodeInfoData161 : ModelBase
+        private class ParsedIssueInfoData161 : ModelBase
         {
-            public ParsedEpisodeInfo161 ParsedEpisodeInfo { get; set; }
+            public ParsedIssueInfo161 ParsedIssueInfo { get; set; }
         }
 
-        private class ParsedEpisodeInfo161
+        private class ParsedIssueInfo161
         {
-            public string SeriesTitle { get; set; }
-            public SeriesTitleInfo161 SeriesTitleInfo { get; set; }
+            public string NewspaperTitle { get; set; }
+            public NewspaperTitleInfo161 NewspaperTitleInfo { get; set; }
             public QualityModel161 Quality { get; set; }
             public int SeasonNumber { get; set; }
-            public List<int> EpisodeNumbers { get; set; }
-            public List<int> AbsoluteEpisodeNumbers { get; set; }
-            public List<int> SpecialAbsoluteEpisodeNumbers { get; set; }
+            public List<int> IssueNumbers { get; set; }
+            public List<int> AbsoluteIssueNumbers { get; set; }
+            public List<int> SpecialAbsoluteIssueNumbers { get; set; }
             public Language161 Language { get; set; }
             public bool FullSeason { get; set; }
             public bool IsPartialSeason { get; set; }
@@ -100,11 +100,11 @@ namespace NzbDrone.Core.Datastore.Migration
             public string ReleaseTokens { get; set; }
             public bool IsDaily { get; set; }
             public bool IsAbsoluteNumbering { get; set; }
-            public bool IsPossibleSpecialEpisode { get; set; }
+            public bool IsPossibleSpecialIssue { get; set; }
             public bool IsPossibleSceneSeasonSpecial { get; set; }
         }
 
-        private class SeriesTitleInfo161
+        private class NewspaperTitleInfo161
         {
             public string Title { get; set; }
             public string TitleWithoutYear { get; set; }
@@ -128,20 +128,20 @@ namespace NzbDrone.Core.Datastore.Migration
             public int Id { get; set; }
         }
 
-        private class ParsedEpisodeInfoData162 : ModelBase
+        private class ParsedIssueInfoData162 : ModelBase
         {
-            public ParsedEpisodeInfo162 ParsedEpisodeInfo { get; set; }
+            public ParsedIssueInfo162 ParsedIssueInfo { get; set; }
         }
 
-        private class ParsedEpisodeInfo162
+        private class ParsedIssueInfo162
         {
-            public string SeriesTitle { get; set; }
-            public SeriesTitleInfo161 SeriesTitleInfo { get; set; }
+            public string NewspaperTitle { get; set; }
+            public NewspaperTitleInfo161 NewspaperTitleInfo { get; set; }
             public QualityModel162 Quality { get; set; }
             public int SeasonNumber { get; set; }
-            public List<int> EpisodeNumbers { get; set; }
-            public List<int> AbsoluteEpisodeNumbers { get; set; }
-            public List<int> SpecialAbsoluteEpisodeNumbers { get; set; }
+            public List<int> IssueNumbers { get; set; }
+            public List<int> AbsoluteIssueNumbers { get; set; }
+            public List<int> SpecialAbsoluteIssueNumbers { get; set; }
             public int Language { get; set; }
             public bool FullSeason { get; set; }
             public bool IsPartialSeason { get; set; }
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Datastore.Migration
             public string ReleaseTokens { get; set; }
             public bool IsDaily { get; set; }
             public bool IsAbsoluteNumbering { get; set; }
-            public bool IsPossibleSpecialEpisode { get; set; }
+            public bool IsPossibleSpecialIssue { get; set; }
             public bool IsPossibleSceneSeasonSpecial { get; set; }
         }
 

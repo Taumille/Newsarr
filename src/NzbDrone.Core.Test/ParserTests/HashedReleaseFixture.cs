@@ -111,36 +111,36 @@ namespace NzbDrone.Core.Test.ParserTests
             },
             new object[]
             {
-                @"C:\Test\Series.Title.S02E24.720p.HDTV.H.264\abc.xyz.af6021c37f7852.mkv".AsOsAgnostic(),
-                "Series Title",
+                @"C:\Test\Newspaper.Title.S02E24.720p.HDTV.H.264\abc.xyz.af6021c37f7852.mkv".AsOsAgnostic(),
+                "Newspaper Title",
                 Quality.HDTV720p,
                 null
             },
             new object[]
             {
-                @"C:\Test\tv\Series.Title.S04E03.Episode.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb\cwnOJYks5E2WP7zGuzPkdkRK3JkWw0.mkv".AsOsAgnostic(),
-                "Series Title",
+                @"C:\Test\tv\Newspaper.Title.S04E03.Issue.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb\cwnOJYks5E2WP7zGuzPkdkRK3JkWw0.mkv".AsOsAgnostic(),
+                "Newspaper Title",
                 Quality.WEBDL1080p,
                 "NTb"
             },
             new object[]
             {
-                @"C:\Test\tv\Series.Title.2017.S04E07.Episode.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb/s2e2fYzx5xJhuBjHn5ZXE07Ebi.mkv".AsOsAgnostic(),
-                "Series Title 2017",
+                @"C:\Test\tv\Newspaper.Title.2017.S04E07.Issue.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb/s2e2fYzx5xJhuBjHn5ZXE07Ebi.mkv".AsOsAgnostic(),
+                "Newspaper Title 2017",
                 Quality.WEBDL1080p,
                 "NTb"
             },
             new object[]
             {
-                @"C:\Test\tv\Series.Title.S04E03.Episode.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb\zM0vnVU1SoV4uwTihfzTHkYmJPBemgN3MqXG1fY.mkv".AsOsAgnostic(),
-                "Series Title",
+                @"C:\Test\tv\Newspaper.Title.S04E03.Issue.Name.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb\zM0vnVU1SoV4uwTihfzTHkYmJPBemgN3MqXG1fY.mkv".AsOsAgnostic(),
+                "Newspaper Title",
                 Quality.WEBDL1080p,
                 "NTb"
             },
             new object[]
             {
-                @"C:\Test\tv\Series.Title.2019.S02E02.The.Episode.of.Names.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb/46XuzmawYQeUBwNdH2Hw2996.mkv".AsOsAgnostic(),
-                "Series Title 2019",
+                @"C:\Test\tv\Newspaper.Title.2019.S02E02.The.Issue.of.Names.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb/46XuzmawYQeUBwNdH2Hw2996.mkv".AsOsAgnostic(),
+                "Newspaper Title 2019",
                 Quality.WEBDL1080p,
                 "NTb"
             },
@@ -158,7 +158,7 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_properly_parse_hashed_releases(string path, string title, Quality quality, string releaseGroup)
         {
             var result = Parser.Parser.ParsePath(path);
-            result.SeriesTitle.Should().Be(title);
+            result.NewspaperTitle.Should().Be(title);
             result.Quality.Quality.Should().Be(quality);
             result.ReleaseGroup.Should().Be(releaseGroup);
         }

@@ -1,6 +1,6 @@
 ﻿using FluentAssertions;
 using Newsarr.Api.V3.Blocklist;
-using Newsarr.Api.V3.Series;
+using Newsarr.Api.V3.Newspaper;
 using NUnit.Framework;
 
 namespace NzbDrone.Integration.Test.ApiTests
@@ -8,17 +8,17 @@ namespace NzbDrone.Integration.Test.ApiTests
     [TestFixture]
     public class BlocklistFixture : IntegrationTest
     {
-        private SeriesResource _series;
+        private NewspaperResource _newspaper;
 
         [Test]
         [Ignore("Adding to blocklist not supported")]
         public void should_be_able_to_add_to_blocklist()
         {
-            _series = EnsureSeries(266189, "The Blacklist");
+            _newspaper = EnsureNewspaper(266189, "The Blacklist");
 
             Blocklist.Post(new BlocklistResource
             {
-                SeriesId = _series.Id,
+                NewspaperId = _newspaper.Id,
                 SourceTitle = "Blacklist.S01E01.Brought.To.You.By-BoomBoxHD"
             });
         }

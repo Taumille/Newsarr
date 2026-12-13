@@ -109,7 +109,7 @@ namespace NzbDrone.Integration.Test.Client
             request.AddParameter("pageSize", pageSize);
             request.AddParameter("sortKey", sortKey);
             request.AddParameter("sortDir", sortDir);
-            request.AddParameter("includeSeries", true);
+            request.AddParameter("includeNewspaper", true);
 
             if (filterKey != null && filterValue != null)
             {

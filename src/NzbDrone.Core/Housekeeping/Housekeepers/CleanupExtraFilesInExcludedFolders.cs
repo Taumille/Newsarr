@@ -10,24 +10,24 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
     public class CleanupExtraFilesInExcludedFolders : IHousekeepingTask
     {
         private readonly IExtraFileRepository<OtherExtraFile> _extraFileRepository;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IDiskScanService _diskScanService;
 
-        public CleanupExtraFilesInExcludedFolders(IExtraFileRepository<OtherExtraFile> extraFileRepository, ISeriesService seriesService, IDiskScanService diskScanService)
+        public CleanupExtraFilesInExcludedFolders(IExtraFileRepository<OtherExtraFile> extraFileRepository, INewspaperService newspaperService, IDiskScanService diskScanService)
         {
             _extraFileRepository = extraFileRepository;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _diskScanService = diskScanService;
         }
 
         public void Clean()
         {
-            var allSeries = _seriesService.GetAllSeries();
+            var allNewspaper = _newspaperService.GetAllNewspaper();
 
-            foreach (var series in allSeries)
+            foreach (var newspaper in allNewspaper)
             {
-                var extraFiles = _extraFileRepository.GetFilesBySeries(series.Id);
-                var filteredExtraFiles = _diskScanService.FilterPaths(series.Path, extraFiles.Select(e => Path.Combine(series.Path, e.RelativePath)));
+                var extraFiles = _extraFileRepository.GetFilesByNewspaper(newspaper.Id);
+                var filteredExtraFiles = _diskScanService.FilterPaths(newspaper.Path, extraFiles.Select(e => Path.Combine(newspaper.Path, e.RelativePath)));
 
                 if (filteredExtraFiles.Count == extraFiles.Count)
                 {

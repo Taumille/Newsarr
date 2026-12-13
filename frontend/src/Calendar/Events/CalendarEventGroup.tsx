@@ -8,14 +8,14 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useIsDownloadingEpisodes } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useIsDownloadingIssues } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import getFinaleTypeName from 'Episode/getFinaleTypeName';
+import getFinaleTypeName from 'Issue/getFinaleTypeName';
 import { icons, kinds } from 'Helpers/Props';
-import { useSingleSeries } from 'Series/useSeries';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { CalendarItem } from 'typings/Calendar';
 import formatTime from 'Utilities/Date/formatTime';
@@ -26,24 +26,24 @@ import getCalendarStatusLabel from './getCalendarStatusLabel';
 import styles from './CalendarEventGroup.module.css';
 
 interface CalendarEventGroupProps {
-  episodeIds: number[];
-  seriesId: number;
+  issueIds: number[];
+  newspaperId: number;
   events: CalendarItem[];
   onEventModalOpenToggle: (isOpen: boolean) => void;
 }
 
 function CalendarEventGroup({
-  episodeIds,
-  seriesId,
+  issueIds,
+  newspaperId,
   events,
   onEventModalOpenToggle,
 }: CalendarEventGroupProps) {
-  const isDownloading = useIsDownloadingEpisodes(episodeIds);
-  const series = useSingleSeries(seriesId)!;
+  const isDownloading = useIsDownloadingIssues(issueIds);
+  const newspaper = useSingleNewspaper(newspaperId)!;
 
   const { timeFormat } = useUiSettingsValues();
 
-  const { showEpisodeInformation, showFinaleIcon, fullColorEvents } =
+  const { showIssueInformation, showFinaleIcon, fullColorEvents } =
     useCalendarOptions();
 
   const [isExpanded, setIsExpanded] = useState(false);
@@ -51,22 +51,22 @@ function CalendarEventGroup({
   const toggleButtonId = useId();
   const restoreToggleFocus = useRef(false);
 
-  const firstEpisode = events[0];
-  const lastEpisode = events[events.length - 1];
-  const airDateUtc = firstEpisode.airDateUtc;
+  const firstIssue = events[0];
+  const lastIssue = events[events.length - 1];
+  const airDateUtc = firstIssue.airDateUtc;
   const startTime = moment(airDateUtc);
-  const endTime = moment(lastEpisode.airDateUtc).add(series.runtime, 'minutes');
-  const seasonNumber = firstEpisode.seasonNumber;
+  const endTime = moment(lastIssue.airDateUtc).add(newspaper.runtime, 'minutes');
+  const seasonNumber = firstIssue.seasonNumber;
 
-  const { allDownloaded, anyGrabbed, anyMonitored, allAbsoluteEpisodeNumbers } =
+  const { allDownloaded, anyGrabbed, anyMonitored, allAbsoluteIssueNumbers } =
     useMemo(() => {
       let files = 0;
       let grabbed = 0;
       let monitored = 0;
-      let absoluteEpisodeNumbers = 0;
+      let absoluteIssueNumbers = 0;
 
       events.forEach((event) => {
-        if (event.episodeFileId) {
+        if (event.issueFileId) {
           files++;
         }
 
@@ -74,12 +74,12 @@ function CalendarEventGroup({
           grabbed++;
         }
 
-        if (series.monitored && event.monitored) {
+        if (newspaper.monitored && event.monitored) {
           monitored++;
         }
 
-        if (event.absoluteEpisodeNumber) {
-          absoluteEpisodeNumbers++;
+        if (event.absoluteIssueNumber) {
+          absoluteIssueNumbers++;
         }
       });
 
@@ -87,9 +87,9 @@ function CalendarEventGroup({
         allDownloaded: files === events.length,
         anyGrabbed: grabbed > 0,
         anyMonitored: monitored > 0,
-        allAbsoluteEpisodeNumbers: absoluteEpisodeNumbers === events.length,
+        allAbsoluteIssueNumbers: absoluteIssueNumbers === events.length,
       };
-    }, [series, events]);
+    }, [newspaper, events]);
 
   const anyDownloading = isDownloading || anyGrabbed;
 
@@ -101,17 +101,17 @@ function CalendarEventGroup({
     anyMonitored
   );
   const isMissingAbsoluteNumber =
-    series.seriesType === 'anime' &&
+    newspaper.newspaperType === 'anime' &&
     seasonNumber > 0 &&
-    !allAbsoluteEpisodeNumbers;
-  const expandLabel = translate('CalendarExpandEpisodeGroup', {
+    !allAbsoluteIssueNumbers;
+  const expandLabel = translate('CalendarExpandIssueGroup', {
     count: events.length,
-    series: series.title,
+    newspaper: newspaper.title,
     season: seasonNumber,
     status: getCalendarStatusLabel(statusStyle),
   });
-  const collapseLabel = translate('CalendarCollapseEpisodeGroup', {
-    series: series.title,
+  const collapseLabel = translate('CalendarCollapseIssueGroup', {
+    newspaper: newspaper.title,
     season: seasonNumber,
   });
 
@@ -136,7 +136,7 @@ function CalendarEventGroup({
               return (
                 <li key={event.id}>
                   <CalendarEvent
-                    episodeId={event.id}
+                    issueId={event.id}
                     {...event}
                     onEventModalOpenToggle={onEventModalOpenToggle}
                   />
@@ -171,7 +171,7 @@ function CalendarEventGroup({
       <div id={expandedContentId} hidden={true} />
 
       <div className={styles.info}>
-        <div className={styles.seriesTitle}>{series.title}</div>
+        <div className={styles.newspaperTitle}>{newspaper.title}</div>
 
         <div
           className={classNames(
@@ -184,7 +184,7 @@ function CalendarEventGroup({
               titleWrapperClassName={styles.statusIcon}
               name={icons.WARNING}
               kind={kinds.WARNING}
-              title={translate('EpisodeMissingAbsoluteNumber')}
+              title={translate('IssueMissingAbsoluteNumber')}
             />
           ) : null}
 
@@ -192,37 +192,37 @@ function CalendarEventGroup({
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={icons.DOWNLOADING}
-              title={translate('AnEpisodeIsDownloading')}
+              title={translate('AnIssueIsDownloading')}
             />
           ) : null}
 
-          {firstEpisode.episodeNumber === 1 && seasonNumber > 0 ? (
+          {firstIssue.issueNumber === 1 && seasonNumber > 0 ? (
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={icons.PREMIERE}
               kind={kinds.INFO}
               title={
                 seasonNumber === 1
-                  ? translate('SeriesPremiere')
+                  ? translate('NewspaperPremiere')
                   : translate('SeasonPremiere')
               }
             />
           ) : null}
 
-          {showFinaleIcon && lastEpisode.finaleType ? (
+          {showFinaleIcon && lastIssue.finaleType ? (
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={
-                lastEpisode.finaleType === 'series'
+                lastIssue.finaleType === 'newspaper'
                   ? icons.FINALE_SERIES
                   : icons.FINALE_SEASON
               }
               kind={
-                lastEpisode.finaleType === 'series'
+                lastIssue.finaleType === 'newspaper'
                   ? kinds.DANGER
                   : kinds.WARNING
               }
-              title={getFinaleTypeName(lastEpisode.finaleType)}
+              title={getFinaleTypeName(lastIssue.finaleType)}
             />
           ) : null}
         </div>
@@ -236,16 +236,16 @@ function CalendarEventGroup({
           })}
         </div>
 
-        {showEpisodeInformation ? (
-          <div className={styles.episodeInfo}>
-            {seasonNumber}x{padNumber(firstEpisode.episodeNumber, 2)}-
-            {padNumber(lastEpisode.episodeNumber, 2)}
-            {series.seriesType === 'anime' &&
-            firstEpisode.absoluteEpisodeNumber &&
-            lastEpisode.absoluteEpisodeNumber ? (
-              <span className={styles.absoluteEpisodeNumber}>
-                ({firstEpisode.absoluteEpisodeNumber}-
-                {lastEpisode.absoluteEpisodeNumber})
+        {showIssueInformation ? (
+          <div className={styles.issueInfo}>
+            {seasonNumber}x{padNumber(firstIssue.issueNumber, 2)}-
+            {padNumber(lastIssue.issueNumber, 2)}
+            {newspaper.newspaperType === 'anime' &&
+            firstIssue.absoluteIssueNumber &&
+            lastIssue.absoluteIssueNumber ? (
+              <span className={styles.absoluteIssueNumber}>
+                ({firstIssue.absoluteIssueNumber}-
+                {lastIssue.absoluteIssueNumber})
               </span>
             ) : null}
           </div>
@@ -263,7 +263,7 @@ function CalendarEventGroup({
         )}
       </div>
 
-      {showEpisodeInformation ? (
+      {showIssueInformation ? (
         <Link
           id={toggleButtonId}
           className={styles.expandContainer}

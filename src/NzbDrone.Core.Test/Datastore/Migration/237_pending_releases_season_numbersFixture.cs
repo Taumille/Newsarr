@@ -14,38 +14,38 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     [TestFixture]
     public class pending_releases_season_numbersFixture : MigrationTest<pending_releases_season_numbers>
     {
-        private JObject MigratePendingRelease(string parsedEpisodeInfo, string title = "Series Title")
+        private JObject MigratePendingRelease(string parsedIssueInfo, string title = "Newspaper Title")
         {
             var db = WithDapperMigrationTestDb(c =>
             {
                 c.Insert.IntoTable("PendingReleases").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     Title = title,
                     Added = DateTime.UtcNow,
-                    ParsedEpisodeInfo = parsedEpisodeInfo,
+                    ParsedIssueInfo = parsedIssueInfo,
                     Release = "{}",
                     Reason = (int)PendingReleaseReason.Delay
                 });
             });
 
-            return Json.Deserialize<JObject>(db.Query<string>("SELECT \"ParsedEpisodeInfo\" FROM \"PendingReleases\"").First());
+            return Json.Deserialize<JObject>(db.Query<string>("SELECT \"ParsedIssueInfo\" FROM \"PendingReleases\"").First());
         }
 
         [Test]
         public void should_move_season_number_to_season_numbers()
         {
-            var result = MigratePendingRelease("{\"seriesTitle\":\"Series Title\",\"seasonNumber\":2,\"episodeNumbers\":[10]}");
+            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":2,\"issueNumbers\":[10]}");
 
             result.ContainsKey("seasonNumber").Should().BeFalse();
             result["seasonNumbers"].Values<int>().Should().Equal(2);
-            result["episodeNumbers"].Values<int>().Should().Equal(10);
+            result["issueNumbers"].Values<int>().Should().Equal(10);
         }
 
         [Test]
         public void should_use_season_numbers_parsed_from_title()
         {
-            var result = MigratePendingRelease("{\"seriesTitle\":\"Series Title\",\"seasonNumber\":1,\"fullSeason\":true}", "Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp");
+            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":1,\"fullSeason\":true}", "Newspaper.Title.S01-S03.1080p.BluRay.x264-RlsGrp");
 
             result.ContainsKey("seasonNumber").Should().BeFalse();
             result["seasonNumbers"].Values<int>().Should().Equal(1, 2, 3);
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         [Test]
         public void should_use_season_number_parsed_from_title_for_single_season()
         {
-            var result = MigratePendingRelease("{\"seriesTitle\":\"Series Title\",\"seasonNumber\":2,\"episodeNumbers\":[10]}", "Series.Title.S02E10.1080p.WEB-DL.x264-RlsGrp");
+            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":2,\"issueNumbers\":[10]}", "Newspaper.Title.S02E10.1080p.WEB-DL.x264-RlsGrp");
 
             result["seasonNumbers"].Values<int>().Should().Equal(2);
         }
@@ -62,24 +62,24 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         [Test]
         public void should_fall_back_to_season_number_when_title_cannot_be_parsed()
         {
-            var result = MigratePendingRelease("{\"seriesTitle\":\"Series Title\",\"seasonNumber\":4,\"fullSeason\":true}", "Not a parseable release");
+            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":4,\"fullSeason\":true}", "Not a parseable release");
 
             result["seasonNumbers"].Values<int>().Should().Equal(4);
         }
 
         [Test]
-        public void should_keep_season_number_of_special_episode_remapped_from_title()
+        public void should_keep_season_number_of_special_issue_remapped_from_title()
         {
-            var result = MigratePendingRelease("{\"seriesTitle\":\"Series Title\",\"seasonNumber\":0,\"episodeNumbers\":[3]}", "Series.Title.S02E00.Special.Episode.1080p.WEB-DL.x264-RlsGrp");
+            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":0,\"issueNumbers\":[3]}", "Newspaper.Title.S02E00.Special.Issue.1080p.WEB-DL.x264-RlsGrp");
 
             result["seasonNumbers"].Values<int>().Should().Equal(0);
-            result["episodeNumbers"].Values<int>().Should().Equal(3);
+            result["issueNumbers"].Values<int>().Should().Equal(3);
         }
 
         [Test]
         public void should_set_empty_season_numbers_when_season_number_is_null()
         {
-            var result = MigratePendingRelease("{\"seriesTitle\":\"Series Title\",\"seasonNumber\":null,\"airDate\":\"2026-01-01\"}");
+            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":null,\"airDate\":\"2026-01-01\"}");
 
             result.ContainsKey("seasonNumber").Should().BeFalse();
             result["seasonNumbers"].Values<int>().Should().BeEmpty();
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         [Test]
         public void should_keep_existing_season_numbers()
         {
-            var result = MigratePendingRelease("{\"seriesTitle\":\"Series Title\",\"seasonNumber\":1,\"seasonNumbers\":[1,2,3],\"fullSeason\":true}");
+            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumber\":1,\"seasonNumbers\":[1,2,3],\"fullSeason\":true}");
 
             result.ContainsKey("seasonNumber").Should().BeFalse();
             result["seasonNumbers"].Values<int>().Should().Equal(1, 2, 3);
@@ -97,10 +97,10 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         [Test]
         public void should_not_change_rows_without_season_number()
         {
-            var result = MigratePendingRelease("{\"seriesTitle\":\"Series Title\",\"seasonNumbers\":[4],\"episodeNumbers\":[2]}");
+            var result = MigratePendingRelease("{\"newspaperTitle\":\"Newspaper Title\",\"seasonNumbers\":[4],\"issueNumbers\":[2]}");
 
             result["seasonNumbers"].Values<int>().Should().Equal(4);
-            result["episodeNumbers"].Values<int>().Should().Equal(2);
+            result["issueNumbers"].Values<int>().Should().Equal(2);
         }
     }
 }

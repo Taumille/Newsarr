@@ -305,10 +305,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         {
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
-            remoteEpisode.Release.Title = title;
+            var remoteIssue = CreateRemoteIssue();
+            remoteIssue.Release.Title = title;
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteIssue, CreateIndexer());
 
             Mocker.GetMock<ISabnzbdProxy>()
                 .Verify(v => v.DownloadNzb(It.IsAny<byte[]>(), filename, It.IsAny<string>(), It.IsAny<int>(), It.IsAny<SabnzbdSettings>()), Times.Once());
@@ -319,9 +319,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         {
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteIssue = CreateRemoteIssue();
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteIssue, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }
@@ -354,20 +354,20 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         }
 
         [Test]
-        public async Task Download_should_use_sabRecentTvPriority_when_recentEpisode_is_true()
+        public async Task Download_should_use_sabRecentTvPriority_when_recentIssue_is_true()
         {
             Mocker.GetMock<ISabnzbdProxy>()
                     .Setup(s => s.DownloadNzb(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), (int)SabnzbdPriority.High, It.IsAny<SabnzbdSettings>()))
                     .Returns(new SabnzbdAddResponse { Ids = new List<string> { "newsarrtest" } });
 
-            var remoteEpisode = CreateRemoteEpisode();
-            remoteEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            var remoteIssue = CreateRemoteIssue();
+            remoteIssue.Issues = Builder<Issue>.CreateListOfSize(1)
                                                       .All()
-                                                      .With(e => e.AirDate = DateTime.Today.ToString(Episode.AIR_DATE_FORMAT))
+                                                      .With(e => e.AirDate = DateTime.Today.ToString(Issue.AIR_DATE_FORMAT))
                                                       .Build()
                                                       .ToList();
 
-            await Subject.Download(remoteEpisode, CreateIndexer());
+            await Subject.Download(remoteIssue, CreateIndexer());
 
             Mocker.GetMock<ISabnzbdProxy>()
                   .Verify(v => v.DownloadNzb(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<string>(), (int)SabnzbdPriority.High, It.IsAny<SabnzbdSettings>()), Times.Once());
@@ -693,7 +693,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_remove_output_path_folder_when_deleting_a_completed_item_and_delete_data_is_true()
         {
-            var path = @"C:\Test\Series.Title.S01E01".AsOsAgnostic();
+            var path = @"C:\Test\Newspaper.Title.S01E01".AsOsAgnostic();
             _downloadClientItem.OutputPath = new OsPath(path);
 
             Mocker.GetMock<IDiskProvider>()
@@ -717,7 +717,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_true()
         {
-            var path = @"C:\Test\Series.Title.S01E01.mkv".AsOsAgnostic();
+            var path = @"C:\Test\Newspaper.Title.S01E01.mkv".AsOsAgnostic();
             _downloadClientItem.OutputPath = new OsPath(path);
 
             Mocker.GetMock<IDiskProvider>()
@@ -745,7 +745,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_not_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_true_if_it_does_not_exist()
         {
-            var path = @"C:\Test\Series.Title.S01E01.mkv".AsOsAgnostic();
+            var path = @"C:\Test\Newspaper.Title.S01E01.mkv".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(path))
@@ -772,7 +772,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_not_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_false()
         {
-            var path = @"C:\Test\Series.Title.S01E01.mkv".AsOsAgnostic();
+            var path = @"C:\Test\Newspaper.Title.S01E01.mkv".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(path))

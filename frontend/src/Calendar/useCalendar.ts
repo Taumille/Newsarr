@@ -2,7 +2,7 @@ import { keepPreviousData } from '@tanstack/react-query';
 import moment, { Moment, MomentInput } from 'moment-timezone';
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
-import { setEpisodeQueryKey } from 'Episode/useEpisode';
+import { setIssueQueryKey } from 'Issue/useIssue';
 import { Filter, FilterBuilderProp } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
@@ -58,7 +58,7 @@ interface CalendarStore {
   time: Moment;
   dates: string[];
   dayCount: number;
-  searchMissingEpisodeIds?: number[];
+  searchMissingIssueIds?: number[];
 }
 
 const calendarStore = create<CalendarStore>(() => ({
@@ -140,7 +140,7 @@ const useCalendar = () => {
   });
 
   useEffect(() => {
-    setEpisodeQueryKey('calendar', queryKey);
+    setIssueQueryKey('calendar', queryKey);
   }, [queryKey]);
 
   return {
@@ -191,12 +191,12 @@ export const useCalendarRange = () => {
   };
 };
 
-export const useCalendarSearchMissingEpisodeIds = () => {
-  return calendarStore((state) => state.searchMissingEpisodeIds);
+export const useCalendarSearchMissingIssueIds = () => {
+  return calendarStore((state) => state.searchMissingIssueIds);
 };
 
-export const setCalendarSearchMissingEpisodeIds = (episodeIds: number[]) => {
-  calendarStore.setState({ searchMissingEpisodeIds: episodeIds });
+export const setCalendarSearchMissingIssueIds = (issueIds: number[]) => {
+  calendarStore.setState({ searchMissingIssueIds: issueIds });
 };
 
 export const setCalendarDayCount = (dayCount: number) => {

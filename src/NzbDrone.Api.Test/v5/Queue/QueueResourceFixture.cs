@@ -10,15 +10,15 @@ namespace NzbDrone.Api.Test.v5.Queue
     public class QueueResourceFixture
     {
         [Test]
-        public void should_group_episodes_by_season()
+        public void should_group_issues_by_season()
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
-                Episodes =
+                Issues =
                 [
-                    new Episode { Id = 1, SeasonNumber = 1, EpisodeFileId = 1 },
-                    new Episode { Id = 2, SeasonNumber = 1 },
-                    new Episode { Id = 3, SeasonNumber = 2 }
+                    new Issue { Id = 1, SeasonNumber = 1, IssueFileId = 1 },
+                    new Issue { Id = 2, SeasonNumber = 1 },
+                    new Issue { Id = 3, SeasonNumber = 2 }
                 ]
             };
 
@@ -26,17 +26,17 @@ namespace NzbDrone.Api.Test.v5.Queue
 
             resource.Seasons.Should().BeEquivalentTo(new List<QueueSeasonResource>
             {
-                new() { SeasonNumber = 1, EpisodeCount = 2, EpisodesWithFilesCount = 1 },
-                new() { SeasonNumber = 2, EpisodeCount = 1, EpisodesWithFilesCount = 0 }
+                new() { SeasonNumber = 1, IssueCount = 2, IssuesWithFilesCount = 1 },
+                new() { SeasonNumber = 2, IssueCount = 1, IssuesWithFilesCount = 0 }
             });
         }
 
         [Test]
-        public void should_return_empty_seasons_when_queue_item_has_no_episodes()
+        public void should_return_empty_seasons_when_queue_item_has_no_issues()
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
-                Episodes = []
+                Issues = []
             };
 
             var resource = queue.ToResource(false, false);

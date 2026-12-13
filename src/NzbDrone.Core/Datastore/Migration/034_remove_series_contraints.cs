@@ -4,11 +4,11 @@ using NzbDrone.Core.Datastore.Migration.Framework;
 namespace NzbDrone.Core.Datastore.Migration
 {
     [Migration(34)]
-    public class remove_series_contraints : NzbDroneMigrationBase
+    public class remove_newspaper_contraints : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Series")
+            Alter.Table("Newspaper")
                 .AlterColumn("TvRageId").AsInt32()
                 .AlterColumn("ImdbId").AsString().Nullable()
                 .AlterColumn("TitleSlug").AsString().Nullable();

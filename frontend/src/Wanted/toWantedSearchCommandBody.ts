@@ -3,10 +3,10 @@ import { PropertyFilter } from 'Filters/Filter';
 
 export interface WantedSearchCommandBody extends NewCommandBody {
   name: string;
-  seriesIds?: number[];
+  newspaperIds?: number[];
   qualityProfileIds?: number[];
-  seriesType?: string[];
-  seriesTags?: number[];
+  newspaperType?: string[];
+  newspaperTags?: number[];
   quality?: number[];
 }
 
@@ -19,14 +19,14 @@ const toWantedSearchCommandBody = (
   for (const f of filters) {
     const value = Array.isArray(f.value) ? f.value : [f.value];
 
-    if (f.key === 'seriesIds') {
-      body.seriesIds = value as number[];
+    if (f.key === 'newspaperIds') {
+      body.newspaperIds = value as number[];
     } else if (f.key === 'qualityProfileIds') {
       body.qualityProfileIds = value as number[];
-    } else if (f.key === 'seriesType') {
-      body.seriesType = value as string[];
-    } else if (f.key === 'seriesTags') {
-      body.seriesTags = value as number[];
+    } else if (f.key === 'newspaperType') {
+      body.newspaperType = value as string[];
+    } else if (f.key === 'newspaperTags') {
+      body.newspaperTags = value as number[];
     } else if (f.key === 'quality') {
       body.quality = value as number[];
     }

@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Notifications.Emby
     public interface IMediaBrowserService
     {
         void Notify(MediaBrowserSettings settings, string title, string message);
-        void Update(MediaBrowserSettings settings, Series series, string updateType);
+        void Update(MediaBrowserSettings settings, Newspaper newspaper, string updateType);
         ValidationFailure Test(MediaBrowserSettings settings);
     }
 
@@ -36,13 +36,13 @@ namespace NzbDrone.Core.Notifications.Emby
             _proxy.Notify(settings, title, message);
         }
 
-        public void Update(MediaBrowserSettings settings, Series series, string updateType)
+        public void Update(MediaBrowserSettings settings, Newspaper newspaper, string updateType)
         {
             HashSet<string> paths;
 
-            paths = _proxy.GetPaths(settings, series);
+            paths = _proxy.GetPaths(settings, newspaper);
 
-            var mappedPath = new OsPath(series.Path);
+            var mappedPath = new OsPath(newspaper.Path);
 
             if (settings.MapTo.IsNotNullOrWhiteSpace())
             {

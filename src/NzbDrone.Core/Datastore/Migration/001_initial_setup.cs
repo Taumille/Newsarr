@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("RootFolders")
                   .WithColumn("Path").AsString().Unique();
 
-            Create.TableForModel("Series")
+            Create.TableForModel("Newspaper")
                 .WithColumn("TvdbId").AsInt32().Unique()
                 .WithColumn("TvRageId").AsInt32().Unique()
                 .WithColumn("ImdbId").AsString().Unique()
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("LastInfoSync").AsDateTime().Nullable()
                 .WithColumn("LastDiskSync").AsDateTime().Nullable()
                 .WithColumn("Runtime").AsInt32()
-                .WithColumn("SeriesType").AsInt32()
+                .WithColumn("NewspaperType").AsInt32()
                 .WithColumn("BacklogSetting").AsInt32()
                 .WithColumn("Network").AsString().Nullable()
                 .WithColumn("CustomStartDate").AsDateTime().Nullable()
@@ -42,27 +42,27 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("NextAiring").AsDateTime().Nullable();
 
             Create.TableForModel("Seasons")
-                .WithColumn("SeriesId").AsInt32()
+                .WithColumn("NewspaperId").AsInt32()
                 .WithColumn("SeasonNumber").AsInt32()
                 .WithColumn("Ignored").AsBoolean();
 
-            Create.TableForModel("Episodes")
-                .WithColumn("TvDbEpisodeId").AsInt32().Unique()
-                .WithColumn("SeriesId").AsInt32()
+            Create.TableForModel("Issues")
+                .WithColumn("TvDbIssueId").AsInt32().Unique()
+                .WithColumn("NewspaperId").AsInt32()
                 .WithColumn("SeasonNumber").AsInt32()
-                .WithColumn("EpisodeNumber").AsInt32()
+                .WithColumn("IssueNumber").AsInt32()
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("Ignored").AsBoolean().Nullable()
-                .WithColumn("EpisodeFileId").AsInt32().Nullable()
+                .WithColumn("IssueFileId").AsInt32().Nullable()
                 .WithColumn("AirDate").AsDateTime().Nullable()
-                .WithColumn("AbsoluteEpisodeNumber").AsInt32().Nullable()
-                .WithColumn("SceneAbsoluteEpisodeNumber").AsInt32().Nullable()
+                .WithColumn("AbsoluteIssueNumber").AsInt32().Nullable()
+                .WithColumn("SceneAbsoluteIssueNumber").AsInt32().Nullable()
                 .WithColumn("SceneSeasonNumber").AsInt32().Nullable()
-                .WithColumn("SceneEpisodeNumber").AsInt32().Nullable();
+                .WithColumn("SceneIssueNumber").AsInt32().Nullable();
 
-            Create.TableForModel("EpisodeFiles")
-                  .WithColumn("SeriesId").AsInt32()
+            Create.TableForModel("IssueFiles")
+                  .WithColumn("NewspaperId").AsInt32()
                   .WithColumn("Path").AsString().Unique()
                   .WithColumn("Quality").AsString()
                   .WithColumn("Size").AsInt64()
@@ -72,8 +72,8 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("ReleaseGroup").AsString().Nullable();
 
             Create.TableForModel("History")
-                  .WithColumn("EpisodeId").AsInt32()
-                  .WithColumn("SeriesId").AsInt32()
+                  .WithColumn("IssueId").AsInt32()
+                  .WithColumn("NewspaperId").AsInt32()
                   .WithColumn("NzbTitle").AsString()
                   .WithColumn("Date").AsDateTime()
                   .WithColumn("Quality").AsString()
@@ -120,9 +120,9 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("UseSceneName").AsBoolean()
                   .WithColumn("Separator").AsString()
                   .WithColumn("NumberStyle").AsInt32()
-                  .WithColumn("IncludeSeriesTitle").AsBoolean()
-                  .WithColumn("MultiEpisodeStyle").AsInt32()
-                  .WithColumn("IncludeEpisodeTitle").AsBoolean()
+                  .WithColumn("IncludeNewspaperTitle").AsBoolean()
+                  .WithColumn("MultiIssueStyle").AsInt32()
+                  .WithColumn("IncludeIssueTitle").AsBoolean()
                   .WithColumn("IncludeQuality").AsBoolean()
                   .WithColumn("ReplaceSpaces").AsBoolean()
                   .WithColumn("SeasonFolderFormat").AsString();

@@ -17,14 +17,14 @@ namespace NzbDrone.Core.Test.MediaCoverTests
     [TestFixture]
     public class MediaCoverServiceFixture : CoreTest<MediaCoverService>
     {
-        private Series _series;
+        private Newspaper _newspaper;
 
         [SetUp]
         public void Setup()
         {
             Mocker.SetConstant<IAppFolderInfo>(new AppFolderInfo(Mocker.Resolve<IStartupContext>()));
 
-            _series = Builder<Series>.CreateNew()
+            _newspaper = Builder<Newspaper>.CreateNew()
                 .With(v => v.Id = 2)
                 .With(v => v.Added = DateTime.UtcNow)
                 .With(v => v.Images = new List<MediaCover.MediaCover> { new(MediaCoverTypes.Poster, "") })
@@ -96,18 +96,18 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(false);
 
-            Subject.ConvertToLocalUrls(_series.Id, covers, _series.Added);
+            Subject.ConvertToLocalUrls(_newspaper.Id, covers, _newspaper.Added);
 
-            covers.Single().Url.Should().Be($"/MediaCover/{_series.Id}/poster.jpg");
+            covers.Single().Url.Should().Be($"/MediaCover/{_newspaper.Id}/poster.jpg");
 
             Mocker.GetMock<ICoverExistsSpecification>()
                   .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.HandleAsync(new SeriesUpdatedEvent(_series));
-            Subject.ConvertToLocalUrls(_series.Id, covers, _series.Added);
+            Subject.HandleAsync(new NewspaperUpdatedEvent(_newspaper));
+            Subject.ConvertToLocalUrls(_newspaper.Id, covers, _newspaper.Added);
 
-            covers.Single().Url.Should().Be($"/MediaCover/{_series.Id}/poster.jpg?h=2a57c239a7baaae159e7");
+            covers.Single().Url.Should().Be($"/MediaCover/{_newspaper.Id}/poster.jpg?h=2a57c239a7baaae159e7");
         }
 
         [Test]
@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         }
 
         [Test]
-        public void should_not_check_if_cover_exists_for_series_added_more_than_a_day_ago()
+        public void should_not_check_if_cover_exists_for_newspaper_added_more_than_a_day_ago()
         {
             var covers = new List<MediaCover.MediaCover>
             {
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.HandleAsync(new SeriesUpdatedEvent(_series));
+            Subject.HandleAsync(new NewspaperUpdatedEvent(_newspaper));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
@@ -171,7 +171,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(false);
 
-            Subject.HandleAsync(new SeriesUpdatedEvent(_series));
+            Subject.HandleAsync(new NewspaperUpdatedEvent(_newspaper));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
@@ -192,7 +192,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.GetFileSize(It.IsAny<string>()))
                   .Returns(1000);
 
-            Subject.HandleAsync(new SeriesUpdatedEvent(_series));
+            Subject.HandleAsync(new NewspaperUpdatedEvent(_newspaper));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never());
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.GetFileSize(It.IsAny<string>()))
                   .Returns(0);
 
-            Subject.HandleAsync(new SeriesUpdatedEvent(_series));
+            Subject.HandleAsync(new NewspaperUpdatedEvent(_newspaper));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
@@ -234,7 +234,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
                   .Throws<ApplicationException>();
 
-            Subject.HandleAsync(new SeriesUpdatedEvent(_series));
+            Subject.HandleAsync(new NewspaperUpdatedEvent(_newspaper));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));

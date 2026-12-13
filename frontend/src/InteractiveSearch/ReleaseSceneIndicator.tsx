@@ -12,27 +12,27 @@ import styles from './ReleaseSceneIndicator.module.css';
 
 function formatReleaseNumber(
   seasonNumbers: number[],
-  episodeNumbers: number[] | undefined,
-  absoluteEpisodeNumbers: number[] | undefined
+  issueNumbers: number[] | undefined,
+  absoluteIssueNumbers: number[] | undefined
 ) {
-  if (episodeNumbers && episodeNumbers.length) {
-    if (episodeNumbers.length > 1) {
-      return `${seasonNumbers[0]}x${episodeNumbers[0]}-${
-        episodeNumbers[episodeNumbers.length - 1]
+  if (issueNumbers && issueNumbers.length) {
+    if (issueNumbers.length > 1) {
+      return `${seasonNumbers[0]}x${issueNumbers[0]}-${
+        issueNumbers[issueNumbers.length - 1]
       }`;
     }
 
-    return `${seasonNumbers[0]}x${episodeNumbers[0]}`;
+    return `${seasonNumbers[0]}x${issueNumbers[0]}`;
   }
 
-  if (absoluteEpisodeNumbers && absoluteEpisodeNumbers.length) {
-    if (absoluteEpisodeNumbers.length > 1) {
-      return `${absoluteEpisodeNumbers[0]}-${
-        absoluteEpisodeNumbers[absoluteEpisodeNumbers.length - 1]
+  if (absoluteIssueNumbers && absoluteIssueNumbers.length) {
+    if (absoluteIssueNumbers.length > 1) {
+      return `${absoluteIssueNumbers[0]}-${
+        absoluteIssueNumbers[absoluteIssueNumbers.length - 1]
       }`;
     }
 
-    return absoluteEpisodeNumbers[0];
+    return absoluteIssueNumbers[0];
   }
 
   if (seasonNumbers.length > 1) {
@@ -49,17 +49,17 @@ function formatReleaseNumber(
 interface ReleaseSceneIndicatorProps {
   className: string;
   seasonNumbers: number[];
-  episodeNumbers?: number[];
-  absoluteEpisodeNumbers?: number[];
+  issueNumbers?: number[];
+  absoluteIssueNumbers?: number[];
   sceneSeasonNumbers: number[];
-  sceneEpisodeNumbers?: number[];
-  sceneAbsoluteEpisodeNumbers?: number[];
+  sceneIssueNumbers?: number[];
+  sceneAbsoluteIssueNumbers?: number[];
   sceneMapping?: {
     sceneOrigin?: string;
     title?: string;
     comment?: string;
   };
-  episodeRequested: boolean;
+  issueRequested: boolean;
   isDaily: boolean;
 }
 
@@ -67,13 +67,13 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
   const {
     className,
     seasonNumbers,
-    episodeNumbers,
-    absoluteEpisodeNumbers,
+    issueNumbers,
+    absoluteIssueNumbers,
     sceneSeasonNumbers,
-    sceneEpisodeNumbers,
-    sceneAbsoluteEpisodeNumbers,
+    sceneIssueNumbers,
+    sceneAbsoluteIssueNumbers,
     sceneMapping = {},
-    episodeRequested,
+    issueRequested,
     isDaily,
   } = props;
 
@@ -85,13 +85,13 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
 
   let mappingDifferent = !_.isEqual(sceneSeasonNumbers, seasonNumbers);
 
-  if (sceneEpisodeNumbers !== undefined) {
+  if (sceneIssueNumbers !== undefined) {
     mappingDifferent =
-      mappingDifferent || !_.isEqual(sceneEpisodeNumbers, episodeNumbers);
-  } else if (sceneAbsoluteEpisodeNumbers !== undefined) {
+      mappingDifferent || !_.isEqual(sceneIssueNumbers, issueNumbers);
+  } else if (sceneAbsoluteIssueNumbers !== undefined) {
     mappingDifferent =
       mappingDifferent ||
-      !_.isEqual(sceneAbsoluteEpisodeNumbers, absoluteEpisodeNumbers);
+      !_.isEqual(sceneAbsoluteIssueNumbers, absoluteIssueNumbers);
   }
 
   if (!sceneMapping && !mappingDifferent) {
@@ -100,13 +100,13 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
 
   const releaseNumber = formatReleaseNumber(
     sceneSeasonNumbers,
-    sceneEpisodeNumbers,
-    sceneAbsoluteEpisodeNumbers
+    sceneIssueNumbers,
+    sceneAbsoluteIssueNumbers
   );
   const mappedNumber = formatReleaseNumber(
     seasonNumbers,
-    episodeNumbers,
-    absoluteEpisodeNumbers
+    issueNumbers,
+    absoluteIssueNumbers
   );
   const messages = [];
 
@@ -149,7 +149,7 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
     level = styles.levelNormal;
   }
 
-  if (!episodeRequested) {
+  if (!issueRequested) {
     if (!isMixed && !isUnknown) {
       level = styles.levelNotRequested;
     }
@@ -162,8 +162,8 @@ function ReleaseSceneIndicator(props: ReleaseSceneIndicatorProps) {
       );
     } else {
       messages.push(
-        <div key="unknown-series">
-          {translate('ReleaseSceneIndicatorUnknownSeries')}
+        <div key="unknown-newspaper">
+          {translate('ReleaseSceneIndicatorUnknownNewspaper')}
         </div>
       );
     }

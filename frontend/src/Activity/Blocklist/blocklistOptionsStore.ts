@@ -15,8 +15,8 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
       sortDirection: 'descending',
       columns: [
         {
-          name: 'series.sortTitle',
-          label: () => translate('SeriesTitle'),
+          name: 'newspaper.sortTitle',
+          label: () => translate('NewspaperTitle'),
           isSortable: true,
           isVisible: true,
         },

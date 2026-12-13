@@ -53,7 +53,7 @@ function ParseModalContent(props: ParseModalContentProps) {
             className={styles.input}
             name="title"
             value={title}
-            placeholder="eg. Series.Title.S01E05.720p.HDTV-RlsGroup"
+            placeholder="eg. Newspaper.Title.S01E05.720p.HDTV-RlsGroup"
             autoFocus={true}
             onChange={onInputChange}
           />
@@ -79,13 +79,13 @@ function ParseModalContent(props: ParseModalContentProps) {
           </div>
         ) : null}
 
-        {!isLoading && title && !error && !data.parsedEpisodeInfo ? (
+        {!isLoading && title && !error && !data.parsedIssueInfo ? (
           <div className={styles.message}>
             {translate('ParseModalUnableToParse')}
           </div>
         ) : null}
 
-        {!isLoading && !error && data.parsedEpisodeInfo ? (
+        {!isLoading && !error && data.parsedIssueInfo ? (
           <ParseResult item={data} />
         ) : null}
 

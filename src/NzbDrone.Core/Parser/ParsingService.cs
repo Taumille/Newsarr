@@ -13,198 +13,198 @@ namespace NzbDrone.Core.Parser
 {
     public interface IParsingService
     {
-        Series GetSeries(string title);
-        FindSeriesResult GetSeriesMatch(string title);
-        RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
-        RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, Series series);
-        RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int seriesId, IEnumerable<int> episodeIds);
-        List<Episode> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null);
-        ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
-        ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Series series);
+        Newspaper GetNewspaper(string title);
+        FindNewspaperResult GetNewspaperMatch(string title);
+        RemoteIssue Map(ParsedIssueInfo parsedIssueInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
+        RemoteIssue Map(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper);
+        RemoteIssue Map(ParsedIssueInfo parsedIssueInfo, int newspaperId, IEnumerable<int> issueIds);
+        List<Issue> GetIssues(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper, bool sceneSource, SearchCriteriaBase searchCriteria = null);
+        ParsedIssueInfo ParseSpecialIssueTitle(ParsedIssueInfo parsedIssueInfo, string releaseTitle, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
+        ParsedIssueInfo ParseSpecialIssueTitle(ParsedIssueInfo parsedIssueInfo, string releaseTitle, Newspaper newspaper);
     }
 
     public class ParsingService : IParsingService
     {
-        private readonly IEpisodeService _episodeService;
-        private readonly ISeriesService _seriesService;
+        private readonly IIssueService _issueService;
+        private readonly INewspaperService _newspaperService;
         private readonly ISceneMappingService _sceneMappingService;
         private readonly Logger _logger;
 
-        public ParsingService(IEpisodeService episodeService,
-                              ISeriesService seriesService,
+        public ParsingService(IIssueService issueService,
+                              INewspaperService newspaperService,
                               ISceneMappingService sceneMappingService,
                               Logger logger)
         {
-            _episodeService = episodeService;
-            _seriesService = seriesService;
+            _issueService = issueService;
+            _newspaperService = newspaperService;
             _sceneMappingService = sceneMappingService;
             _logger = logger;
         }
 
-        public Series GetSeries(string title)
+        public Newspaper GetNewspaper(string title)
         {
-            return GetSeriesMatch(title).Series;
+            return GetNewspaperMatch(title).Newspaper;
         }
 
-        public FindSeriesResult GetSeriesMatch(string title)
+        public FindNewspaperResult GetNewspaperMatch(string title)
         {
-            var ambiguousSeries = new List<Series>();
-            var result = FindSeriesByTitle(title, ambiguousSeries);
+            var ambiguousNewspaper = new List<Newspaper>();
+            var result = FindNewspaperByTitle(title, ambiguousNewspaper);
 
-            if (result.Series == null && ambiguousSeries.Any())
+            if (result.Newspaper == null && ambiguousNewspaper.Any())
             {
-                _logger.Debug("Title {0} matches multiple series: {1}", title, string.Join(", ", ambiguousSeries));
-                result.AmbiguousSeries = ambiguousSeries;
+                _logger.Debug("Title {0} matches multiple newspaper: {1}", title, string.Join(", ", ambiguousNewspaper));
+                result.AmbiguousNewspaper = ambiguousNewspaper;
             }
 
             return result;
         }
 
-        private FindSeriesResult FindSeriesByTitle(string title, List<Series> ambiguousSeries)
+        private FindNewspaperResult FindNewspaperByTitle(string title, List<Newspaper> ambiguousNewspaper)
         {
-            var parsedEpisodeInfo = Parser.ParseTitle(title);
+            var parsedIssueInfo = Parser.ParseTitle(title);
 
-            if (parsedEpisodeInfo == null)
+            if (parsedIssueInfo == null)
             {
-                return CreateResult(SelectTitleMatch(_seriesService.FindAllByTitle(title), ambiguousSeries), SeriesMatchType.Title);
+                return CreateResult(SelectTitleMatch(_newspaperService.FindAllByTitle(title), ambiguousNewspaper), NewspaperMatchType.Title);
             }
 
-            var tvdbId = _sceneMappingService.FindTvdbId(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1));
+            var tvdbId = _sceneMappingService.FindTvdbId(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle, parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1));
 
             if (tvdbId.HasValue)
             {
-                return CreateResult(_seriesService.FindByTvdbId(tvdbId.Value), SeriesMatchType.Alias);
+                return CreateResult(_newspaperService.FindByTvdbId(tvdbId.Value), NewspaperMatchType.Alias);
             }
 
-            var series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitle), ambiguousSeries);
+            var newspaper = SelectTitleMatch(_newspaperService.FindAllByTitle(parsedIssueInfo.NewspaperTitle), ambiguousNewspaper);
 
-            if (series == null && parsedEpisodeInfo.SeriesTitleInfo.AllTitles != null)
+            if (newspaper == null && parsedIssueInfo.NewspaperTitleInfo.AllTitles != null)
             {
-                series = GetSeriesByAllTitles(parsedEpisodeInfo, ambiguousSeries);
+                newspaper = GetNewspaperByAllTitles(parsedIssueInfo, ambiguousNewspaper);
             }
 
-            if (series == null)
+            if (newspaper == null)
             {
-                series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitleInfo.TitleWithoutYear, parsedEpisodeInfo.SeriesTitleInfo.Year), ambiguousSeries);
+                newspaper = SelectTitleMatch(_newspaperService.FindAllByTitle(parsedIssueInfo.NewspaperTitleInfo.TitleWithoutYear, parsedIssueInfo.NewspaperTitleInfo.Year), ambiguousNewspaper);
             }
 
-            return CreateResult(series, SeriesMatchType.Title);
+            return CreateResult(newspaper, NewspaperMatchType.Title);
         }
 
-        private static FindSeriesResult CreateResult(Series series, SeriesMatchType matchType)
+        private static FindNewspaperResult CreateResult(Newspaper newspaper, NewspaperMatchType matchType)
         {
-            return new FindSeriesResult(series, series == null ? SeriesMatchType.Unknown : matchType);
+            return new FindNewspaperResult(newspaper, newspaper == null ? NewspaperMatchType.Unknown : matchType);
         }
 
-        private Series GetSeriesByAllTitles(ParsedEpisodeInfo parsedEpisodeInfo, List<Series> ambiguousSeries)
+        private Newspaper GetNewspaperByAllTitles(ParsedIssueInfo parsedIssueInfo, List<Newspaper> ambiguousNewspaper)
         {
-            var year = parsedEpisodeInfo.SeriesTitleInfo.Year;
-            Series foundSeries = null;
+            var year = parsedIssueInfo.NewspaperTitleInfo.Year;
+            Newspaper foundNewspaper = null;
             int? foundTvdbId = null;
 
             // Match each title individually, they must all resolve to the same tvdbid
-            foreach (var title in parsedEpisodeInfo.SeriesTitleInfo.AllTitles)
+            foreach (var title in parsedIssueInfo.NewspaperTitleInfo.AllTitles)
             {
-                Series series = null;
+                Newspaper newspaper = null;
 
                 if (year > 0)
                 {
-                    series = SelectTitleMatch(_seriesService.FindAllByTitle(title, year), ambiguousSeries);
+                    newspaper = SelectTitleMatch(_newspaperService.FindAllByTitle(title, year), ambiguousNewspaper);
 
                     // Fall back to title + year being part of the title, this will allow
-                    // matching series with the same name that include the year in the title.
-                    if (series == null)
+                    // matching newspaper with the same name that include the year in the title.
+                    if (newspaper == null)
                     {
-                        series = SelectTitleMatch(_seriesService.FindAllByTitle($"{title} {year}"), ambiguousSeries);
+                        newspaper = SelectTitleMatch(_newspaperService.FindAllByTitle($"{title} {year}"), ambiguousNewspaper);
                     }
                 }
                 else
                 {
-                    series = SelectTitleMatch(_seriesService.FindAllByTitle(title), ambiguousSeries);
+                    newspaper = SelectTitleMatch(_newspaperService.FindAllByTitle(title), ambiguousNewspaper);
                 }
 
-                var tvdbId = series?.TvdbId;
+                var tvdbId = newspaper?.TvdbId;
 
-                if (series == null)
+                if (newspaper == null)
                 {
-                    tvdbId = _sceneMappingService.FindTvdbId(title, parsedEpisodeInfo.ReleaseTitle, parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1));
+                    tvdbId = _sceneMappingService.FindTvdbId(title, parsedIssueInfo.ReleaseTitle, parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1));
                 }
 
                 if (!tvdbId.HasValue)
                 {
-                    _logger.Trace("Title {0} not matching any series.", title);
+                    _logger.Trace("Title {0} not matching any newspaper.", title);
                     continue;
                 }
 
                 if (foundTvdbId.HasValue && tvdbId != foundTvdbId)
                 {
-                    _logger.Trace("Title {0} both matches tvdbid {1} and {2}, no series selected.", parsedEpisodeInfo.SeriesTitle, foundTvdbId, tvdbId);
+                    _logger.Trace("Title {0} both matches tvdbid {1} and {2}, no newspaper selected.", parsedIssueInfo.NewspaperTitle, foundTvdbId, tvdbId);
                     return null;
                 }
 
-                if (foundSeries == null)
+                if (foundNewspaper == null)
                 {
-                    foundSeries = series;
+                    foundNewspaper = newspaper;
                 }
 
                 foundTvdbId = tvdbId;
             }
 
-            if (foundSeries == null && foundTvdbId.HasValue)
+            if (foundNewspaper == null && foundTvdbId.HasValue)
             {
-                foundSeries = _seriesService.FindByTvdbId(foundTvdbId.Value);
+                foundNewspaper = _newspaperService.FindByTvdbId(foundTvdbId.Value);
             }
 
-            return foundSeries;
+            return foundNewspaper;
         }
 
-        private Series GetSeriesAliasTitleAndYear(ParsedEpisodeInfo parsedEpisodeInfo)
+        private Newspaper GetNewspaperAliasTitleAndYear(ParsedIssueInfo parsedIssueInfo)
         {
-            var year = parsedEpisodeInfo.SeriesTitleInfo.Year;
-            var titleWithoutyear = parsedEpisodeInfo.SeriesTitleInfo.TitleWithoutYear;
-            var tvdbId = _sceneMappingService.FindTvdbId(titleWithoutyear, parsedEpisodeInfo.ReleaseTitle, parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1));
+            var year = parsedIssueInfo.NewspaperTitleInfo.Year;
+            var titleWithoutyear = parsedIssueInfo.NewspaperTitleInfo.TitleWithoutYear;
+            var tvdbId = _sceneMappingService.FindTvdbId(titleWithoutyear, parsedIssueInfo.ReleaseTitle, parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1));
 
             if (tvdbId.HasValue)
             {
-                var series = _seriesService.FindByTvdbId(tvdbId.Value);
+                var newspaper = _newspaperService.FindByTvdbId(tvdbId.Value);
 
-                if (series != null && series.Year == year)
+                if (newspaper != null && newspaper.Year == year)
                 {
-                    return series;
+                    return newspaper;
                 }
             }
 
             return null;
         }
 
-        public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
+        public RemoteIssue Map(ParsedIssueInfo parsedIssueInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
         {
-            return Map(parsedEpisodeInfo, tvdbId, tvRageId, imdbId, tmdbId, null, searchCriteria);
+            return Map(parsedIssueInfo, tvdbId, tvRageId, imdbId, tmdbId, null, searchCriteria);
         }
 
-        public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, Series series)
+        public RemoteIssue Map(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper)
         {
-            return Map(parsedEpisodeInfo, 0, 0, null, 0, series, null);
+            return Map(parsedIssueInfo, 0, 0, null, 0, newspaper, null);
         }
 
-        public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int seriesId, IEnumerable<int> episodeIds)
+        public RemoteIssue Map(ParsedIssueInfo parsedIssueInfo, int newspaperId, IEnumerable<int> issueIds)
         {
-            return new RemoteEpisode
+            return new RemoteIssue
                    {
-                       ParsedEpisodeInfo = parsedEpisodeInfo,
-                       Series = _seriesService.GetSeries(seriesId),
-                       Episodes = _episodeService.GetEpisodes(episodeIds)
+                       ParsedIssueInfo = parsedIssueInfo,
+                       Newspaper = _newspaperService.GetNewspaper(newspaperId),
+                       Issues = _issueService.GetIssues(issueIds)
                    };
         }
 
-        private RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Series series, SearchCriteriaBase searchCriteria)
+        private RemoteIssue Map(ParsedIssueInfo parsedIssueInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Newspaper newspaper, SearchCriteriaBase searchCriteria)
         {
-            int? seasonNumber = parsedEpisodeInfo.SeasonNumbers.Any() ? parsedEpisodeInfo.SeasonNumbers.First() : null;
-            var sceneMapping = _sceneMappingService.FindSceneMapping(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, seasonNumber ?? -1);
+            int? seasonNumber = parsedIssueInfo.SeasonNumbers.Any() ? parsedIssueInfo.SeasonNumbers.First() : null;
+            var sceneMapping = _sceneMappingService.FindSceneMapping(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle, seasonNumber ?? -1);
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteIssue = new RemoteIssue
             {
-                ParsedEpisodeInfo = parsedEpisodeInfo,
+                ParsedIssueInfo = parsedIssueInfo,
                 SceneMapping = sceneMapping,
                 MappedSeasonNumber = seasonNumber
             };
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Parser
             var sceneSource = true;
             if (sceneMapping != null)
             {
-                remoteEpisode.MappedSeasonNumber = MapSeasonNumber(sceneMapping, seasonNumber, parsedEpisodeInfo.IsSeasonTitle);
+                remoteIssue.MappedSeasonNumber = MapSeasonNumber(sceneMapping, seasonNumber, parsedIssueInfo.IsSeasonTitle);
 
                 if (sceneMapping.SceneOrigin == "tvdb")
                 {
@@ -221,210 +221,210 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            if (series == null)
+            if (newspaper == null)
             {
-                var seriesMatch = FindSeries(parsedEpisodeInfo, tvdbId, tvRageId, imdbId, tmdbId, sceneMapping, searchCriteria);
+                var newspaperMatch = FindNewspaper(parsedIssueInfo, tvdbId, tvRageId, imdbId, tmdbId, sceneMapping, searchCriteria);
 
-                if (seriesMatch != null)
+                if (newspaperMatch != null)
                 {
-                    series = seriesMatch.Series;
-                    remoteEpisode.SeriesMatchType = seriesMatch.MatchType;
-                    remoteEpisode.AmbiguousSeries = seriesMatch.AmbiguousSeries;
+                    newspaper = newspaperMatch.Newspaper;
+                    remoteIssue.NewspaperMatchType = newspaperMatch.MatchType;
+                    remoteIssue.AmbiguousNewspaper = newspaperMatch.AmbiguousNewspaper;
                 }
             }
 
-            if (series != null)
+            if (newspaper != null)
             {
-                remoteEpisode.Series = series;
+                remoteIssue.Newspaper = newspaper;
 
                 // Non-official order doesn't support remapped season numbers, clearing it out
-                if (series.SeasonType != SeasonType.Official)
+                if (newspaper.SeasonType != SeasonType.Official)
                 {
                     if (seasonNumber.HasValue)
                     {
-                        remoteEpisode.MappedSeasonNumber = seasonNumber;
+                        remoteIssue.MappedSeasonNumber = seasonNumber;
                     }
 
-                    remoteEpisode.SceneMapping = null;
+                    remoteIssue.SceneMapping = null;
 
                     sceneSource = false;
                 }
 
-                if (remoteEpisode.MappedSeasonNumber.HasValue &&
-                    ValidateParsedEpisodeInfo.ValidateForSeriesType(parsedEpisodeInfo, series))
+                if (remoteIssue.MappedSeasonNumber.HasValue &&
+                    ValidateParsedIssueInfo.ValidateForNewspaperType(parsedIssueInfo, newspaper))
                 {
-                    remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, remoteEpisode.MappedSeasonNumber.Value, sceneSource, searchCriteria);
+                    remoteIssue.Issues = GetIssues(parsedIssueInfo, newspaper, remoteIssue.MappedSeasonNumber.Value, sceneSource, searchCriteria);
                 }
             }
 
-            remoteEpisode.Languages = parsedEpisodeInfo.Languages;
+            remoteIssue.Languages = parsedIssueInfo.Languages;
 
-            if (remoteEpisode.Episodes == null)
+            if (remoteIssue.Issues == null)
             {
-                remoteEpisode.Episodes = new List<Episode>();
+                remoteIssue.Issues = new List<Issue>();
             }
 
             if (searchCriteria != null)
             {
-                var requestedEpisodes = searchCriteria.Episodes.ToDictionaryIgnoreDuplicates(v => v.Id);
-                remoteEpisode.EpisodeRequested = remoteEpisode.Episodes.Any(v => requestedEpisodes.ContainsKey(v.Id));
+                var requestedIssues = searchCriteria.Issues.ToDictionaryIgnoreDuplicates(v => v.Id);
+                remoteIssue.IssueRequested = remoteIssue.Issues.Any(v => requestedIssues.ContainsKey(v.Id));
             }
 
-            return remoteEpisode;
+            return remoteIssue;
         }
 
-        public List<Episode> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null)
+        public List<Issue> GetIssues(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper, bool sceneSource, SearchCriteriaBase searchCriteria = null)
         {
             if (sceneSource)
             {
-                var remoteEpisode = Map(parsedEpisodeInfo, 0, 0, null, 0, series, searchCriteria);
+                var remoteIssue = Map(parsedIssueInfo, 0, 0, null, 0, newspaper, searchCriteria);
 
-                return remoteEpisode.Episodes;
+                return remoteIssue.Issues;
             }
 
-            if (parsedEpisodeInfo.SeasonNumbers.Empty())
+            if (parsedIssueInfo.SeasonNumbers.Empty())
             {
-                return new List<Episode>();
+                return new List<Issue>();
             }
 
-            return GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), sceneSource, searchCriteria);
+            return GetIssues(parsedIssueInfo, newspaper, parsedIssueInfo.SeasonNumbers.First(), sceneSource, searchCriteria);
         }
 
-        private List<Episode> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Issue> GetIssues(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
         {
-            if (parsedEpisodeInfo.FullSeason)
+            if (parsedIssueInfo.FullSeason)
             {
-                if (parsedEpisodeInfo.IsMultiSeason)
+                if (parsedIssueInfo.IsMultiSeason)
                 {
-                    return GetMultiSeasonEpisodes(parsedEpisodeInfo, series, sceneSource);
+                    return GetMultiSeasonIssues(parsedIssueInfo, newspaper, sceneSource);
                 }
 
-                return GetSeasonEpisodes(series, mappedSeasonNumber, sceneSource);
+                return GetSeasonIssues(newspaper, mappedSeasonNumber, sceneSource);
             }
 
-            if (parsedEpisodeInfo.IsDaily)
+            if (parsedIssueInfo.IsDaily)
             {
-                var episodeInfo = GetDailyEpisode(series, parsedEpisodeInfo.AirDate, parsedEpisodeInfo.DailyPart, searchCriteria);
+                var issueInfo = GetDailyIssue(newspaper, parsedIssueInfo.AirDate, parsedIssueInfo.DailyPart, searchCriteria);
 
-                if (episodeInfo != null)
+                if (issueInfo != null)
                 {
-                    return new List<Episode> { episodeInfo };
+                    return new List<Issue> { issueInfo };
                 }
 
-                return new List<Episode>();
+                return new List<Issue>();
             }
 
-            if (parsedEpisodeInfo.IsAbsoluteNumbering)
+            if (parsedIssueInfo.IsAbsoluteNumbering)
             {
-                return GetAnimeEpisodes(series, parsedEpisodeInfo, mappedSeasonNumber, sceneSource, searchCriteria);
+                return GetAnimeIssues(newspaper, parsedIssueInfo, mappedSeasonNumber, sceneSource, searchCriteria);
             }
 
-            if (parsedEpisodeInfo.IsPossibleSceneSeasonSpecial)
+            if (parsedIssueInfo.IsPossibleSceneSeasonSpecial)
             {
-                var parsedSpecialEpisodeInfo = ParseSpecialEpisodeTitle(parsedEpisodeInfo, parsedEpisodeInfo.ReleaseTitle, series);
+                var parsedSpecialIssueInfo = ParseSpecialIssueTitle(parsedIssueInfo, parsedIssueInfo.ReleaseTitle, newspaper);
 
-                if (parsedSpecialEpisodeInfo != null)
+                if (parsedSpecialIssueInfo != null)
                 {
-                    // Use the season number and disable scene source since the season/episode numbers that were returned are not scene numbers
-                    return GetStandardEpisodes(series, parsedSpecialEpisodeInfo, parsedSpecialEpisodeInfo.SeasonNumbers.First(), false, searchCriteria);
+                    // Use the season number and disable scene source since the season/issue numbers that were returned are not scene numbers
+                    return GetStandardIssues(newspaper, parsedSpecialIssueInfo, parsedSpecialIssueInfo.SeasonNumbers.First(), false, searchCriteria);
                 }
             }
 
-            if (parsedEpisodeInfo.Special && mappedSeasonNumber != 0)
+            if (parsedIssueInfo.Special && mappedSeasonNumber != 0)
             {
-                return new List<Episode>();
+                return new List<Issue>();
             }
 
-            return GetStandardEpisodes(series, parsedEpisodeInfo, mappedSeasonNumber, sceneSource, searchCriteria);
+            return GetStandardIssues(newspaper, parsedIssueInfo, mappedSeasonNumber, sceneSource, searchCriteria);
         }
 
-        public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
+        public ParsedIssueInfo ParseSpecialIssueTitle(ParsedIssueInfo parsedIssueInfo, string releaseTitle, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
         {
             if (searchCriteria != null)
             {
-                if (tvdbId != 0 && tvdbId == searchCriteria.Series.TvdbId)
+                if (tvdbId != 0 && tvdbId == searchCriteria.Newspaper.TvdbId)
                 {
-                    return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, searchCriteria.Series);
+                    return ParseSpecialIssueTitle(parsedIssueInfo, releaseTitle, searchCriteria.Newspaper);
                 }
 
-                if (tvRageId != 0 && tvRageId == searchCriteria.Series.TvRageId)
+                if (tvRageId != 0 && tvRageId == searchCriteria.Newspaper.TvRageId)
                 {
-                    return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, searchCriteria.Series);
+                    return ParseSpecialIssueTitle(parsedIssueInfo, releaseTitle, searchCriteria.Newspaper);
                 }
 
-                if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Series.ImdbId, StringComparison.Ordinal))
+                if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Newspaper.ImdbId, StringComparison.Ordinal))
                 {
-                    return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, searchCriteria.Series);
+                    return ParseSpecialIssueTitle(parsedIssueInfo, releaseTitle, searchCriteria.Newspaper);
                 }
 
-                if (tmdbId > 0 && tmdbId == searchCriteria.Series.TmdbId)
+                if (tmdbId > 0 && tmdbId == searchCriteria.Newspaper.TmdbId)
                 {
-                    return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, searchCriteria.Series);
+                    return ParseSpecialIssueTitle(parsedIssueInfo, releaseTitle, searchCriteria.Newspaper);
                 }
             }
 
-            var series = GetSeries(releaseTitle);
+            var newspaper = GetNewspaper(releaseTitle);
 
-            if (series == null)
+            if (newspaper == null)
             {
-                series = _seriesService.FindByTitleInexact(releaseTitle);
+                newspaper = _newspaperService.FindByTitleInexact(releaseTitle);
             }
 
-            if (series == null && tvdbId > 0)
+            if (newspaper == null && tvdbId > 0)
             {
-                series = _seriesService.FindByTvdbId(tvdbId);
+                newspaper = _newspaperService.FindByTvdbId(tvdbId);
             }
 
-            if (series == null && tvRageId > 0)
+            if (newspaper == null && tvRageId > 0)
             {
-                series = FindSeriesByTvRageId(tvRageId, parsedEpisodeInfo?.SeriesTitle);
+                newspaper = FindNewspaperByTvRageId(tvRageId, parsedIssueInfo?.NewspaperTitle);
             }
 
-            if (series == null && imdbId.IsNotNullOrWhiteSpace())
+            if (newspaper == null && imdbId.IsNotNullOrWhiteSpace())
             {
-                series = FindSeriesByImdbId(imdbId, parsedEpisodeInfo?.SeriesTitle);
+                newspaper = FindNewspaperByImdbId(imdbId, parsedIssueInfo?.NewspaperTitle);
             }
 
-            if (series == null && tmdbId > 0)
+            if (newspaper == null && tmdbId > 0)
             {
-                series = FindSeriesByTmdbId(tmdbId, parsedEpisodeInfo?.SeriesTitle);
+                newspaper = FindNewspaperByTmdbId(tmdbId, parsedIssueInfo?.NewspaperTitle);
             }
 
-            if (series == null)
+            if (newspaper == null)
             {
-                _logger.Debug("No matching series {0}", releaseTitle);
+                _logger.Debug("No matching newspaper {0}", releaseTitle);
                 return null;
             }
 
-            return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, series);
+            return ParseSpecialIssueTitle(parsedIssueInfo, releaseTitle, newspaper);
         }
 
-        private List<Episode> GetSeasonEpisodes(Series series, int mappedSeasonNumber, bool sceneSource)
+        private List<Issue> GetSeasonIssues(Newspaper newspaper, int mappedSeasonNumber, bool sceneSource)
         {
-            if (series.UseSceneNumbering && sceneSource)
+            if (newspaper.UseSceneNumbering && sceneSource)
             {
-                var episodes = _episodeService.GetEpisodesBySceneSeason(series.Id, mappedSeasonNumber);
+                var issues = _issueService.GetIssuesBySceneSeason(newspaper.Id, mappedSeasonNumber);
 
-                // If episodes were found by the scene season number return them, otherwise fallback to look-up by season number
-                if (episodes.Any())
+                // If issues were found by the scene season number return them, otherwise fallback to look-up by season number
+                if (issues.Any())
                 {
-                    return episodes;
+                    return issues;
                 }
             }
 
-            return _episodeService.GetEpisodesBySeason(series.Id, mappedSeasonNumber);
+            return _issueService.GetIssuesBySeason(newspaper.Id, mappedSeasonNumber);
         }
 
-        private List<Episode> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool sceneSource)
+        private List<Issue> GetMultiSeasonIssues(ParsedIssueInfo parsedIssueInfo, Newspaper newspaper, bool sceneSource)
         {
             var sceneMappings = sceneSource
-                ? _sceneMappingService.FindSceneMappings(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle, series.TvdbId, parsedEpisodeInfo.SeasonNumbers)
+                ? _sceneMappingService.FindSceneMappings(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle, newspaper.TvdbId, parsedIssueInfo.SeasonNumbers)
                 : new Dictionary<int, SceneMapping>();
 
-            var seriesEpisodes = _episodeService.GetEpisodeBySeries(series.Id);
-            var episodes = new List<Episode>();
+            var newspaperIssues = _issueService.GetIssueByNewspaper(newspaper.Id);
+            var issues = new List<Issue>();
 
-            foreach (var seasonNumber in parsedEpisodeInfo.SeasonNumbers)
+            foreach (var seasonNumber in parsedIssueInfo.SeasonNumbers)
             {
                 var mappedSeasonNumber = seasonNumber;
                 var seasonSceneSource = sceneSource;
@@ -435,19 +435,19 @@ namespace NzbDrone.Core.Parser
                     seasonSceneSource = sceneMapping.SceneOrigin != "tvdb";
                 }
 
-                var seasonEpisodes = series.UseSceneNumbering && seasonSceneSource
-                    ? seriesEpisodes.Where(e => e.SceneSeasonNumber == mappedSeasonNumber).ToList()
+                var seasonIssues = newspaper.UseSceneNumbering && seasonSceneSource
+                    ? newspaperIssues.Where(e => e.SceneSeasonNumber == mappedSeasonNumber).ToList()
                     : [];
 
-                if (seasonEpisodes.Empty())
+                if (seasonIssues.Empty())
                 {
-                    seasonEpisodes = seriesEpisodes.Where(e => e.SeasonNumber == mappedSeasonNumber).ToList();
+                    seasonIssues = newspaperIssues.Where(e => e.SeasonNumber == mappedSeasonNumber).ToList();
                 }
 
-                episodes.AddRange(seasonEpisodes);
+                issues.AddRange(seasonIssues);
             }
 
-            return episodes.DistinctBy(e => e.Id).ToList();
+            return issues.DistinctBy(e => e.Id).ToList();
         }
 
         private static int? MapSeasonNumber(SceneMapping sceneMapping, int? seasonNumber, bool isSeasonTitle)
@@ -483,33 +483,33 @@ namespace NzbDrone.Core.Parser
             return mappedSeasonNumber;
         }
 
-        public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Series series)
+        public ParsedIssueInfo ParseSpecialIssueTitle(ParsedIssueInfo parsedIssueInfo, string releaseTitle, Newspaper newspaper)
         {
-            // SxxE00 episodes are sometimes mapped via TheXEM, don't use episode title parsing in that case.
-            if (parsedEpisodeInfo != null && parsedEpisodeInfo.IsPossibleSceneSeasonSpecial && series.UseSceneNumbering)
+            // SxxE00 issues are sometimes mapped via TheXEM, don't use issue title parsing in that case.
+            if (parsedIssueInfo != null && parsedIssueInfo.IsPossibleSceneSeasonSpecial && newspaper.UseSceneNumbering)
             {
-                if (_episodeService.FindEpisodesBySceneNumbering(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), 0).Any())
+                if (_issueService.FindIssuesBySceneNumbering(newspaper.Id, parsedIssueInfo.SeasonNumbers.First(), 0).Any())
                 {
-                    return parsedEpisodeInfo;
+                    return parsedIssueInfo;
                 }
             }
 
-            // find special episode in series season 0
-            var episode = _episodeService.FindEpisodeByTitle(series.Id, 0, releaseTitle);
+            // find special issue in newspaper season 0
+            var issue = _issueService.FindIssueByTitle(newspaper.Id, 0, releaseTitle);
 
-            if (episode != null)
+            if (issue != null)
             {
-                // create parsed info from tv episode
-                var info = new ParsedEpisodeInfo
+                // create parsed info from tv issue
+                var info = new ParsedIssueInfo
                 {
                     ReleaseTitle = releaseTitle,
-                    SeriesTitle = series.Title,
-                    SeriesTitleInfo = new SeriesTitleInfo
+                    NewspaperTitle = newspaper.Title,
+                    NewspaperTitleInfo = new NewspaperTitleInfo
                         {
-                            Title = series.Title
+                            Title = newspaper.Title
                         },
-                    SeasonNumbers = [episode.SeasonNumber],
-                    EpisodeNumbers = new int[1] { episode.EpisodeNumber },
+                    SeasonNumbers = [issue.SeasonNumber],
+                    IssueNumbers = new int[1] { issue.IssueNumber },
                     FullSeason = false,
                     Quality = QualityParser.ParseQuality(releaseTitle),
                     ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
@@ -517,230 +517,230 @@ namespace NzbDrone.Core.Parser
                     Special = true
                 };
 
-                _logger.Debug("Found special episode {0} for title '{1}'", info, releaseTitle);
+                _logger.Debug("Found special issue {0} for title '{1}'", info, releaseTitle);
                 return info;
             }
 
             return null;
         }
 
-        private FindSeriesResult FindSeries(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria)
+        private FindNewspaperResult FindNewspaper(ParsedIssueInfo parsedIssueInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SceneMapping sceneMapping, SearchCriteriaBase searchCriteria)
         {
-            Series series = null;
+            Newspaper newspaper = null;
 
             if (sceneMapping != null)
             {
-                if (searchCriteria != null && searchCriteria.Series.TvdbId == sceneMapping.TvdbId)
+                if (searchCriteria != null && searchCriteria.Newspaper.TvdbId == sceneMapping.TvdbId)
                 {
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Alias);
+                    return new FindNewspaperResult(searchCriteria.Newspaper, NewspaperMatchType.Alias);
                 }
 
-                series = _seriesService.FindByTvdbId(sceneMapping.TvdbId);
+                newspaper = _newspaperService.FindByTvdbId(sceneMapping.TvdbId);
 
-                if (series == null)
+                if (newspaper == null)
                 {
-                    _logger.Debug("No matching series {0}", parsedEpisodeInfo.SeriesTitle);
+                    _logger.Debug("No matching newspaper {0}", parsedIssueInfo.NewspaperTitle);
                     return null;
                 }
 
-                return new FindSeriesResult(series, SeriesMatchType.Alias);
+                return new FindNewspaperResult(newspaper, NewspaperMatchType.Alias);
             }
 
             if (searchCriteria != null)
             {
-                if (searchCriteria.Series.CleanOriginalTitle.IsNotNullOrWhiteSpace() &&
-                    searchCriteria.Series.CleanOriginalTitle == parsedEpisodeInfo.SeriesTitle.CleanSeriesTitle())
+                if (searchCriteria.Newspaper.CleanOriginalTitle.IsNotNullOrWhiteSpace() &&
+                    searchCriteria.Newspaper.CleanOriginalTitle == parsedIssueInfo.NewspaperTitle.CleanNewspaperTitle())
                 {
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
+                    return new FindNewspaperResult(searchCriteria.Newspaper, NewspaperMatchType.Title);
                 }
 
-                if (searchCriteria.Series.CleanTitle == parsedEpisodeInfo.SeriesTitle.CleanSeriesTitle())
+                if (searchCriteria.Newspaper.CleanTitle == parsedIssueInfo.NewspaperTitle.CleanNewspaperTitle())
                 {
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
+                    return new FindNewspaperResult(searchCriteria.Newspaper, NewspaperMatchType.Title);
                 }
 
-                if (tvdbId > 0 && tvdbId == searchCriteria.Series.TvdbId)
+                if (tvdbId > 0 && tvdbId == searchCriteria.Newspaper.TvdbId)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching newspaper by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedIssueInfo.NewspaperTitle)
                            .Property("TvdbId", tvdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedIssueInfo", parsedIssueInfo)
+                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedIssueInfo.NewspaperTitle)
                            .Log();
 
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
+                    return new FindNewspaperResult(searchCriteria.Newspaper, NewspaperMatchType.Id);
                 }
 
-                if (tvRageId > 0 && tvRageId == searchCriteria.Series.TvRageId && tvdbId <= 0)
+                if (tvRageId > 0 && tvRageId == searchCriteria.Newspaper.TvRageId && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching newspaper by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedIssueInfo.NewspaperTitle)
                            .Property("TvRageId", tvRageId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedIssueInfo", parsedIssueInfo)
+                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedIssueInfo.NewspaperTitle)
                            .Log();
 
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
+                    return new FindNewspaperResult(searchCriteria.Newspaper, NewspaperMatchType.Id);
                 }
 
-                if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Series.ImdbId, StringComparison.Ordinal) && tvdbId <= 0)
+                if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Newspaper.ImdbId, StringComparison.Ordinal) && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching newspaper by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedIssueInfo.NewspaperTitle)
                            .Property("ImdbId", imdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("ImdbIdMatch", imdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedIssueInfo", parsedIssueInfo)
+                           .WriteSentryWarn("ImdbIdMatch", imdbId, parsedIssueInfo.NewspaperTitle)
                            .Log();
 
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
+                    return new FindNewspaperResult(searchCriteria.Newspaper, NewspaperMatchType.Id);
                 }
 
-                if (tmdbId > 0 && tmdbId == searchCriteria.Series.TmdbId && tvdbId <= 0)
+                if (tmdbId > 0 && tmdbId == searchCriteria.Newspaper.TmdbId && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching newspaper by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedIssueInfo.NewspaperTitle)
                            .Property("TmdbId", tmdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedIssueInfo", parsedIssueInfo)
+                           .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedIssueInfo.NewspaperTitle)
                            .Log();
 
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
+                    return new FindNewspaperResult(searchCriteria.Newspaper, NewspaperMatchType.Id);
                 }
             }
 
-            var ambiguousSeries = new List<Series>();
-            var matchType = SeriesMatchType.Unknown;
-            series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitle), ambiguousSeries);
+            var ambiguousNewspaper = new List<Newspaper>();
+            var matchType = NewspaperMatchType.Unknown;
+            newspaper = SelectTitleMatch(_newspaperService.FindAllByTitle(parsedIssueInfo.NewspaperTitle), ambiguousNewspaper);
 
-            if (series != null)
+            if (newspaper != null)
             {
-                matchType = SeriesMatchType.Title;
+                matchType = NewspaperMatchType.Title;
             }
 
-            if (series == null && parsedEpisodeInfo.SeriesTitleInfo.AllTitles != null)
+            if (newspaper == null && parsedIssueInfo.NewspaperTitleInfo.AllTitles != null)
             {
-                series = GetSeriesByAllTitles(parsedEpisodeInfo, ambiguousSeries);
-                matchType = SeriesMatchType.Title;
+                newspaper = GetNewspaperByAllTitles(parsedIssueInfo, ambiguousNewspaper);
+                matchType = NewspaperMatchType.Title;
             }
 
-            if (series == null && parsedEpisodeInfo.SeriesTitleInfo.Year > 0)
+            if (newspaper == null && parsedIssueInfo.NewspaperTitleInfo.Year > 0)
             {
-                series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitleInfo.TitleWithoutYear, parsedEpisodeInfo.SeriesTitleInfo.Year), ambiguousSeries);
-                matchType = SeriesMatchType.Title;
+                newspaper = SelectTitleMatch(_newspaperService.FindAllByTitle(parsedIssueInfo.NewspaperTitleInfo.TitleWithoutYear, parsedIssueInfo.NewspaperTitleInfo.Year), ambiguousNewspaper);
+                matchType = NewspaperMatchType.Title;
 
-                if (series == null)
+                if (newspaper == null)
                 {
-                    series = GetSeriesAliasTitleAndYear(parsedEpisodeInfo);
-                    matchType = SeriesMatchType.Alias;
+                    newspaper = GetNewspaperAliasTitleAndYear(parsedIssueInfo);
+                    matchType = NewspaperMatchType.Alias;
                 }
             }
 
-            if (series == null && tvdbId > 0)
+            if (newspaper == null && tvdbId > 0)
             {
-                series = _seriesService.FindByTvdbId(tvdbId);
+                newspaper = _newspaperService.FindByTvdbId(tvdbId);
 
-                if (series != null)
+                if (newspaper != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching newspaper by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedIssueInfo.NewspaperTitle)
                            .Property("TvdbId", tvdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedIssueInfo", parsedIssueInfo)
+                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedIssueInfo.NewspaperTitle)
                            .Log();
 
-                    matchType = SeriesMatchType.Id;
+                    matchType = NewspaperMatchType.Id;
                 }
             }
 
-            if (series == null && tvRageId > 0 && tvdbId <= 0)
+            if (newspaper == null && tvRageId > 0 && tvdbId <= 0)
             {
-                series = FindSeriesByTvRageId(tvRageId, parsedEpisodeInfo?.SeriesTitle, ambiguousSeries);
+                newspaper = FindNewspaperByTvRageId(tvRageId, parsedIssueInfo?.NewspaperTitle, ambiguousNewspaper);
 
-                if (series != null)
+                if (newspaper != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching newspaper by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedIssueInfo.NewspaperTitle)
                            .Property("TvRageId", tvRageId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedIssueInfo", parsedIssueInfo)
+                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedIssueInfo.NewspaperTitle)
                            .Log();
 
-                    matchType = SeriesMatchType.Id;
+                    matchType = NewspaperMatchType.Id;
                 }
             }
 
-            if (series == null && imdbId.IsNotNullOrWhiteSpace() && tvdbId <= 0)
+            if (newspaper == null && imdbId.IsNotNullOrWhiteSpace() && tvdbId <= 0)
             {
-                series = FindSeriesByImdbId(imdbId, parsedEpisodeInfo?.SeriesTitle, ambiguousSeries);
+                newspaper = FindNewspaperByImdbId(imdbId, parsedIssueInfo?.NewspaperTitle, ambiguousNewspaper);
 
-                if (series != null)
+                if (newspaper != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching newspaper by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedIssueInfo.NewspaperTitle)
                            .Property("ImdbId", imdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("ImdbIdMatch", imdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedIssueInfo", parsedIssueInfo)
+                           .WriteSentryWarn("ImdbIdMatch", imdbId, parsedIssueInfo.NewspaperTitle)
                            .Log();
 
-                    matchType = SeriesMatchType.Id;
+                    matchType = NewspaperMatchType.Id;
                 }
             }
 
-            if (series == null && tmdbId > 0 && tvdbId <= 0)
+            if (newspaper == null && tmdbId > 0 && tvdbId <= 0)
             {
-                series = FindSeriesByTmdbId(tmdbId, parsedEpisodeInfo?.SeriesTitle, ambiguousSeries);
+                newspaper = FindNewspaperByTmdbId(tmdbId, parsedIssueInfo?.NewspaperTitle, ambiguousNewspaper);
 
-                if (series != null)
+                if (newspaper != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching newspaper by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedIssueInfo.NewspaperTitle)
                            .Property("TmdbId", tmdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedIssueInfo", parsedIssueInfo)
+                           .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedIssueInfo.NewspaperTitle)
                            .Log();
 
-                    matchType = SeriesMatchType.Id;
+                    matchType = NewspaperMatchType.Id;
                 }
             }
 
-            if (series == null && ambiguousSeries.Any())
+            if (newspaper == null && ambiguousNewspaper.Any())
             {
-                _logger.Debug("Unable to select a series for {0}, matches multiple series: {1}", parsedEpisodeInfo.SeriesTitle, string.Join(", ", ambiguousSeries));
-                return new FindSeriesResult(null, SeriesMatchType.Unknown) { AmbiguousSeries = ambiguousSeries };
+                _logger.Debug("Unable to select a newspaper for {0}, matches multiple newspaper: {1}", parsedIssueInfo.NewspaperTitle, string.Join(", ", ambiguousNewspaper));
+                return new FindNewspaperResult(null, NewspaperMatchType.Unknown) { AmbiguousNewspaper = ambiguousNewspaper };
             }
 
-            if (series == null)
+            if (newspaper == null)
             {
-                _logger.Debug("No matching series {0}", parsedEpisodeInfo.SeriesTitle);
+                _logger.Debug("No matching newspaper {0}", parsedIssueInfo.NewspaperTitle);
                 return null;
             }
 
-            return new FindSeriesResult(series, matchType);
+            return new FindNewspaperResult(newspaper, matchType);
         }
 
-        private Series FindSeriesByTvRageId(int tvRageId, string seriesTitle, List<Series> ambiguousSeries = null)
+        private Newspaper FindNewspaperByTvRageId(int tvRageId, string newspaperTitle, List<Newspaper> ambiguousNewspaper = null)
         {
-            return SelectSeries(_seriesService.FindByTvRageId(tvRageId), seriesTitle, ambiguousSeries);
+            return SelectNewspaper(_newspaperService.FindByTvRageId(tvRageId), newspaperTitle, ambiguousNewspaper);
         }
 
-        private Series FindSeriesByImdbId(string imdbId, string seriesTitle, List<Series> ambiguousSeries = null)
+        private Newspaper FindNewspaperByImdbId(string imdbId, string newspaperTitle, List<Newspaper> ambiguousNewspaper = null)
         {
-            return SelectSeries(_seriesService.FindByImdbId(imdbId), seriesTitle, ambiguousSeries);
+            return SelectNewspaper(_newspaperService.FindByImdbId(imdbId), newspaperTitle, ambiguousNewspaper);
         }
 
-        private Series FindSeriesByTmdbId(int tmdbId, string seriesTitle, List<Series> ambiguousSeries = null)
+        private Newspaper FindNewspaperByTmdbId(int tmdbId, string newspaperTitle, List<Newspaper> ambiguousNewspaper = null)
         {
-            return SelectSeries(_seriesService.FindByTmdbId(tmdbId), seriesTitle, ambiguousSeries);
+            return SelectNewspaper(_newspaperService.FindByTmdbId(tmdbId), newspaperTitle, ambiguousNewspaper);
         }
 
-        private Series SelectSeries(List<Series> matches, string seriesTitle, List<Series> ambiguousSeries)
+        private Newspaper SelectNewspaper(List<Newspaper> matches, string newspaperTitle, List<Newspaper> ambiguousNewspaper)
         {
             if (matches.Count <= 1)
             {
                 return matches.FirstOrDefault();
             }
 
-            var cleanTitle = seriesTitle?.CleanSeriesTitle();
+            var cleanTitle = newspaperTitle?.CleanNewspaperTitle();
 
             if (cleanTitle.IsNotNullOrWhiteSpace())
             {
@@ -752,62 +752,62 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            _logger.Debug("ID matches multiple series ({0}), unable to select one for '{1}'", string.Join(", ", matches), seriesTitle);
+            _logger.Debug("ID matches multiple newspaper ({0}), unable to select one for '{1}'", string.Join(", ", matches), newspaperTitle);
 
-            AddAmbiguousSeries(matches, ambiguousSeries);
+            AddAmbiguousNewspaper(matches, ambiguousNewspaper);
 
             return null;
         }
 
-        private static Series SelectTitleMatch(List<Series> titleMatches, List<Series> ambiguousSeries)
+        private static Newspaper SelectTitleMatch(List<Newspaper> titleMatches, List<Newspaper> ambiguousNewspaper)
         {
             if (titleMatches.Count == 1)
             {
                 return titleMatches.First();
             }
 
-            AddAmbiguousSeries(titleMatches, ambiguousSeries);
+            AddAmbiguousNewspaper(titleMatches, ambiguousNewspaper);
 
             return null;
         }
 
-        private static void AddAmbiguousSeries(List<Series> matches, List<Series> ambiguousSeries)
+        private static void AddAmbiguousNewspaper(List<Newspaper> matches, List<Newspaper> ambiguousNewspaper)
         {
-            ambiguousSeries?.AddRange(matches.Where(s => ambiguousSeries.All(a => a.Id != s.Id)));
+            ambiguousNewspaper?.AddRange(matches.Where(s => ambiguousNewspaper.All(a => a.Id != s.Id)));
         }
 
-        private Episode GetDailyEpisode(Series series, string airDate, int? part, SearchCriteriaBase searchCriteria)
+        private Issue GetDailyIssue(Newspaper newspaper, string airDate, int? part, SearchCriteriaBase searchCriteria)
         {
-            Episode episodeInfo = null;
+            Issue issueInfo = null;
 
             if (searchCriteria != null)
             {
-                episodeInfo = searchCriteria.Episodes.SingleOrDefault(
+                issueInfo = searchCriteria.Issues.SingleOrDefault(
                     e => e.AirDate == airDate);
             }
 
-            if (episodeInfo == null)
+            if (issueInfo == null)
             {
-                episodeInfo = _episodeService.FindEpisode(series.Id, airDate, part);
+                issueInfo = _issueService.FindIssue(newspaper.Id, airDate, part);
             }
 
-            return episodeInfo;
+            return issueInfo;
         }
 
-        private List<Episode> GetAnimeEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Issue> GetAnimeIssues(Newspaper newspaper, ParsedIssueInfo parsedIssueInfo, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
         {
-            var result = new List<Episode>();
+            var result = new List<Issue>();
 
-            var sceneSeasonNumber = _sceneMappingService.GetSceneSeasonNumber(parsedEpisodeInfo.SeriesTitle, parsedEpisodeInfo.ReleaseTitle);
+            var sceneSeasonNumber = _sceneMappingService.GetSceneSeasonNumber(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle);
 
-            foreach (var absoluteEpisodeNumber in parsedEpisodeInfo.AbsoluteEpisodeNumbers)
+            foreach (var absoluteIssueNumber in parsedIssueInfo.AbsoluteIssueNumbers)
             {
-                var episodes = new List<Episode>();
+                var issues = new List<Issue>();
 
-                if (parsedEpisodeInfo.Special)
+                if (parsedIssueInfo.Special)
                 {
-                    var episode = _episodeService.FindEpisode(series.Id, 0, absoluteEpisodeNumber);
-                    episodes.AddIfNotNull(episode);
+                    var issue = _issueService.FindIssue(newspaper.Id, 0, absoluteIssueNumber);
+                    issues.AddIfNotNull(issue);
                 }
                 else if (sceneSource)
                 {
@@ -816,115 +816,115 @@ namespace NzbDrone.Core.Parser
                     // If this needs to be reverted tests will need to be added
                     if (sceneSeasonNumber.HasValue)
                     {
-                        episodes = _episodeService.FindEpisodesBySceneNumbering(series.Id, sceneSeasonNumber.Value, absoluteEpisodeNumber);
+                        issues = _issueService.FindIssuesBySceneNumbering(newspaper.Id, sceneSeasonNumber.Value, absoluteIssueNumber);
 
-                        if (episodes.Empty())
+                        if (issues.Empty())
                         {
-                            var episode = _episodeService.FindEpisode(series.Id, sceneSeasonNumber.Value, absoluteEpisodeNumber);
-                            episodes.AddIfNotNull(episode);
+                            var issue = _issueService.FindIssue(newspaper.Id, sceneSeasonNumber.Value, absoluteIssueNumber);
+                            issues.AddIfNotNull(issue);
                         }
                     }
-                    else if (parsedEpisodeInfo.SeasonNumbers.FirstOrDefault() > 1 && parsedEpisodeInfo.EpisodeNumbers.Empty())
+                    else if (parsedIssueInfo.SeasonNumbers.FirstOrDefault() > 1 && parsedIssueInfo.IssueNumbers.Empty())
                     {
-                        episodes = _episodeService.FindEpisodesBySceneNumbering(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), absoluteEpisodeNumber);
+                        issues = _issueService.FindIssuesBySceneNumbering(newspaper.Id, parsedIssueInfo.SeasonNumbers.First(), absoluteIssueNumber);
 
-                        if (episodes.Empty())
+                        if (issues.Empty())
                         {
-                            var episode = _episodeService.FindEpisode(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), absoluteEpisodeNumber);
-                            episodes.AddIfNotNull(episode);
+                            var issue = _issueService.FindIssue(newspaper.Id, parsedIssueInfo.SeasonNumbers.First(), absoluteIssueNumber);
+                            issues.AddIfNotNull(issue);
                         }
                     }
                     else
                     {
-                        episodes = _episodeService.FindEpisodesBySceneNumbering(series.Id, absoluteEpisodeNumber);
+                        issues = _issueService.FindIssuesBySceneNumbering(newspaper.Id, absoluteIssueNumber);
 
                         // Don't allow multiple results without a scene name mapping.
-                        if (episodes.Count > 1)
+                        if (issues.Count > 1)
                         {
-                            episodes.Clear();
+                            issues.Clear();
                         }
                     }
                 }
 
-                if (episodes.Empty())
+                if (issues.Empty())
                 {
-                    var episode = _episodeService.FindEpisode(series.Id, absoluteEpisodeNumber);
-                    episodes.AddIfNotNull(episode);
+                    var issue = _issueService.FindIssue(newspaper.Id, absoluteIssueNumber);
+                    issues.AddIfNotNull(issue);
                 }
 
-                foreach (var episode in episodes)
+                foreach (var issue in issues)
                 {
-                    _logger.Debug("Using absolute episode number {0} for: {1} - TVDB: {2}x{3:00}",
-                                absoluteEpisodeNumber,
-                                series.Title,
-                                episode.SeasonNumber,
-                                episode.EpisodeNumber);
+                    _logger.Debug("Using absolute issue number {0} for: {1} - TVDB: {2}x{3:00}",
+                                absoluteIssueNumber,
+                                newspaper.Title,
+                                issue.SeasonNumber,
+                                issue.IssueNumber);
 
-                    result.Add(episode);
+                    result.Add(issue);
                 }
             }
 
             return result;
         }
 
-        private List<Episode> GetStandardEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Issue> GetStandardIssues(Newspaper newspaper, ParsedIssueInfo parsedIssueInfo, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
         {
-            var result = new List<Episode>();
+            var result = new List<Issue>();
 
-            if (parsedEpisodeInfo.EpisodeNumbers == null)
+            if (parsedIssueInfo.IssueNumbers == null)
             {
-                return new List<Episode>();
+                return new List<Issue>();
             }
 
-            foreach (var episodeNumber in parsedEpisodeInfo.EpisodeNumbers)
+            foreach (var issueNumber in parsedIssueInfo.IssueNumbers)
             {
-                if (series.UseSceneNumbering && sceneSource)
+                if (newspaper.UseSceneNumbering && sceneSource)
                 {
-                    var episodes = new List<Episode>();
+                    var issues = new List<Issue>();
 
                     if (searchCriteria != null)
                     {
-                        episodes = searchCriteria.Episodes.Where(e => e.SceneSeasonNumber == parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1) &&
-                                                                      e.SceneEpisodeNumber == episodeNumber).ToList();
+                        issues = searchCriteria.Issues.Where(e => e.SceneSeasonNumber == parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1) &&
+                                                                      e.SceneIssueNumber == issueNumber).ToList();
                     }
 
-                    if (!episodes.Any())
+                    if (!issues.Any())
                     {
-                        episodes = _episodeService.FindEpisodesBySceneNumbering(series.Id, mappedSeasonNumber, episodeNumber);
+                        issues = _issueService.FindIssuesBySceneNumbering(newspaper.Id, mappedSeasonNumber, issueNumber);
                     }
 
-                    if (episodes != null && episodes.Any())
+                    if (issues != null && issues.Any())
                     {
                         _logger.Debug("Using Scene to TVDB Mapping for: {0} - Scene: {1}x{2:00} - TVDB: {3}",
-                                    series.Title,
-                                    episodes.First().SceneSeasonNumber,
-                                    episodes.First().SceneEpisodeNumber,
-                                    string.Join(", ", episodes.Select(e => string.Format("{0}x{1:00}", e.SeasonNumber, e.EpisodeNumber))));
+                                    newspaper.Title,
+                                    issues.First().SceneSeasonNumber,
+                                    issues.First().SceneIssueNumber,
+                                    string.Join(", ", issues.Select(e => string.Format("{0}x{1:00}", e.SeasonNumber, e.IssueNumber))));
 
-                        result.AddRange(episodes);
+                        result.AddRange(issues);
                         continue;
                     }
                 }
 
-                Episode episodeInfo = null;
+                Issue issueInfo = null;
 
                 if (searchCriteria != null)
                 {
-                    episodeInfo = searchCriteria.Episodes.SingleOrDefault(e => e.SeasonNumber == mappedSeasonNumber && e.EpisodeNumber == episodeNumber);
+                    issueInfo = searchCriteria.Issues.SingleOrDefault(e => e.SeasonNumber == mappedSeasonNumber && e.IssueNumber == issueNumber);
                 }
 
-                if (episodeInfo == null)
+                if (issueInfo == null)
                 {
-                    episodeInfo = _episodeService.FindEpisode(series.Id, mappedSeasonNumber, episodeNumber);
+                    issueInfo = _issueService.FindIssue(newspaper.Id, mappedSeasonNumber, issueNumber);
                 }
 
-                if (episodeInfo != null)
+                if (issueInfo != null)
                 {
-                    result.Add(episodeInfo);
+                    result.Add(issueInfo);
                 }
                 else
                 {
-                    _logger.Debug("Unable to find {0}", parsedEpisodeInfo);
+                    _logger.Debug("Unable to find {0}", parsedIssueInfo);
                 }
             }
 

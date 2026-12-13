@@ -13,18 +13,18 @@ namespace NzbDrone.Core.Datastore.Migration
         protected override void MainDbUpgrade()
         {
             Create.TableForModel("ExtraFiles")
-                  .WithColumn("SeriesId").AsInt32().NotNullable()
+                  .WithColumn("NewspaperId").AsInt32().NotNullable()
                   .WithColumn("SeasonNumber").AsInt32().NotNullable()
-                  .WithColumn("EpisodeFileId").AsInt32().NotNullable()
+                  .WithColumn("IssueFileId").AsInt32().NotNullable()
                   .WithColumn("RelativePath").AsString().NotNullable()
                   .WithColumn("Extension").AsString().NotNullable()
                   .WithColumn("Added").AsDateTime().NotNullable()
                   .WithColumn("LastUpdated").AsDateTime().NotNullable();
 
             Create.TableForModel("SubtitleFiles")
-                  .WithColumn("SeriesId").AsInt32().NotNullable()
+                  .WithColumn("NewspaperId").AsInt32().NotNullable()
                   .WithColumn("SeasonNumber").AsInt32().NotNullable()
-                  .WithColumn("EpisodeFileId").AsInt32().NotNullable()
+                  .WithColumn("IssueFileId").AsInt32().NotNullable()
                   .WithColumn("RelativePath").AsString().NotNullable()
                   .WithColumn("Extension").AsString().NotNullable()
                   .WithColumn("Added").AsDateTime().NotNullable()
@@ -78,8 +78,8 @@ namespace NzbDrone.Core.Datastore.Migration
     public class MetadataFile99
     {
         public int Id { get; set; }
-        public int SeriesId { get; set; }
-        public int? EpisodeFileId { get; set; }
+        public int NewspaperId { get; set; }
+        public int? IssueFileId { get; set; }
         public int? SeasonNumber { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }

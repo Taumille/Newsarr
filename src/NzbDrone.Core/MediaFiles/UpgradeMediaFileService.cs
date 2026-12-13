@@ -3,50 +3,50 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.IssueImport;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles
 {
     public interface IUpgradeMediaFiles
     {
-        EpisodeFileMoveResult UpgradeEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode, bool copyOnly = false);
+        IssueFileMoveResult UpgradeIssueFile(IssueFile issueFile, LocalIssue localIssue, bool copyOnly = false);
     }
 
     public class UpgradeMediaFileService : IUpgradeMediaFiles
     {
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IMoveEpisodeFiles _episodeFileMover;
+        private readonly IMoveIssueFiles _issueFileMover;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         public UpgradeMediaFileService(IRecycleBinProvider recycleBinProvider,
                                        IMediaFileService mediaFileService,
-                                       IMoveEpisodeFiles episodeFileMover,
+                                       IMoveIssueFiles issueFileMover,
                                        IDiskProvider diskProvider,
                                        Logger logger)
         {
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
-            _episodeFileMover = episodeFileMover;
+            _issueFileMover = issueFileMover;
             _diskProvider = diskProvider;
             _logger = logger;
         }
 
-        public EpisodeFileMoveResult UpgradeEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode, bool copyOnly = false)
+        public IssueFileMoveResult UpgradeIssueFile(IssueFile issueFile, LocalIssue localIssue, bool copyOnly = false)
         {
-            var moveFileResult = new EpisodeFileMoveResult();
-            var existingFiles = localEpisode.Episodes
-                                            .Where(e => e.EpisodeFileId > 0)
-                                            .Select(e => e.EpisodeFile.Value)
+            var moveFileResult = new IssueFileMoveResult();
+            var existingFiles = localIssue.Issues
+                                            .Where(e => e.IssueFileId > 0)
+                                            .Select(e => e.IssueFile.Value)
                                             .Where(e => e != null)
                                             .GroupBy(e => e.Id)
                                             .ToList();
 
-            var rootFolder = _diskProvider.GetParentFolder(localEpisode.Series.Path);
+            var rootFolder = _diskProvider.GetParentFolder(localIssue.Newspaper.Path);
 
-            // If there are existing episode files and the root folder is missing, throw, so the old file isn't left behind during the import process.
+            // If there are existing issue files and the root folder is missing, throw, so the old file isn't left behind during the import process.
             if (existingFiles.Any() && !_diskProvider.FolderExists(rootFolder))
             {
                 throw new RootFolderNotFoundException($"Root folder '{rootFolder}' was not found.");
@@ -55,33 +55,33 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var existingFile in existingFiles)
             {
                 var file = existingFile.First();
-                var episodeFilePath = Path.Combine(localEpisode.Series.Path, file.RelativePath);
-                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(episodeFilePath));
+                var issueFilePath = Path.Combine(localIssue.Newspaper.Path, file.RelativePath);
+                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(issueFilePath));
                 string recycleBinPath = null;
 
-                if (_diskProvider.FileExists(episodeFilePath))
+                if (_diskProvider.FileExists(issueFilePath))
                 {
-                    _logger.Debug("Removing existing episode file: {0}", file);
-                    recycleBinPath = _recycleBinProvider.DeleteFile(episodeFilePath, subfolder);
+                    _logger.Debug("Removing existing issue file: {0}", file);
+                    recycleBinPath = _recycleBinProvider.DeleteFile(issueFilePath, subfolder);
                 }
                 else
                 {
-                    _logger.Warn("Existing episode file missing from disk: {0}", episodeFilePath);
+                    _logger.Warn("Existing issue file missing from disk: {0}", issueFilePath);
                 }
 
-                moveFileResult.OldFiles.Add(new DeletedEpisodeFile(file, recycleBinPath));
+                moveFileResult.OldFiles.Add(new DeletedIssueFile(file, recycleBinPath));
                 _mediaFileService.Delete(file, DeleteMediaFileReason.Upgrade);
             }
 
-            localEpisode.OldFiles = moveFileResult.OldFiles;
+            localIssue.OldFiles = moveFileResult.OldFiles;
 
             if (copyOnly)
             {
-                moveFileResult.EpisodeFile = _episodeFileMover.CopyEpisodeFile(episodeFile, localEpisode);
+                moveFileResult.IssueFile = _issueFileMover.CopyIssueFile(issueFile, localIssue);
             }
             else
             {
-                moveFileResult.EpisodeFile = _episodeFileMover.MoveEpisodeFile(episodeFile, localEpisode);
+                moveFileResult.IssueFile = _issueFileMover.MoveIssueFile(issueFile, localIssue);
             }
 
             return moveFileResult;

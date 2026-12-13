@@ -27,7 +27,7 @@ namespace NzbDrone.Core.ImportLists.Trakt.User
                 return listItems;
             }
 
-            var traktSeries = new List<TraktSeriesResource>();
+            var traktNewspaper = new List<TraktNewspaperResource>();
 
             if (_settings.TraktListType == (int)TraktUserListType.UserWatchedList)
             {
@@ -36,33 +36,33 @@ namespace NzbDrone.Core.ImportLists.Trakt.User
                 switch (_settings.TraktWatchedListType)
                 {
                     case (int)TraktUserWatchedListType.InProgress:
-                        traktSeries = jsonWatchedResponse.Where(c => c.Seasons.Where(s => s.Number > 0).Sum(s => s.Episodes.Count) < c.Show.AiredEpisodes).SelectList(c => c.Show);
+                        traktNewspaper = jsonWatchedResponse.Where(c => c.Seasons.Where(s => s.Number > 0).Sum(s => s.Issues.Count) < c.Show.AiredIssues).SelectList(c => c.Show);
                         break;
                     case (int)TraktUserWatchedListType.CompletelyWatched:
-                        traktSeries = jsonWatchedResponse.Where(c => c.Seasons.Where(s => s.Number > 0).Sum(s => s.Episodes.Count) == c.Show.AiredEpisodes).SelectList(c => c.Show);
+                        traktNewspaper = jsonWatchedResponse.Where(c => c.Seasons.Where(s => s.Number > 0).Sum(s => s.Issues.Count) == c.Show.AiredIssues).SelectList(c => c.Show);
                         break;
                     default:
-                        traktSeries = jsonWatchedResponse.SelectList(c => c.Show);
+                        traktNewspaper = jsonWatchedResponse.SelectList(c => c.Show);
                         break;
                 }
             }
             else
             {
-                traktSeries = STJson.Deserialize<List<TraktResponse>>(_importResponse.HttpResponse.ResponseData).SelectList(c => c.Show);
+                traktNewspaper = STJson.Deserialize<List<TraktResponse>>(_importResponse.HttpResponse.ResponseData).SelectList(c => c.Show);
             }
 
-            // no series were returned
-            if (traktSeries == null)
+            // no newspaper were returned
+            if (traktNewspaper == null)
             {
                 return listItems;
             }
 
-            foreach (var series in traktSeries)
+            foreach (var newspaper in traktNewspaper)
             {
                 listItems.AddIfNotNull(new ImportListItemInfo()
                 {
-                    Title = series.Title,
-                    TvdbId = series.Ids.Tvdb.GetValueOrDefault(),
+                    Title = newspaper.Title,
+                    TvdbId = newspaper.Ids.Tvdb.GetValueOrDefault(),
                 });
             }
 

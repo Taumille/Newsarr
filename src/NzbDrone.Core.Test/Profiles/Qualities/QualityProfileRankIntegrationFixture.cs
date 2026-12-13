@@ -33,20 +33,20 @@ namespace NzbDrone.Core.Test.Qualities
             var profileA = AddProfile("A", Quality.HDTV720p, Quality.SDTV, Quality.HDTV720p);
             var profileB = AddProfile("B", Quality.Bluray1080p, Quality.SDTV, Quality.HDTV720p, Quality.WEBDL1080p, Quality.Bluray1080p);
 
-            var seriesA = AddSeries("a", profileA.Id);
-            var seriesB = AddSeries("b", profileB.Id);
+            var newspaperA = AddNewspaper("a", profileA.Id);
+            var newspaperB = AddNewspaper("b", profileB.Id);
 
-            var episodeA = AddEpisode(seriesA.Id, 1, 1);
-            var episodeB1 = AddEpisode(seriesB.Id, 1, 1);
-            var episodeB2 = AddEpisode(seriesB.Id, 1, 2);
+            var issueA = AddIssue(newspaperA.Id, 1, 1);
+            var issueB1 = AddIssue(newspaperB.Id, 1, 1);
+            var issueB2 = AddIssue(newspaperB.Id, 1, 2);
 
             Mocker.SetConstant<IHistoryRepository>(Mocker.Resolve<HistoryRepository>());
 
-            InsertHistory(seriesA.Id, episodeA.Id, Quality.HDTV720p);
-            InsertHistory(seriesB.Id, episodeB1.Id, Quality.HDTV720p);
-            InsertHistory(seriesB.Id, episodeB2.Id, Quality.Bluray1080p);
+            InsertHistory(newspaperA.Id, issueA.Id, Quality.HDTV720p);
+            InsertHistory(newspaperB.Id, issueB1.Id, Quality.HDTV720p);
+            InsertHistory(newspaperB.Id, issueB2.Id, Quality.Bluray1080p);
 
-            var spec = new PagingSpec<EpisodeHistory>
+            var spec = new PagingSpec<IssueHistory>
             {
                 Page = 1,
                 PageSize = 10,
@@ -57,13 +57,13 @@ namespace NzbDrone.Core.Test.Qualities
             var result = Mocker.Resolve<IHistoryRepository>().GetPaged(spec, null, null);
 
             var rows = result.Records
-                .Select(r => (seriesId: r.SeriesId, qualityId: r.Quality.Quality.Id))
+                .Select(r => (newspaperId: r.NewspaperId, qualityId: r.Quality.Quality.Id))
                 .ToList();
 
             rows.Should().HaveCount(3);
-            rows[0].Should().Be((seriesB.Id, Quality.HDTV720p.Id));
-            rows.Skip(1).Should().Contain((seriesA.Id, Quality.HDTV720p.Id));
-            rows.Skip(1).Should().Contain((seriesB.Id, Quality.Bluray1080p.Id));
+            rows[0].Should().Be((newspaperB.Id, Quality.HDTV720p.Id));
+            rows.Skip(1).Should().Contain((newspaperA.Id, Quality.HDTV720p.Id));
+            rows.Skip(1).Should().Contain((newspaperB.Id, Quality.Bluray1080p.Id));
         }
 
         [Test]
@@ -72,12 +72,12 @@ namespace NzbDrone.Core.Test.Qualities
             var profileA = AddProfile("A", Quality.HDTV720p, Quality.SDTV, Quality.HDTV720p);
             var profileB = AddProfile("B", Quality.Bluray1080p, Quality.SDTV, Quality.HDTV720p, Quality.WEBDL1080p, Quality.Bluray1080p);
 
-            var seriesA = AddSeries("a", profileA.Id);
-            var seriesB = AddSeries("b", profileB.Id);
+            var newspaperA = AddNewspaper("a", profileA.Id);
+            var newspaperB = AddNewspaper("b", profileB.Id);
 
-            InsertBlocklist(seriesA.Id, Quality.HDTV720p);
-            InsertBlocklist(seriesB.Id, Quality.HDTV720p);
-            InsertBlocklist(seriesB.Id, Quality.Bluray1080p);
+            InsertBlocklist(newspaperA.Id, Quality.HDTV720p);
+            InsertBlocklist(newspaperB.Id, Quality.HDTV720p);
+            InsertBlocklist(newspaperB.Id, Quality.Bluray1080p);
 
             var spec = new PagingSpec<Blocklist>
             {
@@ -90,35 +90,35 @@ namespace NzbDrone.Core.Test.Qualities
             var result = Mocker.Resolve<BlocklistRepository>().GetPaged(spec);
 
             var rows = result.Records
-                .Select(b => (seriesId: b.SeriesId, qualityId: b.Quality.Quality.Id))
+                .Select(b => (newspaperId: b.NewspaperId, qualityId: b.Quality.Quality.Id))
                 .ToList();
 
             rows.Should().HaveCount(3);
-            rows[0].Should().Be((seriesB.Id, Quality.HDTV720p.Id));
-            rows.Skip(1).Should().Contain((seriesA.Id, Quality.HDTV720p.Id));
-            rows.Skip(1).Should().Contain((seriesB.Id, Quality.Bluray1080p.Id));
+            rows[0].Should().Be((newspaperB.Id, Quality.HDTV720p.Id));
+            rows.Skip(1).Should().Contain((newspaperA.Id, Quality.HDTV720p.Id));
+            rows.Skip(1).Should().Contain((newspaperB.Id, Quality.Bluray1080p.Id));
         }
 
         [Test]
         public void quality_sort_orders_cutoff_unmet_by_normalized_score()
         {
             var profile = AddProfile("A", Quality.Bluray1080p, Quality.SDTV, Quality.HDTV720p, Quality.WEBDL1080p, Quality.Bluray1080p);
-            var series = AddSeries("a", profile.Id);
+            var newspaper = AddNewspaper("a", profile.Id);
 
-            var sdFile = InsertEpisodeFile(Quality.SDTV);
-            var hdFile = InsertEpisodeFile(Quality.HDTV720p);
-            var webFile = InsertEpisodeFile(Quality.WEBDL1080p);
+            var sdFile = InsertIssueFile(Quality.SDTV);
+            var hdFile = InsertIssueFile(Quality.HDTV720p);
+            var webFile = InsertIssueFile(Quality.WEBDL1080p);
 
-            AddEpisode(series.Id, 1, 1, sdFile.Id);
-            AddEpisode(series.Id, 1, 2, hdFile.Id);
-            AddEpisode(series.Id, 1, 3, webFile.Id);
+            AddIssue(newspaper.Id, 1, 1, sdFile.Id);
+            AddIssue(newspaper.Id, 1, 2, hdFile.Id);
+            AddIssue(newspaper.Id, 1, 3, webFile.Id);
 
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
             {
                 new(profile.Id, new[] { Quality.SDTV.Id, Quality.HDTV720p.Id, Quality.WEBDL1080p.Id })
             };
 
-            var spec = new PagingSpec<Episode>
+            var spec = new PagingSpec<Issue>
             {
                 Page = 1,
                 PageSize = 10,
@@ -126,9 +126,9 @@ namespace NzbDrone.Core.Test.Qualities
                 SortDirection = SortDirection.Ascending
             };
 
-            var result = Mocker.Resolve<EpisodeRepository>().EpisodesWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
+            var result = Mocker.Resolve<IssueRepository>().IssuesWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
 
-            result.Records.Select(e => e.EpisodeFileId)
+            result.Records.Select(e => e.IssueFileId)
                   .Should().Equal(sdFile.Id, hdFile.Id, webFile.Id);
         }
 
@@ -146,45 +146,45 @@ namespace NzbDrone.Core.Test.Qualities
             return profile;
         }
 
-        private Series AddSeries(string slug, int profileId)
+        private Newspaper AddNewspaper(string slug, int profileId)
         {
-            var series = new Series
+            var newspaper = new Newspaper
             {
                 Title = slug,
                 CleanTitle = slug,
                 SortTitle = slug,
                 TitleSlug = slug,
-                Path = $"/series/{slug}",
+                Path = $"/newspaper/{slug}",
                 TvdbId = RandomNumber,
                 QualityProfileId = profileId
             };
 
-            series.Id = Db.Insert(series).Id;
+            newspaper.Id = Db.Insert(newspaper).Id;
 
-            return series;
+            return newspaper;
         }
 
-        private Episode AddEpisode(int seriesId, int seasonNumber, int episodeNumber, int episodeFileId = 0)
+        private Issue AddIssue(int newspaperId, int seasonNumber, int issueNumber, int issueFileId = 0)
         {
-            var episode = new Episode
+            var issue = new Issue
             {
-                SeriesId = seriesId,
+                NewspaperId = newspaperId,
                 SeasonNumber = seasonNumber,
-                EpisodeNumber = episodeNumber,
-                Title = $"s{seasonNumber}e{episodeNumber}",
-                EpisodeFileId = episodeFileId,
+                IssueNumber = issueNumber,
+                Title = $"s{seasonNumber}e{issueNumber}",
+                IssueFileId = issueFileId,
                 Monitored = true,
                 AirDateUtc = DateTime.UtcNow.AddDays(-1)
             };
 
-            episode.Id = Db.Insert(episode).Id;
+            issue.Id = Db.Insert(issue).Id;
 
-            return episode;
+            return issue;
         }
 
-        private EpisodeFile InsertEpisodeFile(Quality quality)
+        private IssueFile InsertIssueFile(Quality quality)
         {
-            return Mocker.Resolve<MediaFileRepository>().Insert(new EpisodeFile
+            return Mocker.Resolve<MediaFileRepository>().Insert(new IssueFile
             {
                 RelativePath = $"file-{quality.Id}",
                 Quality = new QualityModel(quality),
@@ -192,26 +192,26 @@ namespace NzbDrone.Core.Test.Qualities
             });
         }
 
-        private void InsertHistory(int seriesId, int episodeId, Quality quality)
+        private void InsertHistory(int newspaperId, int issueId, Quality quality)
         {
-            Mocker.Resolve<IHistoryRepository>().Insert(new EpisodeHistory
+            Mocker.Resolve<IHistoryRepository>().Insert(new IssueHistory
             {
-                SeriesId = seriesId,
-                EpisodeId = episodeId,
+                NewspaperId = newspaperId,
+                IssueId = issueId,
                 SourceTitle = "test",
                 Date = DateTime.UtcNow,
                 Quality = new QualityModel(quality),
-                EventType = EpisodeHistoryEventType.Grabbed,
+                EventType = IssueHistoryEventType.Grabbed,
                 Languages = new List<Language> { Language.English }
             });
         }
 
-        private void InsertBlocklist(int seriesId, Quality quality)
+        private void InsertBlocklist(int newspaperId, Quality quality)
         {
             Mocker.Resolve<BlocklistRepository>().Insert(new Blocklist
             {
-                SeriesId = seriesId,
-                EpisodeIds = new List<int>(),
+                NewspaperId = newspaperId,
+                IssueIds = new List<int>(),
                 SourceTitle = "test",
                 Quality = new QualityModel(quality),
                 Date = DateTime.UtcNow,

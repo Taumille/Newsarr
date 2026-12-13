@@ -20,8 +20,8 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import Episode from 'Episode/Episode';
-import { useToggleEpisodesMonitored } from 'Episode/useEpisode';
+import Issue from 'Issue/Issue';
+import { useToggleIssuesMonitored } from 'Issue/useIssue';
 import { Filter } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
@@ -76,11 +76,11 @@ function MissingContent() {
   const filters = useFilters();
   const customFilters = useCustomFiltersList('wanted.missing');
 
-  const isSearchingForAllEpisodes = useCommandExecuting(
-    CommandNames.MissingEpisodeSearch
+  const isSearchingForAllIssues = useCommandExecuting(
+    CommandNames.MissingIssueSearch
   );
-  const isSearchingForSelectedEpisodes = useCommandExecuting(
-    CommandNames.EpisodeSearch
+  const isSearchingForSelectedIssues = useCommandExecuting(
+    CommandNames.IssueSearch
   );
 
   const {
@@ -90,7 +90,7 @@ function MissingContent() {
     getSelectedIds,
     selectAll,
     unselectAll,
-  } = useSelect<Episode>();
+  } = useSelect<Issue>();
 
   const [isConfirmSearchAllModalOpen, setIsConfirmSearchAllModalOpen] =
     useState(false);
@@ -98,16 +98,16 @@ function MissingContent() {
   const [isInteractiveImportModalOpen, setIsInteractiveImportModalOpen] =
     useState(false);
 
-  const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored([
+  const { toggleIssuesMonitored, isToggling } = useToggleIssuesMonitored([
     '/wanted/missing',
   ]);
 
   const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
-  const isSearchingForEpisodes =
-    isSearchingForAllEpisodes || isSearchingForSelectedEpisodes;
+  const isSearchingForIssues =
+    isSearchingForAllIssues || isSearchingForSelectedIssues;
 
-  const episodeIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'id');
+  const issueIds = useMemo(() => {
+    return selectUniqueIds<Issue, number>(records, 'id');
   }, [records]);
 
   const handleSelectAllChange = useCallback(
@@ -124,8 +124,8 @@ function MissingContent() {
   const handleSearchSelectedPress = useCallback(() => {
     executeCommand(
       {
-        name: CommandNames.EpisodeSearch,
-        episodeIds: getSelectedIds(),
+        name: CommandNames.IssueSearch,
+        issueIds: getSelectedIds(),
       },
       () => {
         refetch();
@@ -144,7 +144,7 @@ function MissingContent() {
   const handleSearchAllMissingConfirmed = useCallback(() => {
     executeCommand(
       toWantedSearchCommandBody(
-        CommandNames.MissingEpisodeSearch,
+        CommandNames.MissingIssueSearch,
         activeFilters
       ),
       () => {
@@ -156,11 +156,11 @@ function MissingContent() {
   }, [activeFilters, executeCommand, refetch]);
 
   const handleToggleSelectedPress = useCallback(() => {
-    toggleEpisodesMonitored({
-      episodeIds: getSelectedIds(),
+    toggleIssuesMonitored({
+      issueIds: getSelectedIds(),
       monitored: !isShowingMonitored,
     });
-  }, [isShowingMonitored, getSelectedIds, toggleEpisodesMonitored]);
+  }, [isShowingMonitored, getSelectedIds, toggleIssuesMonitored]);
 
   const handleInteractiveImportPress = useCallback(() => {
     setIsInteractiveImportModalOpen(true);
@@ -211,9 +211,9 @@ function MissingContent() {
     };
 
     registerPagePopulator(repopulate, [
-      'seriesUpdated',
-      'episodeFileUpdated',
-      'episodeFileDeleted',
+      'newspaperUpdated',
+      'issueFileUpdated',
+      'issueFileDeleted',
     ]);
 
     return () => {
@@ -222,7 +222,7 @@ function MissingContent() {
   }, [refetch]);
 
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
+    <QueueDetailsProvider issueIds={issueIds}>
       <PageContent title={translate('Missing')}>
         <PageToolbar>
           <ToolbarItem
@@ -233,8 +233,8 @@ function MissingContent() {
               anySelected ? translate('SearchSelected') : translate('SearchAll')
             }
             iconName={icons.SEARCH}
-            isDisabled={isSearchingForEpisodes}
-            isSpinning={isSearchingForEpisodes}
+            isDisabled={isSearchingForIssues}
+            isSpinning={isSearchingForIssues}
             onPress={
               anySelected ? handleSearchSelectedPress : handleSearchAllPress
             }
@@ -345,12 +345,12 @@ function MissingContent() {
               <ConfirmModal
                 isOpen={isConfirmSearchAllModalOpen}
                 kind={kinds.DANGER}
-                title={translate('SearchForAllMissingEpisodes')}
+                title={translate('SearchForAllMissingIssues')}
                 message={
                   <div>
                     <div>
                       {translate(
-                        'SearchForAllMissingEpisodesConfirmationCount',
+                        'SearchForAllMissingIssuesConfirmationCount',
                         {
                           totalRecords,
                         }
@@ -388,7 +388,7 @@ function Missing() {
   const { records } = useMissing();
 
   return (
-    <SelectProvider<Episode> items={records}>
+    <SelectProvider<Issue> items={records}>
       <MissingContent />
     </SelectProvider>
   );

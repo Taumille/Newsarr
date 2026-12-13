@@ -13,34 +13,34 @@ namespace NzbDrone.Core.Test.NotificationTests
     [TestFixture]
     public class SynologyIndexerFixture : CoreTest<SynologyIndexer>
     {
-        private Series _series;
+        private Newspaper _newspaper;
         private DownloadMessage _upgrade;
 
         [SetUp]
         public void SetUp()
         {
-            _series = new Series()
+            _newspaper = new Newspaper()
             {
                 Path = @"C:\Test\".AsOsAgnostic()
             };
 
             _upgrade = new DownloadMessage()
             {
-                Series = _series,
+                Newspaper = _newspaper,
 
-                EpisodeFile = new EpisodeFile
+                IssueFile = new IssueFile
                 {
                     RelativePath = "file1.S01E01E02.mkv"
                 },
 
-                OldFiles = new List<DeletedEpisodeFile>
+                OldFiles = new List<DeletedIssueFile>
                 {
-                    new DeletedEpisodeFile(new EpisodeFile
+                    new DeletedIssueFile(new IssueFile
                     {
                         RelativePath = "file1.S01E01.mkv"
                     },
                         null),
-                    new DeletedEpisodeFile(new EpisodeFile
+                    new DeletedIssueFile(new IssueFile
                     {
                         RelativePath = "file1.S01E02.mkv"
                     },
@@ -62,14 +62,14 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             (Subject.Definition.Settings as SynologyIndexerSettings).UpdateLibrary = false;
 
-            Subject.OnRename(_series, new List<RenamedEpisodeFile>());
+            Subject.OnRename(_newspaper, new List<RenamedIssueFile>());
 
             Mocker.GetMock<ISynologyIndexerProxy>()
-                .Verify(v => v.UpdateFolder(_series.Path), Times.Never());
+                .Verify(v => v.UpdateFolder(_newspaper.Path), Times.Never());
         }
 
         [Test]
-        public void should_remove_old_episodes_on_upgrade()
+        public void should_remove_old_issues_on_upgrade()
         {
             Subject.OnDownload(_upgrade);
 
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.NotificationTests
         }
 
         [Test]
-        public void should_add_new_episode_on_upgrade()
+        public void should_add_new_issue_on_upgrade()
         {
             Subject.OnDownload(_upgrade);
 
@@ -90,9 +90,9 @@ namespace NzbDrone.Core.Test.NotificationTests
         }
 
         [Test]
-        public void should_update_entire_series_folder_on_rename()
+        public void should_update_entire_newspaper_folder_on_rename()
         {
-            Subject.OnRename(_series, new List<RenamedEpisodeFile>());
+            Subject.OnRename(_newspaper, new List<RenamedIssueFile>());
 
             Mocker.GetMock<ISynologyIndexerProxy>()
                 .Verify(v => v.UpdateFolder(@"C:\Test\".AsOsAgnostic()), Times.Once());

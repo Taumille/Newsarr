@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Create.TableForModel("DownloadHistory")
                   .WithColumn("EventType").AsInt32().NotNullable()
-                  .WithColumn("SeriesId").AsInt32().NotNullable()
+                  .WithColumn("NewspaperId").AsInt32().NotNullable()
                   .WithColumn("DownloadId").AsString().NotNullable()
                   .WithColumn("SourceTitle").AsString().NotNullable()
                   .WithColumn("Date").AsDateTime().NotNullable()
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Datastore.Migration
                   .WithColumn("Data").AsString().Nullable();
 
             Create.Index().OnTable("DownloadHistory").OnColumn("EventType");
-            Create.Index().OnTable("DownloadHistory").OnColumn("SeriesId");
+            Create.Index().OnTable("DownloadHistory").OnColumn("NewspaperId");
             Create.Index().OnTable("DownloadHistory").OnColumn("DownloadId");
 
             IfDatabase("sqlite").Execute.WithConnection(InitialImportedDownloadHistory);
@@ -33,16 +33,16 @@ namespace NzbDrone.Core.Datastore.Migration
 
         private static readonly Dictionary<int, int> EventTypeMap = new Dictionary<int, int>()
         {
-            // EpisodeHistoryType.Grabbed -> DownloadHistoryType.Grabbed
+            // IssueHistoryType.Grabbed -> DownloadHistoryType.Grabbed
             { 1, 1 },
 
-            // EpisodeHistoryType.DownloadFolderImported -> DownloadHistoryType.DownloadImported
+            // IssueHistoryType.DownloadFolderImported -> DownloadHistoryType.DownloadImported
             { 3, 2 },
 
-            // EpisodeHistoryType.DownloadFailed -> DownloadHistoryType.DownloadFailed
+            // IssueHistoryType.DownloadFailed -> DownloadHistoryType.DownloadFailed
             { 4, 3 },
 
-            // EpisodeHistoryType.DownloadIgnored -> DownloadHistoryType.DownloadIgnored
+            // IssueHistoryType.DownloadIgnored -> DownloadHistoryType.DownloadIgnored
             { 7, 4 }
         };
 
@@ -51,13 +51,13 @@ namespace NzbDrone.Core.Datastore.Migration
             using (var cmd = conn.CreateCommand())
             {
                 cmd.Transaction = tran;
-                cmd.CommandText = "SELECT SeriesId, DownloadId, EventType, SourceTitle, Date, Data FROM History WHERE DownloadId IS NOT NULL AND EventType IN (1, 3, 4, 7) GROUP BY EventType, DownloadId";
+                cmd.CommandText = "SELECT NewspaperId, DownloadId, EventType, SourceTitle, Date, Data FROM History WHERE DownloadId IS NOT NULL AND EventType IN (1, 3, 4, 7) GROUP BY EventType, DownloadId";
 
                 using (var reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        var seriesId = reader.GetInt32(0);
+                        var newspaperId = reader.GetInt32(0);
                         var downloadId = reader.GetString(1);
                         var eventType = reader.GetInt32(2);
                         var sourceTitle = reader.GetString(3);
@@ -82,9 +82,9 @@ namespace NzbDrone.Core.Datastore.Migration
                         using (var updateCmd = conn.CreateCommand())
                         {
                             updateCmd.Transaction = tran;
-                            updateCmd.CommandText = @"INSERT INTO DownloadHistory (EventType, SeriesId, DownloadId, SourceTitle, Date, Protocol, Data) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                            updateCmd.CommandText = @"INSERT INTO DownloadHistory (EventType, NewspaperId, DownloadId, SourceTitle, Date, Protocol, Data) VALUES (?, ?, ?, ?, ?, ?, ?)";
                             updateCmd.AddParameter(downloadHistoryEventType);
-                            updateCmd.AddParameter(seriesId);
+                            updateCmd.AddParameter(newspaperId);
                             updateCmd.AddParameter(downloadId);
                             updateCmd.AddParameter(sourceTitle);
                             updateCmd.AddParameter(date);

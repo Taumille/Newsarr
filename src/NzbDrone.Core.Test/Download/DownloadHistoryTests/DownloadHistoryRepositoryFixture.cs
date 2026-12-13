@@ -12,39 +12,39 @@ namespace NzbDrone.Core.Test.Download.DownloadHistoryTests
     [TestFixture]
     public class DownloadHistoryRepositoryFixture : DbTest<DownloadHistoryRepository, DownloadHistory>
     {
-        private Series _series1;
-        private Series _series2;
+        private Newspaper _newspaper1;
+        private Newspaper _newspaper2;
 
         [SetUp]
         public void Setup()
         {
-            _series1 = Builder<Series>.CreateNew()
+            _newspaper1 = Builder<Newspaper>.CreateNew()
                                       .With(s => s.Id = 7)
                                       .Build();
 
-            _series2 = Builder<Series>.CreateNew()
+            _newspaper2 = Builder<Newspaper>.CreateNew()
                                       .With(s => s.Id = 8)
                                       .Build();
         }
 
         [Test]
-        public void should_delete_history_items_by_seriesId()
+        public void should_delete_history_items_by_newspaperId()
         {
             var items = Builder<DownloadHistory>.CreateListOfSize(5)
                 .TheFirst(1)
                 .With(c => c.Id = 0)
-                .With(c => c.SeriesId = _series2.Id)
+                .With(c => c.NewspaperId = _newspaper2.Id)
                 .TheRest()
                 .With(c => c.Id = 0)
-                .With(c => c.SeriesId = _series1.Id)
+                .With(c => c.NewspaperId = _newspaper1.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(items);
 
-            Subject.DeleteBySeriesIds(new List<int> { _series1.Id });
+            Subject.DeleteByNewspaperIds(new List<int> { _newspaper1.Id });
 
-            var removedItems = Subject.All().Where(h => h.SeriesId == _series1.Id);
-            var nonRemovedItems = Subject.All().Where(h => h.SeriesId == _series2.Id);
+            var removedItems = Subject.All().Where(h => h.NewspaperId == _newspaper1.Id);
+            var nonRemovedItems = Subject.All().Where(h => h.NewspaperId == _newspaper2.Id);
 
             removedItems.Should().HaveCount(0);
             nonRemovedItems.Should().HaveCount(1);

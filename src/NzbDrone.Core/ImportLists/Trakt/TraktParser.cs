@@ -15,24 +15,24 @@ namespace NzbDrone.Core.ImportLists.Trakt
         {
             _importResponse = importResponse;
 
-            var series = new List<ImportListItemInfo>();
+            var newspaper = new List<ImportListItemInfo>();
 
             if (!PreProcess(_importResponse))
             {
-                return series;
+                return newspaper;
             }
 
             var traktResponses = STJson.Deserialize<List<TraktResponse>>(_importResponse.HttpResponse.ResponseData);
 
-            // no series were returned
+            // no newspaper were returned
             if (traktResponses == null)
             {
-                return series;
+                return newspaper;
             }
 
             foreach (var traktResponse in traktResponses)
             {
-                series.AddIfNotNull(new ImportListItemInfo()
+                newspaper.AddIfNotNull(new ImportListItemInfo()
                 {
                     Title = traktResponse.Show.Title,
                     TvdbId = traktResponse.Show.Ids.Tvdb.GetValueOrDefault(),
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.ImportLists.Trakt
                 });
             }
 
-            return series;
+            return newspaper;
         }
 
         protected virtual bool PreProcess(ImportListResponse netImportResponse)

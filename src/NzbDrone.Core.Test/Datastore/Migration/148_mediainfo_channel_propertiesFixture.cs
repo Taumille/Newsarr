@@ -11,11 +11,11 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     [TestFixture]
     public class mediainfo_channel_propertiesFixture : MigrationTest<mediainfo_channels>
     {
-        private void AddEpisodeFile(mediainfo_channels m, int seriesId)
+        private void AddIssueFile(mediainfo_channels m, int newspaperId)
         {
-            var episode = new
+            var issue = new
             {
-                SeriesId = seriesId,
+                NewspaperId = newspaperId,
                 Quality = new { }.ToJson(),
                 Size = 0,
                 DateAdded = DateTime.UtcNow,
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 }.ToJson()
             };
 
-            m.Insert.IntoTable("EpisodeFiles").Row(episode);
+            m.Insert.IntoTable("IssueFiles").Row(issue);
         }
 
         [Test]
@@ -63,10 +63,10 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         {
             var db = WithMigrationTestDb(c =>
             {
-                AddEpisodeFile(c, 1);
+                AddIssueFile(c, 1);
             });
 
-            var items = db.Query<EpisodeFile148>("SELECT \"MediaInfo\" FROM \"EpisodeFiles\"");
+            var items = db.Query<IssueFile148>("SELECT \"MediaInfo\" FROM \"IssueFiles\"");
 
             items.Should().HaveCount(1);
 
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             mediainfo.AudioChannelPositions.Should().Be("3/2/0.1");
         }
 
-        public class EpisodeFile148
+        public class IssueFile148
         {
             public int Id { get; set; }
             public MediaInfo148 MediaInfo { get; set; }

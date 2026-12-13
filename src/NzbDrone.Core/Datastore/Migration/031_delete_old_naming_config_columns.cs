@@ -10,8 +10,8 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Delete.Column("Separator")
                   .Column("NumberStyle")
-                  .Column("IncludeSeriesTitle")
-                  .Column("IncludeEpisodeTitle")
+                  .Column("IncludeNewspaperTitle")
+                  .Column("IncludeIssueTitle")
                   .Column("IncludeQuality")
                   .Column("ReplaceSpaces")
                   .FromTable("NamingConfig");

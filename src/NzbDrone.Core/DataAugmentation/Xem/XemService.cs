@@ -10,65 +10,65 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.DataAugmentation.Xem
 {
-    public class XemService : ISceneMappingProvider, IHandle<SeriesUpdatedEvent>, IHandle<SeriesRefreshStartingEvent>
+    public class XemService : ISceneMappingProvider, IHandle<NewspaperUpdatedEvent>, IHandle<NewspaperRefreshStartingEvent>
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IIssueService _issueService;
         private readonly IXemProxy _xemProxy;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly Logger _logger;
         private readonly ICachedDictionary<bool> _cache;
 
-        public XemService(IEpisodeService episodeService,
+        public XemService(IIssueService issueService,
                            IXemProxy xemProxy,
-                           ISeriesService seriesService,
+                           INewspaperService newspaperService,
                            ICacheManager cacheManager,
                            Logger logger)
         {
-            _episodeService = episodeService;
+            _issueService = issueService;
             _xemProxy = xemProxy;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _logger = logger;
             _cache = cacheManager.GetCacheDictionary<bool>(GetType(), "mappedTvdbid");
         }
 
-        private void PerformUpdate(Series series)
+        private void PerformUpdate(Newspaper newspaper)
         {
-            _logger.Debug("Updating scene numbering mapping for: {0}", series);
+            _logger.Debug("Updating scene numbering mapping for: {0}", newspaper);
 
             try
             {
-                if (series.SeasonType != SeasonType.Official)
+                if (newspaper.SeasonType != SeasonType.Official)
                 {
-                    _logger.Debug("{0} is not using official aired order, skipping", series);
+                    _logger.Debug("{0} is not using official aired order, skipping", newspaper);
 
                     return;
                 }
 
-                var mappings = _xemProxy.GetSceneTvdbMappings(series.TvdbId);
+                var mappings = _xemProxy.GetSceneTvdbMappings(newspaper.TvdbId);
 
-                if (!mappings.Any() && !series.UseSceneNumbering)
+                if (!mappings.Any() && !newspaper.UseSceneNumbering)
                 {
-                    _logger.Debug("Mappings for: {0} are empty, skipping", series);
+                    _logger.Debug("Mappings for: {0} are empty, skipping", newspaper);
                     return;
                 }
 
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+                var issues = _issueService.GetIssueByNewspaper(newspaper.Id);
 
-                foreach (var episode in episodes)
+                foreach (var issue in issues)
                 {
-                    episode.SceneAbsoluteEpisodeNumber = null;
-                    episode.SceneSeasonNumber = null;
-                    episode.SceneEpisodeNumber = null;
-                    episode.UnverifiedSceneNumbering = false;
+                    issue.SceneAbsoluteIssueNumber = null;
+                    issue.SceneSeasonNumber = null;
+                    issue.SceneIssueNumber = null;
+                    issue.UnverifiedSceneNumbering = false;
                 }
 
                 foreach (var mapping in mappings)
                 {
-                    _logger.Debug("Setting scene numbering mappings for {0} S{1:00}E{2:00}", series, mapping.Tvdb.Season, mapping.Tvdb.Episode);
+                    _logger.Debug("Setting scene numbering mappings for {0} S{1:00}E{2:00}", newspaper, mapping.Tvdb.Season, mapping.Tvdb.Issue);
 
-                    var episode = episodes.SingleOrDefault(e => e.SeasonNumber == mapping.Tvdb.Season && e.EpisodeNumber == mapping.Tvdb.Episode);
+                    var issue = issues.SingleOrDefault(e => e.SeasonNumber == mapping.Tvdb.Season && e.IssueNumber == mapping.Tvdb.Issue);
 
-                    if (episode == null)
+                    if (issue == null)
                     {
                         _logger.Debug("Information hasn't been added to TheTVDB yet, skipping");
                         continue;
@@ -76,145 +76,145 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 
                     if (mapping.Scene.Absolute == 0 &&
                         mapping.Scene.Season == 0 &&
-                        mapping.Scene.Episode == 0)
+                        mapping.Scene.Issue == 0)
                     {
-                        _logger.Debug("Mapping for {0} S{1:00}E{2:00} is invalid, skipping", series, mapping.Tvdb.Season, mapping.Tvdb.Episode);
+                        _logger.Debug("Mapping for {0} S{1:00}E{2:00} is invalid, skipping", newspaper, mapping.Tvdb.Season, mapping.Tvdb.Issue);
                         continue;
                     }
 
-                    episode.SceneAbsoluteEpisodeNumber = mapping.Scene.Absolute;
-                    episode.SceneSeasonNumber = mapping.Scene.Season;
-                    episode.SceneEpisodeNumber = mapping.Scene.Episode;
+                    issue.SceneAbsoluteIssueNumber = mapping.Scene.Absolute;
+                    issue.SceneSeasonNumber = mapping.Scene.Season;
+                    issue.SceneIssueNumber = mapping.Scene.Issue;
                 }
 
-                if (episodes.Any(v => v.SceneEpisodeNumber.HasValue && v.SceneSeasonNumber != 0))
+                if (issues.Any(v => v.SceneIssueNumber.HasValue && v.SceneSeasonNumber != 0))
                 {
-                    ExtrapolateMappings(series, episodes, mappings);
+                    ExtrapolateMappings(newspaper, issues, mappings);
                 }
 
-                _episodeService.UpdateEpisodes(episodes);
-                series.UseSceneNumbering = mappings.Any();
-                _seriesService.UpdateSeries(series);
+                _issueService.UpdateIssues(issues);
+                newspaper.UseSceneNumbering = mappings.Any();
+                _newspaperService.UpdateNewspaper(newspaper);
 
-                _logger.Debug("XEM mapping updated for {0}", series);
+                _logger.Debug("XEM mapping updated for {0}", newspaper);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Error updating scene numbering mappings for {0}", series);
+                _logger.Error(ex, "Error updating scene numbering mappings for {0}", newspaper);
             }
         }
 
-        private void ExtrapolateMappings(Series series, List<Episode> episodes, List<Model.XemSceneTvdbMapping> mappings)
+        private void ExtrapolateMappings(Newspaper newspaper, List<Issue> issues, List<Model.XemSceneTvdbMapping> mappings)
         {
-            var mappedEpisodes = episodes.Where(v => v.SeasonNumber != 0 && v.SceneEpisodeNumber.HasValue).ToList();
-            var mappedSeasons = new HashSet<int>(mappedEpisodes.Select(v => v.SeasonNumber).Distinct());
+            var mappedIssues = issues.Where(v => v.SeasonNumber != 0 && v.SceneIssueNumber.HasValue).ToList();
+            var mappedSeasons = new HashSet<int>(mappedIssues.Select(v => v.SeasonNumber).Distinct());
 
-            var sceneEpisodeMappings = mappings.ToLookup(v => v.Scene.Season)
-                                               .ToDictionary(v => v.Key, e => new HashSet<int>(e.Select(v => v.Scene.Episode)));
+            var sceneIssueMappings = mappings.ToLookup(v => v.Scene.Season)
+                                               .ToDictionary(v => v.Key, e => new HashSet<int>(e.Select(v => v.Scene.Issue)));
 
-            var firstTvdbEpisodeBySeason = mappings.ToLookup(v => v.Tvdb.Season)
-                                                   .ToDictionary(v => v.Key, e => e.Min(v => v.Tvdb.Episode));
+            var firstTvdbIssueBySeason = mappings.ToLookup(v => v.Tvdb.Season)
+                                                   .ToDictionary(v => v.Key, e => e.Min(v => v.Tvdb.Issue));
 
             var lastSceneSeason = mappings.Select(v => v.Scene.Season).Max();
             var lastTvdbSeason = mappings.Select(v => v.Tvdb.Season).Max();
 
-            // Mark all episodes not on the xem as unverified.
-            foreach (var episode in episodes)
+            // Mark all issues not on the xem as unverified.
+            foreach (var issue in issues)
             {
-                if (episode.SeasonNumber == 0)
+                if (issue.SeasonNumber == 0)
                 {
                     continue;
                 }
 
-                if (episode.SceneEpisodeNumber.HasValue)
+                if (issue.SceneIssueNumber.HasValue)
                 {
                     continue;
                 }
 
-                if (mappedSeasons.Contains(episode.SeasonNumber))
+                if (mappedSeasons.Contains(issue.SeasonNumber))
                 {
-                    // Mark if a mapping exists for an earlier episode in this season.
-                    if (firstTvdbEpisodeBySeason[episode.SeasonNumber] <= episode.EpisodeNumber)
+                    // Mark if a mapping exists for an earlier issue in this season.
+                    if (firstTvdbIssueBySeason[issue.SeasonNumber] <= issue.IssueNumber)
                     {
-                        episode.UnverifiedSceneNumbering = true;
+                        issue.UnverifiedSceneNumbering = true;
                         continue;
                     }
 
-                    // Mark if a mapping exists with a scene number to this episode.
-                    if (sceneEpisodeMappings.ContainsKey(episode.SeasonNumber) &&
-                        sceneEpisodeMappings[episode.SeasonNumber].Contains(episode.EpisodeNumber))
+                    // Mark if a mapping exists with a scene number to this issue.
+                    if (sceneIssueMappings.ContainsKey(issue.SeasonNumber) &&
+                        sceneIssueMappings[issue.SeasonNumber].Contains(issue.IssueNumber))
                     {
-                        episode.UnverifiedSceneNumbering = true;
+                        issue.UnverifiedSceneNumbering = true;
                         continue;
                     }
                 }
-                else if (lastSceneSeason != lastTvdbSeason && episode.SeasonNumber > lastTvdbSeason)
+                else if (lastSceneSeason != lastTvdbSeason && issue.SeasonNumber > lastTvdbSeason)
                 {
-                    episode.UnverifiedSceneNumbering = true;
+                    issue.UnverifiedSceneNumbering = true;
                 }
             }
 
-            foreach (var episode in episodes)
+            foreach (var issue in issues)
             {
-                if (episode.SeasonNumber == 0)
+                if (issue.SeasonNumber == 0)
                 {
                     continue;
                 }
 
-                if (episode.SceneEpisodeNumber.HasValue)
+                if (issue.SceneIssueNumber.HasValue)
                 {
                     continue;
                 }
 
-                if (episode.SeasonNumber < lastTvdbSeason)
+                if (issue.SeasonNumber < lastTvdbSeason)
                 {
                     continue;
                 }
 
-                if (!episode.UnverifiedSceneNumbering)
+                if (!issue.UnverifiedSceneNumbering)
                 {
                     continue;
                 }
 
-                var seasonMappings = mappings.Where(v => v.Tvdb.Season == episode.SeasonNumber).ToList();
-                if (seasonMappings.Any(v => v.Tvdb.Episode >= episode.EpisodeNumber))
+                var seasonMappings = mappings.Where(v => v.Tvdb.Season == issue.SeasonNumber).ToList();
+                if (seasonMappings.Any(v => v.Tvdb.Issue >= issue.IssueNumber))
                 {
                     continue;
                 }
 
                 if (seasonMappings.Any())
                 {
-                    var lastEpisodeMapping = seasonMappings.OrderBy(v => v.Tvdb.Episode).Last();
-                    var lastSceneSeasonMapping = mappings.Where(v => v.Scene.Season == lastEpisodeMapping.Scene.Season).OrderBy(v => v.Scene.Episode).Last();
+                    var lastIssueMapping = seasonMappings.OrderBy(v => v.Tvdb.Issue).Last();
+                    var lastSceneSeasonMapping = mappings.Where(v => v.Scene.Season == lastIssueMapping.Scene.Season).OrderBy(v => v.Scene.Issue).Last();
 
                     if (lastSceneSeasonMapping.Tvdb.Season == 0)
                     {
                         continue;
                     }
 
-                    var offset = episode.EpisodeNumber - lastEpisodeMapping.Tvdb.Episode;
+                    var offset = issue.IssueNumber - lastIssueMapping.Tvdb.Issue;
 
-                    episode.SceneSeasonNumber = lastEpisodeMapping.Scene.Season;
-                    episode.SceneEpisodeNumber = lastEpisodeMapping.Scene.Episode + offset;
-                    episode.SceneAbsoluteEpisodeNumber = lastEpisodeMapping.Scene.Absolute + offset;
+                    issue.SceneSeasonNumber = lastIssueMapping.Scene.Season;
+                    issue.SceneIssueNumber = lastIssueMapping.Scene.Issue + offset;
+                    issue.SceneAbsoluteIssueNumber = lastIssueMapping.Scene.Absolute + offset;
                 }
                 else if (lastTvdbSeason != lastSceneSeason)
                 {
-                    var offset = episode.SeasonNumber - lastTvdbSeason;
+                    var offset = issue.SeasonNumber - lastTvdbSeason;
 
-                    episode.SceneSeasonNumber = lastSceneSeason + offset;
-                    episode.SceneEpisodeNumber = episode.EpisodeNumber;
+                    issue.SceneSeasonNumber = lastSceneSeason + offset;
+                    issue.SceneIssueNumber = issue.IssueNumber;
 
-                    // TODO: SceneAbsoluteEpisodeNumber.
+                    // TODO: SceneAbsoluteIssueNumber.
                 }
             }
         }
 
-        private void UpdateXemSeriesIds()
+        private void UpdateXemNewspaperIds()
         {
             try
             {
-                var ids = _xemProxy.GetXemSeriesIds();
+                var ids = _xemProxy.GetXemNewspaperIds();
 
                 if (ids.Any())
                 {
@@ -223,12 +223,12 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                 }
 
                 _cache.ExtendTTL();
-                _logger.Warn("Failed to update Xem series list.");
+                _logger.Warn("Failed to update Xem newspaper list.");
             }
             catch (Exception ex)
             {
                 _cache.ExtendTTL();
-                _logger.Warn(ex, "Failed to update Xem series list.");
+                _logger.Warn(ex, "Failed to update Xem newspaper list.");
             }
         }
 
@@ -239,11 +239,11 @@ namespace NzbDrone.Core.DataAugmentation.Xem
             return mappings;
         }
 
-        public void Handle(SeriesUpdatedEvent message)
+        public void Handle(NewspaperUpdatedEvent message)
         {
             if (_cache.IsExpired(TimeSpan.FromHours(3)))
             {
-                UpdateXemSeriesIds();
+                UpdateXemNewspaperIds();
             }
 
             if (_cache.Count == 0)
@@ -252,20 +252,20 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                 return;
             }
 
-            if (!_cache.Find(message.Series.TvdbId.ToString()) && !message.Series.UseSceneNumbering)
+            if (!_cache.Find(message.Newspaper.TvdbId.ToString()) && !message.Newspaper.UseSceneNumbering)
             {
-                _logger.Debug("Scene numbering is not available for {0} [{1}]", message.Series.Title, message.Series.TvdbId);
+                _logger.Debug("Scene numbering is not available for {0} [{1}]", message.Newspaper.Title, message.Newspaper.TvdbId);
                 return;
             }
 
-            PerformUpdate(message.Series);
+            PerformUpdate(message.Newspaper);
         }
 
-        public void Handle(SeriesRefreshStartingEvent message)
+        public void Handle(NewspaperRefreshStartingEvent message)
         {
             if (message.ManualTrigger && _cache.IsExpired(TimeSpan.FromMinutes(1)))
             {
-                UpdateXemSeriesIds();
+                UpdateXemNewspaperIds();
             }
         }
     }

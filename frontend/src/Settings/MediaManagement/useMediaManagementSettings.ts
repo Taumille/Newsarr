@@ -6,9 +6,9 @@ import {
 } from 'Settings/useSettings';
 
 export interface MediaManagementSettingsModel {
-  createEmptySeriesFolders: boolean;
+  createEmptyNewspaperFolders: boolean;
   deleteEmptyFolders: boolean;
-  episodeTitleRequired: string;
+  issueTitleRequired: string;
   skipFreeSpaceCheckWhenGrabbing: boolean;
   skipFreeSpaceCheckWhenImporting: boolean;
   minimumFreeSpaceWhenImporting: number;
@@ -18,7 +18,7 @@ export interface MediaManagementSettingsModel {
   importExtraFiles: boolean;
   extraFileExtensions: string;
   userRejectedExtensions: string;
-  autoUnmonitorPreviouslyDownloadedEpisodes: boolean;
+  autoUnmonitorPreviouslyDownloadedIssues: boolean;
   downloadPropersAndRepacks: string;
   enableMediaInfo: boolean;
   rescanAfterRefresh: string;

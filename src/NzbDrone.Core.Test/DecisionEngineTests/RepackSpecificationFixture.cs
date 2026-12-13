@@ -16,140 +16,140 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class RepackSpecificationFixture : CoreTest<RepackSpecification>
     {
-        private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private List<Episode> _episodes;
+        private ParsedIssueInfo _parsedIssueInfo;
+        private List<Issue> _issues;
 
         [SetUp]
         public void Setup()
         {
             Mocker.Resolve<UpgradableSpecification>();
 
-            _parsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew()
+            _parsedIssueInfo = Builder<ParsedIssueInfo>.CreateNew()
                                                            .With(p => p.Quality = new QualityModel(Quality.SDTV,
                                                                new Revision(2, 0, false)))
                                                            .With(p => p.ReleaseGroup = "Newsarr")
                                                            .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(1)
+            _issues = Builder<Issue>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.EpisodeFileId = 0)
+                                        .With(e => e.IssueFileId = 0)
                                         .BuildList();
         }
 
         [Test]
         public void should_return_true_if_it_is_not_a_repack()
         {
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_there_are_is_no_episode_file()
+        public void should_return_true_if_there_are_is_no_issue_file()
         {
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_is_a_repack_for_a_different_quality()
         {
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
+            _issues.First().IssueFileId = 1;
+            _issues.First().IssueFile = Builder<IssueFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.DVD))
                                                                 .With(e => e.ReleaseGroup = "Newsarr")
                                                                 .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_is_a_repack_for_existing_file()
         {
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
+            _issues.First().IssueFileId = 1;
+            _issues.First().IssueFile = Builder<IssueFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Newsarr")
                                                                 .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_is_a_repack_for_a_different_file()
         {
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
+            _issues.First().IssueFileId = 1;
+            _issues.First().IssueFile = Builder<IssueFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "NotNewsarr")
                                                                 .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_release_group_for_existing_file_is_unknown()
         {
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
+            _issues.First().IssueFileId = 1;
+            _issues.First().IssueFile = Builder<IssueFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "")
                                                                 .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_release_group_for_release_is_unknown()
         {
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
-            _parsedEpisodeInfo.ReleaseGroup = null;
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
+            _parsedIssueInfo.ReleaseGroup = null;
 
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _issues.First().IssueFileId = 1;
+            _issues.First().IssueFile = Builder<IssueFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Newsarr")
                                                                 .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -159,19 +159,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Setup(s => s.DownloadPropersAndRepacks)
             .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
+            _issues.First().IssueFileId = 1;
+            _issues.First().IssueFile = Builder<IssueFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Newsarr")
                                                                 .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -181,19 +181,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Setup(s => s.DownloadPropersAndRepacks)
             .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
+            _issues.First().IssueFileId = 1;
+            _issues.First().IssueFile = Builder<IssueFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Newsarr")
                                                                 .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -203,19 +203,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Setup(s => s.DownloadPropersAndRepacks)
             .Returns(ProperDownloadTypes.DoNotUpgrade);
 
-            _parsedEpisodeInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _parsedIssueInfo.Quality.Revision.IsRepack = true;
+            _issues.First().IssueFileId = 1;
+            _issues.First().IssueFile = Builder<IssueFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Newsarr")
                                                                 .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(e => e.ParsedEpisodeInfo = _parsedEpisodeInfo)
-                                                      .With(e => e.Episodes = _episodes)
+            var remoteIssue = Builder<RemoteIssue>.CreateNew()
+                                                      .With(e => e.ParsedIssueInfo = _parsedIssueInfo)
+                                                      .With(e => e.Issues = _issues)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(remoteIssue, new()).Accepted.Should().BeFalse();
         }
     }
 }

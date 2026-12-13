@@ -21,18 +21,18 @@ namespace NzbDrone.Core.Test.OrganizerTests
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
         }
 
-        [TestCase("Venture Bros.", 1, "{Series.Title}.{season:00}", "Venture.Bros.01")]
-        [TestCase("Venture Bros.", 1, "{Series Title} Season {season:00}", "Venture Bros. Season 01")]
-        [TestCase("Series Title?", 1, "{Series Title} Season {season:00}", "Series Title! Season 01")]
-        [TestCase("Series Title?", 1, "Season {season:00} - {Season Title}", "Season 01 - Part 1!")]
-        [TestCase("Series Title?", 1, "Season {season:00} - {Season CleanTitle}", "Season 01 - Part 1")]
-        public void should_use_seriesFolderFormat_to_build_folder_name(string seriesTitle, int seasonNumber, string format, string expected)
+        [TestCase("Venture Bros.", 1, "{Newspaper.Title}.{season:00}", "Venture.Bros.01")]
+        [TestCase("Venture Bros.", 1, "{Newspaper Title} Season {season:00}", "Venture Bros. Season 01")]
+        [TestCase("Newspaper Title?", 1, "{Newspaper Title} Season {season:00}", "Newspaper Title! Season 01")]
+        [TestCase("Newspaper Title?", 1, "Season {season:00} - {Season Title}", "Season 01 - Part 1!")]
+        [TestCase("Newspaper Title?", 1, "Season {season:00} - {Season CleanTitle}", "Season 01 - Part 1")]
+        public void should_use_newspaperFolderFormat_to_build_folder_name(string newspaperTitle, int seasonNumber, string format, string expected)
         {
             _namingConfig.SeasonFolderFormat = format;
 
-            var series = new Series
+            var newspaper = new Newspaper
             {
-                Title = seriesTitle, Seasons = new List<Season>
+                Title = newspaperTitle, Seasons = new List<Season>
                 {
                     new Season
                     {
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 }
             };
 
-            Subject.GetSeasonFolder(series, seasonNumber, _namingConfig).Should().Be(expected);
+            Subject.GetSeasonFolder(newspaper, seasonNumber, _namingConfig).Should().Be(expected);
         }
 
         [Test]
@@ -52,9 +52,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var seasonNumber = 1;
 
-            var series = new Series
+            var newspaper = new Newspaper
             {
-                Title = "Series Title",
+                Title = "Newspaper Title",
                 Seasons = new List<Season>
                 {
                     new Season
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 }
             };
 
-            Subject.GetSeasonFolder(series, seasonNumber, _namingConfig).Should().Be("Season 01");
+            Subject.GetSeasonFolder(newspaper, seasonNumber, _namingConfig).Should().Be("Season 01");
         }
 
         [TestCase("Season {season:00} - {Season Title}")]
@@ -76,9 +76,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var seasonNumber = 1;
 
-            var series = new Series
+            var newspaper = new Newspaper
             {
-                Title = "Series Title",
+                Title = "Newspaper Title",
                 Seasons = new List<Season>
                 {
                     new Season
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 }
             };
 
-            Subject.GetSeasonFolder(series, seasonNumber, _namingConfig).Should().Be("Season 01");
+            Subject.GetSeasonFolder(newspaper, seasonNumber, _namingConfig).Should().Be("Season 01");
         }
 
         [Test]
@@ -99,9 +99,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var seasonNumber = 1;
 
-            var series = new Series
+            var newspaper = new Newspaper
             {
-                Title = "Series Title",
+                Title = "Newspaper Title",
                 Seasons = new List<Season>
                 {
                     new Season
@@ -112,7 +112,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 }
             };
 
-            Subject.GetSeasonFolder(series, seasonNumber, _namingConfig).Should().Be("Season 01 - Partial...");
+            Subject.GetSeasonFolder(newspaper, seasonNumber, _namingConfig).Should().Be("Season 01 - Partial...");
         }
 
         [Test]
@@ -122,9 +122,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var seasonNumber = 1;
 
-            var series = new Series
+            var newspaper = new Newspaper
             {
-                Title = "Series Title",
+                Title = "Newspaper Title",
                 Seasons = new List<Season>
                 {
                     new Season
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 }
             };
 
-            Subject.GetSeasonFolder(series, seasonNumber, _namingConfig).Should().Be("Season 01 - ...Title");
+            Subject.GetSeasonFolder(newspaper, seasonNumber, _namingConfig).Should().Be("Season 01 - ...Title");
         }
     }
 }

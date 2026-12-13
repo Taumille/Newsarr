@@ -39,12 +39,12 @@ namespace Newsarr.Http.Test.Frontend
             ViteDevServer.IsViteDevPath(resourceUrl).Should().BeTrue();
         }
 
-        [TestCase("/api/v3/series")]
+        [TestCase("/api/v3/newspaper")]
         [TestCase("/Content/Fonts/fonts.css")]
         [TestCase("/assets/index-abc123.js")]
         [TestCase("/login")]
         [TestCase("/")]
-        [TestCase("/series/1")]
+        [TestCase("/newspaper/1")]
         public void should_not_handle_application_paths(string resourceUrl)
         {
             ViteDevServer.IsViteDevPath(resourceUrl).Should().BeFalse();
@@ -99,7 +99,7 @@ namespace Newsarr.Http.Test.Frontend
             new DebugViteDevServer("http://localhost:8959").HandlesPath(resourceUrl).Should().BeTrue();
         }
 
-        [TestCase("/api/v3/series")]
+        [TestCase("/api/v3/newspaper")]
         [TestCase("/Content/Fonts/fonts.css")]
         [TestCase("/assets/index-abc123.js")]
         public void should_not_handle_application_paths_when_enabled(string resourceUrl)

@@ -16,32 +16,32 @@ namespace NzbDrone.Core.Notifications
             public bool Refreshing { get; set; }
         }
 
-        private readonly ICached<UpdateQueue> _pendingSeriesCache;
+        private readonly ICached<UpdateQueue> _pendingNewspaperCache;
 
         public MediaServerUpdateQueue(ICacheManager cacheManager)
         {
-            _pendingSeriesCache = cacheManager.GetRollingCache<UpdateQueue>(typeof(TQueueHost), "pendingSeries", TimeSpan.FromDays(1));
+            _pendingNewspaperCache = cacheManager.GetRollingCache<UpdateQueue>(typeof(TQueueHost), "pendingNewspaper", TimeSpan.FromDays(1));
         }
 
-        public void Add(string identifier, Series series, TItemInfo info)
+        public void Add(string identifier, Newspaper newspaper, TItemInfo info)
         {
-            var queue = _pendingSeriesCache.Get(identifier, () => new UpdateQueue());
+            var queue = _pendingNewspaperCache.Get(identifier, () => new UpdateQueue());
 
             lock (queue)
             {
-                var item = queue.Pending.TryGetValue(series.Id, out var value)
+                var item = queue.Pending.TryGetValue(newspaper.Id, out var value)
                     ? value
-                    : new UpdateQueueItem<TItemInfo>(series);
+                    : new UpdateQueueItem<TItemInfo>(newspaper);
 
                 item.Info.Add(info);
 
-                queue.Pending[series.Id] = item;
+                queue.Pending[newspaper.Id] = item;
             }
         }
 
         public void ProcessQueue(string identifier, Action<List<UpdateQueueItem<TItemInfo>>> update)
         {
-            var queue = _pendingSeriesCache.Find(identifier);
+            var queue = _pendingNewspaperCache.Find(identifier);
 
             if (queue == null)
             {
@@ -93,12 +93,12 @@ namespace NzbDrone.Core.Notifications
 
     public class UpdateQueueItem<TItemInfo>
     {
-        public Series Series { get; set; }
+        public Newspaper Newspaper { get; set; }
         public HashSet<TItemInfo> Info { get; set; }
 
-        public UpdateQueueItem(Series series)
+        public UpdateQueueItem(Newspaper newspaper)
         {
-            Series = series;
+            Newspaper = newspaper;
             Info = new HashSet<TItemInfo>();
         }
     }

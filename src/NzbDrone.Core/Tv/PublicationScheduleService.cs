@@ -6,8 +6,8 @@ namespace NzbDrone.Core.Tv
 {
     public interface IPublicationScheduleService
     {
-        List<Episode> GetIssues(Series series, DateTime from, DateTime to);
-        List<Season> GetSeasons(IEnumerable<Episode> issues);
+        List<Issue> GetIssues(Newspaper newspaper, DateTime from, DateTime to);
+        List<Season> GetSeasons(IEnumerable<Issue> issues);
     }
 
     public class PublicationScheduleService : IPublicationScheduleService
@@ -16,24 +16,24 @@ namespace NzbDrone.Core.Tv
         public const int HistoryDays = 365;
         public const int FutureDays = 30;
 
-        public List<Episode> GetIssues(Series series, DateTime from, DateTime to)
+        public List<Issue> GetIssues(Newspaper newspaper, DateTime from, DateTime to)
         {
-            var issues = new List<Episode>();
+            var issues = new List<Issue>();
 
             for (var date = from.Date; date <= to.Date; date = date.AddDays(1))
             {
-                if (!IsPublicationDay(series, date))
+                if (!IsPublicationDay(newspaper, date))
                 {
                     continue;
                 }
 
-                issues.Add(new Episode
+                issues.Add(new Issue
                 {
-                    SeriesId = series.Id,
+                    NewspaperId = newspaper.Id,
                     SeasonNumber = date.Year,
-                    EpisodeNumber = date.DayOfYear,
-                    Title = date.ToString(Episode.AIR_DATE_FORMAT),
-                    AirDate = date.ToString(Episode.AIR_DATE_FORMAT),
+                    IssueNumber = date.DayOfYear,
+                    Title = date.ToString(Issue.AIR_DATE_FORMAT),
+                    AirDate = date.ToString(Issue.AIR_DATE_FORMAT),
                     AirDateUtc = DateTime.SpecifyKind(date, DateTimeKind.Utc),
                     Monitored = true
                 });
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Tv
             return issues;
         }
 
-        public List<Season> GetSeasons(IEnumerable<Episode> issues)
+        public List<Season> GetSeasons(IEnumerable<Issue> issues)
         {
             return issues.Select(i => i.SeasonNumber)
                          .Distinct()
@@ -51,19 +51,19 @@ namespace NzbDrone.Core.Tv
                          .ToList();
         }
 
-        private static bool IsPublicationDay(Series series, DateTime date)
+        private static bool IsPublicationDay(Newspaper newspaper, DateTime date)
         {
-            switch (series.PublicationInterval)
+            switch (newspaper.PublicationInterval)
             {
                 case PublicationIntervalType.Daily:
                 case PublicationIntervalType.TwiceDaily:
                     return true;
 
                 case PublicationIntervalType.Weekly:
-                    return IsScheduledDay(series, date);
+                    return IsScheduledDay(newspaper, date);
 
                 case PublicationIntervalType.Biweekly:
-                    return IsScheduledDay(series, date) && IsEvenWeek(date);
+                    return IsScheduledDay(newspaper, date) && IsEvenWeek(date);
 
                 case PublicationIntervalType.Monthly:
                     return date.Day == 1;
@@ -82,15 +82,15 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private static bool IsScheduledDay(Series series, DateTime date)
+        private static bool IsScheduledDay(Newspaper newspaper, DateTime date)
         {
-            if (series.PublicationDays != null && series.PublicationDays.Any())
+            if (newspaper.PublicationDays != null && newspaper.PublicationDays.Any())
             {
-                return series.PublicationDays.Contains((int)date.DayOfWeek);
+                return newspaper.PublicationDays.Contains((int)date.DayOfWeek);
             }
 
             // Fall back to the weekday the publication first aired, then Monday.
-            var anchor = series.FirstAired ?? series.Added;
+            var anchor = newspaper.FirstAired ?? newspaper.Added;
 
             return date.DayOfWeek == (anchor == default ? DayOfWeek.Monday : anchor.DayOfWeek);
         }

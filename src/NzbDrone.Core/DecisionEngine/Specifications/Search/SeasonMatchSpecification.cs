@@ -16,25 +16,25 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteIssue remoteIssue, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria == null)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            var singleEpisodeSpec = information.SearchCriteria as SeasonSearchCriteria;
+            var singleIssueSpec = information.SearchCriteria as SeasonSearchCriteria;
 
-            if (singleEpisodeSpec == null)
+            if (singleIssueSpec == null)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            var seasonNumbers = remoteEpisode.ParsedEpisodeInfo.SeasonNumbers;
+            var seasonNumbers = remoteIssue.ParsedIssueInfo.SeasonNumbers;
 
             var matches = seasonNumbers.Count > 0
-                ? seasonNumbers.Contains(singleEpisodeSpec.SeasonNumber)
-                : singleEpisodeSpec.SeasonNumber == remoteEpisode.MappedSeasonNumber;
+                ? seasonNumbers.Contains(singleIssueSpec.SeasonNumber)
+                : singleIssueSpec.SeasonNumber == remoteIssue.MappedSeasonNumber;
 
             if (!matches)
             {

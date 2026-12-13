@@ -12,22 +12,22 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IMediaFileService
     {
-        EpisodeFile Add(EpisodeFile episodeFile);
-        void Update(EpisodeFile episodeFile);
-        void Update(List<EpisodeFile> episodeFiles);
-        void Delete(EpisodeFile episodeFile, DeleteMediaFileReason reason);
-        List<EpisodeFile> GetFilesBySeries(int seriesId);
-        List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds);
-        List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber);
-        List<EpisodeFile> GetFiles(IEnumerable<int> ids);
-        List<EpisodeFile> GetFilesWithoutMediaInfo();
-        List<string> FilterExistingFiles(List<string> files, Series series);
-        EpisodeFile Get(int id);
-        List<EpisodeFile> Get(IEnumerable<int> ids);
-        List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath);
+        IssueFile Add(IssueFile issueFile);
+        void Update(IssueFile issueFile);
+        void Update(List<IssueFile> issueFiles);
+        void Delete(IssueFile issueFile, DeleteMediaFileReason reason);
+        List<IssueFile> GetFilesByNewspaper(int newspaperId);
+        List<IssueFile> GetFilesByNewspaperIds(List<int> newspaperIds);
+        List<IssueFile> GetFilesBySeason(int newspaperId, int seasonNumber);
+        List<IssueFile> GetFiles(IEnumerable<int> ids);
+        List<IssueFile> GetFilesWithoutMediaInfo();
+        List<string> FilterExistingFiles(List<string> files, Newspaper newspaper);
+        IssueFile Get(int id);
+        List<IssueFile> Get(IEnumerable<int> ids);
+        List<IssueFile> GetFilesWithRelativePath(int newspaperId, string relativePath);
     }
 
-    public class MediaFileService : IMediaFileService, IHandleAsync<SeriesDeletedEvent>
+    public class MediaFileService : IMediaFileService, IHandleAsync<NewspaperDeletedEvent>
     {
         private readonly IEventAggregator _eventAggregator;
         private readonly IMediaFileRepository _mediaFileRepository;
@@ -40,95 +40,95 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public EpisodeFile Add(EpisodeFile episodeFile)
+        public IssueFile Add(IssueFile issueFile)
         {
-            var addedFile = _mediaFileRepository.Insert(episodeFile);
-            _eventAggregator.PublishEvent(new EpisodeFileAddedEvent(addedFile));
+            var addedFile = _mediaFileRepository.Insert(issueFile);
+            _eventAggregator.PublishEvent(new IssueFileAddedEvent(addedFile));
             return addedFile;
         }
 
-        public void Update(EpisodeFile episodeFile)
+        public void Update(IssueFile issueFile)
         {
-            _mediaFileRepository.Update(episodeFile);
+            _mediaFileRepository.Update(issueFile);
         }
 
-        public void Update(List<EpisodeFile> episodeFiles)
+        public void Update(List<IssueFile> issueFiles)
         {
-            _mediaFileRepository.UpdateMany(episodeFiles);
+            _mediaFileRepository.UpdateMany(issueFiles);
         }
 
-        public void Delete(EpisodeFile episodeFile, DeleteMediaFileReason reason)
+        public void Delete(IssueFile issueFile, DeleteMediaFileReason reason)
         {
-            // Little hack so we have the episodes and series attached for the event consumers
-            episodeFile.Episodes.LazyLoad();
-            episodeFile.Path = Path.Combine(episodeFile.Series.Value.Path, episodeFile.RelativePath);
+            // Little hack so we have the issues and newspaper attached for the event consumers
+            issueFile.Issues.LazyLoad();
+            issueFile.Path = Path.Combine(issueFile.Newspaper.Value.Path, issueFile.RelativePath);
 
-            _mediaFileRepository.Delete(episodeFile);
-            _eventAggregator.PublishEvent(new EpisodeFileDeletedEvent(episodeFile, reason));
+            _mediaFileRepository.Delete(issueFile);
+            _eventAggregator.PublishEvent(new IssueFileDeletedEvent(issueFile, reason));
         }
 
-        public List<EpisodeFile> GetFilesBySeries(int seriesId)
+        public List<IssueFile> GetFilesByNewspaper(int newspaperId)
         {
-            return _mediaFileRepository.GetFilesBySeries(seriesId);
+            return _mediaFileRepository.GetFilesByNewspaper(newspaperId);
         }
 
-        public List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds)
+        public List<IssueFile> GetFilesByNewspaperIds(List<int> newspaperIds)
         {
-            return _mediaFileRepository.GetFilesBySeriesIds(seriesIds);
+            return _mediaFileRepository.GetFilesByNewspaperIds(newspaperIds);
         }
 
-        public List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber)
+        public List<IssueFile> GetFilesBySeason(int newspaperId, int seasonNumber)
         {
-            return _mediaFileRepository.GetFilesBySeason(seriesId, seasonNumber);
+            return _mediaFileRepository.GetFilesBySeason(newspaperId, seasonNumber);
         }
 
-        public List<EpisodeFile> GetFiles(IEnumerable<int> ids)
+        public List<IssueFile> GetFiles(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithoutMediaInfo()
+        public List<IssueFile> GetFilesWithoutMediaInfo()
         {
             return _mediaFileRepository.GetFilesWithoutMediaInfo();
         }
 
-        public List<string> FilterExistingFiles(List<string> files, Series series)
+        public List<string> FilterExistingFiles(List<string> files, Newspaper newspaper)
         {
-            var seriesFiles = GetFilesBySeries(series.Id);
+            var newspaperFiles = GetFilesByNewspaper(newspaper.Id);
 
-            return FilterExistingFiles(files, seriesFiles, series);
+            return FilterExistingFiles(files, newspaperFiles, newspaper);
         }
 
-        public EpisodeFile Get(int id)
+        public IssueFile Get(int id)
         {
             return _mediaFileRepository.Get(id);
         }
 
-        public List<EpisodeFile> Get(IEnumerable<int> ids)
+        public List<IssueFile> Get(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath)
+        public List<IssueFile> GetFilesWithRelativePath(int newspaperId, string relativePath)
         {
-            return _mediaFileRepository.GetFilesWithRelativePath(seriesId, relativePath);
+            return _mediaFileRepository.GetFilesWithRelativePath(newspaperId, relativePath);
         }
 
-        public void HandleAsync(SeriesDeletedEvent message)
+        public void HandleAsync(NewspaperDeletedEvent message)
         {
-            _mediaFileRepository.DeleteForSeries(message.Series.Select(s => s.Id).ToList());
+            _mediaFileRepository.DeleteForNewspaper(message.Newspaper.Select(s => s.Id).ToList());
         }
 
-        public static List<string> FilterExistingFiles(List<string> files, List<EpisodeFile> seriesFiles, Series series)
+        public static List<string> FilterExistingFiles(List<string> files, List<IssueFile> newspaperFiles, Newspaper newspaper)
         {
-            var seriesFilePaths = seriesFiles.Select(f => Path.Combine(series.Path, f.RelativePath)).ToList();
+            var newspaperFilePaths = newspaperFiles.Select(f => Path.Combine(newspaper.Path, f.RelativePath)).ToList();
 
-            if (!seriesFilePaths.Any())
+            if (!newspaperFilePaths.Any())
             {
                 return files;
             }
 
-            return files.Except(seriesFilePaths, PathEqualityComparer.Instance).ToList();
+            return files.Except(newspaperFilePaths, PathEqualityComparer.Instance).ToList();
         }
     }
 }

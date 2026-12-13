@@ -45,26 +45,26 @@ namespace NzbDrone.Core.Notifications.Email
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            var body = $"All expected episode files in {message.Message} downloaded and sorted.";
+            var body = $"All expected issue files in {message.Message} downloaded and sorted.";
 
             SendEmail(Settings, IMPORT_COMPLETE_TITLE, body);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnIssueFileDelete(IssueDeleteMessage deleteMessage)
         {
             var body = $"{deleteMessage.Message} deleted.";
 
             SendEmail(Settings, EPISODE_DELETED_TITLE_BRANDED, body);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnNewspaperAdd(NewspaperAddMessage message)
         {
             var body = $"{message.Message}";
 
             SendEmail(Settings, SERIES_ADDED_TITLE_BRANDED, body);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
         {
             var body = $"{deleteMessage.Message}";
 

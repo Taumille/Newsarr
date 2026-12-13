@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using Newsarr.Api.V3.Episodes;
+using Newsarr.Api.V3.Issues;
 using Newsarr.Http;
 using Newsarr.Http.Extensions;
 using NzbDrone.Core.CustomFormats;
@@ -13,46 +13,46 @@ using NzbDrone.SignalR;
 namespace Newsarr.Api.V3.Wanted
 {
     [V3ApiController("wanted/cutoff")]
-    public class CutoffController : EpisodeControllerWithSignalR
+    public class CutoffController : IssueControllerWithSignalR
     {
-        private readonly IEpisodeCutoffService _episodeCutoffService;
+        private readonly IIssueCutoffService _issueCutoffService;
 
-        public CutoffController(IEpisodeCutoffService episodeCutoffService,
-                            IEpisodeService episodeService,
-                            ISeriesService seriesService,
+        public CutoffController(IIssueCutoffService issueCutoffService,
+                            IIssueService issueService,
+                            INewspaperService newspaperService,
                             IUpgradableSpecification upgradableSpecification,
                             ICustomFormatCalculationService formatCalculator,
                             IBroadcastSignalRMessage signalRBroadcaster)
-            : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+            : base(issueService, newspaperService, upgradableSpecification, formatCalculator, signalRBroadcaster)
         {
-            _episodeCutoffService = episodeCutoffService;
+            _issueCutoffService = issueCutoffService;
         }
 
         [HttpGet]
         [Produces("application/json")]
-        public PagingResource<EpisodeResource> GetCutoffUnmetEpisodes([FromQuery] PagingRequestResource paging, bool includeSeries = false, bool includeEpisodeFile = false, bool includeImages = false, bool monitored = true)
+        public PagingResource<IssueResource> GetCutoffUnmetIssues([FromQuery] PagingRequestResource paging, bool includeNewspaper = false, bool includeIssueFile = false, bool includeImages = false, bool monitored = true)
         {
-            var pagingResource = new PagingResource<EpisodeResource>(paging);
-            var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Episode>(
+            var pagingResource = new PagingResource<IssueResource>(paging);
+            var pagingSpec = pagingResource.MapToPagingSpec<IssueResource, Issue>(
                 new HashSet<string>(StringComparer.OrdinalIgnoreCase)
                 {
-                    "episodes.airDateUtc",
-                    "episodes.lastSearchTime",
-                    "series.sortTitle"
+                    "issues.airDateUtc",
+                    "issues.lastSearchTime",
+                    "newspaper.sortTitle"
                 },
-                "episodes.airDateUtc",
+                "issues.airDateUtc",
                 SortDirection.Ascending);
 
             if (monitored)
             {
-                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Series.Monitored == true);
+                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Newspaper.Monitored == true);
             }
             else
             {
-                pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Series.Monitored == false);
+                pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Newspaper.Monitored == false);
             }
 
-            var resource = pagingSpec.ApplyToPage(spec => _episodeCutoffService.EpisodesWhereCutoffUnmet(spec), v => MapToResource(v, includeSeries, includeEpisodeFile, includeImages));
+            var resource = pagingSpec.ApplyToPage(spec => _issueCutoffService.IssuesWhereCutoffUnmet(spec), v => MapToResource(v, includeNewspaper, includeIssueFile, includeImages));
 
             return resource;
         }

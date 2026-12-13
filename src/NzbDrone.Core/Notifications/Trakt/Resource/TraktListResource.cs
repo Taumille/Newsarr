@@ -20,6 +20,6 @@ namespace NzbDrone.Core.Notifications.Trakt.Resource
         public string Type { get; set; }
         public int? Watchers { get; set; }
         public long? Revenue { get; set; }
-        public TraktEpisodeResource Episode { get; set; }
+        public TraktIssueResource Issue { get; set; }
     }
 }

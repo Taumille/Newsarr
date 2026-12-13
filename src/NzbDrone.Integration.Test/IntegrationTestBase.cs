@@ -9,12 +9,12 @@ using Microsoft.AspNetCore.SignalR.Client;
 using Newsarr.Api.V3.Blocklist;
 using Newsarr.Api.V3.Config;
 using Newsarr.Api.V3.DownloadClient;
-using Newsarr.Api.V3.EpisodeFiles;
-using Newsarr.Api.V3.Episodes;
 using Newsarr.Api.V3.History;
+using Newsarr.Api.V3.IssueFiles;
+using Newsarr.Api.V3.Issues;
+using Newsarr.Api.V3.Newspaper;
 using Newsarr.Api.V3.Profiles.Quality;
 using Newsarr.Api.V3.RootFolders;
-using Newsarr.Api.V3.Series;
 using Newsarr.Api.V3.System.Tasks;
 using Newsarr.Api.V3.Tags;
 using NLog;
@@ -41,7 +41,7 @@ namespace NzbDrone.Integration.Test
         public CommandClient Commands;
         public ClientBase<TaskResource> Tasks;
         public DownloadClientClient DownloadClients;
-        public EpisodeClient Episodes;
+        public IssueClient Issues;
         public ClientBase<HistoryResource> History;
         public ClientBase<HostConfigResource> HostConfig;
         public IndexerClient Indexers;
@@ -53,10 +53,10 @@ namespace NzbDrone.Integration.Test
         public ReleaseClient Releases;
         public ReleasePushClient ReleasePush;
         public ClientBase<RootFolderResource> RootFolders;
-        public SeriesClient Series;
+        public NewspaperClient Newspaper;
         public ClientBase<TagResource> Tags;
-        public ClientBase<EpisodeResource> WantedMissing;
-        public ClientBase<EpisodeResource> WantedCutoffUnmet;
+        public ClientBase<IssueResource> WantedMissing;
+        public ClientBase<IssueResource> WantedCutoffUnmet;
         public QueueClient Queue;
 
         private List<SignalRMessage> _signalRReceived;
@@ -77,7 +77,7 @@ namespace NzbDrone.Integration.Test
 
         public string TempDirectory { get; private set; }
 
-        public abstract string SeriesRootFolder { get; }
+        public abstract string NewspaperRootFolder { get; }
 
         protected abstract string RootUrl { get; }
 
@@ -107,7 +107,7 @@ namespace NzbDrone.Integration.Test
             Commands = new CommandClient(RestClient, ApiKey);
             Tasks = new ClientBase<TaskResource>(RestClient, ApiKey, "system/task");
             DownloadClients = new DownloadClientClient(RestClient, ApiKey);
-            Episodes = new EpisodeClient(RestClient, ApiKey);
+            Issues = new IssueClient(RestClient, ApiKey);
             History = new ClientBase<HistoryResource>(RestClient, ApiKey);
             HostConfig = new ClientBase<HostConfigResource>(RestClient, ApiKey, "config/host");
             Indexers = new IndexerClient(RestClient, ApiKey);
@@ -118,10 +118,10 @@ namespace NzbDrone.Integration.Test
             Releases = new ReleaseClient(RestClient, ApiKey);
             ReleasePush = new ReleasePushClient(RestClient, ApiKey);
             RootFolders = new ClientBase<RootFolderResource>(RestClient, ApiKey);
-            Series = new SeriesClient(RestClient, ApiKey);
+            Newspaper = new NewspaperClient(RestClient, ApiKey);
             Tags = new ClientBase<TagResource>(RestClient, ApiKey);
-            WantedMissing = new ClientBase<EpisodeResource>(RestClient, ApiKey, "wanted/missing");
-            WantedCutoffUnmet = new ClientBase<EpisodeResource>(RestClient, ApiKey, "wanted/cutoff");
+            WantedMissing = new ClientBase<IssueResource>(RestClient, ApiKey, "wanted/missing");
+            WantedCutoffUnmet = new ClientBase<IssueResource>(RestClient, ApiKey, "wanted/cutoff");
             Queue = new QueueClient(RestClient, ApiKey);
         }
 
@@ -236,24 +236,24 @@ namespace NzbDrone.Integration.Test
             Assert.Fail("Timed on wait");
         }
 
-        public SeriesResource EnsureSeries(int tvdbId, string seriesTitle, bool? monitored = null)
+        public NewspaperResource EnsureNewspaper(int tvdbId, string newspaperTitle, bool? monitored = null)
         {
-            var result = Series.All().FirstOrDefault(v => v.TvdbId == tvdbId);
+            var result = Newspaper.All().FirstOrDefault(v => v.TvdbId == tvdbId);
 
             if (result == null)
             {
-                var lookup = Series.Lookup("tvdb:" + tvdbId);
-                var series = lookup.First();
-                series.QualityProfileId = 1;
-                series.Path = Path.Combine(SeriesRootFolder, series.Title);
-                series.Monitored = true;
-                series.Seasons.ForEach(v => v.Monitored = true);
-                series.AddOptions = new Core.Tv.AddSeriesOptions();
-                Directory.CreateDirectory(series.Path);
+                var lookup = Newspaper.Lookup("tvdb:" + tvdbId);
+                var newspaper = lookup.First();
+                newspaper.QualityProfileId = 1;
+                newspaper.Path = Path.Combine(NewspaperRootFolder, newspaper.Title);
+                newspaper.Monitored = true;
+                newspaper.Seasons.ForEach(v => v.Monitored = true);
+                newspaper.AddOptions = new Core.Tv.AddNewspaperOptions();
+                Directory.CreateDirectory(newspaper.Path);
 
-                result = Series.Post(series);
+                result = Newspaper.Post(newspaper);
                 Commands.WaitAll();
-                WaitForCompletion(() => Episodes.GetEpisodesInSeries(result.Id).Count > 0);
+                WaitForCompletion(() => Issues.GetIssuesInNewspaper(result.Id).Count > 0);
             }
 
             if (monitored.HasValue)
@@ -276,7 +276,7 @@ namespace NzbDrone.Integration.Test
 
                 if (changed)
                 {
-                    Series.Put(result);
+                    Newspaper.Put(result);
                 }
             }
 
@@ -285,37 +285,37 @@ namespace NzbDrone.Integration.Test
             return result;
         }
 
-        public void EnsureNoSeries(int tvdbId, string seriesTitle)
+        public void EnsureNoNewspaper(int tvdbId, string newspaperTitle)
         {
-            var result = Series.All().FirstOrDefault(v => v.TvdbId == tvdbId);
+            var result = Newspaper.All().FirstOrDefault(v => v.TvdbId == tvdbId);
 
             if (result != null)
             {
-                Series.Delete(result.Id);
+                Newspaper.Delete(result.Id);
             }
         }
 
-        public EpisodeFileResource EnsureEpisodeFile(SeriesResource series, int season, int episode, Quality quality)
+        public IssueFileResource EnsureIssueFile(NewspaperResource newspaper, int season, int issue, Quality quality)
         {
-            var result = Episodes.GetEpisodesInSeries(series.Id).Single(v => v.SeasonNumber == season && v.EpisodeNumber == episode);
+            var result = Issues.GetIssuesInNewspaper(newspaper.Id).Single(v => v.SeasonNumber == season && v.IssueNumber == issue);
 
-            if (result.EpisodeFile == null)
+            if (result.IssueFile == null)
             {
-                var path = Path.Combine(SeriesRootFolder, series.Title, string.Format("Series.S{0}E{1}.{2}.mkv", season, episode, quality.Name));
+                var path = Path.Combine(NewspaperRootFolder, newspaper.Title, string.Format("Newspaper.S{0}E{1}.{2}.mkv", season, issue, quality.Name));
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path, "Fake Episode");
+                File.WriteAllText(path, "Fake Issue");
 
-                Commands.PostAndWait(new RefreshSeriesCommand(new List<int> { series.Id }));
+                Commands.PostAndWait(new RefreshNewspaperCommand(new List<int> { newspaper.Id }));
 
                 Commands.WaitAll();
 
-                result = Episodes.GetEpisodesInSeries(series.Id).Single(v => v.SeasonNumber == season && v.EpisodeNumber == episode);
+                result = Issues.GetIssuesInNewspaper(newspaper.Id).Single(v => v.SeasonNumber == season && v.IssueNumber == issue);
 
-                result.EpisodeFileId.Should().NotBe(0);
+                result.IssueFileId.Should().NotBe(0);
             }
 
-            return result.EpisodeFile;
+            return result.IssueFile;
         }
 
         public QualityProfileResource EnsureQualityProfileCutoff(int profileId, Quality cutoff, bool upgradeAllowed)

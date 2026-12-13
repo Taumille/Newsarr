@@ -8,11 +8,11 @@ namespace NzbDrone.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Alter.Table("Episodes").AddColumn("Monitored").AsBoolean().Nullable();
+            Alter.Table("Issues").AddColumn("Monitored").AsBoolean().Nullable();
             Alter.Table("Seasons").AddColumn("Monitored").AsBoolean().Nullable();
 
-            Update.Table("Episodes").Set(new { Monitored = true }).Where(new { Ignored = false });
-            Update.Table("Episodes").Set(new { Monitored = false }).Where(new { Ignored = true });
+            Update.Table("Issues").Set(new { Monitored = true }).Where(new { Ignored = false });
+            Update.Table("Issues").Set(new { Monitored = false }).Where(new { Ignored = true });
 
             Update.Table("Seasons").Set(new { Monitored = true }).Where(new { Ignored = false });
             Update.Table("Seasons").Set(new { Monitored = false }).Where(new { Ignored = true });

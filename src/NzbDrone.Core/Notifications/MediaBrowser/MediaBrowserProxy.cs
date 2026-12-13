@@ -45,47 +45,47 @@ namespace NzbDrone.Core.Notifications.Emby
             ProcessRequest(request);
         }
 
-        public HashSet<string> GetPaths(MediaBrowserSettings settings, Series series)
+        public HashSet<string> GetPaths(MediaBrowserSettings settings, Newspaper newspaper)
         {
             var path = "/Items";
 
             var request = BuildRequest(path, settings)
                 .AddQueryParam("recursive", "true")
-                .AddQueryParam("includeItemTypes", "Series")
+                .AddQueryParam("includeItemTypes", "Newspaper")
                 .AddQueryParam("fields", "Path,ProviderIds")
-                .AddQueryParam("years", series.Year)
+                .AddQueryParam("years", newspaper.Year)
                 .Build();
 
             try
             {
                 var paths = ProcessGetRequest<MediaBrowserItems>(request).Items.GroupBy(item =>
                 {
-                    if (item is { ProviderIds.Tvdb: int tvdbid } && tvdbid != 0 && tvdbid == series.TvdbId)
+                    if (item is { ProviderIds.Tvdb: int tvdbid } && tvdbid != 0 && tvdbid == newspaper.TvdbId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    if (item is { ProviderIds.Imdb: string imdbid } && imdbid == series.ImdbId)
+                    if (item is { ProviderIds.Imdb: string imdbid } && imdbid == newspaper.ImdbId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    if (item is { ProviderIds.TvMaze: int tvmazeid } && tvmazeid != 0 && tvmazeid == series.TvMazeId)
+                    if (item is { ProviderIds.TvMaze: int tvmazeid } && tvmazeid != 0 && tvmazeid == newspaper.TvMazeId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    if (item is { ProviderIds.Tmdb: int tmdbid } && tmdbid != 0 && tmdbid == series.TmdbId)
+                    if (item is { ProviderIds.Tmdb: int tmdbid } && tmdbid != 0 && tmdbid == newspaper.TmdbId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    if (item is { ProviderIds.TvRage: int tvrageid } && tvrageid != 0 && tvrageid == series.TvRageId)
+                    if (item is { ProviderIds.TvRage: int tvrageid } && tvrageid != 0 && tvrageid == newspaper.TvRageId)
                     {
                         return MediaBrowserMatchQuality.Id;
                     }
 
-                    if (item is { Name: var name } && name == series.Title)
+                    if (item is { Name: var name } && name == newspaper.Title)
                     {
                         return MediaBrowserMatchQuality.Name;
                     }
@@ -96,24 +96,24 @@ namespace NzbDrone.Core.Notifications.Emby
 
                 if (paths.Key == MediaBrowserMatchQuality.None)
                 {
-                    _logger.Trace("Could not find series by name");
+                    _logger.Trace("Could not find newspaper by name");
 
                     return new HashSet<string>();
                 }
 
-                _logger.Trace("Found series by name/id: {0}", string.Join(" ", paths));
+                _logger.Trace("Found newspaper by name/id: {0}", string.Join(" ", paths));
 
                 return paths.ToHashSet();
             }
             catch (InvalidOperationException)
             {
-                _logger.Trace("Could not find series by name.");
+                _logger.Trace("Could not find newspaper by name.");
 
                 return new HashSet<string>();
             }
         }
 
-        public void Update(MediaBrowserSettings settings, string seriesPath, string updateType)
+        public void Update(MediaBrowserSettings settings, string newspaperPath, string updateType)
         {
             var path = "/Library/Media/Updated";
             var request = BuildRequest(path, settings).Build();
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Notifications.Emby
                 {
                     new
                     {
-                        Path = seriesPath,
+                        Path = newspaperPath,
                         UpdateType = updateType
                     }
                 }

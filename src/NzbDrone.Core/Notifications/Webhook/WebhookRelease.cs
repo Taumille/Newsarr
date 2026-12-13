@@ -13,18 +13,18 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookRelease(QualityModel quality, RemoteEpisode remoteEpisode)
+        public WebhookRelease(QualityModel quality, RemoteIssue remoteIssue)
         {
             Quality = quality.Quality.Name;
             QualityVersion = quality.Revision.Version;
-            ReleaseGroup = remoteEpisode.ParsedEpisodeInfo.ReleaseGroup;
-            ReleaseTitle = remoteEpisode.Release.Title;
-            Indexer = remoteEpisode.Release.Indexer;
-            Size = remoteEpisode.Release.Size;
-            CustomFormats = remoteEpisode.CustomFormats?.Select(x => x.Name).ToList();
-            CustomFormatScore = remoteEpisode.CustomFormatScore;
-            Languages = remoteEpisode.Languages;
-            IndexerFlags = Enum.GetValues(typeof(IndexerFlags)).Cast<IndexerFlags>().Where(r => (remoteEpisode.Release.IndexerFlags & r) == r).Select(r => r.ToString()).ToList();
+            ReleaseGroup = remoteIssue.ParsedIssueInfo.ReleaseGroup;
+            ReleaseTitle = remoteIssue.Release.Title;
+            Indexer = remoteIssue.Release.Indexer;
+            Size = remoteIssue.Release.Size;
+            CustomFormats = remoteIssue.CustomFormats?.Select(x => x.Name).ToList();
+            CustomFormatScore = remoteIssue.CustomFormatScore;
+            Languages = remoteIssue.Languages;
+            IndexerFlags = Enum.GetValues(typeof(IndexerFlags)).Cast<IndexerFlags>().Where(r => (remoteIssue.Release.IndexerFlags & r) == r).Select(r => r.ToString()).ToList();
         }
 
         public string Quality { get; set; }

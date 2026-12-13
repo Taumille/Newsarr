@@ -16,7 +16,7 @@ namespace NzbDrone.Integration.Test.ApiTests
         private PagingResource<QueueResource> GetFirstPage()
         {
             var request = Queue.BuildRequest();
-            request.AddParameter("includeUnknownSeriesItems", true);
+            request.AddParameter("includeUnknownNewspaperItems", true);
 
             return Queue.Get<PagingResource<QueueResource>>(request);
         }
@@ -61,7 +61,7 @@ namespace NzbDrone.Integration.Test.ApiTests
             var client = EnsureDownloadClient();
             var directory = client.Fields.First(v => v.Name == "watchFolder").Value as string;
 
-            File.WriteAllText(Path.Combine(directory, "Series.Title.S01E01.mkv"), "Test Download");
+            File.WriteAllText(Path.Combine(directory, "Newspaper.Title.S01E01.mkv"), "Test Download");
             RefreshQueue();
 
             var queue = GetFirstPage();

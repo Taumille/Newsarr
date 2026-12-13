@@ -17,10 +17,10 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("ExtraFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
-                    EpisodeFileId = 1,
-                    RelativePath = "Series.Title.S01E01",
+                    IssueFileId = 1,
+                    RelativePath = "Newspaper.Title.S01E01",
                     Added = "2016-05-30 20:23:02.3725923",
                     LastUpdated = "2016-05-30 20:23:02.3725923",
                     Extension = ""
@@ -39,10 +39,10 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("SubtitleFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
-                    EpisodeFileId = 1,
-                    RelativePath = "Series.Title.S01E01.en.srt",
+                    IssueFileId = 1,
+                    RelativePath = "Newspaper.Title.S01E01.en.srt",
                     Added = "2016-05-30 20:23:02.3725923",
                     LastUpdated = "2016-05-30 20:23:02.3725923",
                     Language = (int)Language.English,
@@ -63,10 +63,10 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("ExtraFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
-                    EpisodeFileId = 1,
-                    RelativePath = "Series.Title.S01E01.nfo-orig",
+                    IssueFileId = 1,
+                    RelativePath = "Newspaper.Title.S01E01.nfo-orig",
                     Added = "2016-05-30 20:23:02.3725923",
                     LastUpdated = "2016-05-30 20:23:02.3725923",
                     Extension = "nfo-orig"

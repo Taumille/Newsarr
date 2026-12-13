@@ -22,14 +22,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class PrioritizeDownloadDecisionFixture : CoreTest<DownloadDecisionPriorizationService>
     {
-        private Series _series;
+        private Newspaper _newspaper;
 
         [SetUp]
         public void Setup()
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Usenet);
 
-            _series = Builder<Series>.CreateNew()
+            _newspaper = Builder<Newspaper>.CreateNew()
                 .With(e => e.Runtime = 60)
                 .With(e => e.QualityProfile = new QualityProfile
                 {
@@ -53,34 +53,34 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             }
         }
 
-        private Episode GivenEpisode(int id)
+        private Issue GivenIssue(int id)
         {
-            return Builder<Episode>.CreateNew()
+            return Builder<Issue>.CreateNew()
                             .With(e => e.Id = id)
-                            .With(e => e.EpisodeNumber = id)
+                            .With(e => e.IssueNumber = id)
                             .With(e => e.Runtime = 0)
                             .Build();
         }
 
-        private RemoteEpisode GivenRemoteEpisode(List<Episode> episodes, QualityModel quality, Language language, int age = 0, long size = 0, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet, int indexerPriority = 25)
+        private RemoteIssue GivenRemoteIssue(List<Issue> issues, QualityModel quality, Language language, int age = 0, long size = 0, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet, int indexerPriority = 25)
         {
-            var remoteEpisode = new RemoteEpisode();
-            remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
-            remoteEpisode.ParsedEpisodeInfo.Quality = quality;
-            remoteEpisode.ParsedEpisodeInfo.Languages = new List<Language> { language };
+            var remoteIssue = new RemoteIssue();
+            remoteIssue.ParsedIssueInfo = new ParsedIssueInfo();
+            remoteIssue.ParsedIssueInfo.Quality = quality;
+            remoteIssue.ParsedIssueInfo.Languages = new List<Language> { language };
 
-            remoteEpisode.Episodes = new List<Episode>();
-            remoteEpisode.Episodes.AddRange(episodes);
+            remoteIssue.Issues = new List<Issue>();
+            remoteIssue.Issues.AddRange(issues);
 
-            remoteEpisode.Release = new ReleaseInfo();
-            remoteEpisode.Release.PublishDate = DateTime.Now.AddDays(-age);
-            remoteEpisode.Release.Size = size;
-            remoteEpisode.Release.DownloadProtocol = downloadProtocol;
-            remoteEpisode.Release.IndexerPriority = indexerPriority;
+            remoteIssue.Release = new ReleaseInfo();
+            remoteIssue.Release.PublishDate = DateTime.Now.AddDays(-age);
+            remoteIssue.Release.Size = size;
+            remoteIssue.Release.DownloadProtocol = downloadProtocol;
+            remoteIssue.Release.IndexerPriority = indexerPriority;
 
-            remoteEpisode.Series = _series;
+            remoteIssue.Newspaper = _newspaper;
 
-            return remoteEpisode;
+            return remoteIssue;
         }
 
         private void GivenPreferredDownloadProtocol(DownloadProtocol downloadProtocol)
@@ -96,177 +96,177 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_put_reals_before_non_reals()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1, real: 0)), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1, real: 1)), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1, real: 0)), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1, real: 1)), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Revision.Real.Should().Be(1);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Revision.Real.Should().Be(1);
         }
 
         [Test]
         public void should_put_propers_before_non_propers()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1)), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 2)), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1)), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 2)), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
         public void should_put_higher_quality_before_lower()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.SDTV), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.SDTV), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Quality.Should().Be(Quality.HDTV720p);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Quality.Should().Be(Quality.HDTV720p);
         }
 
         [Test]
-        public void should_order_by_lowest_number_of_episodes()
+        public void should_order_by_lowest_number_of_issues()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(2) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Episodes.First().EpisodeNumber.Should().Be(1);
+            qualifiedReports.First().RemoteIssue.Issues.First().IssueNumber.Should().Be(1);
         }
 
         [Test]
-        public void should_order_by_lowest_number_of_episodes_with_multiple_episodes()
+        public void should_order_by_lowest_number_of_issues_with_multiple_issues()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(2), GivenEpisode(3) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(2), GivenIssue(3) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1), GivenIssue(2) }, new QualityModel(Quality.HDTV720p), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Episodes.First().EpisodeNumber.Should().Be(1);
+            qualifiedReports.First().RemoteIssue.Issues.First().IssueNumber.Should().Be(1);
         }
 
         [Test]
         public void should_order_by_age_then_largest_rounded_to_200mb()
         {
-            var remoteEpisodeSd = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.SDTV), Language.English, size: 100.Megabytes(), age: 1);
-            var remoteEpisodeHdSmallOld = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1200.Megabytes(), age: 1000);
-            var remoteEpisodeSmallYoung = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1250.Megabytes(), age: 10);
-            var remoteEpisodeHdLargeYoung = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 3000.Megabytes(), age: 1);
+            var remoteIssueSd = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.SDTV), Language.English, size: 100.Megabytes(), age: 1);
+            var remoteIssueHdSmallOld = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1200.Megabytes(), age: 1000);
+            var remoteIssueSmallYoung = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1250.Megabytes(), age: 10);
+            var remoteIssueHdLargeYoung = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 3000.Megabytes(), age: 1);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisodeSd));
-            decisions.Add(new DownloadDecision(remoteEpisodeHdSmallOld));
-            decisions.Add(new DownloadDecision(remoteEpisodeSmallYoung));
-            decisions.Add(new DownloadDecision(remoteEpisodeHdLargeYoung));
+            decisions.Add(new DownloadDecision(remoteIssueSd));
+            decisions.Add(new DownloadDecision(remoteIssueHdSmallOld));
+            decisions.Add(new DownloadDecision(remoteIssueSmallYoung));
+            decisions.Add(new DownloadDecision(remoteIssueHdLargeYoung));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Should().Be(remoteEpisodeHdLargeYoung);
+            qualifiedReports.First().RemoteIssue.Should().Be(remoteIssueHdLargeYoung);
         }
 
         [Test]
         public void should_order_by_closest_to_preferred_size_if_both_under()
         {
             // 200 MB/Min * 60 Min Runtime = 12000 MB
-            GivenPreferredSize(_series.QualityProfile.Value, 200);
+            GivenPreferredSize(_newspaper.QualityProfile.Value, 200);
 
-            var remoteEpisodeSmall = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1200.Megabytes(), age: 1);
-            var remoteEpisodeLarge = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 10000.Megabytes(), age: 1);
+            var remoteIssueSmall = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1200.Megabytes(), age: 1);
+            var remoteIssueLarge = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 10000.Megabytes(), age: 1);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisodeSmall));
-            decisions.Add(new DownloadDecision(remoteEpisodeLarge));
+            decisions.Add(new DownloadDecision(remoteIssueSmall));
+            decisions.Add(new DownloadDecision(remoteIssueLarge));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Should().Be(remoteEpisodeLarge);
+            qualifiedReports.First().RemoteIssue.Should().Be(remoteIssueLarge);
         }
 
         [Test]
         public void should_order_by_closest_to_preferred_size_if_preferred_is_in_between()
         {
             // 46 MB/Min * 60 Min Runtime = 6900 MB
-            GivenPreferredSize(_series.QualityProfile.Value, 46);
+            GivenPreferredSize(_newspaper.QualityProfile.Value, 46);
 
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes(), age: 1);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 2000.Megabytes(), age: 1);
-            var remoteEpisode3 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 3000.Megabytes(), age: 1);
-            var remoteEpisode4 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 5000.Megabytes(), age: 1);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes(), age: 1);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 2000.Megabytes(), age: 1);
+            var remoteIssue3 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 3000.Megabytes(), age: 1);
+            var remoteIssue4 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 5000.Megabytes(), age: 1);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
-            decisions.Add(new DownloadDecision(remoteEpisode3));
-            decisions.Add(new DownloadDecision(remoteEpisode4));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
+            decisions.Add(new DownloadDecision(remoteIssue3));
+            decisions.Add(new DownloadDecision(remoteIssue4));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Should().Be(remoteEpisode3);
+            qualifiedReports.First().RemoteIssue.Should().Be(remoteIssue3);
         }
 
         [Test]
         public void should_order_by_closest_to_preferred_size_of_the_whole_release()
         {
-            // 46 MB/Min * (10 episodes * 60 Min Runtime) = 27600 MB
-            GivenPreferredSize(_series.QualityProfile.Value, 46);
+            // 46 MB/Min * (10 issues * 60 Min Runtime) = 27600 MB
+            GivenPreferredSize(_newspaper.QualityProfile.Value, 46);
 
-            var episodes = Builder<Episode>.CreateListOfSize(10)
+            var issues = Builder<Issue>.CreateListOfSize(10)
                                            .All()
                                            .With(e => e.Runtime = 60)
                                            .Build()
                                            .ToList();
 
-            var remoteEpisodeSmall = GivenRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p), Language.English, size: 12000.Megabytes(), age: 1);
-            var remoteEpisodeLarge = GivenRemoteEpisode(episodes, new QualityModel(Quality.HDTV720p), Language.English, size: 26000.Megabytes(), age: 1);
+            var remoteIssueSmall = GivenRemoteIssue(issues, new QualityModel(Quality.HDTV720p), Language.English, size: 12000.Megabytes(), age: 1);
+            var remoteIssueLarge = GivenRemoteIssue(issues, new QualityModel(Quality.HDTV720p), Language.English, size: 26000.Megabytes(), age: 1);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisodeSmall));
-            decisions.Add(new DownloadDecision(remoteEpisodeLarge));
+            decisions.Add(new DownloadDecision(remoteIssueSmall));
+            decisions.Add(new DownloadDecision(remoteIssueLarge));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Should().Be(remoteEpisodeLarge);
+            qualifiedReports.First().RemoteIssue.Should().Be(remoteIssueLarge);
         }
 
         [Test]
         public void should_order_by_youngest()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, age: 10);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, age: 5);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, age: 10);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, age: 5);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Should().Be(remoteEpisode2);
+            qualifiedReports.First().RemoteIssue.Should().Be(remoteIssue2);
         }
 
         [Test]
-        public void should_not_throw_if_no_episodes_are_found()
+        public void should_not_throw_if_no_issues_are_found()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes());
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes());
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes());
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes());
 
-            remoteEpisode1.Episodes = new List<Episode>();
+            remoteIssue1.Issues = new List<Issue>();
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             Subject.PrioritizeDecisions(decisions);
         }
@@ -276,15 +276,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Usenet);
 
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Torrent);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Usenet);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Torrent);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Usenet);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Release.DownloadProtocol.Should().Be(DownloadProtocol.Usenet);
+            qualifiedReports.First().RemoteIssue.Release.DownloadProtocol.Should().Be(DownloadProtocol.Usenet);
         }
 
         [Test]
@@ -292,69 +292,69 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Torrent);
 
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Torrent);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Usenet);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Torrent);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Usenet);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Release.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
+            qualifiedReports.First().RemoteIssue.Release.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
         }
 
         [Test]
-        public void should_prefer_season_pack_above_single_episode()
+        public void should_prefer_season_pack_above_single_issue()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1), GivenIssue(2) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
-            remoteEpisode1.ParsedEpisodeInfo.FullSeason = true;
+            remoteIssue1.ParsedIssueInfo.FullSeason = true;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.FullSeason.Should().BeTrue();
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.FullSeason.Should().BeTrue();
         }
 
         [Test]
-        public void should_prefer_multiepisode_over_single_episode_for_anime()
+        public void should_prefer_multiissue_over_single_issue_for_anime()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1), GivenIssue(2) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
-            remoteEpisode1.Series.SeriesType = SeriesTypes.Anime;
-            remoteEpisode2.Series.SeriesType = SeriesTypes.Anime;
+            remoteIssue1.Newspaper.NewspaperType = NewspaperTypes.Anime;
+            remoteIssue2.Newspaper.NewspaperType = NewspaperTypes.Anime;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Episodes.Count.Should().Be(remoteEpisode1.Episodes.Count);
+            qualifiedReports.First().RemoteIssue.Issues.Count.Should().Be(remoteIssue1.Issues.Count);
         }
 
         [Test]
-        public void should_prefer_single_episode_over_multi_episode_for_non_anime()
+        public void should_prefer_single_issue_over_multi_issue_for_non_anime()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1), GivenIssue(2) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Episodes.Count.Should().Be(remoteEpisode2.Episodes.Count);
+            qualifiedReports.First().RemoteIssue.Issues.Count.Should().Be(remoteIssue2.Issues.Count);
         }
 
         [Test]
         public void should_prefer_releases_with_more_seeders()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -365,22 +365,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var torrentInfo2 = torrentInfo1.JsonClone();
             torrentInfo2.Seeders = 100;
 
-            remoteEpisode1.Release = torrentInfo1;
-            remoteEpisode2.Release = torrentInfo2;
+            remoteIssue1.Release = torrentInfo1;
+            remoteIssue2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteEpisode.Release).Seeders.Should().Be(torrentInfo2.Seeders);
+            ((TorrentInfo)qualifiedReports.First().RemoteIssue.Release).Seeders.Should().Be(torrentInfo2.Seeders);
         }
 
         [Test]
         public void should_prefer_releases_with_more_peers_given_equal_number_of_seeds()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -392,22 +392,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var torrentInfo2 = torrentInfo1.JsonClone();
             torrentInfo2.Peers = 100;
 
-            remoteEpisode1.Release = torrentInfo1;
-            remoteEpisode2.Release = torrentInfo2;
+            remoteIssue1.Release = torrentInfo1;
+            remoteIssue2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteEpisode.Release).Peers.Should().Be(torrentInfo2.Peers);
+            ((TorrentInfo)qualifiedReports.First().RemoteIssue.Release).Peers.Should().Be(torrentInfo2.Peers);
         }
 
         [Test]
         public void should_prefer_releases_with_more_peers_no_seeds()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -420,22 +420,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             torrentInfo2.Seeders = 0;
             torrentInfo2.Peers = 100;
 
-            remoteEpisode1.Release = torrentInfo1;
-            remoteEpisode2.Release = torrentInfo2;
+            remoteIssue1.Release = torrentInfo1;
+            remoteIssue2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteEpisode.Release).Peers.Should().Be(torrentInfo2.Peers);
+            ((TorrentInfo)qualifiedReports.First().RemoteIssue.Release).Peers.Should().Be(torrentInfo2.Peers);
         }
 
         [Test]
         public void should_prefer_first_release_if_peers_and_size_are_too_similar()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -449,42 +449,42 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             torrentInfo2.Peers = 10;
             torrentInfo1.Size = 250.Megabytes();
 
-            remoteEpisode1.Release = torrentInfo1;
-            remoteEpisode2.Release = torrentInfo2;
+            remoteIssue1.Release = torrentInfo1;
+            remoteIssue2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteEpisode.Release).Should().Be(torrentInfo1);
+            ((TorrentInfo)qualifiedReports.First().RemoteIssue.Release).Should().Be(torrentInfo1);
         }
 
         [Test]
         public void should_prefer_first_release_if_age_and_size_are_too_similar()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.English);
 
-            remoteEpisode1.Release.PublishDate = DateTime.UtcNow.AddDays(-100);
-            remoteEpisode1.Release.Size = 200.Megabytes();
+            remoteIssue1.Release.PublishDate = DateTime.UtcNow.AddDays(-100);
+            remoteIssue1.Release.Size = 200.Megabytes();
 
-            remoteEpisode2.Release.PublishDate = DateTime.UtcNow.AddDays(-150);
-            remoteEpisode2.Release.Size = 250.Megabytes();
+            remoteIssue2.Release.PublishDate = DateTime.UtcNow.AddDays(-150);
+            remoteIssue2.Release.Size = 250.Megabytes();
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Release.Should().Be(remoteEpisode1.Release);
+            qualifiedReports.First().RemoteIssue.Release.Should().Be(remoteIssue1.Release);
         }
 
         [Test]
         public void should_prefer_quality_over_the_number_of_peers()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.Bluray1080p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.SDTV), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.Bluray1080p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.SDTV), Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -498,46 +498,46 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             torrentInfo2.Peers = 10;
             torrentInfo1.Size = 250.Megabytes();
 
-            remoteEpisode1.Release = torrentInfo1;
-            remoteEpisode2.Release = torrentInfo2;
+            remoteIssue1.Release = torrentInfo1;
+            remoteIssue2.Release = torrentInfo2;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            ((TorrentInfo)qualifiedReports.First().RemoteEpisode.Release).Should().Be(torrentInfo1);
+            ((TorrentInfo)qualifiedReports.First().RemoteIssue.Release).Should().Be(torrentInfo1);
         }
 
         [Test]
         public void should_put_higher_quality_before_lower_always()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.SDTV), Language.French);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.German);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.SDTV), Language.French);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p), Language.German);
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Quality.Should().Be(Quality.HDTV720p);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Quality.Should().Be(Quality.HDTV720p);
         }
 
         [Test]
         public void should_prefer_higher_score_over_lower_score()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p), Language.English);
 
-            remoteEpisode1.CustomFormatScore = 10;
-            remoteEpisode2.CustomFormatScore = 0;
+            remoteIssue1.CustomFormatScore = 10;
+            remoteIssue2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.CustomFormatScore.Should().Be(10);
+            qualifiedReports.First().RemoteIssue.CustomFormatScore.Should().Be(10);
         }
 
         [Test]
@@ -547,18 +547,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
 
-            remoteEpisode1.CustomFormatScore = 10;
-            remoteEpisode2.CustomFormatScore = 0;
+            remoteIssue1.CustomFormatScore = 10;
+            remoteIssue2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
@@ -568,18 +568,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotUpgrade);
 
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
 
-            remoteEpisode1.CustomFormatScore = 10;
-            remoteEpisode2.CustomFormatScore = 0;
+            remoteIssue1.CustomFormatScore = 10;
+            remoteIssue2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
@@ -589,20 +589,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
 
-            remoteEpisode1.CustomFormatScore = 10;
-            remoteEpisode2.CustomFormatScore = 0;
+            remoteIssue1.CustomFormatScore = 10;
+            remoteIssue2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Quality.Should().Be(Quality.WEBDL1080p);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Revision.Version.Should().Be(1);
-            qualifiedReports.First().RemoteEpisode.CustomFormatScore.Should().Be(10);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Quality.Should().Be(Quality.WEBDL1080p);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Revision.Version.Should().Be(1);
+            qualifiedReports.First().RemoteIssue.CustomFormatScore.Should().Be(10);
         }
 
         [Test]
@@ -612,55 +612,55 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1, 0)), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1, 1)), Language.English);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1, 0)), Language.English);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1, 1)), Language.English);
 
-            remoteEpisode1.CustomFormatScore = 10;
-            remoteEpisode2.CustomFormatScore = 0;
+            remoteIssue1.CustomFormatScore = 10;
+            remoteIssue2.CustomFormatScore = 0;
 
             var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
+            decisions.Add(new DownloadDecision(remoteIssue1));
+            decisions.Add(new DownloadDecision(remoteIssue2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Quality.Should().Be(Quality.WEBDL1080p);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Revision.Version.Should().Be(1);
-            qualifiedReports.First().RemoteEpisode.ParsedEpisodeInfo.Quality.Revision.Real.Should().Be(0);
-            qualifiedReports.First().RemoteEpisode.CustomFormatScore.Should().Be(10);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Quality.Should().Be(Quality.WEBDL1080p);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Revision.Version.Should().Be(1);
+            qualifiedReports.First().RemoteIssue.ParsedIssueInfo.Quality.Revision.Real.Should().Be(0);
+            qualifiedReports.First().RemoteIssue.CustomFormatScore.Should().Be(10);
         }
 
         [Test]
         public void sort_download_decisions_based_on_indexer_priority()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 25);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 50);
-            var remoteEpisode3 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 1);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 25);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 50);
+            var remoteIssue3 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 1);
 
             var decisions = new List<DownloadDecision>();
-            decisions.AddRange(new[] { new DownloadDecision(remoteEpisode1), new DownloadDecision(remoteEpisode2), new DownloadDecision(remoteEpisode3) });
+            decisions.AddRange(new[] { new DownloadDecision(remoteIssue1), new DownloadDecision(remoteIssue2), new DownloadDecision(remoteIssue3) });
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Should().Be(remoteEpisode3);
-            qualifiedReports.Skip(1).First().RemoteEpisode.Should().Be(remoteEpisode1);
-            qualifiedReports.Last().RemoteEpisode.Should().Be(remoteEpisode2);
+            qualifiedReports.First().RemoteIssue.Should().Be(remoteIssue3);
+            qualifiedReports.Skip(1).First().RemoteIssue.Should().Be(remoteIssue1);
+            qualifiedReports.Last().RemoteIssue.Should().Be(remoteIssue2);
         }
 
         [Test]
         public void ensure_download_decisions_indexer_priority_is_not_perfered_over_quality()
         {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p, new Revision(1)), Language.English, indexerPriority: 25);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 50);
-            var remoteEpisode3 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.SDTV, new Revision(1)), Language.English, indexerPriority: 1);
-            var remoteEpisode4 = GivenRemoteEpisode(new List<Episode> { GivenEpisode(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 25);
+            var remoteIssue1 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.HDTV720p, new Revision(1)), Language.English, indexerPriority: 25);
+            var remoteIssue2 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 50);
+            var remoteIssue3 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.SDTV, new Revision(1)), Language.English, indexerPriority: 1);
+            var remoteIssue4 = GivenRemoteIssue(new List<Issue> { GivenIssue(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 25);
 
             var decisions = new List<DownloadDecision>();
-            decisions.AddRange(new[] { new DownloadDecision(remoteEpisode1), new DownloadDecision(remoteEpisode2), new DownloadDecision(remoteEpisode3), new DownloadDecision(remoteEpisode4) });
+            decisions.AddRange(new[] { new DownloadDecision(remoteIssue1), new DownloadDecision(remoteIssue2), new DownloadDecision(remoteIssue3), new DownloadDecision(remoteIssue4) });
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Should().Be(remoteEpisode4);
-            qualifiedReports.Skip(1).First().RemoteEpisode.Should().Be(remoteEpisode2);
-            qualifiedReports.Skip(2).First().RemoteEpisode.Should().Be(remoteEpisode1);
-            qualifiedReports.Last().RemoteEpisode.Should().Be(remoteEpisode3);
+            qualifiedReports.First().RemoteIssue.Should().Be(remoteIssue4);
+            qualifiedReports.Skip(1).First().RemoteIssue.Should().Be(remoteIssue2);
+            qualifiedReports.Skip(2).First().RemoteIssue.Should().Be(remoteIssue1);
+            qualifiedReports.Last().RemoteIssue.Should().Be(remoteIssue3);
         }
     }
 }

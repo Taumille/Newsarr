@@ -30,9 +30,9 @@ function Calendar() {
   const contentRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
 
-  const isRefreshingSeries = useCommandExecuting(CommandNames.RefreshSeries);
+  const isRefreshingNewspaper = useCommandExecuting(CommandNames.RefreshNewspaper);
 
-  const wasRefreshingSeries = usePrevious(isRefreshingSeries);
+  const wasRefreshingNewspaper = usePrevious(isRefreshingNewspaper);
 
   const handleScheduleUpdate = useCallback(() => {
     clearTimeout(updateTimeout.current);
@@ -65,8 +65,8 @@ function Calendar() {
     };
 
     registerPagePopulator(repopulate, [
-      'episodeFileUpdated',
-      'episodeFileDeleted',
+      'issueFileUpdated',
+      'issueFileDeleted',
     ]);
 
     return () => {
@@ -101,10 +101,10 @@ function Calendar() {
   }, [isLoading, error, view]);
 
   useEffect(() => {
-    if (wasRefreshingSeries && !isRefreshingSeries) {
+    if (wasRefreshingNewspaper && !isRefreshingNewspaper) {
       refetch();
     }
-  }, [isRefreshingSeries, wasRefreshingSeries, refetch]);
+  }, [isRefreshingNewspaper, wasRefreshingNewspaper, refetch]);
 
   return (
     <div className={styles.calendar}>

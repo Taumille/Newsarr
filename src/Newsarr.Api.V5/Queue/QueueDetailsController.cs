@@ -39,27 +39,27 @@ namespace Newsarr.Api.V5.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<List<QueueResource>> GetQueue(int? seriesId, [FromQuery]List<int> episodeIds, [FromQuery] QueueSubresource[]? includeSubresources = null)
+        public Ok<List<QueueResource>> GetQueue(int? newspaperId, [FromQuery]List<int> issueIds, [FromQuery] QueueSubresource[]? includeSubresources = null)
         {
             var queue = _queueService.GetQueue();
             var pending = _pendingReleaseService.GetPendingQueue();
             var fullQueue = queue.Concat(pending);
-            var includeSeries = includeSubresources.Contains(QueueSubresource.Series);
-            var includeEpisodes = includeSubresources.Contains(QueueSubresource.Episodes);
+            var includeNewspaper = includeSubresources.Contains(QueueSubresource.Newspaper);
+            var includeIssues = includeSubresources.Contains(QueueSubresource.Issues);
 
-            if (seriesId.HasValue)
+            if (newspaperId.HasValue)
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == seriesId).ToResource(includeSeries, includeEpisodes));
+                return TypedResults.Ok(fullQueue.Where(q => q.Newspaper?.Id == newspaperId).ToResource(includeNewspaper, includeIssues));
             }
 
-            if (episodeIds.Any())
+            if (issueIds.Any())
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Episodes.Any() &&
-                                            episodeIds.IntersectBy(e => e, q.Episodes, e => e.Id, null).Any())
-                    .ToResource(includeSeries, includeEpisodes));
+                return TypedResults.Ok(fullQueue.Where(q => q.Issues.Any() &&
+                                            issueIds.IntersectBy(e => e, q.Issues, e => e.Id, null).Any())
+                    .ToResource(includeNewspaper, includeIssues));
             }
 
-            return TypedResults.Ok(fullQueue.ToResource(includeSeries, includeEpisodes));
+            return TypedResults.Ok(fullQueue.ToResource(includeNewspaper, includeIssues));
         }
 
         [NonAction]

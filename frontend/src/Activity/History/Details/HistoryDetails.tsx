@@ -9,8 +9,8 @@ import {
   DownloadFailedHistory,
   DownloadFolderImportedHistory,
   DownloadIgnoredHistory,
-  EpisodeFileDeletedHistory,
-  EpisodeFileRenamedHistory,
+  IssueFileDeletedHistory,
+  IssueFileRenamedHistory,
   GrabbedHistoryData,
   HistoryData,
   HistoryEventType,
@@ -38,7 +38,7 @@ function HistoryDetails(props: HistoryDetailsProps) {
     const {
       indexer,
       releaseGroup,
-      seriesMatchType,
+      newspaperMatchType,
       releaseSource,
       customFormatScore,
       nzbInfoUrl,
@@ -105,11 +105,11 @@ function HistoryDetails(props: HistoryDetailsProps) {
           />
         ) : null}
 
-        {seriesMatchType ? (
+        {newspaperMatchType ? (
           <DescriptionListItem
             descriptionClassName={styles.description}
-            title={translate('SeriesMatchType')}
-            data={seriesMatchType}
+            title={translate('NewspaperMatchType')}
+            data={newspaperMatchType}
           />
         ) : null}
 
@@ -245,9 +245,9 @@ function HistoryDetails(props: HistoryDetailsProps) {
     );
   }
 
-  if (eventType === 'episodeFileDeleted') {
+  if (eventType === 'issueFileDeleted') {
     const { reason, customFormatScore, size } =
-      data as EpisodeFileDeletedHistory;
+      data as IssueFileDeletedHistory;
 
     let reasonMessage = '';
 
@@ -256,7 +256,7 @@ function HistoryDetails(props: HistoryDetailsProps) {
         reasonMessage = translate('DeletedReasonManual');
         break;
       case 'MissingFromDisk':
-        reasonMessage = translate('DeletedReasonEpisodeMissingFromDisk');
+        reasonMessage = translate('DeletedReasonIssueMissingFromDisk');
         break;
       case 'Upgrade':
         reasonMessage = translate('DeletedReasonUpgrade');
@@ -288,9 +288,9 @@ function HistoryDetails(props: HistoryDetailsProps) {
     );
   }
 
-  if (eventType === 'episodeFileRenamed') {
+  if (eventType === 'issueFileRenamed') {
     const { sourcePath, sourceRelativePath, path, relativePath } =
-      data as EpisodeFileRenamedHistory;
+      data as IssueFileRenamedHistory;
 
     return (
       <DescriptionList>

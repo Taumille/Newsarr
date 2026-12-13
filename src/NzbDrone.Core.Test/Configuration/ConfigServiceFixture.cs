@@ -133,14 +133,14 @@ namespace NzbDrone.Core.Test.Configuration
         public void should_ignore_null_properties()
         {
             Mocker.GetMock<IConfigRepository>()
-                  .Setup(v => v.Get("downloadedepisodesfolder"))
-                  .Returns(new Config { Id = 1, Key = "DownloadedEpisodesFolder", Value = @"C:\test".AsOsAgnostic() });
+                  .Setup(v => v.Get("downloadedissuesfolder"))
+                  .Returns(new Config { Id = 1, Key = "DownloadedIssuesFolder", Value = @"C:\test".AsOsAgnostic() });
 
             var dict = new Dictionary<string, object>();
-            dict.Add("DownloadedEpisodesFolder", null);
+            dict.Add("DownloadedIssuesFolder", null);
             Subject.SaveConfigDictionary(dict);
 
-            Mocker.GetMock<IConfigRepository>().Verify(c => c.Upsert("downloadedepisodesfolder", It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IConfigRepository>().Verify(c => c.Upsert("downloadedissuesfolder", It.IsAny<string>()), Times.Never());
         }
     }
 }

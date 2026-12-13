@@ -19,19 +19,19 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         [Test]
         public void should_fix_quality_for_pending_releases()
         {
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedEpisodeInfo162>());
+            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<ParsedIssueInfo162>());
 
             var db = WithDapperMigrationTestDb(c =>
             {
                 c.Insert.IntoTable("PendingReleases").Row(new
                 {
-                    SeriesId = 1,
-                    Title = "Test Series",
+                    NewspaperId = 1,
+                    Title = "Test Newspaper",
                     Added = DateTime.UtcNow,
-                    ParsedEpisodeInfo = @"{
+                    ParsedIssueInfo = @"{
   ""releaseTitle"": ""Nurses.2020.S02E10.720p.HDTV.x264 - SYNCOPY"",
-  ""seriesTitle"": ""Nurses 2020"",
-  ""seriesTitleInfo"": {
+  ""newspaperTitle"": ""Nurses 2020"",
+  ""newspaperTitleInfo"": {
     ""title"": ""Nurses 2020"",
     ""titleWithoutYear"": ""Nurses"",
     ""year"": 2020
@@ -50,11 +50,11 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     }
   },
   ""seasonNumber"": 2,
-  ""episodeNumbers"": [
+  ""issueNumbers"": [
     10
   ],
-  ""absoluteEpisodeNumbers"": [],
-  ""specialAbsoluteEpisodeNumbers"": [],
+  ""absoluteIssueNumbers"": [],
+  ""specialAbsoluteIssueNumbers"": [],
   ""language"": {
     ""id"": 1,
     ""name"": ""English""
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
   ""releaseTokens"": "".720p.HDTV.x264-SYNCOPY"",
   ""isDaily"": false,
   ""isAbsoluteNumbering"": false,
-  ""isPossibleSpecialEpisode"": false,
+  ""isPossibleSpecialIssue"": false,
   ""isPossibleSceneSeasonSpecial"": false
 }",
                     Release = "{}",
@@ -78,29 +78,29 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var json = db.Query<string>("SELECT \"ParsedEpisodeInfo\" FROM \"PendingReleases\"").First();
+            var json = db.Query<string>("SELECT \"ParsedIssueInfo\" FROM \"PendingReleases\"").First();
 
-            var pending = db.Query<ParsedEpisodeInfo162>("SELECT \"ParsedEpisodeInfo\" FROM \"PendingReleases\"").First();
+            var pending = db.Query<ParsedIssueInfo162>("SELECT \"ParsedIssueInfo\" FROM \"PendingReleases\"").First();
             pending.Quality.Quality.Should().Be(Quality.HDTV720p.Id);
             pending.Language.Should().Be(Language.English.Id);
         }
 
-        private class SeriesTitleInfo161
+        private class NewspaperTitleInfo161
         {
             public string Title { get; set; }
             public string TitleWithoutYear { get; set; }
             public int Year { get; set; }
         }
 
-        private class ParsedEpisodeInfo162
+        private class ParsedIssueInfo162
         {
-            public string SeriesTitle { get; set; }
-            public SeriesTitleInfo161 SeriesTitleInfo { get; set; }
+            public string NewspaperTitle { get; set; }
+            public NewspaperTitleInfo161 NewspaperTitleInfo { get; set; }
             public QualityModel162 Quality { get; set; }
             public int SeasonNumber { get; set; }
-            public List<int> EpisodeNumbers { get; set; }
-            public List<int> AbsoluteEpisodeNumbers { get; set; }
-            public List<int> SpecialAbsoluteEpisodeNumbers { get; set; }
+            public List<int> IssueNumbers { get; set; }
+            public List<int> AbsoluteIssueNumbers { get; set; }
+            public List<int> SpecialAbsoluteIssueNumbers { get; set; }
             public int Language { get; set; }
             public bool FullSeason { get; set; }
             public bool IsPartialSeason { get; set; }
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             public string ReleaseTokens { get; set; }
             public bool IsDaily { get; set; }
             public bool IsAbsoluteNumbering { get; set; }
-            public bool IsPossibleSpecialEpisode { get; set; }
+            public bool IsPossibleSpecialIssue { get; set; }
             public bool IsPossibleSceneSeasonSpecial { get; set; }
         }
 

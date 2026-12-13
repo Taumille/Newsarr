@@ -16,27 +16,27 @@ namespace NzbDrone.Core.History
 {
     public interface IHistoryService
     {
-        PagingSpec<EpisodeHistory> Paged(PagingSpec<EpisodeHistory> pagingSpec, int[] languages, int[] qualities);
-        EpisodeHistory MostRecentForEpisode(int episodeId);
-        List<EpisodeHistory> FindByEpisodeId(int episodeId);
-        EpisodeHistory MostRecentForDownloadId(string downloadId);
-        EpisodeHistory Get(int historyId);
-        List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> Find(string downloadId, EpisodeHistoryEventType eventType);
-        List<EpisodeHistory> FindByDownloadId(string downloadId);
-        string FindDownloadId(EpisodeImportedEvent trackedDownload);
-        List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType);
+        PagingSpec<IssueHistory> Paged(PagingSpec<IssueHistory> pagingSpec, int[] languages, int[] qualities);
+        IssueHistory MostRecentForIssue(int issueId);
+        List<IssueHistory> FindByIssueId(int issueId);
+        IssueHistory MostRecentForDownloadId(string downloadId);
+        IssueHistory Get(int historyId);
+        List<IssueHistory> GetByNewspaper(int newspaperId, IssueHistoryEventType? eventType);
+        List<IssueHistory> GetBySeason(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType);
+        List<IssueHistory> GetByIssue(int issueId, IssueHistoryEventType? eventType);
+        List<IssueHistory> Find(string downloadId, IssueHistoryEventType eventType);
+        List<IssueHistory> FindByDownloadId(string downloadId);
+        string FindDownloadId(IssueImportedEvent trackedDownload);
+        List<IssueHistory> Since(DateTime date, IssueHistoryEventType? eventType);
     }
 
     public class HistoryService : IHistoryService,
-                                  IHandle<EpisodeGrabbedEvent>,
-                                  IHandle<EpisodeImportedEvent>,
+                                  IHandle<IssueGrabbedEvent>,
+                                  IHandle<IssueImportedEvent>,
                                   IHandle<DownloadFailedEvent>,
-                                  IHandle<EpisodeFileDeletedEvent>,
-                                  IHandle<EpisodeFileRenamedEvent>,
-                                  IHandle<SeriesDeletedEvent>,
+                                  IHandle<IssueFileDeletedEvent>,
+                                  IHandle<IssueFileRenamedEvent>,
+                                  IHandle<NewspaperDeletedEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
         private readonly IHistoryRepository _historyRepository;
@@ -48,77 +48,77 @@ namespace NzbDrone.Core.History
             _logger = logger;
         }
 
-        public PagingSpec<EpisodeHistory> Paged(PagingSpec<EpisodeHistory> pagingSpec, int[] languages, int[] qualities)
+        public PagingSpec<IssueHistory> Paged(PagingSpec<IssueHistory> pagingSpec, int[] languages, int[] qualities)
         {
             return _historyRepository.GetPaged(pagingSpec, languages, qualities);
         }
 
-        public EpisodeHistory MostRecentForEpisode(int episodeId)
+        public IssueHistory MostRecentForIssue(int issueId)
         {
-            return _historyRepository.MostRecentForEpisode(episodeId);
+            return _historyRepository.MostRecentForIssue(issueId);
         }
 
-        public List<EpisodeHistory> FindByEpisodeId(int episodeId)
+        public List<IssueHistory> FindByIssueId(int issueId)
         {
-            return _historyRepository.FindByEpisodeId(episodeId);
+            return _historyRepository.FindByIssueId(issueId);
         }
 
-        public EpisodeHistory MostRecentForDownloadId(string downloadId)
+        public IssueHistory MostRecentForDownloadId(string downloadId)
         {
             return _historyRepository.MostRecentForDownloadId(downloadId);
         }
 
-        public EpisodeHistory Get(int historyId)
+        public IssueHistory Get(int historyId)
         {
             return _historyRepository.Get(historyId);
         }
 
-        public List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType)
+        public List<IssueHistory> GetByNewspaper(int newspaperId, IssueHistoryEventType? eventType)
         {
-            return _historyRepository.GetBySeries(seriesId, eventType);
+            return _historyRepository.GetByNewspaper(newspaperId, eventType);
         }
 
-        public List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType)
+        public List<IssueHistory> GetBySeason(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType)
         {
-            return _historyRepository.GetBySeason(seriesId, seasonNumber, eventType);
+            return _historyRepository.GetBySeason(newspaperId, seasonNumber, eventType);
         }
 
-        public List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType)
+        public List<IssueHistory> GetByIssue(int issueId, IssueHistoryEventType? eventType)
         {
-            return _historyRepository.GetByEpisode(episodeId, eventType);
+            return _historyRepository.GetByIssue(issueId, eventType);
         }
 
-        public List<EpisodeHistory> Find(string downloadId, EpisodeHistoryEventType eventType)
+        public List<IssueHistory> Find(string downloadId, IssueHistoryEventType eventType)
         {
             return _historyRepository.FindByDownloadId(downloadId).Where(c => c.EventType == eventType).ToList();
         }
 
-        public List<EpisodeHistory> FindByDownloadId(string downloadId)
+        public List<IssueHistory> FindByDownloadId(string downloadId)
         {
             return _historyRepository.FindByDownloadId(downloadId);
         }
 
-        public string FindDownloadId(EpisodeImportedEvent trackedDownload)
+        public string FindDownloadId(IssueImportedEvent trackedDownload)
         {
-            _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedEpisode.Path);
+            _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedIssue.Path);
 
-            var episodeIds = trackedDownload.EpisodeInfo.Episodes.Select(c => c.Id).ToList();
-            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.EpisodeInfo.Series.Id, trackedDownload.ImportedEpisode.Quality);
+            var issueIds = trackedDownload.IssueInfo.Issues.Select(c => c.Id).ToList();
+            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.IssueInfo.Newspaper.Id, trackedDownload.ImportedIssue.Quality);
 
-            // Find download related items for these episodes
-            var episodesHistory = allHistory.Where(h => episodeIds.Contains(h.EpisodeId)).ToList();
+            // Find download related items for these issues
+            var issuesHistory = allHistory.Where(h => issueIds.Contains(h.IssueId)).ToList();
 
-            var processedDownloadId = episodesHistory
-                .Where(c => c.EventType != EpisodeHistoryEventType.Grabbed && c.DownloadId != null)
+            var processedDownloadId = issuesHistory
+                .Where(c => c.EventType != IssueHistoryEventType.Grabbed && c.DownloadId != null)
                 .Select(c => c.DownloadId);
 
-            var stillDownloading = episodesHistory.Where(c => c.EventType == EpisodeHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
+            var stillDownloading = issuesHistory.Where(c => c.EventType == IssueHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
 
             string downloadId = null;
 
             if (stillDownloading.Any())
             {
-                foreach (var matchingHistory in trackedDownload.EpisodeInfo.Episodes.Select(e => stillDownloading.Where(c => c.EpisodeId == e.Id).ToList()))
+                foreach (var matchingHistory in trackedDownload.IssueInfo.Issues.Select(e => stillDownloading.Where(c => c.IssueId == e.Id).ToList()))
                 {
                     if (matchingHistory.Count != 1)
                     {
@@ -141,50 +141,50 @@ namespace NzbDrone.Core.History
             return downloadId;
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(IssueGrabbedEvent message)
         {
-            foreach (var episode in message.Episode.Episodes)
+            foreach (var issue in message.Issue.Issues)
             {
-                var history = new EpisodeHistory
+                var history = new IssueHistory
                 {
-                    EventType = EpisodeHistoryEventType.Grabbed,
+                    EventType = IssueHistoryEventType.Grabbed,
                     Date = DateTime.UtcNow,
-                    Quality = message.Episode.ParsedEpisodeInfo.Quality,
-                    SourceTitle = message.Episode.Release.Title,
-                    SeriesId = episode.SeriesId,
-                    EpisodeId = episode.Id,
+                    Quality = message.Issue.ParsedIssueInfo.Quality,
+                    SourceTitle = message.Issue.Release.Title,
+                    NewspaperId = issue.NewspaperId,
+                    IssueId = issue.Id,
                     DownloadId = message.DownloadId,
-                    Languages = message.Episode.Languages,
+                    Languages = message.Issue.Languages,
                 };
 
-                history.Data.Add("Indexer", message.Episode.Release.Indexer);
-                history.Data.Add("NzbInfoUrl", message.Episode.Release.InfoUrl);
-                history.Data.Add("ReleaseGroup", message.Episode.ParsedEpisodeInfo.ReleaseGroup);
-                history.Data.Add("Age", message.Episode.Release.Age.ToString());
-                history.Data.Add("AgeHours", message.Episode.Release.AgeHours.ToString());
-                history.Data.Add("AgeMinutes", message.Episode.Release.AgeMinutes.ToString());
-                history.Data.Add("PublishedDate", message.Episode.Release.PublishDate.ToUniversalTime().ToString("s") + "Z");
+                history.Data.Add("Indexer", message.Issue.Release.Indexer);
+                history.Data.Add("NzbInfoUrl", message.Issue.Release.InfoUrl);
+                history.Data.Add("ReleaseGroup", message.Issue.ParsedIssueInfo.ReleaseGroup);
+                history.Data.Add("Age", message.Issue.Release.Age.ToString());
+                history.Data.Add("AgeHours", message.Issue.Release.AgeHours.ToString());
+                history.Data.Add("AgeMinutes", message.Issue.Release.AgeMinutes.ToString());
+                history.Data.Add("PublishedDate", message.Issue.Release.PublishDate.ToUniversalTime().ToString("s") + "Z");
                 history.Data.Add("DownloadClient", message.DownloadClient);
                 history.Data.Add("DownloadClientName", message.DownloadClientName);
-                history.Data.Add("Size", message.Episode.Release.Size.ToString());
-                history.Data.Add("DownloadUrl", message.Episode.Release.DownloadUrl);
-                history.Data.Add("Guid", message.Episode.Release.Guid);
-                history.Data.Add("TvdbId", message.Episode.Release.TvdbId.ToString());
-                history.Data.Add("TvRageId", message.Episode.Release.TvRageId.ToString());
-                history.Data.Add("ImdbId", message.Episode.Release.ImdbId);
-                history.Data.Add("Protocol", ((int)message.Episode.Release.DownloadProtocol).ToString());
-                history.Data.Add("CustomFormatScore", message.Episode.CustomFormatScore.ToString());
-                history.Data.Add("SeriesMatchType", message.Episode.SeriesMatchType.ToString());
-                history.Data.Add("ReleaseSource", message.Episode.ReleaseSource.ToString());
-                history.Data.Add("IndexerFlags", message.Episode.Release.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.Episode.ParsedEpisodeInfo.ReleaseType.ToString());
+                history.Data.Add("Size", message.Issue.Release.Size.ToString());
+                history.Data.Add("DownloadUrl", message.Issue.Release.DownloadUrl);
+                history.Data.Add("Guid", message.Issue.Release.Guid);
+                history.Data.Add("TvdbId", message.Issue.Release.TvdbId.ToString());
+                history.Data.Add("TvRageId", message.Issue.Release.TvRageId.ToString());
+                history.Data.Add("ImdbId", message.Issue.Release.ImdbId);
+                history.Data.Add("Protocol", ((int)message.Issue.Release.DownloadProtocol).ToString());
+                history.Data.Add("CustomFormatScore", message.Issue.CustomFormatScore.ToString());
+                history.Data.Add("NewspaperMatchType", message.Issue.NewspaperMatchType.ToString());
+                history.Data.Add("ReleaseSource", message.Issue.ReleaseSource.ToString());
+                history.Data.Add("IndexerFlags", message.Issue.Release.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.Issue.ParsedIssueInfo.ReleaseType.ToString());
 
-                if (!message.Episode.ParsedEpisodeInfo.ReleaseHash.IsNullOrWhiteSpace())
+                if (!message.Issue.ParsedIssueInfo.ReleaseHash.IsNullOrWhiteSpace())
                 {
-                    history.Data.Add("ReleaseHash", message.Episode.ParsedEpisodeInfo.ReleaseHash);
+                    history.Data.Add("ReleaseHash", message.Issue.ParsedIssueInfo.ReleaseHash);
                 }
 
-                if (message.Episode.Release is TorrentInfo torrentRelease)
+                if (message.Issue.Release is TorrentInfo torrentRelease)
                 {
                     history.Data.Add("TorrentInfoHash", torrentRelease.InfoHash);
                 }
@@ -193,7 +193,7 @@ namespace NzbDrone.Core.History
             }
         }
 
-        public void Handle(EpisodeImportedEvent message)
+        public void Handle(IssueImportedEvent message)
         {
             if (!message.NewDownload)
             {
@@ -207,30 +207,30 @@ namespace NzbDrone.Core.History
                 downloadId = FindDownloadId(message);
             }
 
-            foreach (var episode in message.EpisodeInfo.Episodes)
+            foreach (var issue in message.IssueInfo.Issues)
             {
-                var history = new EpisodeHistory
+                var history = new IssueHistory
                 {
-                    EventType = EpisodeHistoryEventType.DownloadFolderImported,
+                    EventType = IssueHistoryEventType.DownloadFolderImported,
                     Date = DateTime.UtcNow,
-                    Quality = message.EpisodeInfo.Quality,
-                    SourceTitle = message.ImportedEpisode.SceneName ?? Path.GetFileNameWithoutExtension(message.EpisodeInfo.Path),
-                    SeriesId = message.ImportedEpisode.SeriesId,
-                    EpisodeId = episode.Id,
+                    Quality = message.IssueInfo.Quality,
+                    SourceTitle = message.ImportedIssue.SceneName ?? Path.GetFileNameWithoutExtension(message.IssueInfo.Path),
+                    NewspaperId = message.ImportedIssue.NewspaperId,
+                    IssueId = issue.Id,
                     DownloadId = downloadId,
-                    Languages = message.EpisodeInfo.Languages
+                    Languages = message.IssueInfo.Languages
                 };
 
-                history.Data.Add("FileId", message.ImportedEpisode.Id.ToString());
-                history.Data.Add("DroppedPath", message.EpisodeInfo.Path);
-                history.Data.Add("ImportedPath", Path.Combine(message.EpisodeInfo.Series.Path, message.ImportedEpisode.RelativePath));
+                history.Data.Add("FileId", message.ImportedIssue.Id.ToString());
+                history.Data.Add("DroppedPath", message.IssueInfo.Path);
+                history.Data.Add("ImportedPath", Path.Combine(message.IssueInfo.Newspaper.Path, message.ImportedIssue.RelativePath));
                 history.Data.Add("DownloadClient", message.DownloadClientInfo?.Type);
                 history.Data.Add("DownloadClientName", message.DownloadClientInfo?.Name);
-                history.Data.Add("ReleaseGroup", message.EpisodeInfo.ReleaseGroup);
-                history.Data.Add("CustomFormatScore", message.EpisodeInfo.CustomFormatScore.ToString());
-                history.Data.Add("Size", message.EpisodeInfo.Size.ToString());
-                history.Data.Add("IndexerFlags", message.ImportedEpisode.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.ImportedEpisode.ReleaseType.ToString());
+                history.Data.Add("ReleaseGroup", message.IssueInfo.ReleaseGroup);
+                history.Data.Add("CustomFormatScore", message.IssueInfo.CustomFormatScore.ToString());
+                history.Data.Add("Size", message.IssueInfo.Size.ToString());
+                history.Data.Add("IndexerFlags", message.ImportedIssue.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.ImportedIssue.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
@@ -238,16 +238,16 @@ namespace NzbDrone.Core.History
 
         public void Handle(DownloadFailedEvent message)
         {
-            foreach (var episodeId in message.EpisodeIds)
+            foreach (var issueId in message.IssueIds)
             {
-                var history = new EpisodeHistory
+                var history = new IssueHistory
                 {
-                    EventType = EpisodeHistoryEventType.DownloadFailed,
+                    EventType = IssueHistoryEventType.DownloadFailed,
                     Date = DateTime.UtcNow,
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
-                    SeriesId = message.SeriesId,
-                    EpisodeId = episodeId,
+                    NewspaperId = message.NewspaperId,
+                    IssueId = issueId,
                     DownloadId = message.DownloadId,
                     Languages = message.Languages
                 };
@@ -256,78 +256,78 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadClientName", message.TrackedDownload?.DownloadItem.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
                 history.Data.Add("Source", message.Source);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteEpisode?.ParsedEpisodeInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(EpisodeHistory.RELEASE_GROUP));
-                history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(EpisodeHistory.SIZE));
-                history.Data.Add("Indexer", message.TrackedDownload?.RemoteEpisode?.Release?.Indexer ?? message.Data.GetValueOrDefault(EpisodeHistory.INDEXER));
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteIssue?.ParsedIssueInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(IssueHistory.RELEASE_GROUP));
+                history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(IssueHistory.SIZE));
+                history.Data.Add("Indexer", message.TrackedDownload?.RemoteIssue?.Release?.Indexer ?? message.Data.GetValueOrDefault(IssueHistory.INDEXER));
 
                 _historyRepository.Insert(history);
             }
         }
 
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(IssueFileDeletedEvent message)
         {
-            if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
+            if (message.Reason == DeleteMediaFileReason.NoLinkedIssues)
             {
-                _logger.Debug("Removing episode file from DB as part of cleanup routine, not creating history event.");
+                _logger.Debug("Removing issue file from DB as part of cleanup routine, not creating history event.");
                 return;
             }
             else if (message.Reason == DeleteMediaFileReason.ManualOverride)
             {
-                _logger.Debug("Removing episode file from DB as part of manual override of existing file, not creating history event.");
+                _logger.Debug("Removing issue file from DB as part of manual override of existing file, not creating history event.");
                 return;
             }
 
-            foreach (var episode in message.EpisodeFile.Episodes.Value)
+            foreach (var issue in message.IssueFile.Issues.Value)
             {
-                var history = new EpisodeHistory
+                var history = new IssueHistory
                 {
-                    EventType = EpisodeHistoryEventType.EpisodeFileDeleted,
+                    EventType = IssueHistoryEventType.IssueFileDeleted,
                     Date = DateTime.UtcNow,
-                    Quality = message.EpisodeFile.Quality,
-                    SourceTitle = message.EpisodeFile.Path,
-                    SeriesId = message.EpisodeFile.SeriesId,
-                    EpisodeId = episode.Id,
-                    Languages = message.EpisodeFile.Languages
+                    Quality = message.IssueFile.Quality,
+                    SourceTitle = message.IssueFile.Path,
+                    NewspaperId = message.IssueFile.NewspaperId,
+                    IssueId = issue.Id,
+                    Languages = message.IssueFile.Languages
                 };
 
                 history.Data.Add("Reason", message.Reason.ToString());
-                history.Data.Add("ReleaseGroup", message.EpisodeFile.ReleaseGroup);
-                history.Data.Add("Size", message.EpisodeFile.Size.ToString());
-                history.Data.Add("IndexerFlags", message.EpisodeFile.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.EpisodeFile.ReleaseType.ToString());
+                history.Data.Add("ReleaseGroup", message.IssueFile.ReleaseGroup);
+                history.Data.Add("Size", message.IssueFile.Size.ToString());
+                history.Data.Add("IndexerFlags", message.IssueFile.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.IssueFile.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
         }
 
-        public void Handle(EpisodeFileRenamedEvent message)
+        public void Handle(IssueFileRenamedEvent message)
         {
             var sourcePath = message.OriginalPath;
-            var sourceRelativePath = message.Series.Path.GetRelativePath(message.OriginalPath);
-            var path = Path.Combine(message.Series.Path, message.EpisodeFile.RelativePath);
-            var relativePath = message.EpisodeFile.RelativePath;
+            var sourceRelativePath = message.Newspaper.Path.GetRelativePath(message.OriginalPath);
+            var path = Path.Combine(message.Newspaper.Path, message.IssueFile.RelativePath);
+            var relativePath = message.IssueFile.RelativePath;
 
-            foreach (var episode in message.EpisodeFile.Episodes.Value)
+            foreach (var issue in message.IssueFile.Issues.Value)
             {
-                var history = new EpisodeHistory
+                var history = new IssueHistory
                 {
-                    EventType = EpisodeHistoryEventType.EpisodeFileRenamed,
+                    EventType = IssueHistoryEventType.IssueFileRenamed,
                     Date = DateTime.UtcNow,
-                    Quality = message.EpisodeFile.Quality,
+                    Quality = message.IssueFile.Quality,
                     SourceTitle = message.OriginalPath,
-                    SeriesId = message.EpisodeFile.SeriesId,
-                    EpisodeId = episode.Id,
-                    Languages = message.EpisodeFile.Languages
+                    NewspaperId = message.IssueFile.NewspaperId,
+                    IssueId = issue.Id,
+                    Languages = message.IssueFile.Languages
                 };
 
                 history.Data.Add("SourcePath", sourcePath);
                 history.Data.Add("SourceRelativePath", sourceRelativePath);
                 history.Data.Add("Path", path);
                 history.Data.Add("RelativePath", relativePath);
-                history.Data.Add("ReleaseGroup", message.EpisodeFile.ReleaseGroup);
-                history.Data.Add("Size", message.EpisodeFile.Size.ToString());
-                history.Data.Add("IndexerFlags", message.EpisodeFile.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.EpisodeFile.ReleaseType.ToString());
+                history.Data.Add("ReleaseGroup", message.IssueFile.ReleaseGroup);
+                history.Data.Add("Size", message.IssueFile.Size.ToString());
+                history.Data.Add("IndexerFlags", message.IssueFile.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.IssueFile.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
@@ -335,18 +335,18 @@ namespace NzbDrone.Core.History
 
         public void Handle(DownloadIgnoredEvent message)
         {
-            var historyToAdd = new List<EpisodeHistory>();
+            var historyToAdd = new List<IssueHistory>();
 
-            foreach (var episodeId in message.EpisodeIds)
+            foreach (var issueId in message.IssueIds)
             {
-                var history = new EpisodeHistory
+                var history = new IssueHistory
                 {
-                    EventType = EpisodeHistoryEventType.DownloadIgnored,
+                    EventType = IssueHistoryEventType.DownloadIgnored,
                     Date = DateTime.UtcNow,
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
-                    SeriesId = message.SeriesId,
-                    EpisodeId = episodeId,
+                    NewspaperId = message.NewspaperId,
+                    IssueId = issueId,
                     DownloadId = message.DownloadId,
                     Languages = message.Languages
                 };
@@ -354,10 +354,10 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
                 history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteEpisode?.ParsedEpisodeInfo?.ReleaseGroup);
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteIssue?.ParsedIssueInfo?.ReleaseGroup);
                 history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString());
-                history.Data.Add("Indexer", message.TrackedDownload?.RemoteEpisode?.Release?.Indexer);
-                history.Data.Add("ReleaseType", message.TrackedDownload?.RemoteEpisode?.ParsedEpisodeInfo?.ReleaseType.ToString());
+                history.Data.Add("Indexer", message.TrackedDownload?.RemoteIssue?.Release?.Indexer);
+                history.Data.Add("ReleaseType", message.TrackedDownload?.RemoteIssue?.ParsedIssueInfo?.ReleaseType.ToString());
 
                 historyToAdd.Add(history);
             }
@@ -365,12 +365,12 @@ namespace NzbDrone.Core.History
             _historyRepository.InsertMany(historyToAdd);
         }
 
-        public void Handle(SeriesDeletedEvent message)
+        public void Handle(NewspaperDeletedEvent message)
         {
-            _historyRepository.DeleteForSeries(message.Series.Select(m => m.Id).ToList());
+            _historyRepository.DeleteForNewspaper(message.Newspaper.Select(m => m.Id).ToList());
         }
 
-        public List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType)
+        public List<IssueHistory> Since(DateTime date, IssueHistoryEventType? eventType)
         {
             return _historyRepository.Since(date, eventType);
         }

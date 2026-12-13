@@ -13,8 +13,8 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_have_monitored_items()
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
-            var series = EnsureSeries(266189, "The Blacklist", true);
-            EnsureEpisodeFile(series, 1, 1, Quality.SDTV);
+            var newspaper = EnsureNewspaper(266189, "The Blacklist", true);
+            EnsureIssueFile(newspaper, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "airDateUtc", "desc");
 
@@ -26,8 +26,8 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_not_have_unmonitored_items()
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
-            var series = EnsureSeries(266189, "The Blacklist", false);
-            EnsureEpisodeFile(series, 1, 1, Quality.SDTV);
+            var newspaper = EnsureNewspaper(266189, "The Blacklist", false);
+            EnsureIssueFile(newspaper, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "airDateUtc", "desc");
 
@@ -36,16 +36,16 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
 
         [Test]
         [Order(1)]
-        public void cutoff_should_have_series()
+        public void cutoff_should_have_newspaper()
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
-            var series = EnsureSeries(266189, "The Blacklist", true);
-            EnsureEpisodeFile(series, 1, 1, Quality.SDTV);
+            var newspaper = EnsureNewspaper(266189, "The Blacklist", true);
+            EnsureIssueFile(newspaper, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "airDateUtc", "desc");
 
-            result.Records.First().Series.Should().NotBeNull();
-            result.Records.First().Series.Title.Should().Be("The Blacklist");
+            result.Records.First().Newspaper.Should().NotBeNull();
+            result.Records.First().Newspaper.Title.Should().Be("The Blacklist");
         }
 
         [Test]
@@ -53,8 +53,8 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_have_unmonitored_items()
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
-            var series = EnsureSeries(266189, "The Blacklist", false);
-            EnsureEpisodeFile(series, 1, 1, Quality.SDTV);
+            var newspaper = EnsureNewspaper(266189, "The Blacklist", false);
+            EnsureIssueFile(newspaper, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "airDateUtc", "desc", "monitored", false);
 

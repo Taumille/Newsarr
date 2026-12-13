@@ -58,19 +58,19 @@ namespace NzbDrone.Core.Test.NotificationTests
                 TestLogger.Info("OnDownload was called");
             }
 
-            public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+            public override void OnRename(Newspaper newspaper, List<RenamedIssueFile> renamedFiles)
             {
                 TestLogger.Info("OnRename was called");
             }
 
-            public override void OnEpisodeFileDelete(EpisodeDeleteMessage message)
+            public override void OnIssueFileDelete(IssueDeleteMessage message)
             {
-                TestLogger.Info("Episode OnDelete was called");
+                TestLogger.Info("Issue OnDelete was called");
             }
 
-            public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+            public override void OnNewspaperDelete(NewspaperDeleteMessage deleteMessage)
             {
-                TestLogger.Info("Series OnDelete was called");
+                TestLogger.Info("Newspaper OnDelete was called");
             }
 
             public override void OnHealthIssue(NzbDrone.Core.HealthCheck.HealthCheck artist)
@@ -126,9 +126,9 @@ namespace NzbDrone.Core.Test.NotificationTests
             notification.SupportsOnDownload.Should().BeTrue();
             notification.SupportsOnUpgrade.Should().BeTrue();
             notification.SupportsOnRename.Should().BeTrue();
-            notification.SupportsOnSeriesDelete.Should().BeTrue();
-            notification.SupportsOnEpisodeFileDelete.Should().BeTrue();
-            notification.SupportsOnEpisodeFileDeleteForUpgrade.Should().BeTrue();
+            notification.SupportsOnNewspaperDelete.Should().BeTrue();
+            notification.SupportsOnIssueFileDelete.Should().BeTrue();
+            notification.SupportsOnIssueFileDeleteForUpgrade.Should().BeTrue();
             notification.SupportsOnHealthIssue.Should().BeTrue();
             notification.SupportsOnHealthRestored.Should().BeTrue();
             notification.SupportsOnApplicationUpdate.Should().BeTrue();
@@ -144,9 +144,9 @@ namespace NzbDrone.Core.Test.NotificationTests
             notification.SupportsOnDownload.Should().BeFalse();
             notification.SupportsOnUpgrade.Should().BeFalse();
             notification.SupportsOnRename.Should().BeFalse();
-            notification.SupportsOnSeriesDelete.Should().BeFalse();
-            notification.SupportsOnEpisodeFileDelete.Should().BeFalse();
-            notification.SupportsOnEpisodeFileDeleteForUpgrade.Should().BeFalse();
+            notification.SupportsOnNewspaperDelete.Should().BeFalse();
+            notification.SupportsOnIssueFileDelete.Should().BeFalse();
+            notification.SupportsOnIssueFileDeleteForUpgrade.Should().BeFalse();
             notification.SupportsOnHealthIssue.Should().BeFalse();
             notification.SupportsOnHealthRestored.Should().BeFalse();
             notification.SupportsOnApplicationUpdate.Should().BeFalse();

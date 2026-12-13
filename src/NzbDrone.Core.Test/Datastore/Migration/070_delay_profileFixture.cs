@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_add_tag_to_series_that_had_a_profile_with_delay_attached()
+        public void should_add_tag_to_newspaper_that_had_a_profile_with_delay_attached()
         {
             var db = WithMigrationTestDb(c =>
             {
@@ -73,31 +73,31 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                                                        Items = "[]"
                                                    });
 
-                c.Insert.IntoTable("Series").Row(new
+                c.Insert.IntoTable("Newspaper").Row(new
                                                  {
                                                      TvdbId = 0,
                                                      TvRageId = 0,
-                                                     Title = "Series",
-                                                     TitleSlug = "series",
-                                                     CleanTitle = "series",
+                                                     Title = "Newspaper",
+                                                     TitleSlug = "newspaper",
+                                                     CleanTitle = "newspaper",
                                                      Status = 0,
                                                      Images = "[]",
-                                                     Path = @"C:\Test\Series",
+                                                     Path = @"C:\Test\Newspaper",
                                                      Monitored = true,
                                                      SeasonFolder = true,
                                                      Runtime = 0,
-                                                     SeriesType = 0,
+                                                     NewspaperType = 0,
                                                      UseSceneNumbering = false,
                                                      Tags = "[1]"
                                                  });
             });
 
             var tag = db.Query<Tag69>("SELECT \"Id\", \"Label\" FROM \"Tags\"").Single();
-            var series = db.Query<Series69>("SELECT \"Tags\" FROM \"Series\"");
+            var newspaper = db.Query<Newspaper69>("SELECT \"Tags\" FROM \"Newspaper\"");
 
-            series.Should().HaveCount(1);
+            newspaper.Should().HaveCount(1);
 
-            var actualTags = series.First().Tags;
+            var actualTags = newspaper.First().Tags;
             var expectedTags = Enumerable.Repeat(tag.Id, actualTags.Count);
             actualTags.Should().Equal(expectedTags);
         }

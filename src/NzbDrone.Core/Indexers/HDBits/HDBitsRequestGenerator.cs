@@ -21,19 +21,19 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var queryBase = new TorrentQuery();
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var episode in searchCriteria.Episodes)
+                foreach (var issue in searchCriteria.Issues)
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Season = episode.SeasonNumber;
-                    query.TvdbInfo.Episode = episode.EpisodeNumber;
+                    query.TvdbInfo.Season = issue.SeasonNumber;
+                    query.TvdbInfo.Issue = issue.IssueNumber;
                 }
             }
 
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(e => e.SeasonNumber).Distinct())
+                foreach (var seasonNumber in searchCriteria.Issues.Select(e => e.SeasonNumber).Distinct())
                 {
                     var query = queryBase.Clone();
 
@@ -60,12 +60,12 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialIssueSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailyEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(DailyIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var query = new TorrentQuery();
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Indexers.HDBits
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(e => e.SeasonNumber).Distinct())
+                foreach (var seasonNumber in searchCriteria.Issues.Select(e => e.SeasonNumber).Distinct())
                 {
                     var query = queryBase.Clone();
 
@@ -115,19 +115,19 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SingleIssueSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
             var queryBase = new TorrentQuery();
 
             if (TryAddSearchParameters(queryBase, searchCriteria))
             {
-                foreach (var episode in searchCriteria.Episodes)
+                foreach (var issue in searchCriteria.Issues)
                 {
                     var query = queryBase.Clone();
 
-                    query.TvdbInfo.Season = episode.SeasonNumber;
-                    query.TvdbInfo.Episode = episode.EpisodeNumber;
+                    query.TvdbInfo.Season = issue.SeasonNumber;
+                    query.TvdbInfo.Issue = issue.IssueNumber;
 
                     pageableRequests.Add(GetRequest(query));
                 }
@@ -138,10 +138,10 @@ namespace NzbDrone.Core.Indexers.HDBits
 
         private bool TryAddSearchParameters(TorrentQuery query, SearchCriteriaBase searchCriteria)
         {
-            if (searchCriteria.Series.TvdbId != 0)
+            if (searchCriteria.Newspaper.TvdbId != 0)
             {
                 query.TvdbInfo ??= new TvdbInfo();
-                query.TvdbInfo.Id = searchCriteria.Series.TvdbId;
+                query.TvdbInfo.Id = searchCriteria.Newspaper.TvdbId;
 
                 return true;
             }

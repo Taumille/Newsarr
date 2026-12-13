@@ -12,12 +12,12 @@ namespace NzbDrone.Core.ImportLists.Rss
         {
             var pageableRequests = new ImportListPageableRequestChain();
 
-            pageableRequests.Add(GetSeriesRequest());
+            pageableRequests.Add(GetNewspaperRequest());
 
             return pageableRequests;
         }
 
-        private IEnumerable<ImportListRequest> GetSeriesRequest()
+        private IEnumerable<ImportListRequest> GetNewspaperRequest()
         {
             yield return new ImportListRequest(Settings.Url, HttpAccept.Rss);
         }

@@ -16,36 +16,36 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class TruncatedReleaseGroupFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private List<Episode> _episodes;
-        private EpisodeFile _episodeFile;
+        private Newspaper _newspaper;
+        private List<Issue> _issues;
+        private IssueFile _issueFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _newspaper = Builder<Newspaper>
                     .CreateNew()
-                    .With(s => s.Title = "Series Title")
+                    .With(s => s.Title = "Newspaper Title")
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.MultiEpisodeStyle = 0;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.MultiIssueStyle = 0;
+            _namingConfig.RenameIssues = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episodes = new List<Episode>
+            _issues = new List<Issue>
                         {
-                            Builder<Episode>.CreateNew()
-                                            .With(e => e.Title = "Episode Title 1")
+                            Builder<Issue>.CreateNew()
+                                            .With(e => e.Title = "Issue Title 1")
                                             .With(e => e.SeasonNumber = 1)
-                                            .With(e => e.EpisodeNumber = 1)
+                                            .With(e => e.IssueNumber = 1)
                                             .Build()
                         };
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "NewsarrTest" };
+            _issueFile = new IssueFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "NewsarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -58,37 +58,37 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private void GivenProper()
         {
-            _episodeFile.Quality.Revision.Version = 2;
+            _issueFile.Quality.Revision.Version = 2;
         }
 
         [Test]
         public void should_truncate_from_beginning()
         {
-            _series.Title = "The Fantastic Life of Mr. Sisko";
+            _newspaper.Title = "The Fantastic Life of Mr. Sisko";
 
-            _episodeFile.Quality.Quality = Quality.Bluray1080p;
-            _episodeFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
-            _episodes = _episodes.Take(1).ToList();
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}-{ReleaseGroup:12}";
+            _issueFile.Quality.Quality = Quality.Bluray1080p;
+            _issueFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
+            _issues = _issues.Take(1).ToList();
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title} {Quality Full}-{ReleaseGroup:12}";
 
-            var result = Subject.BuildFileName(_episodes, _series, _episodeFile, ".mkv");
+            var result = Subject.BuildFileName(_issues, _newspaper, _issueFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Episode Title 1 Bluray-1080p-IWishIWas....mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Issue Title 1 Bluray-1080p-IWishIWas....mkv");
         }
 
         [Test]
         public void should_truncate_from_from_end()
         {
-            _series.Title = "The Fantastic Life of Mr. Sisko";
+            _newspaper.Title = "The Fantastic Life of Mr. Sisko";
 
-            _episodeFile.Quality.Quality = Quality.Bluray1080p;
-            _episodeFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
-            _episodes = _episodes.Take(1).ToList();
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}-{ReleaseGroup:-17}";
+            _issueFile.Quality.Quality = Quality.Bluray1080p;
+            _issueFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
+            _issues = _issues.Take(1).ToList();
+            _namingConfig.StandardIssueFormat = "{Newspaper Title} - S{season:00}E{issue:00} - {Issue Title} {Quality Full}-{ReleaseGroup:-17}";
 
-            var result = Subject.BuildFileName(_episodes, _series, _episodeFile, ".mkv");
+            var result = Subject.BuildFileName(_issues, _newspaper, _issueFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Episode Title 1 Bluray-1080p-...ASixFourImpala.mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Issue Title 1 Bluray-1080p-...ASixFourImpala.mkv");
         }
     }
 }

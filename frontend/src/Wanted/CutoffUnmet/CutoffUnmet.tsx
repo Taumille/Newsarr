@@ -26,9 +26,9 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import Episode from 'Episode/Episode';
-import { useToggleEpisodesMonitored } from 'Episode/useEpisode';
-import EpisodeFileProvider from 'EpisodeFile/EpisodeFileProvider';
+import Issue from 'Issue/Issue';
+import { useToggleIssuesMonitored } from 'Issue/useIssue';
+import IssueFileProvider from 'IssueFile/IssueFileProvider';
 import { Filter } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
@@ -81,11 +81,11 @@ function CutoffUnmetContent() {
   const { columns, pageSize, sortKey, sortDirection, selectedFilterKey } =
     useCutoffUnmetOptions();
 
-  const isSearchingForAllEpisodes = useCommandExecuting(
-    CommandNames.CutoffUnmetEpisodeSearch
+  const isSearchingForAllIssues = useCommandExecuting(
+    CommandNames.CutoffUnmetIssueSearch
   );
-  const isSearchingForSelectedEpisodes = useCommandExecuting(
-    CommandNames.EpisodeSearch
+  const isSearchingForSelectedIssues = useCommandExecuting(
+    CommandNames.IssueSearch
   );
 
   const {
@@ -95,25 +95,25 @@ function CutoffUnmetContent() {
     getSelectedIds,
     selectAll,
     unselectAll,
-  } = useSelect<Episode>();
+  } = useSelect<Issue>();
 
   const [isConfirmSearchAllModalOpen, setIsConfirmSearchAllModalOpen] =
     useState(false);
 
-  const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored([
+  const { toggleIssuesMonitored, isToggling } = useToggleIssuesMonitored([
     '/wanted/cutoff',
   ]);
 
   const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
-  const isSearchingForEpisodes =
-    isSearchingForAllEpisodes || isSearchingForSelectedEpisodes;
+  const isSearchingForIssues =
+    isSearchingForAllIssues || isSearchingForSelectedIssues;
 
-  const episodeIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'id');
+  const issueIds = useMemo(() => {
+    return selectUniqueIds<Issue, number>(records, 'id');
   }, [records]);
 
-  const episodeFileIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'episodeFileId');
+  const issueFileIds = useMemo(() => {
+    return selectUniqueIds<Issue, number>(records, 'issueFileId');
   }, [records]);
 
   const handleSelectAllChange = useCallback(
@@ -130,8 +130,8 @@ function CutoffUnmetContent() {
   const handleSearchSelectedPress = useCallback(() => {
     executeCommand(
       {
-        name: CommandNames.EpisodeSearch,
-        episodeIds: getSelectedIds(),
+        name: CommandNames.IssueSearch,
+        issueIds: getSelectedIds(),
       },
       () => {
         refetch();
@@ -150,7 +150,7 @@ function CutoffUnmetContent() {
   const handleSearchAllCutoffUnmetConfirmed = useCallback(() => {
     executeCommand(
       toWantedSearchCommandBody(
-        CommandNames.CutoffUnmetEpisodeSearch,
+        CommandNames.CutoffUnmetIssueSearch,
         activeFilters
       ),
       () => {
@@ -162,11 +162,11 @@ function CutoffUnmetContent() {
   }, [activeFilters, executeCommand, refetch]);
 
   const handleToggleSelectedPress = useCallback(() => {
-    toggleEpisodesMonitored({
-      episodeIds: getSelectedIds(),
+    toggleIssuesMonitored({
+      issueIds: getSelectedIds(),
       monitored: !isShowingMonitored,
     });
-  }, [isShowingMonitored, getSelectedIds, toggleEpisodesMonitored]);
+  }, [isShowingMonitored, getSelectedIds, toggleIssuesMonitored]);
 
   const handleFilterSelect = useCallback((filterKey: number | string) => {
     setCutoffUnmetOption('selectedFilterKey', filterKey);
@@ -209,9 +209,9 @@ function CutoffUnmetContent() {
     };
 
     registerPagePopulator(repopulate, [
-      'seriesUpdated',
-      'episodeFileUpdated',
-      'episodeFileDeleted',
+      'newspaperUpdated',
+      'issueFileUpdated',
+      'issueFileDeleted',
     ]);
 
     return () => {
@@ -221,8 +221,8 @@ function CutoffUnmetContent() {
 
   return (
     <CutoffUnmetProvider
-      episodeIds={episodeIds}
-      episodeFileIds={episodeFileIds}
+      issueIds={issueIds}
+      issueFileIds={issueFileIds}
     >
       <PageContent title={translate('CutoffUnmet')}>
         <PageToolbar>
@@ -234,8 +234,8 @@ function CutoffUnmetContent() {
               anySelected ? translate('SearchSelected') : translate('SearchAll')
             }
             iconName={icons.SEARCH}
-            isDisabled={isSearchingForEpisodes}
-            isSpinning={isSearchingForEpisodes}
+            isDisabled={isSearchingForIssues}
+            isSpinning={isSearchingForIssues}
             onPress={
               anySelected ? handleSearchSelectedPress : handleSearchAllPress
             }
@@ -339,12 +339,12 @@ function CutoffUnmetContent() {
               <ConfirmModal
                 isOpen={isConfirmSearchAllModalOpen}
                 kind={kinds.DANGER}
-                title={translate('SearchForCutoffUnmetEpisodes')}
+                title={translate('SearchForCutoffUnmetIssues')}
                 message={
                   <div>
                     <div>
                       {translate(
-                        'SearchForCutoffUnmetEpisodesConfirmationCount',
+                        'SearchForCutoffUnmetIssuesConfirmationCount',
                         { totalRecords }
                       )}
                     </div>
@@ -375,22 +375,22 @@ export default function CutoffUnmet() {
   const { records } = useCutoffUnmet();
 
   return (
-    <SelectProvider<Episode> items={records}>
+    <SelectProvider<Issue> items={records}>
       <CutoffUnmetContent />
     </SelectProvider>
   );
 }
 
 function CutoffUnmetProvider({
-  episodeIds,
-  episodeFileIds,
+  issueIds,
+  issueFileIds,
   children,
-}: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
+}: PropsWithChildren<{ issueIds: number[]; issueFileIds: number[] }>) {
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
-      <EpisodeFileProvider episodeFileIds={episodeFileIds}>
+    <QueueDetailsProvider issueIds={issueIds}>
+      <IssueFileProvider issueFileIds={issueFileIds}>
         {children}
-      </EpisodeFileProvider>
+      </IssueFileProvider>
     </QueueDetailsProvider>
   );
 }

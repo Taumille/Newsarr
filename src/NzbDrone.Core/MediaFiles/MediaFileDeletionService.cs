@@ -20,18 +20,18 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDeleteMediaFiles
     {
-        void DeleteEpisodeFile(Series series, EpisodeFile episodeFile);
+        void DeleteIssueFile(Newspaper newspaper, IssueFile issueFile);
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
-                                            IExecute<DeleteSeriesFilesCommand>,
-                                            IHandleAsync<SeriesDeletedEvent>,
-                                            IHandle<EpisodeFileDeletedEvent>
+                                            IExecute<DeleteNewspaperFilesCommand>,
+                                            IHandleAsync<NewspaperDeletedEvent>,
+                                            IHandle<IssueFileDeletedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.MediaFiles
         public MediaFileDeletionService(IDiskProvider diskProvider,
                                         IRecycleBinProvider recycleBinProvider,
                                         IMediaFileService mediaFileService,
-                                        ISeriesService seriesService,
+                                        INewspaperService newspaperService,
                                         IRootFolderService rootFolderService,
                                         IConfigService configService,
                                         ICommandResultReporter commandResultReporter,
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.MediaFiles
             _diskProvider = diskProvider;
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _rootFolderService = rootFolderService;
             _configService = configService;
             _commandResultReporter = commandResultReporter;
@@ -59,28 +59,28 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public void DeleteEpisodeFile(Series series, EpisodeFile episodeFile)
+        public void DeleteIssueFile(Newspaper newspaper, IssueFile issueFile)
         {
-            var fullPath = Path.Combine(series.Path, episodeFile.RelativePath);
-            var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
+            var fullPath = Path.Combine(newspaper.Path, issueFile.RelativePath);
+            var rootFolder = _rootFolderService.GetBestRootFolderPath(newspaper.Path);
 
             if (!_diskProvider.FolderExists(rootFolder))
             {
-                _logger.Warn("Series' root folder ({0}) doesn't exist.", rootFolder);
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Series' root folder ({0}) doesn't exist.", rootFolder);
+                _logger.Warn("Newspaper' root folder ({0}) doesn't exist.", rootFolder);
+                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Newspaper' root folder ({0}) doesn't exist.", rootFolder);
             }
 
             if (_diskProvider.GetDirectories(rootFolder).Empty())
             {
-                _logger.Warn("Series' root folder ({0}) is empty.", rootFolder);
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Series' root folder ({0}) is empty.", rootFolder);
+                _logger.Warn("Newspaper' root folder ({0}) is empty.", rootFolder);
+                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Newspaper' root folder ({0}) is empty.", rootFolder);
             }
 
-            if (_diskProvider.FolderExists(series.Path) && _diskProvider.FileExists(fullPath))
+            if (_diskProvider.FolderExists(newspaper.Path) && _diskProvider.FileExists(fullPath))
             {
-                _logger.Info("Deleting episode file: {0}", fullPath);
+                _logger.Info("Deleting issue file: {0}", fullPath);
 
-                var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
+                var subfolder = _diskProvider.GetParentFolder(newspaper.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
 
                 try
                 {
@@ -88,66 +88,66 @@ namespace NzbDrone.Core.MediaFiles
                 }
                 catch (Exception e)
                 {
-                    _logger.Error(e, "Unable to delete episode file");
-                    throw new NzbDroneClientException(HttpStatusCode.InternalServerError, "Unable to delete episode file");
+                    _logger.Error(e, "Unable to delete issue file");
+                    throw new NzbDroneClientException(HttpStatusCode.InternalServerError, "Unable to delete issue file");
                 }
             }
 
-            // Delete the episode file from the database to clean it up even if the file was already deleted
-            _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.Manual);
+            // Delete the issue file from the database to clean it up even if the file was already deleted
+            _mediaFileService.Delete(issueFile, DeleteMediaFileReason.Manual);
 
             _eventAggregator.PublishEvent(new DeleteCompletedEvent());
         }
 
-        public void Execute(DeleteSeriesFilesCommand message)
+        public void Execute(DeleteNewspaperFilesCommand message)
         {
-            foreach (var seriesId in message.SeriesIds)
+            foreach (var newspaperId in message.NewspaperIds)
             {
                 try
                 {
-                    var series = _seriesService.GetSeries(seriesId);
-                    var mediaFiles = _mediaFileService.GetFilesBySeries(seriesId);
+                    var newspaper = _newspaperService.GetNewspaper(newspaperId);
+                    var mediaFiles = _mediaFileService.GetFilesByNewspaper(newspaperId);
 
-                    _logger.ProgressDebug("{0}: Deleting episode files", series.Title);
+                    _logger.ProgressDebug("{0}: Deleting issue files", newspaper.Title);
 
                     if (mediaFiles.Count == 0)
                     {
-                        _logger.Debug("No files found for series: {0}", series.Title);
+                        _logger.Debug("No files found for newspaper: {0}", newspaper.Title);
                         continue;
                     }
 
-                    var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
+                    var rootFolder = _rootFolderService.GetBestRootFolderPath(newspaper.Path);
 
                     if (!_diskProvider.FolderExists(rootFolder))
                     {
-                        _logger.Warn("Series' root folder ({0}) doesn't exist.", rootFolder);
+                        _logger.Warn("Newspaper' root folder ({0}) doesn't exist.", rootFolder);
                         _commandResultReporter.Report(CommandResult.Indeterminate);
                         continue;
                     }
 
                     if (_diskProvider.GetDirectories(rootFolder).Empty())
                     {
-                        _logger.Warn("Series' root folder ({0}) is empty.", rootFolder);
+                        _logger.Warn("Newspaper' root folder ({0}) is empty.", rootFolder);
                         _commandResultReporter.Report(CommandResult.Indeterminate);
                         continue;
                     }
 
-                    if (!_diskProvider.FolderExists(series.Path))
+                    if (!_diskProvider.FolderExists(newspaper.Path))
                     {
-                        _logger.Warn("Series' folder ({0}) does not exist.", series.Path);
+                        _logger.Warn("Newspaper' folder ({0}) does not exist.", newspaper.Path);
                         _commandResultReporter.Report(CommandResult.Indeterminate);
                         continue;
                     }
 
-                    foreach (var episodeFile in mediaFiles)
+                    foreach (var issueFile in mediaFiles)
                     {
-                        var fullPath = Path.Combine(series.Path, episodeFile.RelativePath);
+                        var fullPath = Path.Combine(newspaper.Path, issueFile.RelativePath);
 
                         if (_diskProvider.FileExists(fullPath))
                         {
-                            _logger.Info("Deleting episode file: {0}", fullPath);
+                            _logger.Info("Deleting issue file: {0}", fullPath);
 
-                            var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
+                            var subfolder = _diskProvider.GetParentFolder(newspaper.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
 
                             try
                             {
@@ -155,56 +155,56 @@ namespace NzbDrone.Core.MediaFiles
                             }
                             catch (Exception e)
                             {
-                                _logger.Error(e, "Unable to delete episode file");
+                                _logger.Error(e, "Unable to delete issue file");
                                 _commandResultReporter.Report(CommandResult.Indeterminate);
                                 continue;
                             }
 
-                            _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.Manual);
+                            _mediaFileService.Delete(issueFile, DeleteMediaFileReason.Manual);
                         }
                     }
 
-                    _logger.ProgressDebug("{0}: Deleted episode files", series.Title);
+                    _logger.ProgressDebug("{0}: Deleted issue files", newspaper.Title);
                 }
                 catch (Exception ex)
                 {
-                    _logger.Warn(ex, "Unable to delete files for series with ID: {0}", seriesId);
+                    _logger.Warn(ex, "Unable to delete files for newspaper with ID: {0}", newspaperId);
                     _commandResultReporter.Report(CommandResult.Indeterminate);
                 }
             }
         }
 
-        public void HandleAsync(SeriesDeletedEvent message)
+        public void HandleAsync(NewspaperDeletedEvent message)
         {
             if (message.DeleteFiles)
             {
-                var allSeries = _seriesService.GetAllSeriesPaths();
+                var allNewspaper = _newspaperService.GetAllNewspaperPaths();
 
-                foreach (var series in message.Series)
+                foreach (var newspaper in message.Newspaper)
                 {
-                    foreach (var s in allSeries)
+                    foreach (var s in allNewspaper)
                     {
-                        if (s.Key == series.Id)
+                        if (s.Key == newspaper.Id)
                         {
                             continue;
                         }
 
-                        if (series.Path.IsParentPath(s.Value))
+                        if (newspaper.Path.IsParentPath(s.Value))
                         {
-                            _logger.Error("Series path: '{0}' is a parent of another series, not deleting files.", series.Path);
+                            _logger.Error("Newspaper path: '{0}' is a parent of another newspaper, not deleting files.", newspaper.Path);
                             return;
                         }
 
-                        if (series.Path.PathEquals(s.Value))
+                        if (newspaper.Path.PathEquals(s.Value))
                         {
-                            _logger.Error("Series path: '{0}' is the same as another series, not deleting files.", series.Path);
+                            _logger.Error("Newspaper path: '{0}' is the same as another newspaper, not deleting files.", newspaper.Path);
                             return;
                         }
                     }
 
-                    if (_diskProvider.FolderExists(series.Path))
+                    if (_diskProvider.FolderExists(newspaper.Path))
                     {
-                        _recycleBinProvider.DeleteFolder(series.Path);
+                        _recycleBinProvider.DeleteFolder(newspaper.Path);
                     }
 
                     _eventAggregator.PublishEvent(new DeleteCompletedEvent());
@@ -213,18 +213,18 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         [EventHandleOrder(EventHandleOrder.Last)]
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(IssueFileDeletedEvent message)
         {
             if (!_configService.DeleteEmptyFolders || message.Reason == DeleteMediaFileReason.MissingFromDisk)
             {
                 return;
             }
 
-            var series = message.EpisodeFile.Series.Value;
-            var seriesPath = series.Path;
-            var folder = message.EpisodeFile.Path.GetParentPath();
+            var newspaper = message.IssueFile.Newspaper.Value;
+            var newspaperPath = newspaper.Path;
+            var folder = message.IssueFile.Path.GetParentPath();
 
-            while (seriesPath.IsParentPath(folder))
+            while (newspaperPath.IsParentPath(folder))
             {
                 if (_diskProvider.FolderExists(folder))
                 {
@@ -234,11 +234,11 @@ namespace NzbDrone.Core.MediaFiles
                 folder = folder.GetParentPath();
             }
 
-            _diskProvider.RemoveEmptySubfolders(seriesPath);
+            _diskProvider.RemoveEmptySubfolders(newspaperPath);
 
-            if (_diskProvider.FolderEmpty(seriesPath))
+            if (_diskProvider.FolderEmpty(newspaperPath))
             {
-                _diskProvider.DeleteFolder(seriesPath, true);
+                _diskProvider.DeleteFolder(newspaperPath, true);
             }
         }
     }

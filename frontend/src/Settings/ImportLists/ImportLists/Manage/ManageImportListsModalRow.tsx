@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
-import SeriesTagList from 'Components/SeriesTagList';
+import NewspaperTagList from 'Components/NewspaperTagList';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
@@ -82,7 +82,7 @@ function ManageImportListsModalRow(props: ManageImportListsModalRowProps) {
       </TableRowCell>
 
       <TableRowCell className={styles.tags}>
-        <SeriesTagList tags={tags} />
+        <NewspaperTagList tags={tags} />
       </TableRowCell>
 
       <TableRowCell className={styles.tagExisting}>

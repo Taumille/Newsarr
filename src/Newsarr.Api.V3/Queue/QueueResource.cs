@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newsarr.Api.V3.CustomFormats;
-using Newsarr.Api.V3.Episodes;
-using Newsarr.Api.V3.Series;
+using Newsarr.Api.V3.Issues;
+using Newsarr.Api.V3.Newspaper;
 using Newsarr.Http.REST;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Indexers;
@@ -16,11 +16,11 @@ namespace Newsarr.Api.V3.Queue
 {
     public class QueueResource : RestResource
     {
-        public int? SeriesId { get; set; }
-        public int? EpisodeId { get; set; }
+        public int? NewspaperId { get; set; }
+        public int? IssueId { get; set; }
         public int? SeasonNumber { get; set; }
-        public SeriesResource Series { get; set; }
-        public EpisodeResource Episode { get; set; }
+        public NewspaperResource Newspaper { get; set; }
+        public IssueResource Issue { get; set; }
         public List<Language> Languages { get; set; }
         public QualityModel Quality { get; set; }
         public List<CustomFormatResource> CustomFormats { get; set; }
@@ -45,7 +45,7 @@ namespace Newsarr.Api.V3.Queue
         public bool DownloadClientHasPostImportCategory { get; set; }
         public string Indexer { get; set; }
         public string OutputPath { get; set; }
-        public bool EpisodeHasFile { get; set; }
+        public bool IssueHasFile { get; set; }
 
         [Obsolete("Will be replaced by SizeLeft")]
         public decimal Sizeleft { get; set; }
@@ -56,24 +56,24 @@ namespace Newsarr.Api.V3.Queue
 
     public static class QueueResourceMapper
     {
-        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeSeries, bool includeEpisode)
+        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeNewspaper, bool includeIssue)
         {
             if (model == null)
             {
                 return null;
             }
 
-            var customFormats = model.RemoteEpisode?.CustomFormats;
-            var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormats = model.RemoteIssue?.CustomFormats;
+            var customFormatScore = model.Newspaper?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new QueueResource
             {
                 Id = model.Id,
-                SeriesId = model.Series?.Id,
-                EpisodeId = model.Episode?.Id,
-                SeasonNumber = model.Episode?.SeasonNumber,
-                Series = includeSeries && model.Series != null ? model.Series.ToResource() : null,
-                Episode = includeEpisode && model.Episode != null ? model.Episode.ToResource() : null,
+                NewspaperId = model.Newspaper?.Id,
+                IssueId = model.Issue?.Id,
+                SeasonNumber = model.Issue?.SeasonNumber,
+                Newspaper = includeNewspaper && model.Newspaper != null ? model.Newspaper.ToResource() : null,
+                Issue = includeIssue && model.Issue != null ? model.Issue.ToResource() : null,
                 Languages = model.Languages,
                 Quality = model.Quality,
                 CustomFormats = customFormats?.ToResource(false),
@@ -98,7 +98,7 @@ namespace Newsarr.Api.V3.Queue
                 DownloadClientHasPostImportCategory = model.DownloadClientHasPostImportCategory,
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
-                EpisodeHasFile = model.Episode?.HasFile ?? false,
+                IssueHasFile = model.Issue?.HasFile ?? false,
 
                 #pragma warning disable CS0618
                 Sizeleft = model.SizeLeft,
@@ -107,9 +107,9 @@ namespace Newsarr.Api.V3.Queue
             };
         }
 
-        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeSeries, bool includeEpisode)
+        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeNewspaper, bool includeIssue)
         {
-            return models.Select((m) => ToResource(m, includeSeries, includeEpisode)).ToList();
+            return models.Select((m) => ToResource(m, includeNewspaper, includeIssue)).ToList();
         }
     }
 }

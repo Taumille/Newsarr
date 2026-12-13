@@ -3,13 +3,13 @@ import { Navigate, Route } from 'react-router-dom';
 import Blocklist from 'Activity/Blocklist/Blocklist';
 import History from 'Activity/History/History';
 import Queue from 'Activity/Queue/Queue';
-import AddNewSeries from 'AddSeries/AddNewSeries/AddNewSeries';
-import ImportSeries from 'AddSeries/ImportSeries/Import/ImportSeries';
-import ImportSeriesSelectFolder from 'AddSeries/ImportSeries/SelectFolder/ImportSeriesSelectFolder';
+import AddNewNewspaper from 'AddNewspaper/AddNewNewspaper/AddNewNewspaper';
+import ImportNewspaper from 'AddNewspaper/ImportNewspaper/Import/ImportNewspaper';
+import ImportNewspaperSelectFolder from 'AddNewspaper/ImportNewspaper/SelectFolder/ImportNewspaperSelectFolder';
 import CalendarPage from 'Calendar/CalendarPage';
 import NotFound from 'Components/NotFound';
-import SeriesDetailsPage from 'Series/Details/SeriesDetailsPage';
-import SeriesIndex from 'Series/Index/SeriesIndex';
+import NewspaperDetailsPage from 'Newspaper/Details/NewspaperDetailsPage';
+import NewspaperIndex from 'Newspaper/Index/NewspaperIndex';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
 import DownloadClientSettings from 'Settings/DownloadClients/DownloadClientSettings';
 import GeneralSettings from 'Settings/General/GeneralSettings';
@@ -40,39 +40,39 @@ export function appRouteElements() {
     <>
       {/*
         Home (v5) — TODO: swap to <HomePage /> when the homepage redesign lands.
-        Until then, "/" redirects to SeriesIndex and the sidebar's "Home" nav is hidden.
+        Until then, "/" redirects to NewspaperIndex and the sidebar's "Home" nav is hidden.
       */}
 
-      <Route path="/" element={<Navigate to="/series" replace={true} />} />
+      <Route path="/" element={<Navigate to="/newspaper" replace={true} />} />
 
       {/*
-        Series
+        Newspaper
       */}
 
-      <Route path="/series" element={<SeriesIndex />} />
+      <Route path="/newspaper" element={<NewspaperIndex />} />
 
-      <Route path="/add/new" element={<AddNewSeries />} />
+      <Route path="/add/new" element={<AddNewNewspaper />} />
 
-      <Route path="/add/import" element={<ImportSeriesSelectFolder />} />
+      <Route path="/add/import" element={<ImportNewspaperSelectFolder />} />
 
-      <Route path="/add/import/:rootFolderId" element={<ImportSeries />} />
+      <Route path="/add/import/:rootFolderId" element={<ImportNewspaper />} />
 
       <Route
-        path="/serieseditor"
-        element={<Navigate to="/series" replace={true} />}
+        path="/newspapereditor"
+        element={<Navigate to="/newspaper" replace={true} />}
       />
 
       <Route
         path="/seasonpass"
-        element={<Navigate to="/series" replace={true} />}
+        element={<Navigate to="/newspaper" replace={true} />}
       />
 
       <Route
-        path="/series/:titleSlug/:seriesId"
-        element={<SeriesDetailsPage />}
+        path="/newspaper/:titleSlug/:newspaperId"
+        element={<NewspaperDetailsPage />}
       />
 
-      <Route path="/series/:titleSlug" element={<SeriesDetailsPage />} />
+      <Route path="/newspaper/:titleSlug" element={<NewspaperDetailsPage />} />
 
       <Route path="/statistics" element={<Statistics />} />
 

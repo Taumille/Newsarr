@@ -30,20 +30,20 @@ namespace Newsarr.Api.V3.Indexers
         private readonly IMakeDownloadDecision _downloadDecisionMaker;
         private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
         private readonly IDownloadService _downloadService;
-        private readonly ISeriesService _seriesService;
-        private readonly IEpisodeService _episodeService;
+        private readonly INewspaperService _newspaperService;
+        private readonly IIssueService _issueService;
         private readonly IParsingService _parsingService;
         private readonly Logger _logger;
 
-        private readonly ICached<RemoteEpisode> _remoteEpisodeCache;
+        private readonly ICached<RemoteIssue> _remoteIssueCache;
 
         public ReleaseController(IFetchAndParseRss rssFetcherAndParser,
                              ISearchForReleases releaseSearchService,
                              IMakeDownloadDecision downloadDecisionMaker,
                              IPrioritizeDownloadDecision prioritizeDownloadDecision,
                              IDownloadService downloadService,
-                             ISeriesService seriesService,
-                             IEpisodeService episodeService,
+                             INewspaperService newspaperService,
+                             IIssueService issueService,
                              IParsingService parsingService,
                              ICacheManager cacheManager,
                              IQualityProfileService qualityProfileService,
@@ -55,24 +55,24 @@ namespace Newsarr.Api.V3.Indexers
             _downloadDecisionMaker = downloadDecisionMaker;
             _prioritizeDownloadDecision = prioritizeDownloadDecision;
             _downloadService = downloadService;
-            _seriesService = seriesService;
-            _episodeService = episodeService;
+            _newspaperService = newspaperService;
+            _issueService = issueService;
             _parsingService = parsingService;
             _logger = logger;
 
             PostValidator.RuleFor(s => s.IndexerId).ValidId();
             PostValidator.RuleFor(s => s.Guid).NotEmpty();
 
-            _remoteEpisodeCache = cacheManager.GetCache<RemoteEpisode>(GetType(), "remoteEpisodes");
+            _remoteIssueCache = cacheManager.GetCache<RemoteIssue>(GetType(), "remoteIssues");
         }
 
         [HttpPost]
         [Consumes("application/json")]
         public async Task<object> DownloadRelease([FromBody] ReleaseResource release)
         {
-            var remoteEpisode = _remoteEpisodeCache.Find(GetCacheKey(release));
+            var remoteIssue = _remoteIssueCache.Find(GetCacheKey(release));
 
-            if (remoteEpisode == null)
+            if (remoteIssue == null)
             {
                 _logger.Debug("Couldn't find requested release in cache, cache timeout probably expired.");
 
@@ -83,81 +83,81 @@ namespace Newsarr.Api.V3.Indexers
             {
                 if (release.ShouldOverride == true)
                 {
-                    Ensure.That(release.SeriesId, () => release.SeriesId).IsNotNull();
-                    Ensure.That(release.EpisodeIds, () => release.EpisodeIds).IsNotNull();
-                    Ensure.That(release.EpisodeIds, () => release.EpisodeIds).HasItems();
+                    Ensure.That(release.NewspaperId, () => release.NewspaperId).IsNotNull();
+                    Ensure.That(release.IssueIds, () => release.IssueIds).IsNotNull();
+                    Ensure.That(release.IssueIds, () => release.IssueIds).HasItems();
                     Ensure.That(release.Quality, () => release.Quality).IsNotNull();
                     Ensure.That(release.Languages, () => release.Languages).IsNotNull();
 
-                    // Clone the remote episode so we don't overwrite anything on the original
-                    remoteEpisode = new RemoteEpisode
+                    // Clone the remote issue so we don't overwrite anything on the original
+                    remoteIssue = new RemoteIssue
                     {
-                        Release = remoteEpisode.Release,
-                        ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo.JsonClone(),
-                        SceneMapping = remoteEpisode.SceneMapping,
-                        MappedSeasonNumber = remoteEpisode.MappedSeasonNumber,
-                        EpisodeRequested = remoteEpisode.EpisodeRequested,
-                        DownloadAllowed = remoteEpisode.DownloadAllowed,
-                        SeedConfiguration = remoteEpisode.SeedConfiguration,
-                        CustomFormats = remoteEpisode.CustomFormats,
-                        CustomFormatScore = remoteEpisode.CustomFormatScore,
-                        SeriesMatchType = remoteEpisode.SeriesMatchType,
-                        ReleaseSource = remoteEpisode.ReleaseSource
+                        Release = remoteIssue.Release,
+                        ParsedIssueInfo = remoteIssue.ParsedIssueInfo.JsonClone(),
+                        SceneMapping = remoteIssue.SceneMapping,
+                        MappedSeasonNumber = remoteIssue.MappedSeasonNumber,
+                        IssueRequested = remoteIssue.IssueRequested,
+                        DownloadAllowed = remoteIssue.DownloadAllowed,
+                        SeedConfiguration = remoteIssue.SeedConfiguration,
+                        CustomFormats = remoteIssue.CustomFormats,
+                        CustomFormatScore = remoteIssue.CustomFormatScore,
+                        NewspaperMatchType = remoteIssue.NewspaperMatchType,
+                        ReleaseSource = remoteIssue.ReleaseSource
                     };
 
-                    remoteEpisode.Series = _seriesService.GetSeries(release.SeriesId!.Value);
-                    remoteEpisode.Episodes = _episodeService.GetEpisodes(release.EpisodeIds);
-                    remoteEpisode.ParsedEpisodeInfo.Quality = release.Quality;
-                    remoteEpisode.Languages = release.Languages;
+                    remoteIssue.Newspaper = _newspaperService.GetNewspaper(release.NewspaperId!.Value);
+                    remoteIssue.Issues = _issueService.GetIssues(release.IssueIds);
+                    remoteIssue.ParsedIssueInfo.Quality = release.Quality;
+                    remoteIssue.Languages = release.Languages;
                 }
 
-                if (remoteEpisode.Series == null)
+                if (remoteIssue.Newspaper == null)
                 {
-                    if (release.EpisodeId.HasValue)
+                    if (release.IssueId.HasValue)
                     {
-                        var episode = _episodeService.GetEpisode(release.EpisodeId.Value);
+                        var issue = _issueService.GetIssue(release.IssueId.Value);
 
-                        remoteEpisode.Series = _seriesService.GetSeries(episode.SeriesId);
-                        remoteEpisode.Episodes = new List<Episode> { episode };
+                        remoteIssue.Newspaper = _newspaperService.GetNewspaper(issue.NewspaperId);
+                        remoteIssue.Issues = new List<Issue> { issue };
                     }
-                    else if (release.SeriesId.HasValue)
+                    else if (release.NewspaperId.HasValue)
                     {
-                        var series = _seriesService.GetSeries(release.SeriesId.Value);
-                        var episodes = _parsingService.GetEpisodes(remoteEpisode.ParsedEpisodeInfo, series, true);
+                        var newspaper = _newspaperService.GetNewspaper(release.NewspaperId.Value);
+                        var issues = _parsingService.GetIssues(remoteIssue.ParsedIssueInfo, newspaper, true);
 
-                        if (episodes.Empty())
+                        if (issues.Empty())
                         {
-                            throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse episodes in the release, will need to be manually provided");
+                            throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse issues in the release, will need to be manually provided");
                         }
 
-                        remoteEpisode.Series = series;
-                        remoteEpisode.Episodes = episodes;
+                        remoteIssue.Newspaper = newspaper;
+                        remoteIssue.Issues = issues;
                     }
                     else
                     {
-                        throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching series and episodes, will need to be manually provided");
+                        throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching newspaper and issues, will need to be manually provided");
                     }
                 }
-                else if (remoteEpisode.Episodes.Empty())
+                else if (remoteIssue.Issues.Empty())
                 {
-                    var episodes = _parsingService.GetEpisodes(remoteEpisode.ParsedEpisodeInfo, remoteEpisode.Series, true);
+                    var issues = _parsingService.GetIssues(remoteIssue.ParsedIssueInfo, remoteIssue.Newspaper, true);
 
-                    if (episodes.Empty() && release.EpisodeId.HasValue)
+                    if (issues.Empty() && release.IssueId.HasValue)
                     {
-                        var episode = _episodeService.GetEpisode(release.EpisodeId.Value);
+                        var issue = _issueService.GetIssue(release.IssueId.Value);
 
-                        episodes = new List<Episode> { episode };
+                        issues = new List<Issue> { issue };
                     }
 
-                    remoteEpisode.Episodes = episodes;
+                    remoteIssue.Issues = issues;
                 }
 
-                if (remoteEpisode.Episodes.Empty())
+                if (remoteIssue.Issues.Empty())
                 {
-                    throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse episodes in the release, will need to be manually provided");
+                    throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse issues in the release, will need to be manually provided");
                 }
 
-                await _downloadService.DownloadReport(remoteEpisode, release.DownloadClientId);
+                await _downloadService.DownloadReport(remoteIssue, release.DownloadClientId);
             }
             catch (ReleaseDownloadException ex)
             {
@@ -170,31 +170,31 @@ namespace Newsarr.Api.V3.Indexers
 
         [HttpGet]
         [Produces("application/json")]
-        public async Task<List<ReleaseResource>> GetReleases(int? seriesId, int? episodeId, int? seasonNumber)
+        public async Task<List<ReleaseResource>> GetReleases(int? newspaperId, int? issueId, int? seasonNumber)
         {
-            if (episodeId.HasValue)
+            if (issueId.HasValue)
             {
-                return await GetEpisodeReleases(episodeId.Value);
+                return await GetIssueReleases(issueId.Value);
             }
 
-            if (seriesId.HasValue && seasonNumber.HasValue)
+            if (newspaperId.HasValue && seasonNumber.HasValue)
             {
-                return await GetSeasonReleases(seriesId.Value, seasonNumber.Value);
+                return await GetSeasonReleases(newspaperId.Value, seasonNumber.Value);
             }
 
-            if (seriesId.HasValue || seasonNumber.HasValue)
+            if (newspaperId.HasValue || seasonNumber.HasValue)
             {
-                throw new NzbDroneClientException(HttpStatusCode.BadRequest, "seriesId and seasonNumber must be provided together");
+                throw new NzbDroneClientException(HttpStatusCode.BadRequest, "newspaperId and seasonNumber must be provided together");
             }
 
             return await GetRss();
         }
 
-        private async Task<List<ReleaseResource>> GetEpisodeReleases(int episodeId)
+        private async Task<List<ReleaseResource>> GetIssueReleases(int issueId)
         {
             try
             {
-                var decisions = await _releaseSearchService.EpisodeSearch(episodeId, true, true);
+                var decisions = await _releaseSearchService.IssueSearch(issueId, true, true);
                 var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
 
                 return MapDecisions(prioritizedDecisions);
@@ -205,16 +205,16 @@ namespace Newsarr.Api.V3.Indexers
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Episode search failed: " + ex.Message);
+                _logger.Error(ex, "Issue search failed: " + ex.Message);
                 throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
             }
         }
 
-        private async Task<List<ReleaseResource>> GetSeasonReleases(int seriesId, int seasonNumber)
+        private async Task<List<ReleaseResource>> GetSeasonReleases(int newspaperId, int seasonNumber)
         {
             try
             {
-                var decisions = await _releaseSearchService.SeasonSearch(seriesId, seasonNumber, false, false, true, true);
+                var decisions = await _releaseSearchService.SeasonSearch(newspaperId, seasonNumber, false, false, true, true);
                 var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
 
                 return MapDecisions(prioritizedDecisions);
@@ -242,7 +242,7 @@ namespace Newsarr.Api.V3.Indexers
         protected override ReleaseResource MapDecision(DownloadDecision decision, int initialWeight)
         {
             var resource = base.MapDecision(decision, initialWeight);
-            _remoteEpisodeCache.Set(GetCacheKey(resource), decision.RemoteEpisode, TimeSpan.FromMinutes(30));
+            _remoteIssueCache.Set(GetCacheKey(resource), decision.RemoteIssue, TimeSpan.FromMinutes(30));
 
             return resource;
         }

@@ -64,19 +64,19 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         {
             GivenResponse(DailyResponse);
 
-            var result = Subject.GetSeriesInfo(11148, Language.English, "official");
+            var result = Subject.GetNewspaperInfo(11148, Language.English, "official");
 
-            var series = result.Item1;
-            series.TvdbId.Should().Be(11148);
-            series.Title.Should().Be("The Guardian");
-            series.Issn.Should().Be("0261-3077");
-            series.IssnL.Should().Be("0261-3077");
-            series.PublicationInterval.Should().Be(PublicationIntervalType.Daily);
-            series.Year.Should().Be(1821);
-            series.Network.Should().Be("Guardian Media Group");
-            series.OriginalCountry.Should().Be("United Kingdom");
-            series.Images.Should().ContainSingle();
-            series.SeriesType.Should().Be(SeriesTypes.Daily);
+            var newspaper = result.Item1;
+            newspaper.TvdbId.Should().Be(11148);
+            newspaper.Title.Should().Be("The Guardian");
+            newspaper.Issn.Should().Be("0261-3077");
+            newspaper.IssnL.Should().Be("0261-3077");
+            newspaper.PublicationInterval.Should().Be(PublicationIntervalType.Daily);
+            newspaper.Year.Should().Be(1821);
+            newspaper.Network.Should().Be("Guardian Media Group");
+            newspaper.OriginalCountry.Should().Be("United Kingdom");
+            newspaper.Images.Should().ContainSingle();
+            newspaper.NewspaperType.Should().Be(NewspaperTypes.Daily);
             result.Item2.Should().BeEmpty();
         }
 
@@ -85,10 +85,10 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         {
             GivenResponse(WeeklyResponse);
 
-            var series = Subject.GetSeriesInfo(221986, Language.English, "official").Item1;
+            var newspaper = Subject.GetNewspaperInfo(221986, Language.English, "official").Item1;
 
-            series.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
-            series.PublicationDays.Should().ContainSingle().Which.Should().Be((int)DayOfWeek.Sunday);
+            newspaper.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
+            newspaper.PublicationDays.Should().ContainSingle().Which.Should().Be((int)DayOfWeek.Sunday);
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         {
             GivenResponse(DailyResponse);
 
-            var result = Subject.SearchForNewSeries("issn:0261-3077", Language.English);
+            var result = Subject.SearchForNewNewspaper("issn:0261-3077", Language.English);
 
             result.Should().ContainSingle();
             result[0].Title.Should().Be("The Guardian");
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         {
             GivenResponse(DailyResponse);
 
-            var result = Subject.SearchForNewSeries("The Guardian", Language.English);
+            var result = Subject.SearchForNewNewspaper("The Guardian", Language.English);
 
             result.Should().ContainSingle();
             result[0].Title.Should().Be("The Guardian");
@@ -118,24 +118,24 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         {
             GivenResponse(EmptyResponse);
 
-            Subject.SearchForNewSeries("Nonexistent Newspaper", Language.English).Should().BeEmpty();
+            Subject.SearchForNewNewspaper("Nonexistent Newspaper", Language.English).Should().BeEmpty();
         }
 
         [Test]
-        public void should_throw_when_series_is_not_found()
+        public void should_throw_when_newspaper_is_not_found()
         {
             GivenResponse(EmptyResponse);
 
-            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(99999999, Language.English, "official"));
+            Assert.Throws<NewspaperNotFoundException>(() => Subject.GetNewspaperInfo(99999999, Language.English, "official"));
         }
 
         [Test]
         public void should_return_empty_for_imdb_and_other_id_lookups()
         {
-            Subject.SearchForNewSeriesByImdbId("tt1234567", Language.English).Should().BeEmpty();
-            Subject.SearchForNewSeriesByTmdbId(123, Language.English).Should().BeEmpty();
-            Subject.SearchForNewSeriesByAniListId(123, Language.English).Should().BeEmpty();
-            Subject.SearchForNewSeriesByMyAnimeListId(123, Language.English).Should().BeEmpty();
+            Subject.SearchForNewNewspaperByImdbId("tt1234567", Language.English).Should().BeEmpty();
+            Subject.SearchForNewNewspaperByTmdbId(123, Language.English).Should().BeEmpty();
+            Subject.SearchForNewNewspaperByAniListId(123, Language.English).Should().BeEmpty();
+            Subject.SearchForNewNewspaperByMyAnimeListId(123, Language.English).Should().BeEmpty();
         }
     }
 }

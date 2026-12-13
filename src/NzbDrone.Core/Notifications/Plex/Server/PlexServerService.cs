@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Notifications.Plex.Server
 {
     public interface IPlexServerService
     {
-        void UpdateLibrary(Series series, PlexServerSettings settings);
-        void UpdateLibrary(IEnumerable<Series> series, PlexServerSettings settings);
+        void UpdateLibrary(Newspaper newspaper, PlexServerSettings settings);
+        void UpdateLibrary(IEnumerable<Newspaper> newspaper, PlexServerSettings settings);
         ValidationFailure Test(PlexServerSettings settings);
     }
 
@@ -39,12 +39,12 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             _logger = logger;
         }
 
-        public void UpdateLibrary(Series series, PlexServerSettings settings)
+        public void UpdateLibrary(Newspaper newspaper, PlexServerSettings settings)
         {
-            UpdateLibrary(new[] { series }, settings);
+            UpdateLibrary(new[] { newspaper }, settings);
         }
 
-        public void UpdateLibrary(IEnumerable<Series> multipleSeries, PlexServerSettings settings)
+        public void UpdateLibrary(IEnumerable<Newspaper> multipleNewspaper, PlexServerSettings settings)
         {
             try
             {
@@ -56,9 +56,9 @@ namespace NzbDrone.Core.Notifications.Plex.Server
 
                 var sections = GetSections(settings);
 
-                foreach (var series in multipleSeries)
+                foreach (var newspaper in multipleNewspaper)
                 {
-                    UpdateSections(series, sections, settings);
+                    UpdateSections(newspaper, sections, settings);
                 }
 
                 _logger.Debug("Finished sending Update Request to Plex Server (took {0} ms)", watch.ElapsedMilliseconds);
@@ -95,10 +95,10 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             return version;
         }
 
-        private void UpdateSections(Series series, List<PlexSection> sections, PlexServerSettings settings)
+        private void UpdateSections(Newspaper newspaper, List<PlexSection> sections, PlexServerSettings settings)
         {
-            var rootFolderPath = _rootFolderService.GetBestRootFolderPath(series.Path);
-            var seriesRelativePath = rootFolderPath.GetRelativePath(series.Path);
+            var rootFolderPath = _rootFolderService.GetBestRootFolderPath(newspaper.Path);
+            var newspaperRelativePath = rootFolderPath.GetRelativePath(newspaper.Path);
 
             // Try to update every matching section location before falling back to updating all section locations.
             var matched = false;
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Notifications.Plex.Server
                     if (location.Path.PathEquals(mappedPath.FullPath))
                     {
                         _logger.Debug("Updating matching section location, {0}", location.Path);
-                        UpdateSectionPath(seriesRelativePath, section, location, settings);
+                        UpdateSectionPath(newspaperRelativePath, section, location, settings);
 
                         matched = true;
                         break;
@@ -139,15 +139,15 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             {
                 foreach (var location in section.Locations)
                 {
-                    UpdateSectionPath(seriesRelativePath, section, location, settings);
+                    UpdateSectionPath(newspaperRelativePath, section, location, settings);
                 }
             }
         }
 
-        private void UpdateSectionPath(string seriesRelativePath, PlexSection section, PlexSectionLocation location, PlexServerSettings settings)
+        private void UpdateSectionPath(string newspaperRelativePath, PlexSection section, PlexSectionLocation location, PlexServerSettings settings)
         {
             var separator = location.Path.Contains('\\') ? "\\" : "/";
-            var locationRelativePath = seriesRelativePath.Replace("\\", separator).Replace("/", separator);
+            var locationRelativePath = newspaperRelativePath.Replace("\\", separator).Replace("/", separator);
 
             // Plex location paths trim trailing extraneous separator characters,
             // unless it's a Windows drive letter (S:\) that needs to be trimmed.

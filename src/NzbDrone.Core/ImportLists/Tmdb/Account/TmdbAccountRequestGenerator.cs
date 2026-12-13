@@ -9,13 +9,13 @@ public class TmdbAccountRequestGenerator(TmdbAccountSettings settings, int maxPa
     public ImportListPageableRequestChain GetListItems()
     {
         var pageableRequests = new ImportListPageableRequestChain();
-        pageableRequests.Add(GetSeriesRequests());
+        pageableRequests.Add(GetNewspaperRequests());
         return pageableRequests;
     }
 
-    private IEnumerable<ImportListRequest> GetSeriesRequests()
+    private IEnumerable<ImportListRequest> GetNewspaperRequests()
     {
-        var builder = CreateSeriesRequestsBuilder();
+        var builder = CreateNewspaperRequestsBuilder();
 
         for (var i = 1; i <= maxPages; i++)
         {
@@ -24,7 +24,7 @@ public class TmdbAccountRequestGenerator(TmdbAccountSettings settings, int maxPa
         }
     }
 
-    private HttpRequestBuilder CreateSeriesRequestsBuilder()
+    private HttpRequestBuilder CreateNewspaperRequestsBuilder()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(settings.AuthToken);
         ArgumentException.ThrowIfNullOrWhiteSpace(settings.AccountId);

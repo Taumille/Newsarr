@@ -78,9 +78,9 @@ const COLUMNS: Column[] = [
     isVisible: true,
   },
   {
-    name: 'seasonSearchMaximumSingleEpisodeAge',
-    label: () => translate('MaxEpisodeAge'),
-    columnLabel: () => translate('MaximumSingleEpisodeAge'),
+    name: 'seasonSearchMaximumSingleIssueAge',
+    label: () => translate('MaxIssueAge'),
+    columnLabel: () => translate('MaximumSingleIssueAge'),
     isSortable: true,
     isVisible: true,
   },

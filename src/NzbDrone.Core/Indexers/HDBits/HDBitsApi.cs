@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Indexers.HDBits
     {
         public int? Id { get; set; }
         public int? Season { get; set; }
-        public int? Episode { get; set; }
+        public int? Issue { get; set; }
 
         public TvdbInfo Clone() => (TvdbInfo)MemberwiseClone();
     }

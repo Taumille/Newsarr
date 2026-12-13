@@ -4,15 +4,15 @@ namespace Newsarr.Api.V5.Settings;
 
 public class NamingSettingsResource : RestResource
 {
-    public bool RenameEpisodes { get; set; }
+    public bool RenameIssues { get; set; }
     public bool ReplaceIllegalCharacters { get; set; }
     public int ColonReplacementFormat { get; set; }
     public string? CustomColonReplacementFormat { get; set; }
-    public int MultiEpisodeStyle { get; set; }
-    public string? StandardEpisodeFormat { get; set; }
-    public string? DailyEpisodeFormat { get; set; }
-    public string? AnimeEpisodeFormat { get; set; }
-    public string? SeriesFolderFormat { get; set; }
+    public int MultiIssueStyle { get; set; }
+    public string? StandardIssueFormat { get; set; }
+    public string? DailyIssueFormat { get; set; }
+    public string? AnimeIssueFormat { get; set; }
+    public string? NewspaperFolderFormat { get; set; }
     public string? SeasonFolderFormat { get; set; }
     public string? SpecialsFolderFormat { get; set; }
 }

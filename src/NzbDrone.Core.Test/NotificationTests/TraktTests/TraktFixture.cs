@@ -27,17 +27,17 @@ namespace NzbDrone.Core.Test.NotificationTests.TraktTests
         {
             _downloadMessage = new DownloadMessage
             {
-                Series = new Series(),
-                EpisodeFile = new EpisodeFile
+                Newspaper = new Newspaper(),
+                IssueFile = new IssueFile
                 {
                     MediaInfo = null,
                     Quality = new QualityModel
                     {
                         Quality = Quality.Unknown
                     },
-                    Episodes = new List<Episode>
+                    Issues = new List<Issue>
                     {
-                        new Episode { EpisodeNumber = 1 }
+                        new Issue { IssueNumber = 1 }
                     }
                 }
             };
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.NotificationTests.TraktTests
 
         private void GivenValidMediaInfo(Quality quality, string channelPositions, int channels, string audioFormat, string scanType, HdrFormat hdrFormat = HdrFormat.None)
         {
-            _downloadMessage.EpisodeFile.MediaInfo = new MediaInfoModel
+            _downloadMessage.IssueFile.MediaInfo = new MediaInfoModel
             {
                 AudioStreams =
                 [
@@ -72,11 +72,11 @@ namespace NzbDrone.Core.Test.NotificationTests.TraktTests
                 VideoHdrFormat = hdrFormat
             };
 
-            _downloadMessage.EpisodeFile.Quality.Quality = quality;
+            _downloadMessage.IssueFile.Quality.Quality = quality;
         }
 
         [Test]
-        public void should_add_collection_episode_if_null_mediainfo()
+        public void should_add_collection_issue_if_null_mediainfo()
         {
             Subject.OnDownload(_downloadMessage);
 
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.NotificationTests.TraktTests
         [TestCase("fr-FR")]
         [TestCase("nb-NO")]
         [TestCase("nn-NO")]
-        public void should_add_collection_episode_if_valid_mediainfo(string culture)
+        public void should_add_collection_issue_if_valid_mediainfo(string culture)
         {
             Thread.CurrentThread.CurrentCulture = new CultureInfo(culture);
 
@@ -98,11 +98,11 @@ namespace NzbDrone.Core.Test.NotificationTests.TraktTests
 
             Mocker.GetMock<ITraktProxy>()
                   .Verify(v => v.AddToCollection(It.Is<TraktCollectShowsResource>(t =>
-                    t.Shows.First().Seasons.First().Episodes.First().Audio == "dts" &&
-                    t.Shows.First().Seasons.First().Episodes.First().AudioChannels == "5.1" &&
-                    t.Shows.First().Seasons.First().Episodes.First().Resolution == "uhd_4k" &&
-                    t.Shows.First().Seasons.First().Episodes.First().MediaType == "bluray" &&
-                    t.Shows.First().Seasons.First().Episodes.First().Hdr == "hdr10"),
+                    t.Shows.First().Seasons.First().Issues.First().Audio == "dts" &&
+                    t.Shows.First().Seasons.First().Issues.First().AudioChannels == "5.1" &&
+                    t.Shows.First().Seasons.First().Issues.First().Resolution == "uhd_4k" &&
+                    t.Shows.First().Seasons.First().Issues.First().MediaType == "bluray" &&
+                    t.Shows.First().Seasons.First().Issues.First().Hdr == "hdr10"),
                   It.IsAny<string>()),
                       Times.Once());
         }
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.NotificationTests.TraktTests
         [TestCase("fr-FR")]
         [TestCase("nb-NO")]
         [TestCase("nn-NO")]
-        public void should_format_audio_channels_to_one_decimal_when_adding_collection_episode(string culture)
+        public void should_format_audio_channels_to_one_decimal_when_adding_collection_issue(string culture)
         {
             Thread.CurrentThread.CurrentCulture = new CultureInfo(culture);
 
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Test.NotificationTests.TraktTests
 
             Mocker.GetMock<ITraktProxy>()
                   .Verify(v => v.AddToCollection(It.Is<TraktCollectShowsResource>(t =>
-                    t.Shows.First().Seasons.First().Episodes.First().AudioChannels == "2.0"),
+                    t.Shows.First().Seasons.First().Issues.First().AudioChannels == "2.0"),
                   It.IsAny<string>()),
                       Times.Once());
         }
@@ -140,7 +140,7 @@ namespace NzbDrone.Core.Test.NotificationTests.TraktTests
 
             Mocker.GetMock<ITraktProxy>()
                   .Verify(v => v.AddToCollection(It.Is<TraktCollectShowsResource>(t =>
-                    t.Shows.First().Seasons.First().Episodes.First().AudioChannels == string.Empty),
+                    t.Shows.First().Seasons.First().Issues.First().AudioChannels == string.Empty),
                   It.IsAny<string>()),
                       Times.Once());
         }

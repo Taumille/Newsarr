@@ -34,8 +34,8 @@ export const CalendarSeasonFinale = customIcon(
   <rect x="6" y="6" width="12" height="12" rx="2.5" />
 );
 
-export const CalendarSeriesFinale = customIcon(
-  'CalendarSeriesFinale',
+export const CalendarNewspaperFinale = customIcon(
+  'CalendarNewspaperFinale',
   <>
     <rect
       x="3"

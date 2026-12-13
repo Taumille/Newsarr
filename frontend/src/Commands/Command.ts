@@ -29,43 +29,43 @@ export interface BaseCommandBody {
 }
 
 // Specific command body interfaces
-export interface SeriesCommandBody extends BaseCommandBody {
-  seriesId: number;
+export interface NewspaperCommandBody extends BaseCommandBody {
+  newspaperId: number;
 }
 
-export interface MultipleSeriesCommandBody extends BaseCommandBody {
-  seriesIds: number[];
+export interface MultipleNewspaperCommandBody extends BaseCommandBody {
+  newspaperIds: number[];
 }
 
 export interface SeasonCommandBody extends BaseCommandBody {
-  seriesId: number;
+  newspaperId: number;
   seasonNumber: number;
 }
 
-export interface EpisodeCommandBody extends BaseCommandBody {
-  episodeIds: number[];
+export interface IssueCommandBody extends BaseCommandBody {
+  issueIds: number[];
 }
 
-export interface SeriesEpisodeCommandBody extends BaseCommandBody {
-  seriesId: number;
-  episodeIds: number[];
+export interface NewspaperIssueCommandBody extends BaseCommandBody {
+  newspaperId: number;
+  issueIds: number[];
 }
 
 export interface RenameFilesCommandBody extends BaseCommandBody {
-  seriesId: number;
+  newspaperId: number;
   files: number[];
 }
 
-export interface MoveSeriesCommandBody extends BaseCommandBody {
-  seriesId: number;
+export interface MoveNewspaperCommandBody extends BaseCommandBody {
+  newspaperId: number;
   destinationPath: string;
 }
 
 export interface ManualImportCommandBody extends BaseCommandBody {
   files: Array<{
     path: string;
-    seriesId: number;
-    episodeIds: number[];
+    newspaperId: number;
+    issueIds: number[];
     quality: Record<string, unknown>;
     language: Record<string, unknown>;
     releaseGroup?: string;
@@ -73,13 +73,13 @@ export interface ManualImportCommandBody extends BaseCommandBody {
 }
 
 export type CommandBody =
-  | SeriesCommandBody
-  | MultipleSeriesCommandBody
+  | NewspaperCommandBody
+  | MultipleNewspaperCommandBody
   | SeasonCommandBody
-  | EpisodeCommandBody
-  | SeriesEpisodeCommandBody
+  | IssueCommandBody
+  | NewspaperIssueCommandBody
   | RenameFilesCommandBody
-  | MoveSeriesCommandBody
+  | MoveNewspaperCommandBody
   | ManualImportCommandBody
   | BaseCommandBody;
 
@@ -87,27 +87,27 @@ export type CommandBody =
 export interface NewCommandBody {
   name: string;
   priority?: CommandPriority;
-  seriesId?: number;
-  seriesIds?: number[];
+  newspaperId?: number;
+  newspaperIds?: number[];
   seasonNumber?: number;
-  episodeIds?: number[];
+  issueIds?: number[];
   files?: number[] | InteractiveImportCommandOptions[];
   destinationPath?: string;
   [key: string]: string | number | boolean | number[] | object | undefined;
 }
 
 export interface CommandBodyMap {
-  RefreshSeries: SeriesCommandBody | MultipleSeriesCommandBody;
-  SeriesSearch: SeriesCommandBody;
+  RefreshNewspaper: NewspaperCommandBody | MultipleNewspaperCommandBody;
+  NewspaperSearch: NewspaperCommandBody;
   SeasonSearch: SeasonCommandBody;
-  EpisodeSearch: EpisodeCommandBody | SeriesEpisodeCommandBody;
-  MissingEpisodeSearch: BaseCommandBody;
-  CutoffUnmetEpisodeSearch: BaseCommandBody;
+  IssueSearch: IssueCommandBody | NewspaperIssueCommandBody;
+  MissingIssueSearch: BaseCommandBody;
+  CutoffUnmetIssueSearch: BaseCommandBody;
   RenameFiles: RenameFilesCommandBody;
-  RenameSeries: MultipleSeriesCommandBody;
-  MoveSeries: MoveSeriesCommandBody;
+  RenameNewspaper: MultipleNewspaperCommandBody;
+  MoveNewspaper: MoveNewspaperCommandBody;
   ManualImport: ManualImportCommandBody;
-  DownloadedEpisodesScan: SeriesCommandBody | BaseCommandBody;
+  DownloadedIssuesScan: NewspaperCommandBody | BaseCommandBody;
   RssSync: BaseCommandBody;
   ApplicationUpdate: BaseCommandBody;
   Backup: BaseCommandBody;

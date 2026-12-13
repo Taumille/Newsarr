@@ -41,7 +41,7 @@ namespace NzbDrone.Core.HealthCheck
 
         private static HttpUri MakeWikiUrl(string fragment)
         {
-            return new HttpUri("https://wiki.servarr.com/sonarr/system") + new HttpUri(fragment);
+            return new HttpUri("https://wiki.servarr.com/newsarr/system") + new HttpUri(fragment);
         }
     }
 
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.HealthCheck
         IndexerStatusAllUnavailable,
         IndexerStatusUnavailable,
         MinimumApiKeyLength,
-        MountSeries,
+        MountNewspaper,
         NotificationStatusAll,
         NotificationStatusSingle,
         OidcAuthorityNotSecure,
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.HealthCheck
         RecycleBinUnableToWrite,
         RemotePathMappingBadDockerPath,
         RemotePathMappingDockerFolderMissing,
-        RemotePathMappingDownloadPermissionsEpisode,
+        RemotePathMappingDownloadPermissionsIssue,
         RemotePathMappingFileRemoved,
         RemotePathMappingFilesBadDockerPath,
         RemotePathMappingFilesGenericPermissions,
@@ -105,13 +105,13 @@ namespace NzbDrone.Core.HealthCheck
         RemotePathMappingFilesWrongOSPath,
         RemotePathMappingFolderPermissions,
         RemotePathMappingGenericPermissions,
-        RemotePathMappingImportEpisodeFailed,
+        RemotePathMappingImportIssueFailed,
         RemotePathMappingLocalFolderMissing,
         RemotePathMappingLocalWrongOSPath,
         RemotePathMappingRemoteDownloadClient,
         RemotePathMappingWrongOSPath,
-        RemovedSeriesMultiple,
-        RemovedSeriesSingle,
+        RemovedNewspaperMultiple,
+        RemovedNewspaperSingle,
         RootFolderEmpty,
         RootFolderMissing,
         RootFolderMultipleMissing,

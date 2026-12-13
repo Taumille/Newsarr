@@ -2,9 +2,9 @@ import React, { useMemo } from 'react';
 import ProtocolLabel from 'Activity/Queue/ProtocolLabel';
 import Link from 'Components/Link/Link';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
+import IssueFormats from 'Issue/IssueFormats';
+import IssueLanguages from 'Issue/IssueLanguages';
+import IssueQuality from 'Issue/IssueQuality';
 import { tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -32,16 +32,16 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
     customFormatScore,
     customFormats,
     sceneMapping,
-    mappedEpisodeNumbers,
-    mappedAbsoluteEpisodeNumbers,
-    mappedEpisodeInfo,
-    episodeRequested,
+    mappedIssueNumbers,
+    mappedAbsoluteIssueNumbers,
+    mappedIssueInfo,
+    issueRequested,
     actions,
   } = props;
 
   const {
-    absoluteEpisodeNumbers,
-    episodeNumbers,
+    absoluteIssueNumbers,
+    issueNumbers,
     isDaily,
     seasonNumbers,
     quality,
@@ -69,10 +69,10 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
   );
 
   const mappedSeasonNumbers = useMemo(() => {
-    return [...new Set(mappedEpisodeInfo.map((e) => e.seasonNumber))].sort(
+    return [...new Set(mappedIssueInfo.map((e) => e.seasonNumber))].sort(
       (a, b) => a - b
     );
-  }, [mappedEpisodeInfo]);
+  }, [mappedIssueInfo]);
 
   return (
     <div className={styles.row}>
@@ -84,19 +84,19 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
           <ReleaseSceneIndicator
             className={styles.sceneMapping}
             seasonNumbers={mappedSeasonNumbers}
-            episodeNumbers={mappedEpisodeNumbers}
-            absoluteEpisodeNumbers={mappedAbsoluteEpisodeNumbers}
+            issueNumbers={mappedIssueNumbers}
+            absoluteIssueNumbers={mappedAbsoluteIssueNumbers}
             sceneSeasonNumbers={seasonNumbers}
-            sceneEpisodeNumbers={episodeNumbers}
-            sceneAbsoluteEpisodeNumbers={absoluteEpisodeNumbers}
+            sceneIssueNumbers={issueNumbers}
+            sceneAbsoluteIssueNumbers={absoluteIssueNumbers}
             sceneMapping={sceneMapping}
-            episodeRequested={episodeRequested}
+            issueRequested={issueRequested}
             isDaily={isDaily}
           />
         </div>
 
         <div className={styles.details}>
-          <EpisodeLanguages languages={languages} />
+          <IssueLanguages languages={languages} />
           <ProtocolLabel protocol={protocol} />
           <span className={styles.indexer} title={indexer}>
             {indexer}
@@ -128,7 +128,7 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
       </div>
 
       <div className={styles.quality}>
-        <EpisodeQuality
+        <IssueQuality
           className={styles.qualityLabel}
           quality={quality}
           showRevision={true}
@@ -139,7 +139,7 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
         {customFormatScoreText ? (
           <Tooltip
             anchor={customFormatScoreText}
-            tooltip={<EpisodeFormats formats={customFormats} />}
+            tooltip={<IssueFormats formats={customFormats} />}
             position={tooltipPositions.BOTTOM}
           />
         ) : null}

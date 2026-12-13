@@ -21,38 +21,38 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
     public class ProperSpecificationFixture : CoreTest<ProperSpecification>
     {
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
-        private EpisodeFile _firstFile;
-        private EpisodeFile _secondFile;
+        private RemoteIssue _parseResultMulti;
+        private RemoteIssue _parseResultSingle;
+        private IssueFile _firstFile;
+        private IssueFile _secondFile;
 
         [SetUp]
         public void Setup()
         {
             Mocker.Resolve<UpgradableSpecification>();
 
-            _firstFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
-            _secondFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _firstFile = new IssueFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _secondFile = new IssueFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
 
-            var singleEpisodeList = new List<Episode> { new Episode { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Episode { EpisodeFile = null } };
-            var doubleEpisodeList = new List<Episode> { new Episode { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Episode { EpisodeFile = _secondFile, EpisodeFileId = 1 }, new Episode { EpisodeFile = null } };
+            var singleIssueList = new List<Issue> { new Issue { IssueFile = _firstFile, IssueFileId = 1 }, new Issue { IssueFile = null } };
+            var doubleIssueList = new List<Issue> { new Issue { IssueFile = _firstFile, IssueFileId = 1 }, new Issue { IssueFile = _secondFile, IssueFileId = 1 }, new Issue { IssueFile = null } };
 
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeNewspaper = Builder<Newspaper>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
                          .Build();
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteIssue
             {
-                Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
-                Episodes = doubleEpisodeList
+                Newspaper = fakeNewspaper,
+                ParsedIssueInfo = new ParsedIssueInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                Issues = doubleIssueList
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteIssue
             {
-                Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
-                Episodes = singleEpisodeList
+                Newspaper = fakeNewspaper,
+                ParsedIssueInfo = new ParsedIssueInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                Issues = singleIssueList
             };
         }
 
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_episodeFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_issueFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.DVD;
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_first_episodeFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_first_issueFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.DVD;
             _secondFile.Quality.Quality = Quality.DVD;
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_second_episodeFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_second_issueFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.DVD;
             _secondFile.Quality.Quality = Quality.DVD;
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_episodeFile_was_added_more_than_7_days_ago_but_proper_is_for_better_quality()
+        public void should_return_true_when_issueFile_was_added_more_than_7_days_ago_but_proper_is_for_better_quality()
         {
             WithFirstFileUpgradable();
 
@@ -100,12 +100,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_episodeFile_was_added_more_than_7_days_ago_but_is_for_search()
+        public void should_return_true_when_issueFile_was_added_more_than_7_days_ago_but_is_for_search()
         {
             WithFirstFileUpgradable();
 
             _firstFile.DateAdded = DateTime.Today.AddDays(-30);
-            Subject.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleEpisodeSearchCriteria())).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new SingleIssueSearchCriteria())).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_episodeFile_was_added_today()
+        public void should_return_true_when_issueFile_was_added_today()
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.DownloadPropersAndRepacks)

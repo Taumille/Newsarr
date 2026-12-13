@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Datastore.Migration
             using (var cmd = conn.CreateCommand())
             {
                 cmd.Transaction = tran;
-                cmd.CommandText = "SELECT \"Value\" FROM \"Config\" WHERE \"Key\" = 'downloadedepisodesfolder'";
+                cmd.CommandText = "SELECT \"Value\" FROM \"Config\" WHERE \"Key\" = 'downloadedissuesfolder'";
 
                 var result = cmd.ExecuteScalar();
 
@@ -44,8 +44,8 @@ namespace NzbDrone.Core.Datastore.Migration
             using (var downloadClientsCmd = conn.CreateCommand())
             {
                 downloadClientsCmd.Transaction = tran;
-                downloadClientsCmd.CommandText = "SELECT \"Value\" FROM \"Config\" WHERE \"Key\" = 'downloadedepisodesfolder'";
-                var downloadedEpisodesFolder = downloadClientsCmd.ExecuteScalar() as string;
+                downloadClientsCmd.CommandText = "SELECT \"Value\" FROM \"Config\" WHERE \"Key\" = 'downloadedissuesfolder'";
+                var downloadedIssuesFolder = downloadClientsCmd.ExecuteScalar() as string;
 
                 downloadClientsCmd.Transaction = tran;
                 downloadClientsCmd.CommandText = "SELECT \"Id\", \"Implementation\", \"Settings\", \"ConfigContract\" FROM \"DownloadClients\" WHERE \"ConfigContract\" = 'FolderSettings'";
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Datastore.Migration
                             var newSettings = new
                             {
                                 NzbFolder = settingsJson.Value<string>("folder"),
-                                WatchFolder = downloadedEpisodesFolder
+                                WatchFolder = downloadedIssuesFolder
                             }.ToJson();
 
                             using (var updateCmd = conn.CreateCommand())
@@ -117,8 +117,8 @@ namespace NzbDrone.Core.Datastore.Migration
         private sealed class MigrationHistoryItem
         {
             public int Id { get; set; }
-            public int EpisodeId { get; set; }
-            public int SeriesId { get; set; }
+            public int IssueId { get; set; }
+            public int NewspaperId { get; set; }
             public string SourceTitle { get; set; }
             public DateTime Date { get; set; }
             public Dictionary<string, string> Data { get; set; }
@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Datastore.Migration
         {
             Unknown = 0,
             Grabbed = 1,
-            SeriesFolderImported = 2,
+            NewspaperFolderImported = 2,
             DownloadFolderImported = 3,
             DownloadFailed = 4
         }
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Datastore.Migration
             using (var historyCmd = conn.CreateCommand())
             {
                 historyCmd.Transaction = tran;
-                historyCmd.CommandText = "SELECT \"Id\", \"EpisodeId\", \"SeriesId\", \"SourceTitle\", \"Date\", \"Data\", \"EventType\" FROM \"History\" WHERE \"EventType\" IS NOT NULL";
+                historyCmd.CommandText = "SELECT \"Id\", \"IssueId\", \"NewspaperId\", \"SourceTitle\", \"Date\", \"Data\", \"EventType\" FROM \"History\" WHERE \"EventType\" IS NOT NULL";
                 using (var historyRead = historyCmd.ExecuteReader())
                 {
                     while (historyRead.Read())
@@ -149,8 +149,8 @@ namespace NzbDrone.Core.Datastore.Migration
                         historyItems.Add(new MigrationHistoryItem
                             {
                                 Id = historyRead.GetInt32(0),
-                                EpisodeId = historyRead.GetInt32(1),
-                                SeriesId = historyRead.GetInt32(2),
+                                IssueId = historyRead.GetInt32(1),
+                                NewspaperId = historyRead.GetInt32(2),
                                 SourceTitle = historyRead.GetString(3),
                                 Date = historyRead.GetDateTime(4),
                                 Data = Json.Deserialize<Dictionary<string, string>>(historyRead.GetString(5)),
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
             var historyItemsToAssociate = new Dictionary<MigrationHistoryItem, MigrationHistoryItem>();
 
-            var historyItemsLookup = historyItems.ToLookup(v => v.EpisodeId);
+            var historyItemsLookup = historyItems.ToLookup(v => v.IssueId);
 
             foreach (var historyItemGroup in historyItemsLookup)
             {

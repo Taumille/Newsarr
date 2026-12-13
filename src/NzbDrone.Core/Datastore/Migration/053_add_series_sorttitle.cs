@@ -5,34 +5,34 @@ using NzbDrone.Core.Datastore.Migration.Framework;
 namespace NzbDrone.Core.Datastore.Migration
 {
     [Migration(53)]
-    public class add_series_sorttitle : NzbDroneMigrationBase
+    public class add_newspaper_sorttitle : NzbDroneMigrationBase
     {
         protected override void MainDbUpgrade()
         {
-            Create.Column("SortTitle").OnTable("Series").AsString().Nullable();
+            Create.Column("SortTitle").OnTable("Newspaper").AsString().Nullable();
 
             Execute.WithConnection(SetSortTitles);
         }
 
         private void SetSortTitles(IDbConnection conn, IDbTransaction tran)
         {
-            using (var getSeriesCmd = conn.CreateCommand())
+            using (var getNewspaperCmd = conn.CreateCommand())
             {
-                getSeriesCmd.Transaction = tran;
-                getSeriesCmd.CommandText = "SELECT \"Id\", \"Title\" FROM \"Series\"";
-                using (var seriesReader = getSeriesCmd.ExecuteReader())
+                getNewspaperCmd.Transaction = tran;
+                getNewspaperCmd.CommandText = "SELECT \"Id\", \"Title\" FROM \"Newspaper\"";
+                using (var newspaperReader = getNewspaperCmd.ExecuteReader())
                 {
-                    while (seriesReader.Read())
+                    while (newspaperReader.Read())
                     {
-                        var id = seriesReader.GetInt32(0);
-                        var title = seriesReader.GetString(1);
+                        var id = newspaperReader.GetInt32(0);
+                        var title = newspaperReader.GetString(1);
 
                         var sortTitle = Parser.Parser.NormalizeTitle(title).ToLower();
 
                         using (var updateCmd = conn.CreateCommand())
                         {
                             updateCmd.Transaction = tran;
-                            updateCmd.CommandText = "UPDATE \"Series\" SET \"SortTitle\" = ? WHERE \"Id\" = ?";
+                            updateCmd.CommandText = "UPDATE \"Newspaper\" SET \"SortTitle\" = ? WHERE \"Id\" = ?";
                             updateCmd.AddParameter(sortTitle);
                             updateCmd.AddParameter(id);
 

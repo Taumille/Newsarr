@@ -16,7 +16,7 @@ namespace NzbDrone.Core.ImportLists.Custom
 {
     public interface ICustomImportProxy
     {
-        List<CustomSeries> GetSeries(CustomSettings settings);
+        List<CustomNewspaper> GetNewspaper(CustomSettings settings);
         ValidationFailure Test(CustomSettings settings);
     }
 
@@ -33,16 +33,16 @@ namespace NzbDrone.Core.ImportLists.Custom
             _logger = logger;
         }
 
-        public List<CustomSeries> GetSeries(CustomSettings settings)
+        public List<CustomNewspaper> GetNewspaper(CustomSettings settings)
         {
-            return Execute<CustomSeries>(settings);
+            return Execute<CustomNewspaper>(settings);
         }
 
         public ValidationFailure Test(CustomSettings settings)
         {
             try
             {
-                GetSeries(settings);
+                GetNewspaper(settings);
             }
             catch (HttpException ex)
             {

@@ -15,14 +15,14 @@ namespace Newsarr.Api.V5.Calendar;
 [V5FeedController("calendar")]
 public class CalendarFeedController : Controller
 {
-    private readonly IEpisodeService _episodeService;
-    private readonly ISeriesService _seriesService;
+    private readonly IIssueService _issueService;
+    private readonly INewspaperService _newspaperService;
     private readonly ITagService _tagService;
 
-    public CalendarFeedController(IEpisodeService episodeService, ISeriesService seriesService, ITagService tagService)
+    public CalendarFeedController(IIssueService issueService, INewspaperService newspaperService, ITagService tagService)
     {
-        _episodeService = episodeService;
-        _seriesService = seriesService;
+        _issueService = issueService;
+        _newspaperService = newspaperService;
         _tagService = tagService;
     }
 
@@ -38,8 +38,8 @@ public class CalendarFeedController : Controller
             parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
         }
 
-        var episodes = _episodeService.EpisodesBetweenDates(start, end, unmonitored, includeSpecials);
-        var seriesById = _seriesService.FindSeries(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
+        var issues = _issueService.IssuesBetweenDates(start, end, unmonitored, includeSpecials);
+        var newspaperById = _newspaperService.FindNewspaper(issues.Select(e => e.NewspaperId).Distinct()).ToDictionary(s => s.Id);
         var calendar = new Ical.Net.Calendar
         {
             ProductId = "-//sonarr.tv//Newsarr//EN"
@@ -49,46 +49,46 @@ public class CalendarFeedController : Controller
         calendar.AddProperty(new CalendarProperty("NAME", calendarName));
         calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
 
-        foreach (var episode in episodes.OrderBy(v => v.AirDateUtc!.Value))
+        foreach (var issue in issues.OrderBy(v => v.AirDateUtc!.Value))
         {
-            if (!seriesById.TryGetValue(episode.SeriesId, out var series))
+            if (!newspaperById.TryGetValue(issue.NewspaperId, out var newspaper))
             {
                 continue;
             }
 
-            if (premieresOnly && (episode.SeasonNumber == 0 || episode.EpisodeNumber != 1))
+            if (premieresOnly && (issue.SeasonNumber == 0 || issue.IssueNumber != 1))
             {
                 continue;
             }
 
-            if (parsedTags.Any() && parsedTags.None(series.Tags.Contains))
+            if (parsedTags.Any() && parsedTags.None(newspaper.Tags.Contains))
             {
                 continue;
             }
 
             var occurrence = calendar.Create<CalendarEvent>();
-            occurrence.Uid = "NzbDrone_episode_" + episode.Id;
-            occurrence.Status = episode.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
-            occurrence.Description = episode.Overview;
-            occurrence.Categories = new List<string>() { series.Network };
+            occurrence.Uid = "NzbDrone_issue_" + issue.Id;
+            occurrence.Status = issue.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
+            occurrence.Description = issue.Overview;
+            occurrence.Categories = new List<string>() { newspaper.Network };
 
             if (asAllDay)
             {
-                occurrence.Start = new CalDateTime(episode.AirDateUtc!.Value, false);
+                occurrence.Start = new CalDateTime(issue.AirDateUtc!.Value, false);
             }
             else
             {
-                occurrence.Start = new CalDateTime(episode.AirDateUtc!.Value, true);
-                occurrence.End = new CalDateTime(episode.AirDateUtc.Value.AddMinutes(series.Runtime), true);
+                occurrence.Start = new CalDateTime(issue.AirDateUtc!.Value, true);
+                occurrence.End = new CalDateTime(issue.AirDateUtc.Value.AddMinutes(newspaper.Runtime), true);
             }
 
-            switch (series.SeriesType)
+            switch (newspaper.NewspaperType)
             {
-                case SeriesTypes.Daily:
-                    occurrence.Summary = $"{series.Title} - {episode.Title}";
+                case NewspaperTypes.Daily:
+                    occurrence.Summary = $"{newspaper.Title} - {issue.Title}";
                     break;
                 default:
-                    occurrence.Summary = $"{series.Title} - {episode.SeasonNumber}x{episode.EpisodeNumber:00} - {episode.Title}";
+                    occurrence.Summary = $"{newspaper.Title} - {issue.SeasonNumber}x{issue.IssueNumber:00} - {issue.Title}";
                     break;
             }
         }

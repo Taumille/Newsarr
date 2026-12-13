@@ -10,27 +10,27 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
-    [CheckOn(typeof(SeriesDeletedEvent))]
-    [CheckOn(typeof(SeriesMovedEvent))]
-    [CheckOn(typeof(EpisodeImportedEvent), CheckOnCondition.FailedOnly)]
-    [CheckOn(typeof(EpisodeImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
+    [CheckOn(typeof(NewspaperDeletedEvent))]
+    [CheckOn(typeof(NewspaperMovedEvent))]
+    [CheckOn(typeof(IssueImportedEvent), CheckOnCondition.FailedOnly)]
+    [CheckOn(typeof(IssueImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class RootFolderCheck : HealthCheckBase
     {
-        private readonly ISeriesService _seriesService;
+        private readonly INewspaperService _newspaperService;
         private readonly IDiskProvider _diskProvider;
         private readonly IRootFolderService _rootFolderService;
 
-        public RootFolderCheck(ISeriesService seriesService, IDiskProvider diskProvider, IRootFolderService rootFolderService, ILocalizationService localizationService)
+        public RootFolderCheck(INewspaperService newspaperService, IDiskProvider diskProvider, IRootFolderService rootFolderService, ILocalizationService localizationService)
             : base(localizationService)
         {
-            _seriesService = seriesService;
+            _newspaperService = newspaperService;
             _diskProvider = diskProvider;
             _rootFolderService = rootFolderService;
         }
 
         public override HealthCheck Check()
         {
-            var rootFolders = _seriesService.GetAllSeriesPaths()
+            var rootFolders = _newspaperService.GetAllNewspaperPaths()
                 .Select(s => _rootFolderService.GetBestRootFolderPath(s.Value))
                 .Distinct()
                 .ToList();

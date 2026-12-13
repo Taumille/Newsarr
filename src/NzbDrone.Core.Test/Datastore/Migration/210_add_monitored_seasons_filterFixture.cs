@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
@@ -174,7 +174,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -183,7 +183,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
@@ -210,7 +210,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -219,7 +219,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
@@ -246,7 +246,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -255,7 +255,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
@@ -288,7 +288,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -297,7 +297,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);
@@ -327,7 +327,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             {
                 c.Insert.IntoTable("CustomFilters").Row(new
                 {
-                    Type = "series",
+                    Type = "newspaper",
                     Label = "Is Both",
                     Filters = filtersString
                 });
@@ -336,7 +336,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
             var items = db.Query<FilterDefinition210>("SELECT * FROM \"CustomFilters\"");
 
             items.Should().HaveCount(1);
-            items.First().Type.Should().Be("series");
+            items.First().Type.Should().Be("newspaper");
             items.First().Label.Should().Be("Is Both");
 
             var filters = JsonConvert.DeserializeObject<List<FilterSettings210>>(items.First().Filters);

@@ -17,107 +17,107 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     public class release_typeFixture : MigrationTest<release_type>
     {
         [Test]
-        public void should_convert_single_episode_without_folder()
+        public void should_convert_single_issue_without_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("IssueFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
                     RelativePath = "Season 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
+                    OriginalFilePath = "Newspaper.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
                     ReleaseGroup = "Newsarr",
                     Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                     Languages = "[1]"
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleEpisode);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleIssue);
         }
 
         [Test]
-        public void should_convert_single_episode_with_folder()
+        public void should_convert_single_issue_with_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("IssueFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
                     RelativePath = "Season 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Series.Title.S01E05.720p.HDTV.x265-Newsarr/S01E05.mkv",
+                    OriginalFilePath = "Newspaper.Title.S01E05.720p.HDTV.x265-Newsarr/S01E05.mkv",
                     ReleaseGroup = "Newsarr",
                     Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                     Languages = "[1]"
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleEpisode);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleIssue);
         }
 
         [Test]
-        public void should_convert_multi_episode_without_folder()
+        public void should_convert_multi_issue_without_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("IssueFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
                     RelativePath = "Season 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Series.Title.S01E05E06.720p.HDTV.x265-Newsarr.mkv",
+                    OriginalFilePath = "Newspaper.Title.S01E05E06.720p.HDTV.x265-Newsarr.mkv",
                     ReleaseGroup = "Newsarr",
                     Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                     Languages = "[1]"
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiEpisode);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiIssue);
         }
 
         [Test]
-        public void should_convert_multi_episode_with_folder()
+        public void should_convert_multi_issue_with_folder()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("IssueFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
                     RelativePath = "Season 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Series.Title.S01E05E06.720p.HDTV.x265-Newsarr/S01E05E06.mkv",
+                    OriginalFilePath = "Newspaper.Title.S01E05E06.720p.HDTV.x265-Newsarr/S01E05E06.mkv",
                     ReleaseGroup = "Newsarr",
                     Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                     Languages = "[1]"
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
 
             items.Should().HaveCount(1);
 
-            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiEpisode);
+            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiIssue);
         }
 
         [Test]
@@ -125,21 +125,21 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("IssueFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
                     RelativePath = "Season 01/S01E05.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Series.Title.S01.720p.HDTV.x265-Newsarr/S01E05.mkv",
+                    OriginalFilePath = "Newspaper.Title.S01.720p.HDTV.x265-Newsarr/S01E05.mkv",
                     ReleaseGroup = "Newsarr",
                     Quality = new QualityModel(Quality.HDTV720p).ToJson(),
                     Languages = "[1]"
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
 
             items.Should().HaveCount(1);
 
@@ -147,13 +147,13 @@ namespace NzbDrone.Core.Test.Datastore.Migration
         }
 
         [Test]
-        public void should_not_convert_episode_without_original_file_path()
+        public void should_not_convert_issue_without_original_file_path()
         {
             var db = WithMigrationTestDb(c =>
             {
-                c.Insert.IntoTable("EpisodeFiles").Row(new
+                c.Insert.IntoTable("IssueFiles").Row(new
                 {
-                    SeriesId = 1,
+                    NewspaperId = 1,
                     SeasonNumber = 1,
                     RelativePath = "Season 01/S01E05.mkv",
                     Size = 125.Megabytes(),
@@ -164,17 +164,17 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 });
             });
 
-            var items = db.Query<EpisodeFile203>("SELECT * FROM \"EpisodeFiles\"");
+            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
 
             items.Should().HaveCount(1);
 
             items.First().ReleaseType.Should().Be((int)ReleaseType.Unknown);
         }
 
-        public class EpisodeFile203
+        public class IssueFile203
         {
             public int Id { get; set; }
-            public int SeriesId { get; set; }
+            public int NewspaperId { get; set; }
             public int SeasonNumber { get; set; }
             public string RelativePath { get; set; }
             public long Size { get; set; }

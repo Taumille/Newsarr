@@ -41,23 +41,23 @@ namespace Newsarr.Api.V3.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public List<QueueResource> GetQueue(int? seriesId, [FromQuery]List<int> episodeIds, bool includeSeries = false, bool includeEpisode = false)
+        public List<QueueResource> GetQueue(int? newspaperId, [FromQuery]List<int> issueIds, bool includeNewspaper = false, bool includeIssue = false)
         {
             var queue = _queueService.GetQueue();
             var pending = _pendingReleaseService.GetPendingQueue();
             var fullQueue = queue.Concat(pending);
 
-            if (seriesId.HasValue)
+            if (newspaperId.HasValue)
             {
-                return fullQueue.Where(q => q.Series?.Id == seriesId).ToResource(includeSeries, includeEpisode);
+                return fullQueue.Where(q => q.Newspaper?.Id == newspaperId).ToResource(includeNewspaper, includeIssue);
             }
 
-            if (episodeIds.Any())
+            if (issueIds.Any())
             {
-                return fullQueue.Where(q => q.Episode != null && episodeIds.Contains(q.Episode.Id)).ToResource(includeSeries, includeEpisode);
+                return fullQueue.Where(q => q.Issue != null && issueIds.Contains(q.Issue.Id)).ToResource(includeNewspaper, includeIssue);
             }
 
-            return fullQueue.ToResource(includeSeries, includeEpisode);
+            return fullQueue.ToResource(includeNewspaper, includeIssue);
         }
 
         [NonAction]

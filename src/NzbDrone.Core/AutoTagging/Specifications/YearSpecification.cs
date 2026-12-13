@@ -29,9 +29,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         [FieldDefinition(2, Label = "AutoTaggingSpecificationMaximumYear", Type = FieldType.Number)]
         public int Max { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Series series)
+        protected override bool IsSatisfiedByWithoutNegate(Newspaper newspaper)
         {
-            return series.Year >= Min && series.Year <= Max;
+            return newspaper.Year >= Min && newspaper.Year <= Max;
         }
 
         public override NzbDroneValidationResult Validate()

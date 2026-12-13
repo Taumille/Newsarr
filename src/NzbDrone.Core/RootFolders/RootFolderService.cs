@@ -27,7 +27,7 @@ namespace NzbDrone.Core.RootFolders
     {
         private readonly IRootFolderRepository _rootFolderRepository;
         private readonly IDiskProvider _diskProvider;
-        private readonly ISeriesRepository _seriesRepository;
+        private readonly INewspaperRepository _newspaperRepository;
         private readonly INamingConfigService _namingConfigService;
         private readonly Logger _logger;
 
@@ -48,14 +48,14 @@ namespace NzbDrone.Core.RootFolders
 
         public RootFolderService(IRootFolderRepository rootFolderRepository,
                                  IDiskProvider diskProvider,
-                                 ISeriesRepository seriesRepository,
+                                 INewspaperRepository newspaperRepository,
                                  INamingConfigService namingConfigService,
                                  ICacheManager cacheManager,
                                  Logger logger)
         {
             _rootFolderRepository = rootFolderRepository;
             _diskProvider = diskProvider;
-            _seriesRepository = seriesRepository;
+            _newspaperRepository = newspaperRepository;
             _namingConfigService = namingConfigService;
             _logger = logger;
 
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.RootFolders
         public List<RootFolder> AllWithUnmappedFolders()
         {
             var rootFolders = _rootFolderRepository.All().ToList();
-            var seriesPaths = _seriesRepository.AllSeriesPaths();
+            var newspaperPaths = _newspaperRepository.AllNewspaperPaths();
 
             rootFolders.ForEach(folder =>
             {
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.RootFolders
                 {
                     if (folder.Path.IsPathValid(PathValidationType.CurrentOs))
                     {
-                        GetDetails(folder, seriesPaths, true);
+                        GetDetails(folder, newspaperPaths, true);
                     }
                 }
 
@@ -120,9 +120,9 @@ namespace NzbDrone.Core.RootFolders
             }
 
             _rootFolderRepository.Insert(rootFolder);
-            var seriesPaths = _seriesRepository.AllSeriesPaths();
+            var newspaperPaths = _newspaperRepository.AllNewspaperPaths();
 
-            GetDetails(rootFolder, seriesPaths, true);
+            GetDetails(rootFolder, newspaperPaths, true);
             _cache.Clear();
 
             return rootFolder;
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.RootFolders
             _cache.Clear();
         }
 
-        private List<UnmappedFolder> GetUnmappedFolders(string path, Dictionary<int, string> seriesPaths)
+        private List<UnmappedFolder> GetUnmappedFolders(string path, Dictionary<int, string> newspaperPaths)
         {
             _logger.Debug("Generating list of unmapped folders");
 
@@ -151,18 +151,18 @@ namespace NzbDrone.Core.RootFolders
                 return results;
             }
 
-            var subFolderDepth = _namingConfigService.GetConfig().SeriesFolderFormat.Count(f => f == Path.DirectorySeparatorChar);
-            var possibleSeriesFolders = _diskProvider.GetDirectories(path).ToList();
+            var subFolderDepth = _namingConfigService.GetConfig().NewspaperFolderFormat.Count(f => f == Path.DirectorySeparatorChar);
+            var possibleNewspaperFolders = _diskProvider.GetDirectories(path).ToList();
 
             if (subFolderDepth > 0)
             {
                 for (var i = 0; i < subFolderDepth; i++)
                 {
-                    possibleSeriesFolders = possibleSeriesFolders.SelectMany(_diskProvider.GetDirectories).ToList();
+                    possibleNewspaperFolders = possibleNewspaperFolders.SelectMany(_diskProvider.GetDirectories).ToList();
                 }
             }
 
-            var unmappedFolders = possibleSeriesFolders.Except(seriesPaths.Select(s => s.Value), PathEqualityComparer.Instance).ToList();
+            var unmappedFolders = possibleNewspaperFolders.Except(newspaperPaths.Select(s => s.Value), PathEqualityComparer.Instance).ToList();
 
             foreach (var unmappedFolder in unmappedFolders)
             {
@@ -185,9 +185,9 @@ namespace NzbDrone.Core.RootFolders
         public RootFolder Get(int id, bool timeout)
         {
             var rootFolder = _rootFolderRepository.Get(id);
-            var seriesPaths = _seriesRepository.AllSeriesPaths();
+            var newspaperPaths = _newspaperRepository.AllNewspaperPaths();
 
-            GetDetails(rootFolder, seriesPaths, timeout);
+            GetDetails(rootFolder, newspaperPaths, timeout);
 
             return rootFolder;
         }
@@ -197,7 +197,7 @@ namespace NzbDrone.Core.RootFolders
             return _cache.Get(path, () => GetBestRootFolderPathInternal(path), TimeSpan.FromDays(1));
         }
 
-        private void GetDetails(RootFolder rootFolder, Dictionary<int, string> seriesPaths, bool timeout)
+        private void GetDetails(RootFolder rootFolder, Dictionary<int, string> newspaperPaths, bool timeout)
         {
             Task.Run(() =>
             {
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.RootFolders
                     rootFolder.IsEmpty = _diskProvider.FolderEmpty(rootFolder.Path);
                     rootFolder.FreeSpace = _diskProvider.GetAvailableSpace(rootFolder.Path);
                     rootFolder.TotalSpace = _diskProvider.GetTotalSize(rootFolder.Path);
-                    rootFolder.UnmappedFolders = GetUnmappedFolders(rootFolder.Path, seriesPaths);
+                    rootFolder.UnmappedFolders = GetUnmappedFolders(rootFolder.Path, newspaperPaths);
                 }
             }).Wait(timeout ? 5000 : -1);
         }

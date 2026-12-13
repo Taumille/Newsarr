@@ -53,7 +53,7 @@ function withFootNotes(
 interface TokenFlags {
   season: boolean;
   seasonTitle: boolean;
-  episode: boolean;
+  issue: boolean;
   daily: boolean;
   anime: boolean;
   additional: boolean;
@@ -118,121 +118,121 @@ const caseOptions: CaseInputOption[] = [
 const fileNameTokens = [
   {
     token:
-      '{Series TitleYear} - S{season:00}E{episode:00} - {Episode CleanTitle} {Quality Full}',
+      '{Newspaper TitleYear} - S{season:00}E{issue:00} - {Issue CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - S01E01 - Episode Title WEBDL-1080p Proper",
+      "The Newspaper Title's! (2010) - S01E01 - Issue Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series TitleYear} - {season:0}x{episode:00} - {Episode CleanTitle} {Quality Full}',
+      '{Newspaper TitleYear} - {season:0}x{issue:00} - {Issue CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - 1x01 - Episode Title WEBDL-1080p Proper",
+      "The Newspaper Title's! (2010) - 1x01 - Issue Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series.CleanTitleYear}.S{season:00}E{episode:00}.{Episode.CleanTitle}.{Quality.Full}',
-    example: "The.Series.Title's!.2010.S01E01.Episode.Title.WEBDL-1080p.Proper",
+      '{Newspaper.CleanTitleYear}.S{season:00}E{issue:00}.{Issue.CleanTitle}.{Quality.Full}',
+    example: "The.Newspaper.Title's!.2010.S01E01.Issue.Title.WEBDL-1080p.Proper",
   },
 ];
 
 const fileNameDailyTokens = [
   {
     token:
-      '{Series TitleYear} - {Air-Date} - {Episode CleanTitle} {Quality Full}',
+      '{Newspaper TitleYear} - {Air-Date} - {Issue CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - 2013-10-30 - Episode Title WEBDL-1080p Proper",
+      "The Newspaper Title's! (2010) - 2013-10-30 - Issue Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series.CleanTitleYear}.{Air.Date}.{Episode.CleanTitle}.{Quality.Full}',
+      '{Newspaper.CleanTitleYear}.{Air.Date}.{Issue.CleanTitle}.{Quality.Full}',
     example:
-      "The.Series.Title's!.2010.2013.10.30.Episode.Title.WEBDL-1080p.Proper",
+      "The.Newspaper.Title's!.2010.2013.10.30.Issue.Title.WEBDL-1080p.Proper",
   },
 ];
 
 const fileNameAnimeTokens = [
   {
     token:
-      '{Series TitleYear} - S{season:00}E{episode:00} - {absolute:000} - {Episode CleanTitle} {Quality Full}',
+      '{Newspaper TitleYear} - S{season:00}E{issue:00} - {absolute:000} - {Issue CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - S01E01 - 001- Episode Title WEBDL-1080p Proper",
+      "The Newspaper Title's! (2010) - S01E01 - 001- Issue Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series TitleYear} - {season:0}x{episode:00} - {absolute:000} - {Episode CleanTitle} {Quality Full}',
+      '{Newspaper TitleYear} - {season:0}x{issue:00} - {absolute:000} - {Issue CleanTitle} {Quality Full}',
     example:
-      "The Series Title's! (2010) - 1x01 - 001 - Episode Title WEBDL-1080p Proper",
+      "The Newspaper Title's! (2010) - 1x01 - 001 - Issue Title WEBDL-1080p Proper",
   },
   {
     token:
-      '{Series.CleanTitleYear}.S{season:00}E{episode:00}.{absolute:000}.{Episode.CleanTitle}.{Quality.Full}',
+      '{Newspaper.CleanTitleYear}.S{season:00}E{issue:00}.{absolute:000}.{Issue.CleanTitle}.{Quality.Full}',
     example:
-      "The.Series.Title's!.2010.S01E01.001.Episode.Title.WEBDL-1080p.Proper",
+      "The.Newspaper.Title's!.2010.S01E01.001.Issue.Title.WEBDL-1080p.Proper",
   },
 ];
 
-const seriesTokens = [
-  { token: '{Series Title}', example: "The Series Title's!", footNotes: '1' },
+const newspaperTokens = [
+  { token: '{Newspaper Title}', example: "The Newspaper Title's!", footNotes: '1' },
   {
-    token: '{Series CleanTitle}',
-    example: "The Series Title's!",
+    token: '{Newspaper CleanTitle}',
+    example: "The Newspaper Title's!",
     footNotes: '1',
   },
   {
-    token: '{Series TitleYear}',
-    example: "The Series Title's! (2010)",
+    token: '{Newspaper TitleYear}',
+    example: "The Newspaper Title's! (2010)",
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleYear}',
-    example: "The Series Title's! 2010",
+    token: '{Newspaper CleanTitleYear}',
+    example: "The Newspaper Title's! 2010",
     footNotes: '1',
   },
   {
-    token: '{Series TitleWithoutYear}',
-    example: "The Series Title's!",
+    token: '{Newspaper TitleWithoutYear}',
+    example: "The Newspaper Title's!",
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleWithoutYear}',
-    example: "The Series Title's!",
+    token: '{Newspaper CleanTitleWithoutYear}',
+    example: "The Newspaper Title's!",
     footNotes: '1',
   },
   {
-    token: '{Series TitleThe}',
-    example: "Series Title's!, The",
+    token: '{Newspaper TitleThe}',
+    example: "Newspaper Title's!, The",
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleThe}',
-    example: "Series Title's!, The",
+    token: '{Newspaper CleanTitleThe}',
+    example: "Newspaper Title's!, The",
     footNotes: '1',
   },
   {
-    token: '{Series TitleTheYear}',
-    example: "Series Title's!, The (2010)",
+    token: '{Newspaper TitleTheYear}',
+    example: "Newspaper Title's!, The (2010)",
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleTheYear}',
-    example: "Series Title's!, The 2010",
+    token: '{Newspaper CleanTitleTheYear}',
+    example: "Newspaper Title's!, The 2010",
     footNotes: '1',
   },
   {
-    token: '{Series TitleTheWithoutYear}',
-    example: "Series Title's!, The",
+    token: '{Newspaper TitleTheWithoutYear}',
+    example: "Newspaper Title's!, The",
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleTheWithoutYear}',
-    example: "Series Title's!, The",
+    token: '{Newspaper CleanTitleTheWithoutYear}',
+    example: "Newspaper Title's!, The",
     footNotes: '1',
   },
-  { token: '{Series TitleFirstCharacter}', example: 'S', footNotes: '1' },
-  { token: '{Series Year}', example: '2010' },
+  { token: '{Newspaper TitleFirstCharacter}', example: 'S', footNotes: '1' },
+  { token: '{Newspaper Year}', example: '2010' },
 ];
 
-const seriesIdTokens = [
+const newspaperIdTokens = [
   { token: '{ImdbId}', example: 'tt12345' },
   { token: '{TvdbId}', example: '12345' },
   { token: '{TmdbId}', example: '11223' },
@@ -249,9 +249,9 @@ const seasonTitleTokens = [
   { token: '{Season CleanTitle}', example: 'Part 1' },
 ];
 
-const episodeTokens = [
-  { token: '{episode:0}', example: '1' },
-  { token: '{episode:00}', example: '01' },
+const issueTokens = [
+  { token: '{issue:0}', example: '1' },
+  { token: '{issue:00}', example: '01' },
 ];
 
 const airDateTokens = [
@@ -265,9 +265,9 @@ const absoluteTokens = [
   { token: '{absolute:000}', example: '001' },
 ];
 
-const episodeTitleTokens = [
-  { token: '{Episode Title}', example: "Episode's Title", footNotes: '1' },
-  { token: '{Episode CleanTitle}', example: 'Episodes Title', footNotes: '1' },
+const issueTitleTokens = [
+  { token: '{Issue Title}', example: "Issue's Title", footNotes: '1' },
+  { token: '{Issue CleanTitle}', example: 'Issues Title', footNotes: '1' },
 ];
 
 const qualityTokens = [
@@ -314,25 +314,25 @@ const otherAnimeTokens = [{ token: '{Release Hash}', example: 'ABCDEFGH' }];
 const originalTokens = [
   {
     token: '{Original Title}',
-    example: "The.Series.Title's!.S01E01.WEBDL.1080p.x264-EVOLVE",
+    example: "The.Newspaper.Title's!.S01E01.WEBDL.1080p.x264-EVOLVE",
   },
   {
     token: '{Original Filename}',
-    example: "the.series.title's!.s01e01.webdl.1080p.x264-EVOLVE",
+    example: "the.newspaper.title's!.s01e01.webdl.1080p.x264-EVOLVE",
   },
 ];
 
 function getNamingTokenGroups({
   season,
   seasonTitle,
-  episode,
+  issue,
   daily,
   anime,
   additional,
 }: TokenFlags): TokenGroup[] {
   const groups: TokenGroup[] = [];
 
-  if (episode) {
+  if (issue) {
     const presets: Token[] = [];
 
     if (daily) {
@@ -355,11 +355,11 @@ function getNamingTokenGroups({
   }
 
   groups.push({
-    legend: translate('SeriesSingular'),
-    tokens: withFootNotes(seriesTokens, { 1: translate('SeriesFootNote') }),
+    legend: translate('NewspaperSingular'),
+    tokens: withFootNotes(newspaperTokens, { 1: translate('NewspaperFootNote') }),
   });
 
-  groups.push({ legend: translate('SeriesID'), tokens: seriesIdTokens });
+  groups.push({ legend: translate('NewspaperID'), tokens: newspaperIdTokens });
 
   if (season || seasonTitle) {
     groups.push({
@@ -371,13 +371,13 @@ function getNamingTokenGroups({
     });
   }
 
-  if (episode) {
-    groups.push({ legend: translate('Episode'), tokens: episodeTokens });
+  if (issue) {
+    groups.push({ legend: translate('Issue'), tokens: issueTokens });
     groups.push({ legend: translate('AirDate'), tokens: airDateTokens });
 
     if (anime) {
       groups.push({
-        legend: translate('AbsoluteEpisodeNumber'),
+        legend: translate('AbsoluteIssueNumber'),
         tokens: absoluteTokens,
       });
     }
@@ -385,9 +385,9 @@ function getNamingTokenGroups({
 
   if (additional) {
     groups.push({
-      legend: translate('EpisodeTitle'),
-      tokens: withFootNotes(episodeTitleTokens, {
-        1: translate('EpisodeTitleFootNote'),
+      legend: translate('IssueTitle'),
+      tokens: withFootNotes(issueTitleTokens, {
+        1: translate('IssueTitleFootNote'),
       }),
     });
 
@@ -425,16 +425,16 @@ function getNamingTokenGroups({
 export interface NamingModalOptions {
   name: keyof Pick<
     NamingSettingsModel,
-    | 'standardEpisodeFormat'
-    | 'dailyEpisodeFormat'
-    | 'animeEpisodeFormat'
-    | 'seriesFolderFormat'
+    | 'standardIssueFormat'
+    | 'dailyIssueFormat'
+    | 'animeIssueFormat'
+    | 'newspaperFolderFormat'
     | 'seasonFolderFormat'
     | 'specialsFolderFormat'
   >;
   season?: boolean;
   seasonTitle?: boolean;
-  episode?: boolean;
+  issue?: boolean;
   daily?: boolean;
   anime?: boolean;
   additional?: boolean;
@@ -454,7 +454,7 @@ function NamingModal(props: NamingModalProps) {
     value,
     season = false,
     seasonTitle = false,
-    episode = false,
+    issue = false,
     daily = false,
     anime = false,
     additional = false,
@@ -522,7 +522,7 @@ function NamingModal(props: NamingModalProps) {
   const tokenGroups = getNamingTokenGroups({
     season,
     seasonTitle,
-    episode,
+    issue,
     daily,
     anime,
     additional,
@@ -532,7 +532,7 @@ function NamingModal(props: NamingModalProps) {
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
       <ModalContent onModalClose={onModalClose}>
         <ModalHeader>
-          {episode
+          {issue
             ? translate('FileNameTokens')
             : translate('FolderNameTokens')}
         </ModalHeader>

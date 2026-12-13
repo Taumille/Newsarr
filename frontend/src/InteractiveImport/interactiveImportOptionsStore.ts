@@ -18,8 +18,8 @@ export const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'series',
-    label: 'Series',
+    name: 'newspaper',
+    label: 'Newspaper',
     isSortable: true,
     isVisible: true,
   },
@@ -29,8 +29,8 @@ export const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'episodes',
-    label: 'Episodes',
+    name: 'issues',
+    label: 'Issues',
     isVisible: true,
   },
   {
@@ -107,7 +107,7 @@ export const interactiveImportOptionsStore =
     'ascending'
   );
 
-export const manageEpisodesOptionsStore = createInteractiveImportOptionsStore(
-  'manage_episodes_options',
+export const manageIssuesOptionsStore = createInteractiveImportOptionsStore(
+  'manage_issues_options',
   'descending'
 );

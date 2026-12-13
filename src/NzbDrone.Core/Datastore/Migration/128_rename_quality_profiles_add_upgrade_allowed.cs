@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Datastore.Migration
             Update.Table("QualityProfiles").Set(new { UpgradeAllowed = true }).AllRows();
             Update.Table("LanguageProfiles").Set(new { UpgradeAllowed = true }).AllRows();
 
-            Rename.Column("ProfileId").OnTable("Series").To("QualityProfileId");
+            Rename.Column("ProfileId").OnTable("Newspaper").To("QualityProfileId");
         }
     }
 }

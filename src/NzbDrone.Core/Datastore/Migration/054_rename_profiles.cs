@@ -15,16 +15,16 @@ namespace NzbDrone.Core.Datastore.Migration
             Alter.Table("Profiles").AddColumn("GrabDelayMode").AsInt32().Nullable();
             Update.Table("Profiles").Set(new { Language = 1, GrabDelay = 0, GrabDelayMode = 0 }).AllRows();
 
-            // Rename QualityProfileId in Series
-            Alter.Table("Series").AddColumn("ProfileId").AsInt32().Nullable();
-            Execute.Sql("UPDATE \"Series\" SET \"ProfileId\" = \"QualityProfileId\"");
+            // Rename QualityProfileId in Newspaper
+            Alter.Table("Newspaper").AddColumn("ProfileId").AsInt32().Nullable();
+            Execute.Sql("UPDATE \"Newspaper\" SET \"ProfileId\" = \"QualityProfileId\"");
 
             // Add HeldReleases
             Create.TableForModel("PendingReleases")
-                  .WithColumn("SeriesId").AsInt32()
+                  .WithColumn("NewspaperId").AsInt32()
                   .WithColumn("Title").AsString()
                   .WithColumn("Added").AsDateTime()
-                  .WithColumn("ParsedEpisodeInfo").AsString()
+                  .WithColumn("ParsedIssueInfo").AsString()
                   .WithColumn("Release").AsString();
         }
     }

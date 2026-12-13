@@ -11,7 +11,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 {
     public interface IXemProxy
     {
-        List<int> GetXemSeriesIds();
+        List<int> GetXemNewspaperIds();
         List<XemSceneTvdbMapping> GetSceneTvdbMappings(int id);
         List<SceneMapping> GetSceneTvdbNames();
     }
@@ -36,9 +36,9 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                 .CreateFactory();
         }
 
-        public List<int> GetXemSeriesIds()
+        public List<int> GetXemNewspaperIds()
         {
-            _logger.Debug("Fetching Series IDs from");
+            _logger.Debug("Fetching Newspaper IDs from");
 
             var request = _xemRequestBuilder.Create()
                                             .Resource("/havemap")
@@ -82,9 +82,9 @@ namespace NzbDrone.Core.DataAugmentation.Xem
 
             var result = new List<SceneMapping>();
 
-            foreach (var series in response.Data)
+            foreach (var newspaper in response.Data)
             {
-                foreach (var name in series.Value)
+                foreach (var name in newspaper.Value)
                 {
                     foreach (var n in name)
                     {
@@ -94,18 +94,18 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                         }
 
                         // hack to deal with Fate/Zero
-                        if (series.Key == 79151 && seasonNumber > 1)
+                        if (newspaper.Key == 79151 && seasonNumber > 1)
                         {
                             continue;
                         }
 
                         result.Add(new SceneMapping
                                    {
-                                       MappingId = $"x-{series.Key}_S{seasonNumber}_{n.Key.Replace(' ', '_')}",
+                                       MappingId = $"x-{newspaper.Key}_S{seasonNumber}_{n.Key.Replace(' ', '_')}",
                                        Title = n.Key,
                                        SearchTerm = n.Key,
                                        SceneSeasonNumber = seasonNumber,
-                                       TvdbId = series.Key
+                                       TvdbId = newspaper.Key
                                    });
                     }
                 }

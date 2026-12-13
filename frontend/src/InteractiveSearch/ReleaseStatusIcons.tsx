@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import Icon from 'Components/Icon';
 import Popover from 'Components/Tooltip/Popover';
-import IndexerFlags from 'Episode/IndexerFlags';
+import IndexerFlags from 'Issue/IndexerFlags';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';

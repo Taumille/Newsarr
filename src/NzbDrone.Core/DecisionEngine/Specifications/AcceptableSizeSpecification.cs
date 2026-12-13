@@ -8,25 +8,25 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 {
     public class AcceptableSizeSpecification : IDownloadDecisionEngineSpecification
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IIssueService _issueService;
         private readonly Logger _logger;
 
-        public AcceptableSizeSpecification(IEpisodeService episodeService, Logger logger)
+        public AcceptableSizeSpecification(IIssueService issueService, Logger logger)
         {
-            _episodeService = episodeService;
+            _issueService = issueService;
             _logger = logger;
         }
 
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteIssue subject, ReleaseDecisionInformation information)
         {
             _logger.Debug("Beginning size check for: {0}", subject);
 
-            var quality = subject.ParsedEpisodeInfo.Quality.Quality;
+            var quality = subject.ParsedIssueInfo.Quality.Quality;
 
-            if (subject.ParsedEpisodeInfo.Special)
+            if (subject.ParsedIssueInfo.Special)
             {
                 _logger.Debug("Special release found, skipping size check.");
                 return DownloadSpecDecision.Accept();
@@ -38,43 +38,43 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            var seriesRuntime = subject.Series.Runtime;
+            var newspaperRuntime = subject.Newspaper.Runtime;
             var runtime = 0;
 
-            if (seriesRuntime == 0)
+            if (newspaperRuntime == 0)
             {
-                var firstSeasonNumber = subject.Series.Seasons.Where(s => s.SeasonNumber > 0).Min(s => s.SeasonNumber);
-                var pilotEpisode = _episodeService.GetEpisodesBySeason(subject.Series.Id, firstSeasonNumber).First();
+                var firstSeasonNumber = subject.Newspaper.Seasons.Where(s => s.SeasonNumber > 0).Min(s => s.SeasonNumber);
+                var pilotIssue = _issueService.GetIssuesBySeason(subject.Newspaper.Id, firstSeasonNumber).First();
 
-                if (subject.Episodes.First().SeasonNumber == pilotEpisode.SeasonNumber)
+                if (subject.Issues.First().SeasonNumber == pilotIssue.SeasonNumber)
                 {
-                    // If the first episode has an air date use it, otherwise use the release's publish date because like runtime it may not have updated yet.
-                    var gracePeriodEnd = (pilotEpisode.AirDateUtc ?? subject.Release.PublishDate).AddHours(24);
+                    // If the first issue has an air date use it, otherwise use the release's publish date because like runtime it may not have updated yet.
+                    var gracePeriodEnd = (pilotIssue.AirDateUtc ?? subject.Release.PublishDate).AddHours(24);
 
-                    // If episodes don't have an air date that is okay, otherwise make sure it's within 24 hours of the first episode airing.
-                    if (subject.Episodes.All(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.Before(gracePeriodEnd)))
+                    // If issues don't have an air date that is okay, otherwise make sure it's within 24 hours of the first issue airing.
+                    if (subject.Issues.All(e => !e.AirDateUtc.HasValue || e.AirDateUtc.Value.Before(gracePeriodEnd)))
                     {
-                        _logger.Debug("Series runtime is 0, but all episodes in release aired within 24 hours of first episode in season, defaulting runtime to 45 minutes");
-                        seriesRuntime = 45;
+                        _logger.Debug("Newspaper runtime is 0, but all issues in release aired within 24 hours of first issue in season, defaulting runtime to 45 minutes");
+                        newspaperRuntime = 45;
                     }
                 }
             }
 
-            // For each episode use the runtime of the episode or fallback to the series runtime
+            // For each issue use the runtime of the issue or fallback to the newspaper runtime
             // (which in turn might have fallen back to a default runtime of 45)
-            foreach (var episode in subject.Episodes)
+            foreach (var issue in subject.Issues)
             {
-                runtime += episode.Runtime > 0 ? episode.Runtime : seriesRuntime;
+                runtime += issue.Runtime > 0 ? issue.Runtime : newspaperRuntime;
             }
 
             // Reject if the run time is 0
             if (runtime == 0)
             {
-                _logger.Debug("Runtime of all episodes is 0, unable to validate size until it is available, rejecting");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.UnknownRuntime, "Runtime of all episodes is 0, unable to validate size until it is available");
+                _logger.Debug("Runtime of all issues is 0, unable to validate size until it is available, rejecting");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.UnknownRuntime, "Runtime of all issues is 0, unable to validate size until it is available");
             }
 
-            var qualityProfile = subject.Series.QualityProfile.Value;
+            var qualityProfile = subject.Newspaper.QualityProfile.Value;
             var qualityIndex = qualityProfile.GetIndex(quality, true);
             var qualityOrGroup = qualityProfile.Items[qualityIndex.Index];
             var item = qualityOrGroup.Quality == null ? qualityOrGroup.Items[qualityIndex.GroupIndex] : qualityOrGroup;
@@ -83,13 +83,13 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             {
                 var minSize = item.MinSize.Value.Megabytes();
 
-                // Multiply maxSize by runtime of all episodes
+                // Multiply maxSize by runtime of all issues
                 minSize *= runtime;
 
                 // If the parsed size is smaller than minSize we don't want it
                 if (subject.Release.Size < minSize)
                 {
-                    var runtimeMessage = subject.Episodes.Count == 1 ? $"{runtime}min" : $"{subject.Episodes.Count} episodes totalling {runtime}min";
+                    var runtimeMessage = subject.Issues.Count == 1 ? $"{runtime}min" : $"{subject.Issues.Count} issues totalling {runtime}min";
 
                     _logger.Debug("Item: {0}, Size: {1} is smaller than minimum allowed size ({2} bytes for {3}), rejecting.", subject, subject.Release.Size, minSize, runtimeMessage);
                     return DownloadSpecDecision.Reject(DownloadRejectionReason.BelowMinimumSize, "{0} is smaller than minimum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), minSize.SizeSuffix(), runtimeMessage);
@@ -104,13 +104,13 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             {
                 var maxSize = item.MaxSize.Value.Megabytes();
 
-                // Multiply maxSize by runtime of all episodes
+                // Multiply maxSize by runtime of all issues
                 maxSize *= runtime;
 
                 // If the parsed size is greater than maxSize we don't want it
                 if (subject.Release.Size > maxSize)
                 {
-                    var runtimeMessage = subject.Episodes.Count == 1 ? $"{runtime}min" : $"{subject.Episodes.Count} episodes totalling {runtime}min";
+                    var runtimeMessage = subject.Issues.Count == 1 ? $"{runtime}min" : $"{subject.Issues.Count} issues totalling {runtime}min";
 
                     _logger.Debug("Item: {0}, Size: {1} is greater than maximum allowed size ({2} for {3}), rejecting", subject, subject.Release.Size, maxSize, runtimeMessage);
                     return DownloadSpecDecision.Reject(DownloadRejectionReason.AboveMaximumSize, "{0} is larger than maximum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), maxSize.SizeSuffix(), runtimeMessage);

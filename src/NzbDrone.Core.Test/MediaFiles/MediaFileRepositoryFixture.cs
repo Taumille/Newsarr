@@ -11,51 +11,51 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, EpisodeFile>
+    public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, IssueFile>
     {
-        private Series _series1;
-        private Series _series2;
+        private Newspaper _newspaper1;
+        private Newspaper _newspaper2;
 
         [SetUp]
         public void Setup()
         {
-            _series1 = Builder<Series>.CreateNew()
+            _newspaper1 = Builder<Newspaper>.CreateNew()
                                       .With(s => s.Id = 7)
                                       .Build();
 
-            _series2 = Builder<Series>.CreateNew()
+            _newspaper2 = Builder<Newspaper>.CreateNew()
                                       .With(s => s.Id = 8)
                                       .Build();
         }
 
         [Test]
-        public void get_files_by_series()
+        public void get_files_by_newspaper()
         {
-            var files = Builder<EpisodeFile>.CreateListOfSize(10)
+            var files = Builder<IssueFile>.CreateListOfSize(10)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
                 .Random(4)
-                .With(s => s.SeriesId = 12)
+                .With(s => s.NewspaperId = 12)
                 .BuildListOfNew();
 
             Db.InsertMany(files);
 
-            var seriesFiles = Subject.GetFilesBySeries(12);
+            var newspaperFiles = Subject.GetFilesByNewspaper(12);
 
-            seriesFiles.Should().HaveCount(4);
-            seriesFiles.Should().OnlyContain(c => c.SeriesId == 12);
+            newspaperFiles.Should().HaveCount(4);
+            newspaperFiles.Should().OnlyContain(c => c.NewspaperId == 12);
         }
 
         [Test]
-        public void should_delete_files_by_seriesId()
+        public void should_delete_files_by_newspaperId()
         {
-            var items = Builder<EpisodeFile>.CreateListOfSize(5)
+            var items = Builder<IssueFile>.CreateListOfSize(5)
                 .TheFirst(1)
-                .With(c => c.SeriesId = _series2.Id)
+                .With(c => c.NewspaperId = _newspaper2.Id)
                 .TheRest()
-                .With(c => c.SeriesId = _series1.Id)
+                .With(c => c.NewspaperId = _newspaper1.Id)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Quality = new QualityModel(Quality.Bluray1080p))
@@ -64,10 +64,10 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Db.InsertMany(items);
 
-            Subject.DeleteForSeries(new List<int> { _series1.Id });
+            Subject.DeleteForNewspaper(new List<int> { _newspaper1.Id });
 
-            var removedItems = Subject.GetFilesBySeries(_series1.Id);
-            var nonRemovedItems = Subject.GetFilesBySeries(_series2.Id);
+            var removedItems = Subject.GetFilesByNewspaper(_newspaper1.Id);
+            var nonRemovedItems = Subject.GetFilesByNewspaper(_newspaper2.Id);
 
             removedItems.Should().HaveCount(0);
             nonRemovedItems.Should().HaveCount(1);

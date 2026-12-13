@@ -15,33 +15,33 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class ColonReplacementFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private Episode _episode1;
-        private EpisodeFile _episodeFile;
+        private Newspaper _newspaper;
+        private Issue _issue1;
+        private IssueFile _issueFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _newspaper = Builder<Newspaper>
                     .CreateNew()
                     .With(s => s.Title = "CSI: Vegas")
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameIssues = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Episode>.CreateNew()
+            _issue1 = Builder<Issue>.CreateNew()
                             .With(e => e.Title = "What Happens in Vegas")
                             .With(e => e.SeasonNumber = 1)
-                            .With(e => e.EpisodeNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
+                            .With(e => e.IssueNumber = 6)
+                            .With(e => e.AbsoluteIssueNumber = 100)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "NewsarrTest" };
+            _issueFile = new IssueFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "NewsarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -55,9 +55,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_colon_followed_by_space_with_space_dash_space_by_default()
         {
-            _namingConfig.StandardEpisodeFormat = "{Series Title}";
+            _namingConfig.StandardIssueFormat = "{Newspaper Title}";
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
                    .Should().Be("CSI - Vegas");
         }
 
@@ -66,41 +66,41 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("CSI: Vegas", ColonReplacementFormat.Delete, "CSI Vegas")]
         [TestCase("CSI: Vegas", ColonReplacementFormat.SpaceDash, "CSI - Vegas")]
         [TestCase("CSI: Vegas", ColonReplacementFormat.SpaceDashSpace, "CSI - Vegas")]
-        public void should_replace_colon_followed_by_space_with_expected_result(string seriesName, ColonReplacementFormat replacementFormat, string expected)
+        public void should_replace_colon_followed_by_space_with_expected_result(string newspaperName, ColonReplacementFormat replacementFormat, string expected)
         {
-            _series.Title = seriesName;
-            _namingConfig.StandardEpisodeFormat = "{Series Title}";
+            _newspaper.Title = newspaperName;
+            _namingConfig.StandardIssueFormat = "{Newspaper Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
                 .Should().Be(expected);
         }
 
-        [TestCase("Series:Title", ColonReplacementFormat.Smart, "Series-Title")]
-        [TestCase("Series:Title", ColonReplacementFormat.Dash, "Series-Title")]
-        [TestCase("Series:Title", ColonReplacementFormat.Delete, "SeriesTitle")]
-        [TestCase("Series:Title", ColonReplacementFormat.SpaceDash, "Series -Title")]
-        [TestCase("Series:Title", ColonReplacementFormat.SpaceDashSpace, "Series - Title")]
-        public void should_replace_colon_with_expected_result(string seriesName, ColonReplacementFormat replacementFormat, string expected)
+        [TestCase("Newspaper:Title", ColonReplacementFormat.Smart, "Newspaper-Title")]
+        [TestCase("Newspaper:Title", ColonReplacementFormat.Dash, "Newspaper-Title")]
+        [TestCase("Newspaper:Title", ColonReplacementFormat.Delete, "NewspaperTitle")]
+        [TestCase("Newspaper:Title", ColonReplacementFormat.SpaceDash, "Newspaper -Title")]
+        [TestCase("Newspaper:Title", ColonReplacementFormat.SpaceDashSpace, "Newspaper - Title")]
+        public void should_replace_colon_with_expected_result(string newspaperName, ColonReplacementFormat replacementFormat, string expected)
         {
-            _series.Title = seriesName;
-            _namingConfig.StandardEpisodeFormat = "{Series Title}";
+            _newspaper.Title = newspaperName;
+            _namingConfig.StandardIssueFormat = "{Newspaper Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
                 .Should().Be(expected);
         }
 
-        [TestCase("Series: Title", ColonReplacementFormat.Custom, "\ua789", "Series\ua789 Title")]
-        [TestCase("Series: Title", ColonReplacementFormat.Custom, "∶", "Series∶ Title")]
-        public void should_replace_colon_with_custom_format(string seriesName, ColonReplacementFormat replacementFormat, string customFormat, string expected)
+        [TestCase("Newspaper: Title", ColonReplacementFormat.Custom, "\ua789", "Newspaper\ua789 Title")]
+        [TestCase("Newspaper: Title", ColonReplacementFormat.Custom, "∶", "Newspaper∶ Title")]
+        public void should_replace_colon_with_custom_format(string newspaperName, ColonReplacementFormat replacementFormat, string customFormat, string expected)
         {
-            _series.Title = seriesName;
-            _namingConfig.StandardEpisodeFormat = "{Series Title}";
+            _newspaper.Title = newspaperName;
+            _namingConfig.StandardIssueFormat = "{Newspaper Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
             _namingConfig.CustomColonReplacementFormat = customFormat;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Issue> { _issue1 }, _newspaper, _issueFile)
                 .Should().Be(expected);
         }
     }

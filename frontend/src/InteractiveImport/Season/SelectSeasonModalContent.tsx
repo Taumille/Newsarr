@@ -5,13 +5,13 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
-import { Season } from 'Series/Series';
-import { useSingleSeries } from 'Series/useSeries';
+import { Season } from 'Newspaper/Newspaper';
+import { useSingleNewspaper } from 'Newspaper/useNewspaper';
 import translate from 'Utilities/String/translate';
 import SelectSeasonRow from './SelectSeasonRow';
 
 interface SelectSeasonModalContentProps {
-  seriesId?: number;
+  newspaperId?: number;
   modalTitle: string;
   selectedSeasonNumbers?: number[];
   onSeasonSelect?(seasonNumber: number): void;
@@ -21,18 +21,18 @@ interface SelectSeasonModalContentProps {
 
 function SelectSeasonModalContent(props: SelectSeasonModalContentProps) {
   const {
-    seriesId,
+    newspaperId,
     modalTitle,
     selectedSeasonNumbers = [],
     onSeasonSelect,
     onSeasonsSelect,
     onModalClose,
   } = props;
-  const series = useSingleSeries(seriesId);
+  const newspaper = useSingleNewspaper(newspaperId);
   const [selected, setSelected] = useState(selectedSeasonNumbers);
   const seasons = useMemo<Season[]>(() => {
-    return series?.seasons.slice(0).reverse() || [];
-  }, [series]);
+    return newspaper?.seasons.slice(0).reverse() || [];
+  }, [newspaper]);
 
   const handleSeasonPress = useCallback(
     (seasonNumber: number) => {
