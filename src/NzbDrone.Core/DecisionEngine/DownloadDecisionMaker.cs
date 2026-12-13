@@ -103,7 +103,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                         if (remoteIssue.Newspaper == null)
                         {
-                            var matchingTvdbId = _sceneMappingService.FindTvdbId(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle, parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1));
+                            var matchingTvdbId = _sceneMappingService.FindTvdbId(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle);
 
                             if (remoteIssue.AmbiguousNewspaper.IsAmbiguous())
                             {

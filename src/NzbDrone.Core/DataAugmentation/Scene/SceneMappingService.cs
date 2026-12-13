@@ -14,12 +14,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 {
     public interface ISceneMappingService
     {
-        List<string> GetSceneNames(int tvdbId, List<int> seasonNumbers, List<int> sceneSeasonNumbers);
-        int? FindTvdbId(string sceneTitle, string releaseTitle, int sceneSeasonNumber);
+        int? FindTvdbId(string sceneTitle, string releaseTitle);
         List<SceneMapping> FindByTvdbId(int tvdbId);
-        SceneMapping FindSceneMapping(string sceneTitle, string releaseTitle, int sceneSeasonNumber);
-        Dictionary<int, SceneMapping> FindSceneMappings(string sceneTitle, string releaseTitle, int tvdbId, IEnumerable<int> sceneSeasonNumbers);
-        int? GetSceneSeasonNumber(string newspaperTitle, string releaseTitle);
+        SceneMapping FindSceneMapping(string sceneTitle, string releaseTitle);
     }
 
     public class SceneMappingService : ISceneMappingService,
@@ -51,28 +48,9 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             _findByTvdbIdCache = cacheManager.GetCacheDictionary<List<SceneMapping>>(GetType(), "find_tvdb_id");
         }
 
-        public List<string> GetSceneNames(int tvdbId, List<int> seasonNumbers, List<int> sceneSeasonNumbers)
+        public int? FindTvdbId(string newspaperTitle, string releaseTitle)
         {
-            var mappings = FindByTvdbId(tvdbId);
-
-            if (mappings == null)
-            {
-                return new List<string>();
-            }
-
-            var names = mappings.Where(n => seasonNumbers.Contains(n.SeasonNumber ?? -1) ||
-                                            sceneSeasonNumbers.Contains(n.SceneSeasonNumber ?? -1) ||
-                                            ((n.SeasonNumber ?? -1) == -1 && (n.SceneSeasonNumber ?? -1) == -1 && n.SceneOrigin != "tvdb"))
-                                .Select(n => n.SearchTerm)
-                                .Distinct(StringComparer.InvariantCultureIgnoreCase)
-                                .ToList();
-
-            return names;
-        }
-
-        public int? FindTvdbId(string newspaperTitle, string releaseTitle, int sceneSeasonNumber)
-        {
-            return FindSceneMapping(newspaperTitle, releaseTitle, sceneSeasonNumber)?.TvdbId;
+            return FindSceneMapping(newspaperTitle, releaseTitle)?.TvdbId;
         }
 
         public List<SceneMapping> FindByTvdbId(int tvdbId)
@@ -92,7 +70,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             return mappings;
         }
 
-        public SceneMapping FindSceneMapping(string newspaperTitle, string releaseTitle, int sceneSeasonNumber)
+        public SceneMapping FindSceneMapping(string newspaperTitle, string releaseTitle)
         {
             if (newspaperTitle.IsNullOrWhiteSpace())
             {
@@ -105,8 +83,6 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             {
                 return null;
             }
-
-            mappings = FilterSceneMappings(mappings, sceneSeasonNumber);
 
             var distinctMappings = mappings.DistinctBy(v => v.TvdbId).ToList();
 
@@ -123,40 +99,6 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             }
 
             throw new InvalidSceneMappingException(mappings, releaseTitle);
-        }
-
-        public Dictionary<int, SceneMapping> FindSceneMappings(string newspaperTitle, string releaseTitle, int tvdbId, IEnumerable<int> sceneSeasonNumbers)
-        {
-            var result = new Dictionary<int, SceneMapping>();
-
-            if (newspaperTitle.IsNullOrWhiteSpace())
-            {
-                return result;
-            }
-
-            var mappings = FindMappings(newspaperTitle, releaseTitle)?.Where(v => v.TvdbId == tvdbId).ToList();
-
-            if (mappings == null || mappings.Empty())
-            {
-                return result;
-            }
-
-            foreach (var sceneSeasonNumber in sceneSeasonNumbers)
-            {
-                var mapping = FilterSceneMappings(mappings, sceneSeasonNumber).FirstOrDefault();
-
-                if (mapping != null)
-                {
-                    result[sceneSeasonNumber] = mapping;
-                }
-            }
-
-            return result;
-        }
-
-        public int? GetSceneSeasonNumber(string newspaperTitle, string releaseTitle)
-        {
-            return FindSceneMapping(newspaperTitle, releaseTitle, -1)?.SceneSeasonNumber;
         }
 
         private void UpdateMappings()
@@ -267,8 +209,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                 return candidates;
             }
 
-            var exactMatch = candidates.OrderByDescending(v => v.SeasonNumber)
-                                       .Where(v => v.Title == newspaperTitle)
+            var exactMatch = candidates.Where(v => v.Title == newspaperTitle)
                                        .ToList();
 
             if (exactMatch.Any())
@@ -277,7 +218,6 @@ namespace NzbDrone.Core.DataAugmentation.Scene
             }
 
             var closestMatch = candidates.OrderBy(v => newspaperTitle.LevenshteinDistance(v.Title, 10, 1, 10))
-                                         .ThenByDescending(v => v.SeasonNumber)
                                          .First();
 
             return candidates.Where(v => v.Title == closestMatch.Title).ToList();
@@ -307,31 +247,6 @@ namespace NzbDrone.Core.DataAugmentation.Scene
 
             if (filteredCandidates.Any())
             {
-                return filteredCandidates;
-            }
-
-            return normalCandidates;
-        }
-
-        private List<SceneMapping> FilterSceneMappings(List<SceneMapping> candidates, int sceneSeasonNumber)
-        {
-            var filteredCandidates = candidates.Where(v => (v.SceneSeasonNumber ?? -1) != -1 && (v.SeasonNumber ?? -1) != -1).ToList();
-            var normalCandidates = candidates.Except(filteredCandidates).ToList();
-
-            if (sceneSeasonNumber == -1)
-            {
-                return normalCandidates;
-            }
-
-            if (filteredCandidates.Any())
-            {
-                filteredCandidates = filteredCandidates.Where(v => v.SceneSeasonNumber <= sceneSeasonNumber)
-                                                       .GroupBy(v => v.Title)
-                                                       .Select(d => d.OrderByDescending(v => v.SceneSeasonNumber)
-                                                                     .ThenByDescending(v => v.SeasonNumber)
-                                                                     .First())
-                                                       .ToList();
-
                 return filteredCandidates;
             }
 

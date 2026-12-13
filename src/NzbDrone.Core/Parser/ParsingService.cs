@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Parser
                 return CreateResult(SelectTitleMatch(_newspaperService.FindAllByTitle(title), ambiguousNewspaper), NewspaperMatchType.Title);
             }
 
-            var tvdbId = _sceneMappingService.FindTvdbId(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle, parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1));
+            var tvdbId = _sceneMappingService.FindTvdbId(parsedIssueInfo.NewspaperTitle, parsedIssueInfo.ReleaseTitle);
 
             if (tvdbId.HasValue)
             {
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Parser
 
                 if (newspaper == null)
                 {
-                    tvdbId = _sceneMappingService.FindTvdbId(title, parsedIssueInfo.ReleaseTitle, parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1));
+                    tvdbId = _sceneMappingService.FindTvdbId(title, parsedIssueInfo.ReleaseTitle);
                 }
 
                 if (!tvdbId.HasValue)
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Parser
         {
             var year = parsedIssueInfo.NewspaperTitleInfo.Year;
             var titleWithoutyear = parsedIssueInfo.NewspaperTitleInfo.TitleWithoutYear;
-            var tvdbId = _sceneMappingService.FindTvdbId(titleWithoutyear, parsedIssueInfo.ReleaseTitle, parsedIssueInfo.SeasonNumbers.FirstOrDefault(-1));
+            var tvdbId = _sceneMappingService.FindTvdbId(titleWithoutyear, parsedIssueInfo.ReleaseTitle);
 
             if (tvdbId.HasValue)
             {

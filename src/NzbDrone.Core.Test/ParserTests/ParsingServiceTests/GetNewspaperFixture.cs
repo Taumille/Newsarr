@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             var newspaper = new Newspaper { TvdbId = 100 };
             Mocker.GetMock<INewspaperService>().Setup(v => v.FindAllByTitle("Welcome")).Returns(new List<Newspaper> { newspaper });
-            Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindTvdbId("Mairimashita", It.IsAny<string>(), It.IsAny<int>())).Returns(100);
+            Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindTvdbId("Mairimashita", It.IsAny<string>())).Returns(100);
 
             var result = Subject.GetNewspaper("Welcome (Mairimashita).S01E01.720p.WEB-DL-Viva");
 
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             var newspaper = new Newspaper { Id = 1, TvdbId = 100 };
 
-            Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindTvdbId("30 Stone", It.IsAny<string>(), It.IsAny<int>())).Returns(100);
+            Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindTvdbId("30 Stone", It.IsAny<string>())).Returns(100);
             Mocker.GetMock<INewspaperService>().Setup(v => v.FindByTvdbId(100)).Returns(newspaper);
 
             var result = Subject.GetNewspaperMatch("30.Stone.S01E01.720p.hdtv");
