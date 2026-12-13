@@ -23,6 +23,5 @@ public class OverrideReleaseResource
 public class SearchInfoResource
 {
     public int? NewspaperId { get; set; }
-    public int? SeasonNumber { get; set; }
     public int? IssueId { get; set; }
 }

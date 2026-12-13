@@ -11,7 +11,6 @@ public class NewspaperEditorResource
     public int? QualityProfileId { get; set; }
     public Language? Language { get; set; }
     public NewspaperTypes? NewspaperType { get; set; }
-    public bool? SeasonFolder { get; set; }
     public string? RootFolderPath { get; set; }
     public List<int> Tags { get; set; } = [];
     public ApplyTags ApplyTags { get; set; }

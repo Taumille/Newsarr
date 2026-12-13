@@ -129,22 +129,6 @@ public class HistoryController : Controller
         }).ToList());
     }
 
-    [HttpGet("season")]
-    [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetSeasonHistory(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
-    {
-        var newspaper = _newspaperService.GetNewspaper(newspaperId);
-        var includeNewspaper = includeSubresources.Contains(HistorySubresource.Newspaper);
-        var includeIssue = includeSubresources.Contains(HistorySubresource.Issue);
-
-        return TypedResults.Ok(_historyService.GetBySeason(newspaperId, seasonNumber, eventType).Select(h =>
-        {
-            h.Newspaper = newspaper;
-
-            return MapToResource(h, includeNewspaper, includeIssue);
-        }).ToList());
-    }
-
     [HttpGet("issue")]
     [Produces("application/json")]
     public Ok<List<HistoryResource>> GetIssueHistory(int issueId, IssueHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)

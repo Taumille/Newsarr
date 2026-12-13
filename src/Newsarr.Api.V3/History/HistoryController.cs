@@ -106,19 +106,9 @@ namespace Newsarr.Api.V3.History
 
         [HttpGet("newspaper")]
         [Produces("application/json")]
-        public List<HistoryResource> GetNewspaperHistory(int newspaperId, int? seasonNumber, IssueHistoryEventType? eventType = null, bool includeNewspaper = false, bool includeIssue = false)
+        public List<HistoryResource> GetNewspaperHistory(int newspaperId, IssueHistoryEventType? eventType = null, bool includeNewspaper = false, bool includeIssue = false)
         {
             var newspaper = _newspaperService.GetNewspaper(newspaperId);
-
-            if (seasonNumber.HasValue)
-            {
-                return _historyService.GetBySeason(newspaperId, seasonNumber.Value, eventType).Select(h =>
-                {
-                    h.Newspaper = newspaper;
-
-                    return MapToResource(h, includeNewspaper, includeIssue);
-                }).ToList();
-            }
 
             return _historyService.GetByNewspaper(newspaperId, eventType).Select(h =>
             {

@@ -15,7 +15,6 @@ namespace NzbDrone.Core.History
         IssueHistory MostRecentForDownloadId(string downloadId);
         List<IssueHistory> FindByDownloadId(string downloadId);
         List<IssueHistory> GetByNewspaper(int newspaperId, IssueHistoryEventType? eventType);
-        List<IssueHistory> GetBySeason(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType);
         List<IssueHistory> GetByIssue(int issueId, IssueHistoryEventType? eventType);
         List<IssueHistory> FindDownloadHistory(int idNewspaperId, QualityModel quality);
         void DeleteForNewspaper(List<int> newspaperIds);
@@ -64,27 +63,6 @@ namespace NzbDrone.Core.History
             }
 
             return Query(builder).OrderByDescending(h => h.Date).ToList();
-        }
-
-        public List<IssueHistory> GetBySeason(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType)
-        {
-            var builder = Builder()
-                .Join<IssueHistory, Issue>((h, a) => h.IssueId == a.Id)
-                .Join<IssueHistory, Newspaper>((h, a) => h.NewspaperId == a.Id)
-                .Where<IssueHistory>(h => h.NewspaperId == newspaperId);
-
-            if (eventType.HasValue)
-            {
-                builder.Where<IssueHistory>(h => h.EventType == eventType);
-            }
-
-            return _database.QueryJoined<IssueHistory, Issue>(
-                builder,
-                (history, issue) =>
-                {
-                    history.Issue = issue;
-                    return history;
-                }).OrderByDescending(h => h.Date).ToList();
         }
 
         public List<IssueHistory> GetByIssue(int issueId, IssueHistoryEventType? eventType)

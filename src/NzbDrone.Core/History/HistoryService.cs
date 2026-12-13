@@ -22,7 +22,6 @@ namespace NzbDrone.Core.History
         IssueHistory MostRecentForDownloadId(string downloadId);
         IssueHistory Get(int historyId);
         List<IssueHistory> GetByNewspaper(int newspaperId, IssueHistoryEventType? eventType);
-        List<IssueHistory> GetBySeason(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType);
         List<IssueHistory> GetByIssue(int issueId, IssueHistoryEventType? eventType);
         List<IssueHistory> Find(string downloadId, IssueHistoryEventType eventType);
         List<IssueHistory> FindByDownloadId(string downloadId);
@@ -76,11 +75,6 @@ namespace NzbDrone.Core.History
         public List<IssueHistory> GetByNewspaper(int newspaperId, IssueHistoryEventType? eventType)
         {
             return _historyRepository.GetByNewspaper(newspaperId, eventType);
-        }
-
-        public List<IssueHistory> GetBySeason(int newspaperId, int seasonNumber, IssueHistoryEventType? eventType)
-        {
-            return _historyRepository.GetBySeason(newspaperId, seasonNumber, eventType);
         }
 
         public List<IssueHistory> GetByIssue(int issueId, IssueHistoryEventType? eventType)

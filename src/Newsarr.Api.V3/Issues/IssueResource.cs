@@ -16,7 +16,6 @@ namespace Newsarr.Api.V3.Issues
         public int NewspaperId { get; set; }
         public int TvdbId { get; set; }
         public int IssueFileId { get; set; }
-        public int SeasonNumber { get; set; }
         public int IssueNumber { get; set; }
         public string Title { get; set; }
         public string AirDate { get; set; }
@@ -31,7 +30,6 @@ namespace Newsarr.Api.V3.Issues
         public int? AbsoluteIssueNumber { get; set; }
         public int? SceneAbsoluteIssueNumber { get; set; }
         public int? SceneIssueNumber { get; set; }
-        public int? SceneSeasonNumber { get; set; }
         public bool UnverifiedSceneNumbering { get; set; }
         public NewspaperResource Newspaper { get; set; }
         public List<MediaCover> Images { get; set; }
