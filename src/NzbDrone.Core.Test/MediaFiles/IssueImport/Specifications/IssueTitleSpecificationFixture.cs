@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
-using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.IssueImport;
@@ -101,78 +100,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Specifications
                   .Returns(IssueTitleRequiredType.Never);
 
             Subject.IsSatisfiedBy(_localIssue, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_accept_if_issue_title_is_required_for_bulk_season_releases_and_not_bulk_season()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.IssueTitleRequired)
-                  .Returns(IssueTitleRequiredType.BulkSeasonReleases);
-
-            Mocker.GetMock<IIssueService>()
-                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
-                  .Returns(Builder<Issue>.CreateListOfSize(5).BuildList());
-
-            Subject.IsSatisfiedBy(_localIssue, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_accept_if_issue_title_is_required_for_bulk_season_releases()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.IssueTitleRequired)
-                  .Returns(IssueTitleRequiredType.BulkSeasonReleases);
-
-            Mocker.GetMock<IIssueService>()
-                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
-                  .Returns(Builder<Issue>.CreateListOfSize(5)
-                                           .All()
-                                           .With(e => e.AirDateUtc == _localIssue.Issues.First().AirDateUtc)
-                                           .BuildList());
-
-            Subject.IsSatisfiedBy(_localIssue, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_reject_if_issue_title_is_required_for_bulk_season_releases_and_it_is_missing()
-        {
-            _localIssue.Issues.First().Title = "TBA";
-
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.IssueTitleRequired)
-                  .Returns(IssueTitleRequiredType.BulkSeasonReleases);
-
-            Mocker.GetMock<IIssueService>()
-                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
-                  .Returns(Builder<Issue>.CreateListOfSize(5)
-                                           .All()
-                                           .With(e => e.AirDateUtc = _localIssue.Issues.First().AirDateUtc)
-                                           .BuildList());
-
-            Subject.IsSatisfiedBy(_localIssue, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_reject_if_issue_title_is_required_for_bulk_season_releases_and_some_issues_do_not_have_air_date()
-        {
-            _localIssue.Issues.First().Title = "TBA";
-
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.IssueTitleRequired)
-                  .Returns(IssueTitleRequiredType.BulkSeasonReleases);
-
-            Mocker.GetMock<IIssueService>()
-                  .Setup(s => s.GetIssueByNewspaper(It.IsAny<int>()))
-                  .Returns(Builder<Issue>.CreateListOfSize(5)
-                                           .All()
-                                           .With(e => e.Title  = "TBA")
-                                           .With(e => e.AirDateUtc = null)
-                                           .TheFirst(1)
-                                           .With(e => e.AirDateUtc = _localIssue.Issues.First().AirDateUtc)
-                                           .BuildList());
-
-            Subject.IsSatisfiedBy(_localIssue, null).Accepted.Should().BeFalse();
         }
     }
 }

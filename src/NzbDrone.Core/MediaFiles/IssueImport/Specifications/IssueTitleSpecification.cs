@@ -1,12 +1,10 @@
 using System;
-using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
 {
@@ -14,17 +12,14 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
     {
         private readonly IConfigService _configService;
         private readonly IBuildFileNames _buildFileNames;
-        private readonly IIssueService _issueService;
         private readonly Logger _logger;
 
         public IssueTitleSpecification(IConfigService configService,
                                          IBuildFileNames buildFileNames,
-                                         IIssueService issueService,
                                          Logger logger)
         {
             _configService = configService;
             _buildFileNames = buildFileNames;
-            _issueService = issueService;
             _logger = logger;
         }
 
@@ -51,20 +46,6 @@ namespace NzbDrone.Core.MediaFiles.IssueImport.Specifications
             }
 
             var issues = localIssue.Issues;
-            var firstIssue = issues.First();
-            var issuesInNewspaper = _issueService.GetIssueByNewspaper(firstIssue.NewspaperId);
-            var allIssuesOnTheSameDay = firstIssue.AirDateUtc.HasValue && issues.All(e =>
-                                              !e.AirDateUtc.HasValue ||
-                                              e.AirDateUtc.Value == firstIssue.AirDateUtc.Value);
-
-            if (issueTitleRequired == IssueTitleRequiredType.BulkSeasonReleases &&
-                allIssuesOnTheSameDay &&
-                issuesInNewspaper.Count(e => !e.AirDateUtc.HasValue ||
-                                            e.AirDateUtc.Value == firstIssue.AirDateUtc.Value) < 4)
-            {
-                _logger.Debug("Issue title only required for bulk season releases");
-                return ImportSpecDecision.Accept();
-            }
 
             foreach (var issue in issues)
             {

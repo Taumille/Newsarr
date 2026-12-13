@@ -1,8 +1,3 @@
-type ReleaseType =
-  | 'unknown'
-  | 'singleIssue'
-  | 'multiIssue'
-  | 'seasonPack'
-  | 'multiSeasonPack';
+type ReleaseType = 'unknown' | 'singleIssue' | 'multiIssue';
 
 export default ReleaseType;

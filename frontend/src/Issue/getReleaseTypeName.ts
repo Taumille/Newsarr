@@ -9,10 +9,6 @@ export default function getReleaseTypeName(
       return translate('SingleIssue');
     case 'multiIssue':
       return translate('MultiIssue');
-    case 'seasonPack':
-      return translate('SeasonPack');
-    case 'multiSeasonPack':
-      return translate('MultiSeasonPack');
     default:
       return translate('Unknown');
   }

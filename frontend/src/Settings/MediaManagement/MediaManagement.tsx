@@ -35,12 +35,6 @@ const issueTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
-    key: 'bulkSeasonReleases',
-    get value() {
-      return translate('OnlyForBulkSeasonReleases');
-    },
-  },
-  {
     key: 'never',
     get value() {
       return translate('Never');

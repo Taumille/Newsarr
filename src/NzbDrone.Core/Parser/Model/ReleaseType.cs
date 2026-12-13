@@ -10,12 +10,6 @@ namespace NzbDrone.Core.Parser.Model
         SingleIssue = 1,
 
         [FieldOption(label: "Multi-Issue")]
-        MultiIssue = 2,
-
-        [FieldOption(label: "Season Pack")]
-        SeasonPack = 3,
-
-        [FieldOption(label: "Multi-Season Pack")]
-        MultiSeasonPack = 4
+        MultiIssue = 2
     }
 }

@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Manual
 
         private ManualImportItem Reprocess()
         {
-            return Subject.ReprocessItem(_path, null, _newspaper.Id, new List<int> { 1 }, null, new QualityModel(), null, 0, ReleaseType.MultiSeasonPack);
+            return Subject.ReprocessItem(_path, null, _newspaper.Id, new List<int> { 1 }, null, new QualityModel(), null, 0, ReleaseType.Unknown);
         }
 
         [Test]

@@ -31,18 +31,6 @@ const options = [
       return translate('MultiIssue');
     },
   },
-  {
-    key: 'seasonPack',
-    get value() {
-      return translate('SeasonPack');
-    },
-  },
-  {
-    key: 'multiSeasonPack',
-    get value() {
-      return translate('MultiSeasonPack');
-    },
-  },
 ];
 
 interface SelectReleaseTypeModalContentProps {

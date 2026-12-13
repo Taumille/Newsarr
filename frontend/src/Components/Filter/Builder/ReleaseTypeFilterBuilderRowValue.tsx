@@ -23,18 +23,6 @@ const releaseTypeList = [
       return translate('MultiIssue');
     },
   },
-  {
-    id: 'seasonPack',
-    get name() {
-      return translate('SeasonPack');
-    },
-  },
-  {
-    id: 'multiSeasonPack',
-    get name() {
-      return translate('MultiSeasonPack');
-    },
-  },
 ];
 
 type ReleaseTypeFilterBuilderRowValueProps<T> = Omit<
