@@ -253,45 +253,18 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (!SupportsIssueSearch)
+            if (!SupportsTvTextSearches && !SupportsSearch)
             {
-                _logger.Debug("Indexer capabilities lacking season & ep query parameters, no Daily newspaper search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q/title search parameters, no newspaper issue search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
 
-            if (!SupportsTvTextSearches && !SupportsTvIdSearches)
-            {
-                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Daily newspaper search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTvIdPageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
-            }
-
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
-            }
-
-            pageableRequests.AddTier();
-
-            if (searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
-            }
+            // Issues are identified by their publication date, so search by title and date.
+            AddDatePageableRequests(pageableRequests,
+                Settings.Categories,
+                searchCriteria,
+                searchCriteria.AirDate);
 
             return pageableRequests;
         }
@@ -444,6 +417,46 @@ namespace NzbDrone.Core.Indexers.Newznab
                         Settings.Categories,
                         "tvsearch",
                         $"&q={NewsnabifyTitle(queryTitle)}{parameters}"));
+                }
+            }
+        }
+
+        private void AddDatePageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, DateTime date)
+        {
+            var dateString = date.ToString("yyyy-MM-dd");
+
+            if (SupportsSearch)
+            {
+                var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
+
+                foreach (var queryTitle in queryTitles)
+                {
+                    chain.Add(GetPagedRequests(MaxPages,
+                        categories,
+                        "search",
+                        $"&q={NewsnabifyTitle(queryTitle)}+{dateString}"));
+                }
+            }
+            else if (SupportsTvQuerySearch)
+            {
+                var queryTitles = TvTextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
+
+                foreach (var queryTitle in queryTitles)
+                {
+                    chain.Add(GetPagedRequests(MaxPages,
+                        categories,
+                        "tvsearch",
+                        $"&q={NewsnabifyTitle(queryTitle)}+{dateString}"));
+                }
+            }
+            else if (SupportsTvTitleSearch)
+            {
+                foreach (var searchTerm in searchCriteria.SceneTitles)
+                {
+                    chain.Add(GetPagedRequests(MaxPages,
+                        categories,
+                        "tvsearch",
+                        $"&title={Uri.EscapeDataString($"{searchTerm} {dateString}")}"));
                 }
             }
         }

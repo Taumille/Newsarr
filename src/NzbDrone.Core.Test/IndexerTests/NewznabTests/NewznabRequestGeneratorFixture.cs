@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -13,6 +14,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
     public class NewznabRequestGeneratorFixture : CoreTest<NewznabRequestGenerator>
     {
         private SingleIssueSearchCriteria _singleIssueSearchCriteria;
+        private DailyIssueSearchCriteria _dailyIssueSearchCriteria;
         private AnimeIssueSearchCriteria _animeSearchCriteria;
         private NewznabCapabilities _capabilities;
 
@@ -37,6 +39,13 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 Newspaper = new Tv.Newspaper { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
                 SceneTitles = new List<string> { "Monkey Island" },
                 IssueNumber = 2
+            };
+
+            _dailyIssueSearchCriteria = new DailyIssueSearchCriteria
+            {
+                Newspaper = new Tv.Newspaper { TvdbId = 20 },
+                SceneTitles = new List<string> { "Monkey Island" },
+                AirDate = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc)
             };
 
             _animeSearchCriteria = new AnimeIssueSearchCriteria()
@@ -379,6 +388,70 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             pageTier.Url.Query.Should().Contain("and");
             pageTier.Url.Query.Should().NotContain(" & ");
             pageTier.Url.Query.Should().NotContain("%26");
+        }
+
+        [Test]
+        public void should_search_daily_issue_by_title_and_date()
+        {
+            var results = Subject.GetSearchRequests(_dailyIssueSearchCriteria);
+
+            results.GetAllTiers().Should().HaveCount(1);
+
+            var page = results.GetAllTiers().First().First();
+
+            page.Url.FullUri.Should().Contain("?t=search&");
+            page.Url.Query.Should().Contain("q=Monkey%20Island+2026-01-15");
+        }
+
+        [Test]
+        public void should_not_use_season_or_ep_or_ids_for_daily_issue_search()
+        {
+            var results = Subject.GetSearchRequests(_dailyIssueSearchCriteria);
+
+            var page = results.GetAllTiers().First().First();
+
+            page.Url.FullUri.Should().NotContain("season=");
+            page.Url.FullUri.Should().NotContain("ep=");
+            page.Url.FullUri.Should().NotContain("tvdbid=");
+        }
+
+        [Test]
+        public void should_search_daily_issue_via_tvsearch_q_when_generic_search_unsupported()
+        {
+            _capabilities.SupportedSearchParameters = null;
+            _capabilities.SupportedTvSearchParameters = new[] { "q" };
+
+            var results = Subject.GetSearchRequests(_dailyIssueSearchCriteria);
+
+            var page = results.GetAllTiers().First().First();
+
+            page.Url.FullUri.Should().Contain("?t=tvsearch&");
+            page.Url.Query.Should().Contain("q=Monkey%20Island+2026-01-15");
+        }
+
+        [Test]
+        public void should_search_daily_issue_by_title_when_query_unsupported()
+        {
+            _capabilities.SupportedSearchParameters = null;
+            _capabilities.SupportedTvSearchParameters = new[] { "title" };
+
+            var results = Subject.GetSearchRequests(_dailyIssueSearchCriteria);
+
+            var page = results.GetAllTiers().First().First();
+
+            page.Url.FullUri.Should().Contain("?t=tvsearch&");
+            page.Url.Query.Should().Contain("title=Monkey%20Island%202026-01-15");
+        }
+
+        [Test]
+        public void should_not_search_daily_issue_when_no_text_search_supported()
+        {
+            _capabilities.SupportedSearchParameters = null;
+            _capabilities.SupportedTvSearchParameters = new[] { "tvdbid", "rid" };
+
+            var results = Subject.GetSearchRequests(_dailyIssueSearchCriteria);
+
+            results.GetAllTiers().Should().BeEmpty();
         }
     }
 }

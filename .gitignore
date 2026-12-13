@@ -167,4 +167,7 @@ dotnet-tools.json
 # Ignore Jetbrains IntelliJ Workspace Directories
 .idea/
 
+# Ignore exported OpenCode session transcripts
+/session-*.md
+
 frontend/src/**/*.module.css.d.ts
