@@ -23,15 +23,15 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Aggregation.Aggregators
         [Test]
         public void should_prefer_downloadclient()
         {
-            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL-Wizzy");
-            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL-Drone");
-            var downloadClientIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL-Viva");
+            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL-Wizzy");
+            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL-Drone");
+            var downloadClientIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL-Viva");
             var localIssue = new LocalIssue
             {
                 FileIssueInfo = fileIssueInfo,
                 FolderIssueInfo = folderIssueInfo,
                 DownloadClientIssueInfo = downloadClientIssueInfo,
-                Path = @"C:\Test\Unsorted TV\Newspaper.Title.S01\Newspaper.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Newspaper.Title.2024.10.11\Newspaper.Title.2024.10.11.WEB-DL.mkv".AsOsAgnostic(),
                 Newspaper = _newspaper
             };
 
@@ -43,15 +43,15 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Aggregation.Aggregators
         [Test]
         public void should_prefer_folder()
         {
-            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL-Wizzy");
-            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL-Drone");
-            var downloadClientIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL");
+            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL-Wizzy");
+            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL-Drone");
+            var downloadClientIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL");
             var localIssue = new LocalIssue
             {
                 FileIssueInfo = fileIssueInfo,
                 FolderIssueInfo = folderIssueInfo,
                 DownloadClientIssueInfo = downloadClientIssueInfo,
-                Path = @"C:\Test\Unsorted TV\Newspaper.Title.S01\Newspaper.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Newspaper.Title.2024.10.11\Newspaper.Title.2024.10.11.WEB-DL.mkv".AsOsAgnostic(),
                 Newspaper = _newspaper
             };
 
@@ -63,15 +63,15 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Aggregation.Aggregators
         [Test]
         public void should_fallback_to_file()
         {
-            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL-Wizzy");
-            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL");
-            var downloadClientIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01.WEB-DL");
+            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL-Wizzy");
+            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL");
+            var downloadClientIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.WEB-DL");
             var localIssue = new LocalIssue
             {
                 FileIssueInfo = fileIssueInfo,
                 FolderIssueInfo = folderIssueInfo,
                 DownloadClientIssueInfo = downloadClientIssueInfo,
-                Path = @"C:\Test\Unsorted TV\Newspaper.Title.S01\Newspaper.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Newspaper.Title.2024.10.11\Newspaper.Title.2024.10.11.mkv".AsOsAgnostic(),
                 Newspaper = _newspaper
             };
 

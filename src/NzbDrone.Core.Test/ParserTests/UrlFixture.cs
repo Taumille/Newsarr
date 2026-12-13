@@ -8,22 +8,9 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class UrlFixture : CoreTest
     {
-        [TestCase("[www.test.com] - Newspaper.S03E14.720p.HDTV.X264-DIMENSION", "Newspaper")]
-        [TestCase("test.net - Newspaper.S03E14.720p.HDTV.X264-DIMENSION", "Newspaper")]
-        [TestCase("[www.test-hyphen.com] - Newspaper.S03E14.720p.HDTV.X264-DIMENSION", "Newspaper")]
-        [TestCase("www.test123.org - Newspaper.S03E14.720p.HDTV.X264-DIMENSION", "Newspaper")]
-        [TestCase("[test.co.uk] - Newspaper.S03E14.720p.HDTV.X264-DIMENSION", "Newspaper")]
-        [TestCase("www.test-hyphen.net.au - Newspaper.S03E14.720p.HDTV.X264-DIMENSION", "Newspaper")]
-        [TestCase("[www.test123.co.nz] - Newspaper.S03E14.720p.HDTV.X264-DIMENSION", "Newspaper")]
-        [TestCase("test-hyphen123.org.au - Newspaper.S03E14.720p.HDTV.X264-DIMENSION", "Newspaper")]
-        [TestCase("[www.test123.de] - Mad Newspaper - Season 1 [Bluray720p]", "Mad Newspaper")]
-        [TestCase("www.test-hyphen.de - Mad Newspaper - Season 1 [Bluray1080p]", "Mad Newspaper")]
         [TestCase("[test-hyphen123.co.za] - The Daily Newspaper - 2023-05-26", "The Daily Newspaper")]
-        [TestCase("www.test123.co.za - The Newspaper Bros. (2006) - S01E01", "The Newspaper Bros. (2006)")]
-        [TestCase("[www.test-hyphen.ca] - Newspaper (2011) S01", "Newspaper (2011)")]
-        [TestCase("test123.ca - Newspaper Time S02 720p HDTV x264 CRON", "Newspaper Time")]
-        [TestCase("[www.test-hyphen123.co.za] - Newspaper Title S01E01", "Newspaper Title")]
-        [TestCase("(newspaperawake.com) Newspaper Super - 57 [720p] [English Subbed]", "Newspaper Super")]
+        [TestCase("www.test123.org - Newspaper Title - 2024-10-11 - Issue", "Newspaper Title")]
+        [TestCase("[www.test.com] - Newspaper.Title.2024.10.11.Issue", "Newspaper Title")]
 
         public void should_not_parse_url_in_name(string postTitle, string title)
         {

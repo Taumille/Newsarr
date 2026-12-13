@@ -24,13 +24,6 @@ namespace NzbDrone.Core.Test.ParserTests
             parsedIssueInfo.IsPossibleSpecialIssue.Should().BeTrue();
         }
 
-        [TestCase("Newspaper.Title.S01E01-E02.1080p.BluRay.x264-RlsGrp", ReleaseType.MultiIssue)]
-        [TestCase("Newspaper.Title.S01E01.1080p.BluRay.x264-RlsGrp", ReleaseType.SingleIssue)]
-        public void should_get_release_type(string title, ReleaseType expected)
-        {
-            Parser.Parser.ParseTitle(title).ReleaseType.Should().Be(expected);
-        }
-
         [Test]
         public void should_format_multi_issue()
         {

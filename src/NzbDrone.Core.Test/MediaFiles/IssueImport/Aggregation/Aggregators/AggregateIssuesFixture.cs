@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Aggregation.Aggregators
         [SetUp]
         public void Setup()
         {
-            _newspaper = Builder<Newspaper>.CreateNew().Build();
+            _newspaper = Builder<Newspaper>.CreateNew().With(s => s.NewspaperType = NewspaperTypes.Daily).Build();
 
             var augmenters = new List<Mock<IAggregateLocalIssue>>
                              {
@@ -37,13 +37,13 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_folder_when_it_contains_more_than_one_valid_video_file()
         {
-            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01");
-            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01");
+            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.720p.HDTV-Newsarr");
+            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11");
             var localIssue = new LocalIssue
             {
                 FileIssueInfo = fileIssueInfo,
                 FolderIssueInfo = folderIssueInfo,
-                Path = @"C:\Test\Unsorted TV\Newspaper.Title.S01\Newspaper.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Newspaper.Title.2024.10.11\Newspaper.Title.2024.10.11.mkv".AsOsAgnostic(),
                 Newspaper = _newspaper,
                 OtherVideoFiles = true
             };
@@ -57,13 +57,13 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_folder_name_if_file_name_is_scene_name()
         {
-            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01");
-            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01");
+            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11.720p.HDTV-Newsarr");
+            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11");
             var localIssue = new LocalIssue
             {
                 FileIssueInfo = fileIssueInfo,
                 FolderIssueInfo = folderIssueInfo,
-                Path = @"C:\Test\Unsorted TV\Newspaper.Title.S01E01\Newspaper.Title.S01E01.720p.HDTV-Newsarr.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Newspaper.Title.2024.10.11\Newspaper.Title.2024.10.11.720p.HDTV-Newsarr.mkv".AsOsAgnostic(),
                 Newspaper = _newspaper
             };
 
@@ -76,13 +76,13 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Aggregation.Aggregators
         [Test]
         public void should_use_folder_when_only_one_video_file()
         {
-            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01");
-            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01");
+            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11");
+            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.2024.10.11");
             var localIssue = new LocalIssue
             {
                 FileIssueInfo = fileIssueInfo,
                 FolderIssueInfo = folderIssueInfo,
-                Path = @"C:\Test\Unsorted TV\Newspaper.Title.S01E01\Newspaper.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted TV\Newspaper.Title.2024.10.11\Newspaper.Title.2024.10.11.mkv".AsOsAgnostic(),
                 Newspaper = _newspaper
             };
 
@@ -90,25 +90,6 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport.Aggregation.Aggregators
 
             Mocker.GetMock<IParsingService>()
                   .Verify(v => v.GetIssues(folderIssueInfo, _newspaper, localIssue.SceneSource, null), Times.Once());
-        }
-
-        [Test]
-        public void should_use_file_when_folder_is_absolute_and_file_is_not()
-        {
-            var fileIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.S01E01");
-            var folderIssueInfo = Parser.Parser.ParseTitle("Newspaper.Title.01");
-            var localIssue = new LocalIssue
-                               {
-                                   FileIssueInfo = fileIssueInfo,
-                                   FolderIssueInfo = folderIssueInfo,
-                                   Path = @"C:\Test\Unsorted TV\Newspaper.Title.101\Newspaper.Title.S01E01.mkv".AsOsAgnostic(),
-                                   Newspaper = _newspaper
-                               };
-
-            Subject.Aggregate(localIssue, null);
-
-            Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetIssues(fileIssueInfo, _newspaper, localIssue.SceneSource, null), Times.Once());
         }
     }
 }

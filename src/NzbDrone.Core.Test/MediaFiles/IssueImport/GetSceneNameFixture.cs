@@ -19,8 +19,8 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
     public class GetSceneNameFixture : CoreTest
     {
         private LocalIssue _localIssue;
-        private string _seasonName = "newspaper.title.s02.dvdrip.x264-ingot";
-        private string _issueName = "newspaper.title.s02e23.dvdrip.x264-ingot";
+        private string _seasonName = "newspaper.title.2024.dvdrip.x264-ingot";
+        private string _issueName = "newspaper.title.2024.10.11.dvdrip.x264-ingot";
 
         [SetUp]
         public void Setup()
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles.IssueImport
                             {
                                 Newspaper = newspaper,
                                 Issues = new List<Issue> { issue },
-                                Path = Path.Combine(newspaper.Path, "Newspaper Title - S02E23 - Issue Title.mkv"),
+                                Path = Path.Combine(newspaper.Path, "Newspaper Title - 2024-10-11 - Issue Title.mkv"),
                                 Quality = new QualityModel(Quality.Bluray720p),
                                 ReleaseGroup = "DRONE"
                             };

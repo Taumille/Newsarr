@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Wdtv
         [TestCase(".metathumb", MetadataType.IssueImage)]
         public void should_return_metadata_for_issue_if_valid_file_for_issue(string extension, MetadataType type)
         {
-            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue" + extension);
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.2024.10.11.issue" + extension);
 
             Subject.FindMetadataFile(_newspaper, path).Type.Should().Be(type);
         }
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Wdtv
         [Test]
         public void should_return_issue_metadata_for_wdtv_xml()
         {
-            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue.xml");
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.2024.10.11.issue.xml");
 
             GivenXmlRootElement(path, "details");
 
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Wdtv
         [TestCase(null)]
         public void should_return_null_for_xml_that_is_not_wdtv_metadata(string rootElement)
         {
-            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue_chapters.xml");
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.2024.10.11.issue_chapters.xml");
 
             GivenXmlRootElement(path, rootElement);
 

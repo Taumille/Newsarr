@@ -39,11 +39,12 @@ namespace NzbDrone.Core.Test.ParserTests
             ExceptionVerification.IgnoreWarns();
         }
 
-        [TestCase("علم نف) أ.دعادل الأبيض ٢٠٢٤ ٣ ٣")]
         [TestCase("ror-240618_1007-1022-")]
         public void should_parse_unknown_formats_without_error(string title)
         {
-            Parser.Parser.ParseTitle(title).Should().NotBeNull();
+            var action = () => Parser.Parser.ParseTitle(title);
+
+            action.Should().NotThrow();
         }
 
         [Test]

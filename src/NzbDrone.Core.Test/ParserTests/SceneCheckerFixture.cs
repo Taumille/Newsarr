@@ -7,16 +7,6 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class SceneCheckerFixture
     {
-        [TestCase("Newspaper.Title.S04E13.Helen.Keller.The.Musical.720p.WEBRip.AAC2.0.H.264-GC")]
-        [TestCase("Newspaper.Title.S07E02.720p.WEB-DL.DD5.1.H.264-pcsyndicate")]
-        [TestCase("Newspaper.Title.2009.S05E06.Baby.Shower.720p.WEB-DL.DD5.1.H.264-iT00NZ")]
-        [TestCase("Newspaper.Title.S04E17.720p.HDTV.X264-DIMENSION")]
-        [TestCase("Newspaper.Title.S04.720p.HDTV.X264-DIMENSION")]
-        public void should_return_true_for_scene_names(string title)
-        {
-            SceneChecker.IsSceneTitle(title).Should().BeTrue();
-        }
-
         [TestCase("S08E05 - Virtual In-Stanity [WEBDL-720p]")]
         [TestCase("S08E05 - Virtual In-Stanity.With.Dots [WEBDL-720p]")]
         [TestCase("Something")]

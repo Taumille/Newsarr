@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -20,351 +18,25 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex[] ReportTitleRegex = new[]
             {
-                // Anime - Absolute Issue Number + Title + Season+Issue
-                // Todo: This currently breaks newspaper that start with numbers
-//                new Regex(@"^(?:(?<absoluteissue>\d{2,3})(?:_|-|\s|\.)+)+(?<title>.+?)(?:\W|_)+(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]|\W[ex]){1,2}(?<issue>\d{2}(?!\d+)))+)",
-//                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
                 // Daily issue with year in newspaper title and air time after date (Plex DVR format)
                 new Regex(@"^^(?<title>.+?\((?<titleyear>\d{4})\))[-_. ]+(?<airyear>19[4-9]\d|20\d\d)(?<sep>[-_]?)(?<airmonth>0\d|1[0-2])\k<sep>(?<airday>[0-2]\d|3[01])[-_. ]\d{2}[-_. ]\d{2}[-_. ]\d{2}",
-                RegexOptions.IgnoreCase | RegexOptions.Compiled),
+                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-                // Daily issues without title (2018-10-12, 20181012) (Strict pattern to avoid false matches)
+                // Issues without a title (2018-10-12, 20181012) (Strict pattern to avoid false matches)
                 new Regex(@"^(?<airyear>19[6-9]\d|20\d\d)(?<sep>[-_]?)(?<airmonth>0\d|1[0-2])\k<sep>(?<airday>[0-2]\d|3[01])(?!\d)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-Part issues without a title (S01E05.S01E06)
-                new Regex(@"^(?:\W*S(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:e{1,2}(?<issue>\d{1,3}(?!\d+)))+){2,}",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-Part issues without a title (1x05.1x06)
-                new Regex(@"^(?:\W*(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:x{1,2}(?<issue>\d{1,3}(?!\d+)))+){2,}",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues without a title, Multi (S01E04E05, 1x04x05, etc)
-                new Regex(@"^(?:S?(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:[-_]|[ex]){1,2}(?<issue>\d{2,3}(?!\d+))){2,})",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Split issues (S01E05a, S01E05b, etc)
-                new Regex(@"^(?<title>.+?)(?:S?(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:[-_ ]?[ex])(?<issue>\d{2,3}(?!\d+))(?<splitissue>[a-d])(?:[ _.])))",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues without a title, Single (S01E05, 1x05)
-                new Regex(@"^(?:S?(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:[-_ ]?[ex])(?<issue>\d{2,3}(?!\d+))))",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title Absolute (Season+Issue)
-                new Regex(@"^(?:\[(?<subgroup>.+?)\](?:_|-|\s|\.)?)(?<title>.+?)[-_. ]+(?<absoluteissue>(?<!\d+)\d{2,3}(\.\d{1,2})?(?!\d+))(?:[-_. ])+\((?:S(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:[ex]|\W[ex]){1,2}(?<issue>\d{2}(?!\d+))))(?:v\d+)?(?:\)(?!\d+)).*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-                // Anime - [SubGroup] Title Absolute - Season+Issue
-                new Regex(@"^(?:\[(?<subgroup>.+?)\](?:_|-|\s|\.)?)(?<title>.+?)[-_. ]+(?<absoluteissue>(?<!\d+)\d{2,3}(\.\d{1,2})?(?!\d+))(?:[-_. ](?<![()\[!]))+(?:S(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:[ex]|\W[ex]){1,2}(?<issue>\d{2}(?!\d+))))(?:v\d+)?(?:[_. ](?!\d+)).*?(?<hash>[(\[][0-9A-F]{8}[)\]])$",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title Season+Issue
-                new Regex(@"^(?:\[(?<subgroup>.+?)\](?:_|-|\s|\.)?)(?<title>.+?)(?:[-_\W](?<![()\[!]))+(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:[ex]|\W[ex]){1,2}(?<issue>\d{2}(?!\d+)))+)(?:v\d+)?(?:[_. ](?!\d+)).*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title Issue Absolute Issue Number ([SubGroup] Newspaper Title Issue 01)
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)(?<title>.+?)[-_. ]+?(?:Issue)(?:[-_. ]+(?<absoluteissue>(?<!\d+)\d{2,3}(\.\d{1,2})?(?!\d+)))+.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title Absolute Issue Number + Season+Issue
-                new Regex(@"^(?:\[(?<subgroup>.+?)\](?:_|-|\s|\.)?)(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?<absoluteissue>\d{2,3}(\.\d{1,2})?))+(?:_|-|\s|\.)+(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]|\W[ex]){1,2}(?<issue>\d{2}(?!\d+)))+).*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title Multi-issue + optional Absolute Issue Number
-                new Regex(@"^(?:\[(?<subgroup>.+?)\](?:_|-|\s|\.)?)(?<title>.+?)(?:[-_\W](?<![()\[!]))+(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]|\W[ex]){1,2}(?<issue>\d{2}(?!\d+))){2,})(?:(?:_|-|\s|\.)+(?<absoluteissue>(?<!\d+)\d{2,3}(\.\d{1,2})?(?!\d+|\-[a-z])))*.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title Single issue + Absolute Issue Number
-                new Regex(@"^(?:\[(?<subgroup>.+?)\](?:_|-|\s|\.)?)(?<title>.+?)(?:[-_\W](?<![()\[!]))+(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]|\W[ex]){1,2}(?<issue>\d{2}(?!\d+))))(?:(?:_|-|\s|\.)+(?<absoluteissue>(?<!\d+)\d{2,3}(\.\d{1,2})?(?!\d+|\-[a-z])))+.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title with trailing number Absolute Issue Number - Batch separated with tilde
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?[^-]+?)(?:(?<![-_. ]|\b[0]\d+) - )[-_. ]?(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+))\s?~\s?(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+))(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title with season number in brackets Absolute Issue Number
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>[^-]+?)[_. ]+?\(Season[_. ](?<season>\d+)\)[-_. ]+?(?:[-_. ]?(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+)))+(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title with trailing 3-digit number and sub title - Absolute Issue Number
-                new Regex(@"^\[(?<subgroup>[^\]]+?)\][-_. ]?(?<title>[^]]+?)(?:[-_. ]{3}?(?<absoluteissue>\d{2}(\.\d{1,2})?(?!-?\d+|-[a-z]+)))+(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Multi-season pack
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+S(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:-S?|[-_. ]{1,3}S)(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))){1,}",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Partial season pack
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)(?:\W+S(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))\W+(?:(?:(?:Part|Vol)\W?|(?<!\d+\W+)e|p)(?<seasonpart>\d{1,2}(?!\d+)))+)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title with trailing number Absolute Issue Number
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>[^-]+?)(?:(?<![-_. ]|\b[0]\d+) - )(?:[-_. ]?(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+)))+(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title with trailing number S## (Full season)
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+(?:S(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?![ex]?\d+))).+?(?:$|\.mkv)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title with trailing number Absolute Issue Number
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>[^-]+?)(?:(?<![-_. ]|\b[0]\d+)[_ ]+)(?:[-_. ]?(?<absoluteissue>\d{3}(\.\d{1,2})?(?!\d+|-[a-z]+)))+(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title - Absolute Issue Number
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)(?:(?<!\b[0]\d+))(?:[. ]-[. ](?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+|[-])))+(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title Absolute Issue Number - Absolute Issue Number (batches without full separator between title and absolute issue numbers)
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)(?:(?<!\b[0]\d+))(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+|[-]))[. ]-[. ](?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+|[-]))(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title (Season only)
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ])?(?<title>.+?)[-_. ]+?[\[(](?:S|Season|Saison|Newspaper|Stagione|Sezon)[-_. ]?(?<season>\d{1,2}(?![-_. ]?\d+))(?:[-_. )\]]|$)+(?<extras>EXTRAS|SUBPACK)?(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - [SubGroup] Title Absolute Issue Number
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)[-_. ]+\(?(?:[-_. ]?#?(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+|-[a-z]+)))+\)?(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue Repeated (S01E05 - S01E06)
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:e|[-_. ]e){1,2}(?<issue>\d{1,3}(?!\d+)))+){2,}",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue Repeated (1x05 - 1x06)
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:x{1,2}(?<issue>\d{1,3}(?!\d+)))+){2,}",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Single issues with a title (S01E05, 1x05, etc) followed by ".5 [SP]"
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[ex]|\W[ex]|_){1,2}(?<issue>\d{2,3}(?!\d+|(?:[ex]|\W[ex]|_|-){1,2}\d+))(?<special>\.5[ .]\[SP\]))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Single issues with a title (S01E05, 1x05, etc) and trailing info in slashes
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[ex]|\W[ex]|_){1,2}(?<issue>\d{2,3}(?!\d+|(?:[ex]|\W[ex]|_|-){1,2}\d+))).+?(?:\[.+?\])(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Season IssueNumber + Absolute Issue Number [SubGroup]
-                new Regex(@"^(?<title>.+?)(?:[-_\W](?<![()\[!]))+(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:[ex]|\W[ex]|-){1,2}(?<issue>(?<!\d+)\d{2}(?!\d+)))+)[-_. (]+?(?:[-_. ]?(?<absoluteissue>(?<!\d+)\d{3}(\.\d{1,2})?(?!\d+|[pi])))+.+?\[(?<subgroup>.+?)\](?:$|\.mkv)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-Issue with a title (S01E05E06, S01E05-06, S01E05 E06, etc) and trailing info in slashes
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[ex]|\W[ex]|_){1,2}(?<issue>\d{2,3}(?!\d+))(?:(?:\-|[ex]|\W[ex]|_){1,2}(?<issue>\d{2,3}(?!\d+)))+).+?(?:\[.+?\])(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Absolute Issue Number [SubGroup] [Hash]? (Newspaper Title Issue 99-100 [RlsGroup] [ABCD1234])
-                new Regex(@"^(?<title>.+?)[-_. ]Issue(?:[-_. ]+(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+)))+(?:.+?)\[(?<subgroup>.+?)\].*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Absolute Issue Number [SubGroup] [Hash]
-                new Regex(@"^(?<title>.+?)(?:(?:_|-|\s|\.)+(?<absoluteissue>\d{3}(\.\d{1,2})(?!\d+)))+(?:.+?)\[(?<subgroup>.+?)\].*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Absolute Issue Number (Year) [SubGroup]
-                new Regex(@"^(?<title>.+?)[-_. ]+(?<absoluteissue>(?<!\d+)\d{2}(?!\d+))[-_. ](\(\d{4}\))[-_. ]\[(?<subgroup>.+?)\]",
-                            RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title with trailing number, Absolute Issue Number and hash
-                new Regex(@"^(?<title>[^-]+?)(?:(?<![-_. ]|\b[0]\d+) - )(?:[-_. ]?(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+)))+(?:[-_. ]+(?<special>special|ova|ovd))?.*?(?<hash>[(\[][0-9A-F]{8}[)\]])(?:$|\.mkv)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Absolute Issue Number [Hash]
-                new Regex(@"^(?<title>.+?)(?:(?:_|-|\s|\.)+(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+)))+(?:[-_. ]+(?<special>special|ova|ovd))?[-_. ]+.*?(?<hash>[(\[][0-9A-F]{8}[)\]])$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with airdate AND season/issue number, capture season/issue only
-                new Regex(@"^(?<title>.+?)?\W*(?<airdate>\d{4}\W+[0-1][0-9]\W+[0-3][0-9])(?!\W+[0-3][0-9])[-_. ](?:s?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+)))(?:[ex](?<issue>(?<!\d+)(?:\d{1,3})(?!\d+)))",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with airdate AND season/issue number
-                new Regex(@"^(?<title>.+?)?\W*(?<airyear>\d{4})\W+(?<airmonth>[0-1][0-9])\W+(?<airday>[0-3][0-9])(?!\W+[0-3][0-9]).+?(?:s?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+)))(?:[ex](?<issue>(?<!\d+)(?:\d{1,3})(?!\d+)))",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with absolute issue number AND airdate (TJET Wrestling)
+                // Issues with an absolute issue marker and airdate (Newspaper E76 2024 08 08 [TJET])
                 new Regex(@"^(?<title>.+?)?[-_. ](?:e\d{2,3}(?!\d+))[-_. ](?<airyear>\d{4})\W+(?<airmonth>[0-1][0-9])\W+(?<airday>[0-3][0-9])(?!\W+[0-3][0-9]).+?(?:\[[a-z]+\])",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-                // Single or multi issue releases with multiple titles, then season and issue numbers after the last title. (Title1 / Title2 / ... / S1E1-2 of 6)
-                new Regex(@"^((?<title>.*?)[ ._]\/[ ._])+\(?S(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:\W|_)?E?[ ._]?(?<issue>(?<!\d+)\d{1,2}(?!\d+))(?:-(?<issue>(?<!\d+)\d{1,2}(?!\d+)))?(?:[ ._]of[ ._](?<issuecount>\d{1,2}))?\)?[ ._][\(\[]",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue with title (S01E99-100, S01E05-06)
-                new Regex(@"^(?<title>.+?)(?:[-_\W](?<![()\[!]))+S(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))E(?<issue>\d{2,3}(?!\d+))(?:-(?<issue>\d{2,3}(?!\d+)))+(?:[-_. ]|$)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue with title (S01E05-06, S01E05-6)
-                new Regex(@"^(?<title>.+?)(?:[-_\W](?<![()\[!]))+S(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))E(?<issue>\d{1,2}(?!\d+))(?:-(?<issue>\d{1,2}(?!\d+)))+(?:[-_. ]|$)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with a Chinese title and English title, Single issues (S01E05, 1x05, etc) & Multi-issue (S01E05E06, S01E05-06, S01E05 E06, etc)
-                new Regex(@"^(?<title>[\u4E00-\u9FCC]+)[_. ](?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[ex]|\W[ex]){1,2}(?<issue>\d{2,3}(?!\d+))(?:(?:\-|[ex]|\W[ex]|_){1,2}(?<issue>\d{2,3}(?!\d+)))*)(?:[-_. ]|$)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with a title, Single issues (S01E05, 1x05, etc) & Multi-issue (S01E05E06, S01E05-06, S01E05 E06, etc)
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[ex]|\W[ex]){1,2}(?<issue>\d{2,3}(?!\d+))(?:(?:\-|[ex]|\W[ex]|_){1,2}(?<issue>\d{2,3}(?!\d+)))*)(?:[-_. ]|$)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with a title, 4 digit season number, Single issues (S2016E05, etc) & Multi-issue (S2016E05E06, S2016E05-06, S2016E05 E06, etc)
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S(?<season>(?<!\d+)(?:\d{4})(?!\d+))(?:e|\We|_){1,2}(?<issue>\d{2,4}(?!\d+))(?:(?:\-|e|\We|_){1,2}(?<issue>\d{2,3}(?!\d+)))*)\W?(?!\\)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with a title, 4 digit season number, Single issues (2016x05, etc) & Multi-issue (2016x05x06, 2016x05-06, 2016x05 x06, etc)
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?<season>(?<!\d+)(?:\d{4})(?!\d+))(?:x|\Wx){1,2}(?<issue>\d{2,4}(?!\d+))(?:(?:\-|x|\Wx|_){1,2}(?<issue>\d{2,3}(?!\d+)))*)\W?(?!\\)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with a title, Single issues (s01.05)
-                new Regex(@"^(?<title>.+?)(?:[-_\W](?<![()\[!]))+S(?<season>(?<!\d+)(?:\d{2})(?!\d+))(?:\.)(?<issue>\d{2,3}(?!\d+))(?:[-_. ]|$)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-season pack
-                new Regex(@"^(?<title>.+?)(Complete Newspaper)?[-_. ]+(?:S|(?:Season|Saison|Newspaper|Stagione)[_. ])(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:(?:[-_. ]{1}|[-_. ]{3})(?:S|(?:Season|Saison|Newspaper|Stagione)[_. ])?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))){1,}",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Partial season pack
-                new Regex(@"^(?<title>.+?)(?:\W+S(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))\W+(?:(?:(?:Part|Vol)\W?|(?<!\d+\W+)e|p)(?<seasonpart>\d{1,2}(?!\d+)))+)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - 4 digit absolute issue number in batch (1017-1088) or 1017-1088
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)(?<title>.+?)[-_. ]+?\(?(?<absoluteissue>\d{4}(\.\d{1,2})?(?!\d+))[-](?<absoluteissue>\d{4}(\.\d{1,2})?(?!\d+))\)?",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - 4 digit absolute issue number
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)(?<title>.+?)[-_. ]+?(?<absoluteissue>\d{4}(\.\d{1,2})?(?!\d+))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Mini-Newspaper, treated as season 1, multi issues are labelled as E1-E2
-                new Regex(@"^(?<title>.+?)(?:[-._ ][e])(?<issue>\d{2,3}(?!\d+))(?:(?:\-?[e])(?<issue>\d{2,3}(?!\d+)))+",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // 5 digit issue number with a title
-                new Regex(@"^(?:(?<title>.+?)(?:_|-|\s|\.)+)(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+)))(?:(?:\-|[ex]|\W[ex]|_){1,2}(?<issue>(?<!\d+)\d{5}(?!\d+)))",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // 5 digit multi-issue with a title
-                new Regex(@"^(?:(?<title>.+?)(?:_|-|\s|\.)+)(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+)))(?:(?:[-_. ]{1,3}ep){1,2}(?<issue>(?<!\d+)\d{5}(?!\d+)))+",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
                 // Issues with airdate and part (2018.04.28.Part.2)
                 new Regex(@"^(?<title>.+?)?\W*(?<airyear>\d{4})[-_. ]+(?<airmonth>[0-1][0-9])[-_. ]+(?<airday>[0-3][0-9])(?![-_. ]+[0-3][0-9])[-_. ]+Part[-_. ]?(?<part>[1-9])",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
+                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
                 // Issues with airdate (2018.04.28)
                 new Regex(@"^(?<title>.+?)?\W*(?<airyear>\d{4})[-_. ]+(?<airmonth>[0-1][0-9])[-_. ]+(?<airday>[0-3][0-9])(?![-_. ]+[0-3][0-9])",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title 4-digit Absolute Issue Number [SubGroup]
-                new Regex(@"^(?<title>.+?)[-_. ]+(?<absoluteissue>(?<!\d+)\d{4}(?!\d+))[-_. ]\[(?<subgroup>.+?)\]",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Mini-Newspaper with year in title, treated as season 1, issues are labelled as Part01, Part 01, Part.1
-                new Regex(@"^(?<title>.+?\d{4})(?:\W+(?:(?:Part\W?|e)(?<issue>\d{1,2}(?!\d+)))+)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // 3-digit season number
-                // Single issue: Title.S001E01
-                // Multi issue: Title.S001E01-E02
-                new Regex(@"^(?<title>.+?)[-_. ]+S(?<season>(?<!\d+)\d{3}(?!\d+))E(?<issue>(?<!\d+)\d{2}(?!\d+))(?:-[ex](?<issue>(?<!\d+)\d{2}(?!\d+)))?([_. ]|$)(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Mini-Newspaper, treated as season 1, issues are labelled as XofY
-                new Regex(@"^(?<title>.+?)(?:\W+(?:(?<issue>(?<!\d+)\d{1,2}(?!\d+))of\d+)+)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Supports Season 01 Issue 03
-                new Regex(@"(?:.*(?:\""|^))(?<title>.*?)(?:[-_\W](?<![()\[]))+(?:\W?Season\W?)(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:\W|_)+(?:Issue\W)(?:[-_. ]?(?<issue>(?<!\d+)\d{1,2}(?!\d+)))+",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue with issues in square brackets (Newspaper Title [S01E11E12] or Newspaper Title [S01E11-12])
-                new Regex(@"(?:.*(?:^))(?<title>.*?)[-._ ]+\[S(?<season>(?<!\d+)\d{2}(?!\d+))(?:[E-]{1,2}(?<issue>(?<!\d+)\d{2}(?!\d+)))+\]",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue with issues in brackets (Newspaper Title (S01E11E12) or Newspaper Title (S01E11-12) or Newspaper Title (S01E1-3 of 12))
-                new Regex(@"(?:.*(?:^))(?<title>.*?)[-._ ]+\(S(?<season>(?<!\d+)\d{2}(?!\d+))(?:[E-]{1,2}(?<issue>(?<!\d+)\d{1,2}(?!\d+)))+([._ ]+of[._ ]+[\dx]+)?\)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue release with no space between newspaper title and season (S01E11E12)
-                new Regex(@"(?:.*(?:^))(?<title>.*?)S(?<season>(?<!\d+)\d{2}(?!\d+))(?:E(?<issue>(?<!\d+)\d{2}(?!\d+)))+",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue with single issue numbers (S6.E1-E2, S6.E1E2, S6E1E2, etc)
-                new Regex(@"^(?<title>.+?)[-_. ]S(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:[-_. ]?[ex]?(?<issue>(?<!\d+)\d{1,2}(?!\d+)))+",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Single or multi issue releases with multiple titles, each followed by season and issue numbers in brackets
-                new Regex(@"^(?<title>.*?)[ ._]\(S(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:\W|_)?E?[ ._]?(?<issue>(?<!\d+)\d{1,2}(?!\d+))(?:-(?<issue>(?<!\d+)\d{1,2}(?!\d+)))?\)(?:[ ._]\/[ ._])(?<title>.*?)[ ._]\(",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Multi-issue with issues in brackets (Newspaper Title (S01E11E12) or Newspaper Title (S1E11-12) or Newspaper Title (S1E1-3 of 12))
-                new Regex(@"(?:.*(?:^))(?<title>.*?)[-._ ]+\(S(?<season>(?<!\d+)\d{1}(?!\d+))(?:[E-]{1,2}(?<issue>(?<!\d+)\d{1,2}(?!\d+)))+([._ ]+of[._ ]+[\dx]+)?\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Single issue season or issue S1E1 or S1-E1 or S1.Ep1 or S01.Ep.01
-                new Regex(@"(?:.*(?:\""|^))(?<title>.*?)(?:\W?|_)S(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:\W|_)?Ep?[ ._]?(?<issue>(?<!\d+)\d{1,2}(?!\d+))",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // 3 digit season S010E05
-                new Regex(@"(?:.*(?:\""|^))(?<title>.*?)(?:\W?|_)S(?<season>(?<!\d+)\d{3}(?!\d+))(?:\W|_)?E(?<issue>(?<!\d+)\d{1,2}(?!\d+))",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Separated season and issue numbers S01 - E01
-                new Regex(@"^(?<title>.+?)(?:_|-|\s|\.)+S(?<season>\d{2}(?!\d+))(\W-\W)E(?<issue>(?<!\d+)\d{2}(?!\d+))(?!\\)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Season and issue numbers in square brackets (single and multi-issue)
-                // Newspaper Title - [02x01] - Issue 1
-                // Newspaper Title - [02x01x02] - Issue 1
-                new Regex(@"^(?<title>.+?)?(?:[-_\W](?<![()\[!]))+\[(?:s)?(?<season>(?<!\d+)\d{1,2})(?:(?:[ex])(?<issue>\d{2}))(?:(?:[-ex]){1,2}(?<issue>\d{2}))*\].+?(?:\.|$)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title with season number - Absolute Issue Number (Title S01 - EP14)
-                new Regex(@"^(?<title>.+?S\d{1,2})[-_. ]{3,}(?:EP)?(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+|[-]))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - French titles with single issue numbers, with or without leading sub group ([RlsGroup] Title - Issue 1)
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+?(?:Issue[-_. ]+?)(?<absoluteissue>\d{1}(\.\d{1,2})?(?!\d+))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Absolute issue number in square brackets
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)(?<title>.+?)[-_. ]+?\[(?<absoluteissue>\d{2,3}(\.\d{1,2})?(?!\d+))\]",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Japanese variety shows with leading date
-                new Regex(@"^(?<airyear>\d{2})(?<airmonth>[0-1][0-9])(?<airday>[0-3][0-9])(?![-_. ]+[0-3][0-9])[-_. ](?<title>.+?)[-_. ](?:Season[-_. ]?(?<season>\d{1,2})[-_. ])?(?:ep|#)(?<issue>\d{2,3})",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Season only releases followed by year
-                new Regex(@"^(?<title>.+?)[-_. ]+?(?:S|Season|Saison|Newspaper|Stagione)[-_. ]?(?<season>\d{1,2}(?=[-_. ]\d{4}[-_. ]+))(?<extras>EXTRAS|SUBPACK)?(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Season only releases
-                new Regex(@"^(?<title>.+?)[-_. ]+?(?:S|Season|Saison|Newspaper|Stagione)[-_. ]?(?<season>\d{1,2}(?![-_. ]?\d+))(?:[-_. ]|$)+(?<extras>EXTRAS|SUBPACK)?(?!\\)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // 4 digit season only releases
-                new Regex(@"^(?<title>.+?)[-_. ]+?(?:S|Season|Saison|Newspaper|Stagione)[-_. ]?(?<season>\d{4}(?![-_. ]?\d+))(\W+|_|$)(?<extras>EXTRAS|SUBPACK)?(?!\\)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Spanish tracker releases
-                new Regex(@"^(?<title>.+?)(?:(?:[-_. ]+?Temporada.+?|\[.+?\])\[Cap)(?:[-_. ]+(?<season>(?<!\d+)\d{1,2})(?<issue>(?<!e|x)(?:[1-9][0-9]|[0][1-9])))+(?:\])",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Supports 103/113 naming
-                new Regex(@"^(?<title>.+?)?(?:(?:[_.-](?<![()\[!]))+(?<season>(?<!\d+)[1-9])(?<issue>[1-9][0-9]|[0][1-9])(?![a-z]|\d+))+(?:[_.]|$)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // 4 digit issue number
-                // Issues without a title, Single (S01E05, 1x05) AND Multi (S01E04E05, 1x04x05, etc)
-                new Regex(@"^(?:S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]|\W[ex]|_){1,2}(?<issue>\d{4}(?!\d+|i|p)))+)(\W+|_|$)(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // 4 digit issue number
-                // Issues with a title, Single issues (S01E05, 1x05, etc) & Multi-issue (S01E05E06, S01E05-06, S01E05 E06, etc)
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]|\d{1,2}-))+S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]|\W[ex]|_){1,2}(?<issue>\d{4}(?!\d+|i|p)))+)\W?(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Turkish tracker releases (01 BLM, 3. Blm, 04.Bolum, etc)
-                new Regex(@"^(?<title>.+?)[_. ](?<absoluteissue>\d{1,4})(?:[_. ]+)(?:BLM|B[oö]l[uü]m)", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
                 // Issues with airdate (04.28.2018)
                 new Regex(@"^(?<title>.+?)?\W*(?<ambiguousairmonth>[0-1][0-9])[-_. ]+(?<ambiguousairday>[0-3][0-9])[-_. ]+(?<airyear>\d{4})(?!\d+)",
@@ -378,92 +50,8 @@ namespace NzbDrone.Core.Parser
                 new Regex(@"^(?<title>.+?)?\W*(?<!\d+)(?<airyear>\d{4})(?<airmonth>[0-1][0-9])(?<airday>[0-3][0-9])(?!\d+)",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-                // Anime - Title Absolute Issue Number (E195 or E1206)
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)(?:(?:_|-|\s|\.)+(?:e|ep)(?<absoluteissue>(\d{3}|\d{4})(\.\d{1,2})?))+[-_. ].*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Daily issues that use short month format instead of number
+                // Daily issues that use short month format instead of number (5th Mar 2025)
                 new Regex(@"^(?<title>.+?)[-_. ]+(?<airday>[1-2]\d|3[01]|[1-9])(?:th|st|rd)[-_. ](?<shortairmonth>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[-_. ](?<airyear>19[4-9]\d|20\d\d)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Supports 1103/1113 naming
-                new Regex(@"^(?<title>.+?)?(?:(?:[-_. ](?<![()\[!]))*(?<!\d{1,2}-)(?<season>(?<!\d+|\(|\[|e|x)\d{2})(?<issue>(?<!e|x)(?:[1-9][0-9]|[0][1-9])(?!p|i|\d+|\)|\]|\W\d+|\W(?:e|ep|x)\d+)))+([-_. ]+|$)(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Dutch/Flemish release titles
-                new Regex(@"^(?<title>.+?)[-_. ](?:Se\.(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:[-_ ]?afl\.)(?<issue>\d{1,3}(?!\d+))(?:(?:[-]|[-_ ]en[-_ ])(?<issue>\d{1,3}(?!\d+)))*))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with single digit issue number (S01E1, S01E5E6, etc)
-                new Regex(@"^(?<title>.*?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)\d{1,2}(?!\d+))(?:(?:\-|[ex]){1,2}(?<issue>\d{1}))+)+(\W+|_|$)(?!\\)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // iTunes Season 1\05 Title (Quality).ext
-                new Regex(@"^(?:Season(?:_|-|\s|\.)(?<season>(?<!\d+)\d{1,2}(?!\d+)))(?:_|-|\s|\.)(?<issue>(?<!\d+)\d{1,2}(?!\d+))",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // iTunes 1-05 Title (Quality).ext
-                new Regex(@"^(?:(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:-(?<issue>\d{2,3}(?!\d+))))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Mini-Newspaper, treated as season 1, issues are labelled as Part01, Part 01, Part.1
-                new Regex(@"^(?<title>.+?)(?:\W+(?:(?:(?<!\()Part\W?|(?<!\d+\W+)e)(?<issue>\d{1,2}(?!\d+|\))))+)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Mini-Newspaper, treated as season 1, issues are labelled as Part One/Two/Three/...Nine, Part.One, Part_One
-                new Regex(@"^(?<title>.+?)(?:\W+(?:Part[-._ ](?<issue>One|Two|Three|Four|Five|Six|Seven|Eight|Nine)(?>[-._ ])))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime Range - Title Absolute Issue Number (ep01-12)
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)(?:_|\s|\.)+(?:e|ep)(?<absoluteissue>\d{2,3}(\.\d{1,2})?)-(?<absoluteissue>(?<!\d+)\d{1,2}(\.\d{1,2})?(?!\d+|-)).*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Absolute Issue Number (e66)
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)(?:(?:_|-|\s|\.)+(?:e|ep)(?<absoluteissue>\d{2,4}(\.\d{1,2})?))+[-_. ].*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Issue Absolute Issue Number (Newspaper Title Issue 01)
-                new Regex(@"^(?<title>.+?)[-_. ](?:Issue)(?:[-_. ]+(?<absoluteissue>(?<!\d+)\d{2,3}(\.\d{1,2})?(?!\d+)))+.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime Range - Title Absolute Issue Number (1 or 2 digit absolute issue numbers in a range, 1-10)
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[_. ]+(?<absoluteissue>(?<!\d+)\d{1,2}(\.\d{1,2})?(?!\d+))-(?<absoluteissue>(?<!\d+)\d{1,2}(\.\d{1,2})?(?!\d+|-)).*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Issue/Episodio Absolute Issue Number
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)[-_. ]+(?:Issue|Episodio)(?:[-_. ]+(?<absoluteissue>(?<!\d+)\d{2,4}(\.\d{1,2})?(?!\d+|[ip])))+.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title [Absolute Issue Number] from AniLibriaTV
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)(?:[-_. ]\[)(?:(?:-?)(?<absoluteissue>(?<!\d+)\d{2,3}(\.\d{1,2})?(?!\d+|[ip])))+(?:\][-_. ]).*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Simple season releases in the format 'Newspaper (year) - Temporada season'
-                new Regex(@"^(?<title>.+?)[_. ]-[_. ](?:Temporada)[-_. ]?(?<season>\d{1,2}(?![_. ]?\d+))(?:[_. ]|$)+(?<extras>EXTRAS|SUBPACK)?(?!\\)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title Absolute Issue Number
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)(?:[-_. ]+(?<absoluteissue>(?<!\d+)\d{2,4}(\.\d{1,2})?(?!\d+|[ip])))+.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime - Title {Absolute Issue Number}
-                new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?<absoluteissue>(?<!\d+)\d{2,3}(\.\d{1,2})?(?!\d+|[ip])))+.*?(?<hash>[(\[][0-9A-F]{8}[)\]])?$",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Extant, terrible multi-issue naming (extant.10708.hdtv-lol.mp4)
-                new Regex(@"^(?<title>.+?)[-_. ](?<season>[0]?\d?)(?:(?<issue>\d{2}){2}(?!\d+))[-_. ]",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues without a title, Single issue numbers (S1E1, 1x1)
-                new Regex(@"^(?:S?(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:[-_ ]?[ex])(?<issue>\d{1}(?!\d+))))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Anime OVA special
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)(?:[-_. ]+(?<special>special|ova|ovd|ncop|nced)).*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                // Issues with a title, 3 digit season number, Single issues (S001E05, 1x05, etc) & Multi-issue (S001E05E06, S001E05-06, S001E05 E06, etc)
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{3})(?!\d+))(?:[ex]|\W[ex]){1,2}(?<issue>\d{2,3}(?!\d+))(?:(?:\-|[ex]|\W[ex]|_){1,2}(?<issue>\d{2,3}(?!\d+)))*)(?:[-_. ]|$)",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
             };
 
@@ -555,12 +143,8 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex ArticleWordRegex = new Regex(@"^(a|an|the)\s", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex SpecialIssueWordRegex = new Regex(@"\b(part|special|edition|christmas)\b\s?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex DuplicateSpacesRegex = new Regex(@"\s{2,}", RegexOptions.Compiled);
-        private static readonly Regex SeasonFolderRegex = new Regex(@"^(?:S|Season|Saison|Newspaper|Stagione|Sezon)[-_. ]*(?<season>(?<!\d+)\d{1,4}(?!\d+))(?:[_. ]+(?!\d+)|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex SimpleIssueNumberRegex = new Regex(@"^[ex]?(?<issue>(?<!\d+)\d{1,3}(?!\d+))(?:[ex-](?<issue>(?<!\d+)\d{1,3}(?!\d+)))?(?:[_. ](?!\d+)(?<remaining>.+)|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex RequestInfoRegex = new Regex(@"^(?:\[.+?\])+", RegexOptions.Compiled);
-
-        private static readonly string[] Numbers = new[] { "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine" };
 
         private static readonly Regex MultiRegex = new(@"[-_. \[](?<multi>multi|multilang|multilanguage)[-_. \]]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -585,67 +169,7 @@ namespace NzbDrone.Core.Parser
             var fileInfo = new FileInfo(path);
             var fileName = fileInfo.Name;
 
-            foreach (var replace in ParserCommon.PathPreSubstitutionRegex)
-            {
-                if (replace.TryReplace(ref fileName))
-                {
-                    Logger.Trace($"Replace regex: {replace}");
-                    Logger.Debug("Substituted with " + fileName);
-                }
-            }
-
             var result = ParseTitle(fileName);
-
-            // Parse using the folder and file separately, but combine if they both parse correctly.
-            var issueNumberMatch = SimpleIssueNumberRegex.Match(fileName);
-
-            if (issueNumberMatch.Success && fileInfo.Directory?.Name != null && (result == null || result.IsMiniNewspaper || result.AbsoluteIssueNumbers.Any()))
-            {
-                var seasonMatch = SeasonFolderRegex.Match(fileInfo.Directory.Name);
-
-                if (seasonMatch.Success && seasonMatch.Groups["season"].Success)
-                {
-                    var issueCaptures = issueNumberMatch.Groups["issue"].Captures.Cast<Capture>().ToList();
-                    var first = ParseNumber(issueCaptures.First().Value);
-                    var last = ParseNumber(issueCaptures.Last().Value);
-                    var pathTitle = $"S01E{first:00}";
-
-                    if (first != last)
-                    {
-                        pathTitle += $"-E{last:00}";
-                    }
-
-                    if (issueNumberMatch.Groups["remaining"].Success)
-                    {
-                        pathTitle += $" {issueNumberMatch.Groups["remaining"].Value}";
-                    }
-
-                    var parsedFileInfo = ParseTitle(pathTitle);
-
-                    Logger.Debug("Issue parsed from file and folder names. {0}", parsedFileInfo);
-
-                    return parsedFileInfo;
-                }
-            }
-
-            if (result == null && int.TryParse(Path.GetFileNameWithoutExtension(fileName), out var number))
-            {
-                Logger.Debug("Attempting to parse issue info using directory and file names. {0}", fileInfo.Directory.Name);
-                result = ParseTitle(fileInfo.Directory.Name);
-
-                if (result != null && result.AbsoluteIssueNumbers.Contains(number))
-                {
-                    result.AbsoluteIssueNumbers = new[] { number };
-                }
-                else if (result != null && result.IssueNumbers.Contains(number))
-                {
-                    result.IssueNumbers = new[] { number };
-                }
-                else
-                {
-                    result = null;
-                }
-            }
 
             // TODO: Skip for anime specials
 
@@ -947,195 +471,88 @@ namespace NzbDrone.Core.Parser
 
             var lastIssueStringIndex = matchCollection[0].Groups["title"].EndIndex();
 
-            ParsedIssueInfo result;
+            // Newspapers are date based; an issue is identified by its publication date.
+            var airmonth = 0;
+            var airday = 0;
 
-            if (airYear < 1900)
+            if (matchCollection[0].Groups["ambiguousairmonth"].Success &&
+                matchCollection[0].Groups["ambiguousairday"].Success)
             {
-                result = new ParsedIssueInfo
+                var ambiguousAirMonth = Convert.ToInt32(matchCollection[0].Groups["ambiguousairmonth"].Value);
+                var ambiguousAirDay = Convert.ToInt32(matchCollection[0].Groups["ambiguousairday"].Value);
+
+                if (ambiguousAirDay <= 12 && ambiguousAirMonth <= 12)
                 {
-                    ReleaseTitle = releaseTitle,
-                    IssueNumbers = Array.Empty<int>(),
-                    AbsoluteIssueNumbers = Array.Empty<int>()
-                };
-
-                foreach (Match matchGroup in matchCollection)
-                {
-                    var issueCaptures = matchGroup.Groups["issue"].Captures.Cast<Capture>().ToList();
-                    var absoluteIssueCaptures = matchGroup.Groups["absoluteissue"].Captures.Cast<Capture>().ToList();
-
-                    // Allows use to return a list of 0 issues (We can handle that as a full season release)
-                    if (issueCaptures.Any())
-                    {
-                        var first = ParseNumber(issueCaptures.First().Value);
-                        var last = ParseNumber(issueCaptures.Last().Value);
-
-                        if (first > last)
-                        {
-                            return null;
-                        }
-
-                        var count = last - first + 1;
-                        result.IssueNumbers = Enumerable.Range(first, count).ToArray();
-
-                        lastIssueStringIndex = Math.Max(lastIssueStringIndex, issueCaptures.Last().EndIndex());
-
-                        if (matchGroup.Groups["special"].Success)
-                        {
-                            result.Special = true;
-                        }
-
-                        if (matchGroup.Groups["splitissue"].Success)
-                        {
-                            result.IsSplitIssue = true;
-                        }
-                    }
-
-                    if (absoluteIssueCaptures.Any())
-                    {
-                        var first = ParseDecimal(absoluteIssueCaptures.First().Value);
-                        var last = ParseDecimal(absoluteIssueCaptures.Last().Value);
-
-                        if (first > last)
-                        {
-                            return null;
-                        }
-
-                        if ((first % 1) != 0 || (last % 1) != 0)
-                        {
-                            if (absoluteIssueCaptures.Count != 1)
-                            {
-                                return null; // Multiple matches not allowed for specials
-                            }
-
-                            result.SpecialAbsoluteIssueNumbers = new decimal[] { first };
-                            result.Special = true;
-
-                            lastIssueStringIndex = Math.Max(lastIssueStringIndex, absoluteIssueCaptures.First().EndIndex());
-                        }
-                        else
-                        {
-                            var count = last - first + 1;
-                            result.AbsoluteIssueNumbers = Enumerable.Range((int)first, (int)count).ToArray();
-
-                            if (matchGroup.Groups["special"].Success)
-                            {
-                                result.Special = true;
-                            }
-
-                            lastIssueStringIndex = Math.Max(lastIssueStringIndex, absoluteIssueCaptures.Last().EndIndex());
-                        }
-                    }
-
-                    if (!issueCaptures.Any() && !absoluteIssueCaptures.Any() && matchCollection[0].Groups["special"].Success)
-                    {
-                        result.Special = true;
-                    }
+                    throw new InvalidDateException("Ambiguous Date, cannot validate month and day with {0} and {1}", ambiguousAirMonth, ambiguousAirDay);
                 }
 
-                var hasSeason = false;
+                airmonth = ambiguousAirMonth;
+                airday = ambiguousAirDay;
+            }
+            else if (matchCollection[0].Groups["shortairmonth"].Success)
+            {
+                var shortMonthValue = matchCollection[0].Groups["shortairmonth"].Value;
 
-                foreach (Capture seasonCapture in matchCollection[0].Groups["season"].Captures)
+                if (ShortMonths.TryGetValue(shortMonthValue.ToLowerInvariant(), out var shortMonth))
                 {
-                    if (int.TryParse(seasonCapture.Value, out _))
-                    {
-                        hasSeason = true;
-
-                        lastIssueStringIndex = Math.Max(lastIssueStringIndex, seasonCapture.EndIndex());
-                    }
+                    airmonth = shortMonth;
+                    airday = Convert.ToInt32(matchCollection[0].Groups["airday"].Value);
                 }
-
-                if (!hasSeason && !result.AbsoluteIssueNumbers.Any() && result.IssueNumbers.Any())
+                else
                 {
-                    // If no season was found and it's not an absolute only release it should be treated as a mini newspaper
-                    result.IsMiniNewspaper = true;
+                    throw new InvalidDateException("Unable to determine air month from month: {0}", shortMonthValue);
                 }
             }
             else
             {
-                // Try to Parse as a daily show
+                airmonth = Convert.ToInt32(matchCollection[0].Groups["airmonth"].Value);
+                airday = Convert.ToInt32(matchCollection[0].Groups["airday"].Value);
+            }
 
-                var airmonth = 0;
-                var airday = 0;
+            // Swap day and month if month is bigger than 12 (scene fail)
+            if (airmonth > 12)
+            {
+                (airday, airmonth) = (airmonth, airday);
+            }
 
-                if (matchCollection[0].Groups["ambiguousairmonth"].Success &&
-                    matchCollection[0].Groups["ambiguousairday"].Success)
-                {
-                    var ambiguousAirMonth = Convert.ToInt32(matchCollection[0].Groups["ambiguousairmonth"].Value);
-                    var ambiguousAirDay = Convert.ToInt32(matchCollection[0].Groups["ambiguousairday"].Value);
+            DateTime airDate;
 
-                    if (ambiguousAirDay <= 12 && ambiguousAirMonth <= 12)
-                    {
-                        throw new InvalidDateException("Ambiguous Date, cannot validate month and day with {0} and {1}", ambiguousAirMonth, ambiguousAirDay);
-                    }
+            try
+            {
+                airDate = new DateTime(airYear, airmonth, airday);
+            }
+            catch (Exception)
+            {
+                throw new InvalidDateException("Invalid date found: {0}-{1}-{2}", airYear, airmonth, airday);
+            }
 
-                    airmonth = ambiguousAirMonth;
-                    airday = ambiguousAirDay;
-                }
-                else if (matchCollection[0].Groups["shortairmonth"].Success)
-                {
-                    var shortMonthValue = matchCollection[0].Groups["shortairmonth"].Value;
+            // Allow early releases, but reject dates too far in the future (most likely a parse error)
+            if (airDate > DateTime.Now.AddDays(14).Date)
+            {
+                throw new InvalidDateException("Invalid date found: {0}", airDate);
+            }
 
-                    if (ShortMonths.TryGetValue(shortMonthValue.ToLowerInvariant(), out var shortMonth))
-                    {
-                        airmonth = shortMonth;
-                        airday = Convert.ToInt32(matchCollection[0].Groups["airday"].Value);
-                    }
-                    else
-                    {
-                        throw new InvalidDateException("Unable to determine air month from month: {0}", shortMonthValue);
-                    }
-                }
-                else
-                {
-                    airmonth = Convert.ToInt32(matchCollection[0].Groups["airmonth"].Value);
-                    airday = Convert.ToInt32(matchCollection[0].Groups["airday"].Value);
-                }
+            // If the parsed air date is before 1970 and the title year wasn't matched (not a match for the Plex DVR format) throw an error
+            if (airDate < new DateTime(1970, 1, 1) && matchCollection[0].Groups["titleyear"].Value.IsNullOrWhiteSpace())
+            {
+                throw new InvalidDateException("Invalid date found: {0}", airDate);
+            }
 
-                // Swap day and month if month is bigger than 12 (scene fail)
-                if (airmonth > 12)
-                {
-                    (airday, airmonth) = (airmonth, airday);
-                }
+            lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airyear"].EndIndex());
+            lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airmonth"].EndIndex());
+            lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airday"].EndIndex());
 
-                DateTime airDate;
+            var result = new ParsedIssueInfo
+            {
+                ReleaseTitle = releaseTitle,
+                AirDate = airDate.ToString(Issue.AIR_DATE_FORMAT),
+            };
 
-                try
-                {
-                    airDate = new DateTime(airYear, airmonth, airday);
-                }
-                catch (Exception)
-                {
-                    throw new InvalidDateException("Invalid date found: {0}-{1}-{2}", airYear, airmonth, airday);
-                }
+            var partMatch = matchCollection[0].Groups["part"];
 
-                // Allow early releases, but reject dates too far in the future (most likely a parse error)
-                if (airDate > DateTime.Now.AddDays(14).Date)
-                {
-                    throw new InvalidDateException("Invalid date found: {0}", airDate);
-                }
-
-                // If the parsed air date is before 1970 and the title year wasn't matched (not a match for the Plex DVR format) throw an error
-                if (airDate < new DateTime(1970, 1, 1) && matchCollection[0].Groups["titleyear"].Value.IsNullOrWhiteSpace())
-                {
-                    throw new InvalidDateException("Invalid date found: {0}", airDate);
-                }
-
-                lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airyear"].EndIndex());
-                lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airmonth"].EndIndex());
-                lastIssueStringIndex = Math.Max(lastIssueStringIndex, matchCollection[0].Groups["airday"].EndIndex());
-
-                result = new ParsedIssueInfo
-                {
-                    ReleaseTitle = releaseTitle,
-                    AirDate = airDate.ToString(Issue.AIR_DATE_FORMAT),
-                };
-
-                var partMatch = matchCollection[0].Groups["part"];
-
-                if (partMatch.Success)
-                {
-                    result.DailyPart = Convert.ToInt32(partMatch.Value);
-                }
+            if (partMatch.Success)
+            {
+                result.DailyPart = Convert.ToInt32(partMatch.Value);
             }
 
             if (lastIssueStringIndex < releaseTitle.Length)
@@ -1208,56 +625,6 @@ namespace NzbDrone.Core.Parser
             }
 
             return string.Empty;
-        }
-
-        private static int ParseNumber(string value)
-        {
-            var normalized = ConvertToNumerals(value.Normalize(NormalizationForm.FormKC));
-
-            if (int.TryParse(normalized, out var number))
-            {
-                return number;
-            }
-
-            number = Array.IndexOf(Numbers, value.ToLower());
-
-            if (number != -1)
-            {
-                return number;
-            }
-
-            throw new FormatException(string.Format("{0} isn't a number", value));
-        }
-
-        private static decimal ParseDecimal(string value)
-        {
-            var normalized = ConvertToNumerals(value.Normalize(NormalizationForm.FormKC));
-
-            if (decimal.TryParse(normalized, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
-            {
-                return number;
-            }
-
-            throw new FormatException(string.Format("{0} isn't a number", value));
-        }
-
-        private static string ConvertToNumerals(string input)
-        {
-            var result = new StringBuilder(input.Length);
-
-            foreach (var c in input.ToCharArray())
-            {
-                if (char.IsNumber(c))
-                {
-                    result.Append(char.GetNumericValue(c));
-                }
-                else
-                {
-                    result.Append(c);
-                }
-            }
-
-            return result.ToString();
         }
     }
 }

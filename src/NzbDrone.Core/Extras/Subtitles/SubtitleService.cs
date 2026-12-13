@@ -135,12 +135,13 @@ namespace NzbDrone.Core.Extras.Subtitles
                     // Issue match
                     var fileIssueInfo = Parser.Parser.ParsePath(file) ?? new ParsedIssueInfo();
 
-                    if (fileIssueInfo.IssueNumbers.Length == 0)
+                    if (fileIssueInfo.AirDate.IsNullOrWhiteSpace())
                     {
                         continue;
                     }
 
-                    if (fileIssueInfo.IssueNumbers.SequenceEqual(localIssue.FileIssueInfo.IssueNumbers))
+                    if (fileIssueInfo.AirDate == localIssue.FileIssueInfo.AirDate &&
+                        fileIssueInfo.DailyPart == localIssue.FileIssueInfo.DailyPart)
                     {
                         matchingFiles.Add(file);
                     }

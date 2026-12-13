@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Xbmc
         [Test]
         public void should_return_metadata_for_xbmc_nfo()
         {
-            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue.nfo");
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.2024.10.11.issue.nfo");
 
             Mocker.GetMock<IDetectXbmcNfo>()
                   .Setup(v => v.IsXbmcNfoFile(path))
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.Extras.Metadata.Consumers.Xbmc
         [Test]
         public void should_return_null_for_scene_nfo()
         {
-            var path = Path.Combine(_newspaper.Path, "the.newspaper.s01e01.issue.nfo");
+            var path = Path.Combine(_newspaper.Path, "the.newspaper.2024.10.11.issue.nfo");
 
             Mocker.GetMock<IDetectXbmcNfo>()
                   .Setup(v => v.IsXbmcNfoFile(path))

@@ -130,14 +130,6 @@ namespace NzbDrone.Core.Test.ParserTests
             Parser.ReleaseGroupParser.ParseReleaseGroup(title).Should().Be(expected);
         }
 
-        [Test]
-        public void should_not_include_extension_in_release_group()
-        {
-            const string path = @"C:\Test\Doctor.Newspaper.2005.s01e01.internal.bdrip.x264-archivist.mkv";
-
-            Parser.Parser.ParsePath(path).ReleaseGroup.Should().Be("archivist");
-        }
-
         [TestCase("Newspaper.Title.S02E04.720p.WEBRip.x264-SKGTV English", "SKGTV")]
         [TestCase("Newspaper.Title.S02E04.720p.WEBRip.x264-SKGTV_English", "SKGTV")]
         [TestCase("Newspaper.Title.S02E04.720p.WEBRip.x264-SKGTV.English", "SKGTV")]

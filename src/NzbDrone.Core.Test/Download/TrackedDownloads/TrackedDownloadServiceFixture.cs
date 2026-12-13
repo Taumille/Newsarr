@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     new IssueHistory()
                     {
                         DownloadId = "35238",
-                        SourceTitle = "TV Newspaper S01",
+                        SourceTitle = "TV Newspaper 2024-10-11",
                         NewspaperId = 5,
                         IssueId = 4
                     }
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var issueHistory = new IssueHistory()
             {
                 DownloadId = "35238",
-                SourceTitle = "TV Newspaper S01",
+                SourceTitle = "TV Newspaper 2024-10-11",
                 NewspaperId = 5,
                 IssueId = 4,
                 EventType = IssueHistoryEventType.Grabbed,
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV.Newspaper.S01.MULTi.1080p.WEB.H265-RlsGroup",
+                Title = "TV.Newspaper.2024.10.11.MULTi.1080p.WEB.H265-RlsGroup",
                 DownloadId = "35238",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -246,7 +246,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Newspaper - S01E01",
+                Title = "TV Newspaper - 2024-10-11",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                                      {
@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Newspaper - S01E01",
+                Title = "TV Newspaper - 2024-10-11",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -360,7 +360,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Newspaper - S01E01",
+                Title = "TV Newspaper - 2024-10-11",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -422,7 +422,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem
             {
-                Title = "TV Newspaper - S01E01",
+                Title = "TV Newspaper - 2024-10-11",
                 DownloadId = "35238",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -486,7 +486,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem
             {
-                Title = "TV Newspaper - S01E01",
+                Title = "TV Newspaper - 2024-10-11",
                 DownloadId = "35238",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -573,7 +573,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem
             {
-                Title = "TV Newspaper - S01E01",
+                Title = "TV Newspaper - 2024-10-11",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                                      {

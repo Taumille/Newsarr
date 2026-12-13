@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _failDelayed1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteIssue>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelay, "failDelayed1"));
             _failDelayed1.SetupGet(c => c.Priority).Returns(SpecificationPriority.Disk);
 
-            _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" } };
+            _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "The.Office.2024.10.11.DVDRip.XviD-OSiTV" } };
             _remoteIssue = new RemoteIssue
             {
                 Newspaper = new Newspaper(),
@@ -221,9 +221,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" },
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" },
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" }
+                    new ReleaseInfo { Title = "The.Office.2024.10.11.DVDRip.XviD-OSiTV" },
+                    new ReleaseInfo { Title = "The.Office.2024.10.11.DVDRip.XviD-OSiTV" },
+                    new ReleaseInfo { Title = "The.Office.2024.10.11.DVDRip.XviD-OSiTV" }
                 };
 
             Subject.GetRssDecision(_reports);
@@ -256,15 +256,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(v => v.Newspaper, newspaper)
                 .BuildList();
 
-            issues[0].IssueNumber = 1;
-            issues[1].IssueNumber = 2;
+            issues[0].AirDate = "2024-10-11";
+            issues[1].AirDate = "2024-10-12";
 
             var criteria = new DailyIssueSearchCriteria { Issues = issues.Take(1).ToList(), AirDate = DateTime.UtcNow };
 
             var reports = issues.Select(v =>
                 new ReleaseInfo()
                 {
-                    Title = string.Format("{0}.S01E{1:00}.720p.WEB-DL-DRONE", newspaper.Title, v.IssueNumber)
+                    Title = string.Format("{0}.{1}.720p.WEB-DL-DRONE", newspaper.Title, v.AirDate.Replace('-', '.'))
                 }).ToList();
 
             Mocker.GetMock<IParsingService>()
@@ -275,7 +275,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                         DownloadAllowed = true,
                         ParsedIssueInfo = p,
                         Newspaper = newspaper,
-                        Issues = issues.Where(v => v.IssueNumber == p.IssueNumbers.First()).ToList()
+                        Issues = issues.Where(v => v.AirDate == p.AirDate).ToList()
                     });
 
             Mocker.SetConstant<IEnumerable<IDownloadDecisionEngineSpecification>>(new List<IDownloadDecisionEngineSpecification>
@@ -328,7 +328,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" },
+                    new ReleaseInfo { Title = "The.Office.2024.10.11.DVDRip.XviD-OSiTV" },
                 };
 
             Subject.GetRssDecision(_reports).Should().HaveCount(1);
@@ -346,7 +346,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" },
+                    new ReleaseInfo { Title = "The.Office.2024.10.11.DVDRip.XviD-OSiTV" },
                 };
 
             var result = Subject.GetRssDecision(_reports);

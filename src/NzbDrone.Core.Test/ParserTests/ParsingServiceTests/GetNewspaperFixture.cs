@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_use_parsed_newspaper_title()
         {
-            const string title = "30.Stone.S01E01.720p.hdtv";
+            const string title = "30.Stone.2024.10.11.720p.hdtv";
 
             Subject.GetNewspaper(title);
 
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_fallback_to_title_without_year_and_year_when_title_lookup_fails()
         {
-            const string title = "Show.2004.S01E01.720p.hdtv";
+            const string title = "Show.2004.2024.10.11.720p.hdtv";
             var parsedIssueInfo = Parser.Parser.ParseTitle(title);
 
             Subject.GetNewspaper(title);
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Mocker.GetMock<INewspaperService>()
                   .Verify(s => s.FindAllByTitle(parsedIssueInfo.NewspaperTitleInfo.TitleWithoutYear,
                                              parsedIssueInfo.NewspaperTitleInfo.Year),
-                      Times.Once());
+                       Times.Once());
         }
 
         [Test]
@@ -69,23 +69,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<INewspaperService>().Setup(v => v.FindAllByTitle("30 Stone")).Returns(new List<Newspaper> { newspaper, otherNewspaper });
 
-            var result = Subject.GetNewspaperMatch("30.Stone.S01E01.720p.hdtv");
+            var result = Subject.GetNewspaperMatch("30.Stone.2024.10.11.720p.hdtv");
 
             result.Newspaper.Should().BeNull();
             result.AmbiguousNewspaper.Should().BeEquivalentTo(new[] { newspaper, otherNewspaper });
-        }
-
-        [Test]
-        public void should_parse_concatenated_title()
-        {
-            var newspaper = new Newspaper { TvdbId = 100 };
-            Mocker.GetMock<INewspaperService>().Setup(v => v.FindAllByTitle("Welcome")).Returns(new List<Newspaper> { newspaper });
-            Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindTvdbId("Mairimashita", It.IsAny<string>())).Returns(100);
-
-            var result = Subject.GetNewspaper("Welcome (Mairimashita).S01E01.720p.WEB-DL-Viva");
-
-            result.Should().NotBeNull();
-            result.TvdbId.Should().Be(100);
         }
 
         [Test]
@@ -96,7 +83,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Mocker.GetMock<ISceneMappingService>().Setup(v => v.FindTvdbId("30 Stone", It.IsAny<string>())).Returns(100);
             Mocker.GetMock<INewspaperService>().Setup(v => v.FindByTvdbId(100)).Returns(newspaper);
 
-            var result = Subject.GetNewspaperMatch("30.Stone.S01E01.720p.hdtv");
+            var result = Subject.GetNewspaperMatch("30.Stone.2024.10.11.720p.hdtv");
 
             result.Newspaper.Should().Be(newspaper);
             result.MatchType.Should().Be(NewspaperMatchType.Alias);
@@ -109,7 +96,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<INewspaperService>().Setup(v => v.FindAllByTitle("30 Stone")).Returns(new List<Newspaper> { newspaper });
 
-            var result = Subject.GetNewspaperMatch("30.Stone.S01E01.720p.hdtv");
+            var result = Subject.GetNewspaperMatch("30.Stone.2024.10.11.720p.hdtv");
 
             result.Newspaper.Should().Be(newspaper);
             result.MatchType.Should().Be(NewspaperMatchType.Title);

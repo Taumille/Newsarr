@@ -17,110 +17,6 @@ namespace NzbDrone.Core.Test.Datastore.Migration
     public class release_typeFixture : MigrationTest<release_type>
     {
         [Test]
-        public void should_convert_single_issue_without_folder()
-        {
-            var db = WithMigrationTestDb(c =>
-            {
-                c.Insert.IntoTable("IssueFiles").Row(new
-                {
-                    NewspaperId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
-                    Size = 125.Megabytes(),
-                    DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Newspaper.Title.S01E05.720p.HDTV.x265-Newsarr.mkv",
-                    ReleaseGroup = "Newsarr",
-                    Quality = new QualityModel(Quality.HDTV720p).ToJson(),
-                    Languages = "[1]"
-                });
-            });
-
-            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
-
-            items.Should().HaveCount(1);
-
-            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleIssue);
-        }
-
-        [Test]
-        public void should_convert_single_issue_with_folder()
-        {
-            var db = WithMigrationTestDb(c =>
-            {
-                c.Insert.IntoTable("IssueFiles").Row(new
-                {
-                    NewspaperId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
-                    Size = 125.Megabytes(),
-                    DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Newspaper.Title.S01E05.720p.HDTV.x265-Newsarr/S01E05.mkv",
-                    ReleaseGroup = "Newsarr",
-                    Quality = new QualityModel(Quality.HDTV720p).ToJson(),
-                    Languages = "[1]"
-                });
-            });
-
-            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
-
-            items.Should().HaveCount(1);
-
-            items.First().ReleaseType.Should().Be((int)ReleaseType.SingleIssue);
-        }
-
-        [Test]
-        public void should_convert_multi_issue_without_folder()
-        {
-            var db = WithMigrationTestDb(c =>
-            {
-                c.Insert.IntoTable("IssueFiles").Row(new
-                {
-                    NewspaperId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
-                    Size = 125.Megabytes(),
-                    DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Newspaper.Title.S01E05E06.720p.HDTV.x265-Newsarr.mkv",
-                    ReleaseGroup = "Newsarr",
-                    Quality = new QualityModel(Quality.HDTV720p).ToJson(),
-                    Languages = "[1]"
-                });
-            });
-
-            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
-
-            items.Should().HaveCount(1);
-
-            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiIssue);
-        }
-
-        [Test]
-        public void should_convert_multi_issue_with_folder()
-        {
-            var db = WithMigrationTestDb(c =>
-            {
-                c.Insert.IntoTable("IssueFiles").Row(new
-                {
-                    NewspaperId = 1,
-                    SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
-                    Size = 125.Megabytes(),
-                    DateAdded = DateTime.UtcNow.AddDays(-5),
-                    OriginalFilePath = "Newspaper.Title.S01E05E06.720p.HDTV.x265-Newsarr/S01E05E06.mkv",
-                    ReleaseGroup = "Newsarr",
-                    Quality = new QualityModel(Quality.HDTV720p).ToJson(),
-                    Languages = "[1]"
-                });
-            });
-
-            var items = db.Query<IssueFile203>("SELECT * FROM \"IssueFiles\"");
-
-            items.Should().HaveCount(1);
-
-            items.First().ReleaseType.Should().Be((int)ReleaseType.MultiIssue);
-        }
-
-        [Test]
         public void should_not_convert_issue_without_original_file_path()
         {
             var db = WithMigrationTestDb(c =>
@@ -129,7 +25,7 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 {
                     NewspaperId = 1,
                     SeasonNumber = 1,
-                    RelativePath = "Season 01/S01E05.mkv",
+                    RelativePath = "Newspaper Title - 2024-10-11.mkv",
                     Size = 125.Megabytes(),
                     DateAdded = DateTime.UtcNow.AddDays(-5),
                     ReleaseGroup = "Newsarr",

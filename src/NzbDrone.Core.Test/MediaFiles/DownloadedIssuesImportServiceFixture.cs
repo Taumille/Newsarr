@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     {
         private string _droneFactory = "c:\\drop\\".AsOsAgnostic();
         private string[] _subFolders = new[] { "c:\\root\\foldername".AsOsAgnostic() };
-        private string[] _videoFiles = new[] { "c:\\root\\foldername\\30.rock.s01e01.ext".AsOsAgnostic() };
+        private string[] _videoFiles = new[] { "c:\\root\\foldername\\30.rock.2024.10.11.ext".AsOsAgnostic() };
 
         private TrackedDownload _trackedDownload;
 
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetNewspaperMatch(It.IsAny<string>()))
-                  .Returns(new FindNewspaperResult(Builder<Newspaper>.CreateNew().Build(), NewspaperMatchType.Title));
+                  .Returns(new FindNewspaperResult(Builder<Newspaper>.CreateNew().With(s => s.NewspaperType = NewspaperTypes.Daily).Build(), NewspaperMatchType.Title));
         }
 
         private void GivenSuccessfulImport()
@@ -230,7 +230,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("_FAILED_")]
         public void should_remove_unpack_from_folder_name(string prefix)
         {
-            var folderName = "30.rock.s01e01.pilot.hdtv-lol";
+            var folderName = "30.rock.2024.10.11.pilot.hdtv-lol";
             var folders = new[] { string.Format(@"C:\Test\Unsorted\{0}{1}", prefix, folderName).AsOsAgnostic() };
 
             Mocker.GetMock<IDiskProvider>()
@@ -304,31 +304,6 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Never());
 
             ExceptionVerification.ExpectedWarns(1);
-        }
-
-        [Test]
-        public void should_use_folder_if_folder_import()
-        {
-            GivenValidNewspaper();
-
-            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - 09 [720p]".AsOsAgnostic();
-            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - 09 [720p]\[HorribleSubs] Maria the Virgin Witch - 09 [720p].mkv".AsOsAgnostic();
-
-            Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(folderName))
-                  .Returns(true);
-
-            Mocker.GetMock<IDiskProvider>().Setup(c => c.GetFiles(folderName, false))
-                  .Returns(new[] { fileName });
-
-            var localIssue = new LocalIssue();
-
-            var imported = new List<ImportDecision>();
-            imported.Add(new ImportDecision(localIssue));
-
-            Subject.ProcessPath(fileName);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Newspaper>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedIssueInfo>(), It.Is<ParsedIssueInfo>(v => v.AbsoluteIssueNumbers.First() == 9), true), Times.Once());
         }
 
         [Test]
@@ -458,7 +433,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidNewspaper();
 
-            var path = @"C:\Test\Unsorted\Newspaper.Title.S01E01.abc-Newsarr".AsOsAgnostic();
+            var path = @"C:\Test\Unsorted\Newspaper.Title.2024.10.11.abc-Newsarr".AsOsAgnostic();
             var imported = new List<ImportDecision>();
 
             Mocker.GetMock<IMakeImportDecision>()
@@ -484,7 +459,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidNewspaper();
 
-            var path = @"C:\Test\Unsorted\Newspaper.Title.S01E01.abc-Newsarr".AsOsAgnostic();
+            var path = @"C:\Test\Unsorted\Newspaper.Title.2024.10.11.abc-Newsarr".AsOsAgnostic();
             var imported = new List<ImportDecision>();
 
             Mocker.GetMock<IMakeImportDecision>()

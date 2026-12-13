@@ -31,10 +31,11 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         public void Setup()
         {
             _newspaperFolder = @"C:\Test\TV\Newspaper Title".AsOsAgnostic();
-            _issueFolder = @"C:\Test\Unsorted TV\Newspaper.Title.S01".AsOsAgnostic();
+            _issueFolder = @"C:\Test\Unsorted TV\Newspaper".AsOsAgnostic();
 
             _newspaper = Builder<Newspaper>.CreateNew()
                                      .With(s => s.Path = _newspaperFolder)
+                                     .With(s => s.NewspaperType = NewspaperTypes.Daily)
                                      .Build();
 
             var issues = Builder<Issue>.CreateListOfSize(1)
@@ -43,17 +44,17 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
                                            .ToList();
 
             _issueFile = Builder<IssueFile>.CreateNew()
-                                               .With(f => f.Path = Path.Combine(_newspaper.Path, "Season 1", "Newspaper Title - S01E01.mkv").AsOsAgnostic())
-                                               .With(f => f.RelativePath = @"Season 1\Newspaper Title - S01E01.mkv".AsOsAgnostic())
+                                               .With(f => f.Path = Path.Combine(_newspaper.Path, "Season 1", "Newspaper Title - 2024-10-11.mkv").AsOsAgnostic())
+                                               .With(f => f.RelativePath = @"Season 1\Newspaper Title - 2024-10-11.mkv".AsOsAgnostic())
                                                .Build();
 
             _localIssue = Builder<LocalIssue>.CreateNew()
                                                  .With(l => l.Newspaper = _newspaper)
                                                  .With(l => l.Issues = issues)
-                                                 .With(l => l.Path = Path.Combine(_issueFolder, "Newspaper.Title.S01E01.mkv").AsOsAgnostic())
+                                                 .With(l => l.Path = Path.Combine(_issueFolder, "Newspaper.Title.2024-10-11.mkv").AsOsAgnostic())
                                                  .With(l => l.FileIssueInfo = new ParsedIssueInfo
                                                  {
-                                                     IssueNumbers = new[] { 1 }
+                                                     AirDate = "2024-10-11"
                                                  })
                                                  .Build();
 
@@ -65,7 +66,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         }
 
         [Test]
-        [TestCase("Newspaper.Title.S01E01.en.nfo")]
+        [TestCase("Newspaper.Title.2024-10-11.en.nfo")]
         public void should_not_import_non_subtitle_file(string filePath)
         {
             var files = new List<string> { Path.Combine(_issueFolder, filePath).AsOsAgnostic() };
@@ -76,14 +77,14 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         }
 
         [Test]
-        [TestCase("Newspaper Title - S01E01.srt", "Newspaper Title - S01E01.srt")]
-        [TestCase("Newspaper.Title.S01E01.en.srt", "Newspaper Title - S01E01.en.srt")]
-        [TestCase("Newspaper.Title.S01E01.english.srt", "Newspaper Title - S01E01.en.srt")]
-        [TestCase("Newspaper-Title-S01E01-fr-cc.srt", "Newspaper Title - S01E01.fr.cc.srt")]
-        [TestCase("Newspaper Title S01E01_en_sdh_forced.srt", "Newspaper Title - S01E01.en.sdh.forced.srt")]
-        [TestCase("Newspaper_Title_S01E01 en.srt", "Newspaper Title - S01E01.en.srt")]
-        [TestCase(@"Subs\S01E01.en.srt", "Newspaper Title - S01E01.en.srt")]
-        [TestCase(@"Subs\Newspaper.Title.S01E01\2_en.srt", "Newspaper Title - S01E01.en.srt")]
+        [TestCase("Newspaper Title - 2024-10-11.srt", "Newspaper Title - 2024-10-11.srt")]
+        [TestCase("Newspaper.Title.2024-10-11.en.srt", "Newspaper Title - 2024-10-11.en.srt")]
+        [TestCase("Newspaper.Title.2024-10-11.english.srt", "Newspaper Title - 2024-10-11.en.srt")]
+        [TestCase("Newspaper-Title-2024-10-11-fr-cc.srt", "Newspaper Title - 2024-10-11.fr.cc.srt")]
+        [TestCase("Newspaper Title 2024-10-11_en_sdh_forced.srt", "Newspaper Title - 2024-10-11.en.sdh.forced.srt")]
+        [TestCase("Newspaper_Title_2024-10-11 en.srt", "Newspaper Title - 2024-10-11.en.srt")]
+        [TestCase(@"Subs\2024-10-11.en.srt", "Newspaper Title - 2024-10-11.en.srt")]
+        [TestCase(@"Subs\Newspaper.Title.2024-10-11\2_en.srt", "Newspaper Title - 2024-10-11.en.srt")]
         public void should_import_matching_subtitle_file(string filePath, string expectedOutputPath)
         {
             var files = new List<string> { Path.Combine(_issueFolder, filePath).AsOsAgnostic() };
@@ -100,18 +101,18 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         {
             var files = new List<string>
             {
-                Path.Combine(_issueFolder, "Newspaper.Title.S01E01.en.srt").AsOsAgnostic(),
-                Path.Combine(_issueFolder, "Newspaper.Title.S01E01.eng.srt").AsOsAgnostic(),
-                Path.Combine(_issueFolder, "Subs", "Newspaper_Title_S01E01_en_forced.srt").AsOsAgnostic(),
-                Path.Combine(_issueFolder, "Subs", "Newspaper.Title.S01E01", "2_fr.srt").AsOsAgnostic()
+                Path.Combine(_issueFolder, "Newspaper.Title.2024-10-11.en.srt").AsOsAgnostic(),
+                Path.Combine(_issueFolder, "Newspaper.Title.2024-10-11.eng.srt").AsOsAgnostic(),
+                Path.Combine(_issueFolder, "Subs", "Newspaper_Title_2024-10-11_en_forced.srt").AsOsAgnostic(),
+                Path.Combine(_issueFolder, "Subs", "Newspaper.Title.2024-10-11", "2_fr.srt").AsOsAgnostic()
             };
 
             var expectedOutputs = new string[]
             {
-                "Newspaper Title - S01E01.1.en.srt",
-                "Newspaper Title - S01E01.2.en.srt",
-                "Newspaper Title - S01E01.en.forced.srt",
-                "Newspaper Title - S01E01.fr.srt",
+                "Newspaper Title - 2024-10-11.1.en.srt",
+                "Newspaper Title - 2024-10-11.2.en.srt",
+                "Newspaper Title - 2024-10-11.en.forced.srt",
+                "Newspaper Title - 2024-10-11.fr.srt",
             };
 
             var results = Subject.ImportFiles(_localIssue, _issueFile, files, true).ToList();
@@ -129,18 +130,18 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         {
             var files = new List<string>
             {
-                Path.Combine(_issueFolder, "Newspaper.Title.S01E01.en.forced.cc.srt").AsOsAgnostic(),
-                Path.Combine(_issueFolder, "Newspaper.Title.S01E01.other.en.forced.cc.srt").AsOsAgnostic(),
-                Path.Combine(_issueFolder, "Newspaper.Title.S01E01.en.forced.sdh.srt").AsOsAgnostic(),
-                Path.Combine(_issueFolder, "Newspaper.Title.S01E01.en.forced.default.srt").AsOsAgnostic(),
+                Path.Combine(_issueFolder, "Newspaper.Title.2024-10-11.en.forced.cc.srt").AsOsAgnostic(),
+                Path.Combine(_issueFolder, "Newspaper.Title.2024-10-11.other.en.forced.cc.srt").AsOsAgnostic(),
+                Path.Combine(_issueFolder, "Newspaper.Title.2024-10-11.en.forced.sdh.srt").AsOsAgnostic(),
+                Path.Combine(_issueFolder, "Newspaper.Title.2024-10-11.en.forced.default.srt").AsOsAgnostic(),
             };
 
             var expectedOutputs = new[]
             {
-                "Newspaper Title - S01E01.1.en.forced.cc.srt",
-                "Newspaper Title - S01E01.2.en.forced.cc.srt",
-                "Newspaper Title - S01E01.en.forced.sdh.srt",
-                "Newspaper Title - S01E01.en.forced.default.srt"
+                "Newspaper Title - 2024-10-11.1.en.forced.cc.srt",
+                "Newspaper Title - 2024-10-11.2.en.forced.cc.srt",
+                "Newspaper Title - 2024-10-11.en.forced.sdh.srt",
+                "Newspaper Title - 2024-10-11.en.forced.default.srt"
             };
 
             var results = Subject.ImportFiles(_localIssue, _issueFile, files, true).ToList();
@@ -154,13 +155,13 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
         }
 
         [Test]
-        [TestCase("sub.srt", "Newspaper Title - S01E01.srt")]
-        [TestCase(@"Subs\2_en.srt", "Newspaper Title - S01E01.en.srt")]
+        [TestCase("sub.srt", "Newspaper Title - 2024-10-11.srt")]
+        [TestCase(@"Subs\2_en.srt", "Newspaper Title - 2024-10-11.en.srt")]
         public void should_import_unmatching_subtitle_file_if_only_issue(string filePath, string expectedOutputPath)
         {
             var subtitleFile = Path.Combine(_issueFolder, filePath).AsOsAgnostic();
 
-            var sampleFile = Path.Combine(_newspaper.Path, "Season 1", "Newspaper Title - S01E01.sample.mkv").AsOsAgnostic();
+            var sampleFile = Path.Combine(_newspaper.Path, "Season 1", "Newspaper Title - 2024-10-11.sample.mkv").AsOsAgnostic();
 
             var videoFiles = new string[]
             {
@@ -193,7 +194,7 @@ namespace NzbDrone.Core.Test.Extras.Subtitles
             var videoFiles = new string[]
             {
                 _localIssue.Path,
-                Path.Combine(_newspaper.Path, "Season 1", "Newspaper Title - S01E01.sample.mkv").AsOsAgnostic()
+                Path.Combine(_newspaper.Path, "Season 1", "Newspaper Title - 2024-10-11.sample.mkv").AsOsAgnostic()
             };
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(It.IsAny<string>(), true))
