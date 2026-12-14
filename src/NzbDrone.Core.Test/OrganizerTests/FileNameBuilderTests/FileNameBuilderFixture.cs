@@ -345,6 +345,47 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
+        public void should_not_duplicate_date_in_publication_filename()
+        {
+            _series.Title = "The Guardian";
+            _series.SeriesType = SeriesTypes.Daily;
+            _series.MetadataSource = SeriesMetadataSource.Wikidata;
+
+            _episode1.AirDate = "2026-12-14";
+            _episode1.Title = "2026-12-14";
+            _episode1.SeasonNumber = 2026;
+            _episode1.EpisodeNumber = 348;
+
+            _episodeFile.SeasonNumber = 2026;
+
+            // Default DailyEpisodeFormat is "{Series Title} - {Air-Date} - {Episode Title} {Quality Full}".
+            // The episode title token is dropped for publications, so the date is not repeated.
+            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile)
+                   .Should().Be("The Guardian - 2026-12-14 HDTV-720p");
+        }
+
+        [Test]
+        public void should_use_issn_and_issue_date_tokens_for_publications()
+        {
+            _namingConfig.DailyEpisodeFormat = "{Series Title} - {Issn} - {Issue-Date}";
+
+            _series.Title = "The Guardian";
+            _series.SeriesType = SeriesTypes.Daily;
+            _series.MetadataSource = SeriesMetadataSource.Wikidata;
+            _series.Issn = "0261-3077";
+
+            _episode1.AirDate = "2026-12-14";
+            _episode1.Title = "2026-12-14";
+            _episode1.SeasonNumber = 2026;
+            _episode1.EpisodeNumber = 348;
+
+            _episodeFile.SeasonNumber = 2026;
+
+            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile)
+                   .Should().Be("The Guardian - 0261-3077 - 2026-12-14");
+        }
+
+        [Test]
         public void should_use_standard_if_series_isDaily_special()
         {
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";

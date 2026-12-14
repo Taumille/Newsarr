@@ -188,6 +188,7 @@ const seriesIdTokens = [
   { token: '{TvdbId}', example: '12345' },
   { token: '{TmdbId}', example: '11223' },
   { token: '{TvMazeId}', example: '54321' },
+  { token: '{Issn}', example: '0261-3077' },
 ];
 
 const seasonTokens = [
@@ -203,6 +204,8 @@ const episodeTokens = [
 const airDateTokens = [
   { token: '{Air-Date}', example: '2016-03-20' },
   { token: '{Air Date}', example: '2016 03 20' },
+  { token: '{Issue-Date}', example: '2016-03-20' },
+  { token: '{Issue Date}', example: '2016 03 20' },
 ];
 
 const absoluteTokens = [

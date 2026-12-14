@@ -66,6 +66,12 @@ namespace NzbDrone.Core.Organizer
 
         public static readonly Regex AirDateRegex = new Regex(@"\{Air(\s|\W|_)Date\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        // {Episode Title} / {Episode CleanTitle} (optionally with a custom format)
+        private const string EpisodeTitleTokenPattern = @"\{Episode[- ._](?:Clean)?Title(?::[^}]*)?\}";
+        private static readonly Regex EpisodeTitleTokenWithLeadingSeparator = new Regex(@"\s*[-_.]\s*" + EpisodeTitleTokenPattern + @"\s*", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex EpisodeTitleTokenWithFollowingSeparator = new Regex(EpisodeTitleTokenPattern + @"\s*[-_.]\s*", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex EpisodeTitleTokenRegex = new Regex(@"\s*" + EpisodeTitleTokenPattern + @"\s*", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         public static readonly Regex SeriesTitleRegex = new Regex(@"(?<token>\{(?:Series)(?<separator>[- ._])(Clean)?Title(The)?(Without)?(Year)?(?::(?<customFormat>[0-9-]+))?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -174,6 +180,13 @@ namespace NzbDrone.Core.Organizer
                 !RequiresAbsoluteEpisodeNumber()))
             {
                 pattern = namingConfig.AnimeEpisodeFormat;
+            }
+
+            if (series.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                // Publications have no per-issue title; drop {Episode Title} and one
+                // adjacent separator so the date isn't duplicated in the file name.
+                pattern = RemoveEpisodeTitleTokens(pattern);
             }
 
             var splitPatterns = pattern.Split(new char[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
@@ -406,6 +419,12 @@ namespace NzbDrone.Core.Organizer
                 return false;
             }
 
+            if (series.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                // Publications drop the episode title token during naming.
+                return false;
+            }
+
             if (series.SeriesType == SeriesTypes.Daily)
             {
                 pattern = namingConfig.DailyEpisodeFormat;
@@ -602,10 +621,12 @@ namespace NzbDrone.Core.Organizer
             if (!episodes.First().AirDate.IsNullOrWhiteSpace())
             {
                 tokenHandlers["{Air Date}"] = m => episodes.First().AirDate.Replace('-', ' ');
+                tokenHandlers["{Issue Date}"] = m => episodes.First().AirDate.Replace('-', ' ');
             }
             else
             {
                 tokenHandlers["{Air Date}"] = m => "Unknown";
+                tokenHandlers["{Issue Date}"] = m => "Unknown";
             }
         }
 
@@ -719,6 +740,7 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{TvdbId}"] = m => series.TvdbId.ToString();
             tokenHandlers["{TvMazeId}"] = m => series.TvMazeId > 0 ? series.TvMazeId.ToString() : string.Empty;
             tokenHandlers["{TmdbId}"] = m => series.TmdbId > 0 ? series.TmdbId.ToString() : string.Empty;
+            tokenHandlers["{Issn}"] = m => series.Issn ?? string.Empty;
         }
 
         private string GetCustomFormatsToken(List<CustomFormat> customFormats, string filter)
@@ -1011,6 +1033,18 @@ namespace NzbDrone.Core.Organizer
 
                 return false;
             });
+        }
+
+        private static string RemoveEpisodeTitleTokens(string pattern)
+        {
+            // Remove the token together with one adjacent non-space separator so no
+            // dangling separator remains (e.g. "Title - {Episode Title} {Quality}"
+            // -> "Title {Quality}").
+            pattern = EpisodeTitleTokenWithLeadingSeparator.Replace(pattern, " ");
+            pattern = EpisodeTitleTokenWithFollowingSeparator.Replace(pattern, " ");
+            pattern = EpisodeTitleTokenRegex.Replace(pattern, " ");
+
+            return pattern;
         }
 
         private List<string> GetEpisodeTitles(List<Episode> episodes)

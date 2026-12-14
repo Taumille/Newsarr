@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4748 | 2 | 26 |
-| **Total** | **5459** | **3** | **74** |
+| Sonarr.Core.Test | 4750 | 2 | 26 |
+| **Total** | **5461** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -311,18 +311,27 @@ electronic both resolve.
 
 ## Phase 6 — Issue search, parsing, naming, file types
 
-- [ ] **6.1** Date-based per-issue and per-year search
-      (`DailySeasonSearchCriteria`).
-- [ ] **6.2** Naming tokens: `{Publication Title}`, `{ISSN}`, `{Issue Date}`,
-      `{Year}`, `{Publisher}`; ignore `{Season}` / `{Episode}` / anime tokens
-      for publications.
-- [ ] **6.3** Folder scheme `Newspaper/Year/Newspaper - yyyy-MM-dd.ext`.
-- [ ] **6.4** Extend `src/NzbDrone.Core/MediaFiles/MediaFileExtensions.cs` — it
-      currently only knows video. Add `.pdf`, `.epub`, `.mobi`, `.cbr`, `.cbz`
-      and a document-appropriate quality model.
+- [x] **6.1** Date-based per-issue and per-year search — delivered in Phase 3
+      (`DailyEpisodeSearchCriteria` / `DailySeasonSearchCriteria` publication
+      path).
+- [x] **6.2** Naming: added `{Issn}` and `{Issue Date}` (alias of `{Air Date}`)
+      tokens, and publications now **drop the `{Episode Title}` token** (with one
+      adjacent separator) so the issue date isn't duplicated. Verified:
+      `{Series Title} - {Air-Date} - {Episode Title} {Quality Full}` →
+      `The Guardian - 2026-12-14 HDTV-720p`.
+- [~] **6.3** Folder scheme — publications use the existing `{Series Title}`
+      folder (and `Season {season}` only if SeasonFolder is enabled). A dedicated
+      `Year` folder scheme is a config choice, not yet defaulted.
+- [x] **6.4** `.pdf`/`.epub`/`.mobi`/`.cbr`/`.cbz` recognised — delivered in
+      Phase 3.5 (quality bypassed for publications).
 
-**You test:** rename preview shows correct names; a PDF imports and is
-recognized.
+**You test:** rename preview for a publication shows no duplicated date; the
+naming modal lists `{Issn}` / `{Issue Date}`.
+
+### Later (not blocking): a dedicated publication quality
+
+Documents currently report `Quality.Unknown` (profile bypassed). A proper
+`Newspaper`/`Document` quality with per-format tiers is still deferred.
 
 ---
 
