@@ -15,6 +15,11 @@ namespace NzbDrone.Core.Parser
 {
     public static class Parser
     {
+        // Month names accepted in release titles (English + French). Periodicals
+        // are frequently labelled by month ("Causeur - Avril 2026") or by the
+        // native issue date ("Charlie Hebdo - 11 Mars 2026") rather than ISO.
+        private const string MonthNamePattern = "janvier|f[eé]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[eé]cembre|january|february|march|april|may|june|july|august|september|october|november|december";
+
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(Parser));
 
         private static readonly RegexReplace[] PreSubstitutionRegex = new[]
@@ -55,6 +60,37 @@ namespace NzbDrone.Core.Parser
                 // Spanish releases with information in brackets
                 new RegexReplace(@"^(?<title>.+?(?=[ ._-]\()).+?\((?<year>\d{4})\/(?<info>S[^\/]+)", "${title} (${year}) - ${info} ", RegexOptions.Compiled),
             };
+
+        // Month names accepted in release titles (English + French). Periodicals
+        // are frequently labelled by month ("Causeur - Avril 2026") or by the
+        // native issue date ("Charlie Hebdo - 11 Mars 2026") rather than ISO.
+        private static readonly Dictionary<string, int> MonthNames = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "janvier", 1 },
+            { "january", 1 },
+            { "fevrier", 2 },
+            { "february", 2 },
+            { "mars", 3 },
+            { "march", 3 },
+            { "avril", 4 },
+            { "april", 4 },
+            { "mai", 5 },
+            { "may", 5 },
+            { "juin", 6 },
+            { "june", 6 },
+            { "juillet", 7 },
+            { "july", 7 },
+            { "aout", 8 },
+            { "august", 8 },
+            { "septembre", 9 },
+            { "september", 9 },
+            { "octobre", 10 },
+            { "october", 10 },
+            { "novembre", 11 },
+            { "november", 11 },
+            { "decembre", 12 },
+            { "december", 12 }
+        };
 
         private static readonly Regex[] ReportTitleRegex = new[]
             {
@@ -388,6 +424,18 @@ namespace NzbDrone.Core.Parser
 
                 // Episodes with airdate (20180428)
                 new Regex(@"^(?<title>.+?)?\W*(?<!\d+)(?<airyear>\d{4})(?<airmonth>[0-1][0-9])(?<airday>[0-3][0-9])(?!\d+)",
+                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+                // Newspaper-style, native issue date with month name (Charlie Hebdo - 11 Mars 2026)
+                new Regex(@"^(?<title>.+?)[-_. ]+(?<airday>\d{1,2})[-_. ]+(?<monthname>" + MonthNamePattern + @")[-_. ]+(?<airyear>\d{4})(?!\d)",
+                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+                // Newspaper-style, month name + year only (Causeur - Avril 2026)
+                new Regex(@"^(?<title>.+?)[-_. ]+(?<monthname>" + MonthNamePattern + @")[-_. ]+(?<airyear>\d{4})(?!\d)",
+                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
+                // Newspaper-style, numeric month + year only (Causeur - 09.2026)
+                new Regex(@"^(?<title>.+?)[-_. ]+(?<airmonth>0?[1-9]|1[0-2])[.\-/](?<airyear>\d{4})(?!\d)",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
                 // Anime - Title Absolute Episode Number (E195 or E1206)
@@ -1172,8 +1220,22 @@ namespace NzbDrone.Core.Parser
 
                 var airmonth = 0;
                 var airday = 0;
+                var hasAirDay = false;
 
-                if (matchCollection[0].Groups["ambiguousairmonth"].Success &&
+                var monthNameGroup = matchCollection[0].Groups["monthname"];
+
+                if (monthNameGroup.Success)
+                {
+                    airmonth = ParseMonthName(monthNameGroup.Value)
+                        ?? throw new InvalidDateException("Invalid month name: {0}", monthNameGroup.Value);
+
+                    if (matchCollection[0].Groups["airday"].Success)
+                    {
+                        airday = Convert.ToInt32(matchCollection[0].Groups["airday"].Value);
+                        hasAirDay = true;
+                    }
+                }
+                else if (matchCollection[0].Groups["ambiguousairmonth"].Success &&
                     matchCollection[0].Groups["ambiguousairday"].Success)
                 {
                     var ambiguousAirMonth = Convert.ToInt32(matchCollection[0].Groups["ambiguousairmonth"].Value);
@@ -1186,14 +1248,21 @@ namespace NzbDrone.Core.Parser
 
                     airmonth = ambiguousAirMonth;
                     airday = ambiguousAirDay;
+                    hasAirDay = true;
                 }
                 else
                 {
                     airmonth = Convert.ToInt32(matchCollection[0].Groups["airmonth"].Value);
-                    airday = Convert.ToInt32(matchCollection[0].Groups["airday"].Value);
+
+                    // Numeric dates may omit the day (month + year only, monthly publications)
+                    if (matchCollection[0].Groups["airday"].Success)
+                    {
+                        airday = Convert.ToInt32(matchCollection[0].Groups["airday"].Value);
+                        hasAirDay = true;
+                    }
 
                     // Swap day and month if month is bigger than 12 (scene fail)
-                    if (airmonth > 12)
+                    if (airmonth > 12 && hasAirDay)
                     {
                         var tempDay = airday;
                         airday = airmonth;
@@ -1201,38 +1270,64 @@ namespace NzbDrone.Core.Parser
                     }
                 }
 
-                DateTime airDate;
-
-                try
+                if (airmonth < 1 || airmonth > 12)
                 {
-                    airDate = new DateTime(airYear, airmonth, airday);
-                }
-                catch (Exception)
-                {
-                    throw new InvalidDateException("Invalid date found: {0}-{1}-{2}", airYear, airmonth, airday);
+                    throw new InvalidDateException("Invalid month found: {0}", airmonth);
                 }
 
-                // Check if episode is in the future (most likely a parse error)
-                if (airDate > DateTime.Now.AddDays(1).Date)
+                if (hasAirDay)
                 {
-                    throw new InvalidDateException("Invalid date found: {0}", airDate);
-                }
+                    DateTime airDate;
 
-                // If the parsed air date is before 1970 and the title year wasn't matched (not a match for the Plex DVR format) throw an error
-                if (airDate < new DateTime(1970, 1, 1) && matchCollection[0].Groups["titleyear"].Value.IsNullOrWhiteSpace())
+                    try
+                    {
+                        airDate = new DateTime(airYear, airmonth, airday);
+                    }
+                    catch (Exception)
+                    {
+                        throw new InvalidDateException("Invalid date found: {0}-{1}-{2}", airYear, airmonth, airday);
+                    }
+
+                    // Check if episode is in the future (most likely a parse error)
+                    if (airDate > DateTime.Now.AddDays(1).Date)
+                    {
+                        throw new InvalidDateException("Invalid date found: {0}", airDate);
+                    }
+
+                    // If the parsed air date is before 1970 and the title year wasn't matched (not a match for the Plex DVR format) throw an error
+                    if (airDate < new DateTime(1970, 1, 1) && matchCollection[0].Groups["titleyear"].Value.IsNullOrWhiteSpace())
+                    {
+                        throw new InvalidDateException("Invalid date found: {0}", airDate);
+                    }
+
+                    result = new ParsedEpisodeInfo
+                    {
+                        ReleaseTitle = releaseTitle,
+                        AirDate = airDate.ToString(Episode.AIR_DATE_FORMAT),
+                    };
+                }
+                else
                 {
-                    throw new InvalidDateException("Invalid date found: {0}", airDate);
+                    // Month/year precision (monthly publications such as
+                    // "Causeur - Avril 2026"). Stored as yyyy-MM; the matching
+                    // layer resolves it to the single issue in that month.
+                    var monthStart = new DateTime(airYear, airmonth, 1);
+
+                    if (monthStart < new DateTime(1970, 1, 1))
+                    {
+                        throw new InvalidDateException("Invalid date found: {0}", monthStart);
+                    }
+
+                    result = new ParsedEpisodeInfo
+                    {
+                        ReleaseTitle = releaseTitle,
+                        AirDate = string.Format("{0:0000}-{1:00}", airYear, airmonth),
+                    };
                 }
 
                 lastSeasonEpisodeStringIndex = Math.Max(lastSeasonEpisodeStringIndex, matchCollection[0].Groups["airyear"].EndIndex());
                 lastSeasonEpisodeStringIndex = Math.Max(lastSeasonEpisodeStringIndex, matchCollection[0].Groups["airmonth"].EndIndex());
                 lastSeasonEpisodeStringIndex = Math.Max(lastSeasonEpisodeStringIndex, matchCollection[0].Groups["airday"].EndIndex());
-
-                result = new ParsedEpisodeInfo
-                {
-                    ReleaseTitle = releaseTitle,
-                    AirDate = airDate.ToString(Episode.AIR_DATE_FORMAT),
-                };
 
                 var partMatch = matchCollection[0].Groups["part"];
 
@@ -1257,6 +1352,19 @@ namespace NzbDrone.Core.Parser
             Logger.Debug("Episode Parsed. {0}", result);
 
             return result;
+        }
+
+        private static int? ParseMonthName(string monthName)
+        {
+            var normalized = monthName.ToLowerInvariant()
+                .Replace('é', 'e')
+                .Replace('è', 'e')
+                .Replace('ê', 'e')
+                .Replace('à', 'a')
+                .Replace('û', 'u')
+                .Replace('ô', 'o');
+
+            return MonthNames.TryGetValue(normalized, out var month) ? month : null;
         }
 
         private static bool ValidateBeforeParsing(string title)

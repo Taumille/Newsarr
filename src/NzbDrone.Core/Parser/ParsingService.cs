@@ -526,6 +526,21 @@ namespace NzbDrone.Core.Parser
                 episodeInfo = _episodeService.FindEpisode(series.Id, airDate, part);
             }
 
+            // Month/year precision (yyyy-MM). Periodicals are frequently released
+            // with a month-only label (e.g. "Causeur - Avril 2026"); resolve it to
+            // the single issue within that month.
+            if (episodeInfo == null && airDate.Length == 7)
+            {
+                var monthEpisodes = (searchCriteria?.Episodes ?? _episodeService.GetEpisodeBySeries(series.Id))
+                    .Where(e => e.AirDate.IsNotNullOrWhiteSpace() && e.AirDate.StartsWith(airDate, StringComparison.Ordinal))
+                    .ToList();
+
+                if (monthEpisodes.Count == 1)
+                {
+                    episodeInfo = monthEpisodes[0];
+                }
+            }
+
             return episodeInfo;
         }
 

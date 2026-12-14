@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4769 | 2 | 26 |
-| **Total** | **5480** | **3** | **74** |
+| Sonarr.Core.Test | 4783 | 2 | 26 |
+| **Total** | **5494** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -365,6 +365,29 @@ naming modal lists `{Issn}` / `{Issue Date}`.
 
 Documents currently report `Quality.Unknown` (profile bypassed). A proper
 `Newspaper`/`Document` quality with per-format tiers is still deferred.
+
+### Phase 6.5 — native-language / month-only issue dates (bugfix)
+
+Periodicals are downloaded with their own native issue label rather than an ISO
+date, e.g. `Charlie Hebdo - 11 Mars 2026.pdf` or `Causeur - Avril 2026.pdf`.
+The parser only understood numeric dates, so these files never matched an issue
+and could not be auto-imported.
+
+- [x] **6.5.1** `Parser` now understands **month names** (English + French, accent
+      tolerant) in `DD Month YYYY` form (`Charlie Hebdo - 11 Mars 2026`) and
+      **month + year** form (`Causeur - Avril 2026`), plus numeric `MM.YYYY`
+      (`Causeur - 09.2026`).
+- [x] **6.5.2** Month/year-only dates are stored as `yyyy-MM`; the matching layer
+      (`ParsingService.GetDailyEpisode`) resolves them to **the single issue in
+      that month** (monthly publications), leaving ambiguous months unmatched.
+- [x] **6.5.3** Tests: 12 parser cases + 2 matching cases.
+- [x] **6.5.4** Live: 6 files (`Causeur - Avril 2026`, `Causeur - 09.2026`,
+      `Causeur - Décembre 2026`, `Charlie Hebdo - 11 Mars 2026 / 10 Juin 2026 /
+      12 Août 2026`) all matched to the correct issue with no rejections.
+
+**Caveats:** month-only matching requires exactly one issue in that month
+(monthly/quarterly); a weekly publication needs a full date. Only English and
+French month names are recognised so far (the map is easy to extend).
 
 ---
 

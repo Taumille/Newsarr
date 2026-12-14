@@ -135,6 +135,55 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_match_month_only_air_date_to_the_single_issue_in_that_month()
+        {
+            GivenDailySeries();
+            _parsedEpisodeInfo.AirDate = "2026-04";
+
+            var aprilIssue = Builder<Episode>.CreateNew()
+                .With(e => e.Id = 42)
+                .With(e => e.AirDate = "2026-04-01")
+                .Build();
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null))
+                .Returns((Episode)null);
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                .Returns(new List<Episode> { aprilIssue });
+
+            var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+
+            result.Episodes.Should().ContainSingle().Which.Id.Should().Be(42);
+        }
+
+        [Test]
+        public void should_not_match_month_only_air_date_when_multiple_issues_in_that_month()
+        {
+            GivenDailySeries();
+            _parsedEpisodeInfo.AirDate = "2026-04";
+
+            var issues = Builder<Episode>.CreateListOfSize(2)
+                .All()
+                .With(e => e.AirDate = "2026-04-01")
+                .Build()
+                .ToList();
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null))
+                .Returns((Episode)null);
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                .Returns(issues);
+
+            var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+
+            result.Episodes.Should().BeEmpty();
+        }
+
+        [Test]
         public void should_use_search_criteria_episode_when_it_matches_absolute()
         {
             GivenAbsoluteNumberingSeries();

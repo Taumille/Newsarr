@@ -43,6 +43,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Le Monde - 2026-12-13.pdf", "Le Monde", 2026, 12, 13)]
         [TestCase("The.Guardian.2026.12.13.RETAIL.PDF-GROUP", "The Guardian", 2026, 12, 13)]
 
+        // Newspaper-style, native-language issue date
+        [TestCase("Charlie Hebdo - 11 Mars 2026", "Charlie Hebdo", 2026, 3, 11)]
+        [TestCase("Charlie Hebdo - 10 Juin 2026.pdf", "Charlie Hebdo", 2026, 6, 10)]
+        [TestCase("Charlie Hebdo - 12 Août 2026", "Charlie Hebdo", 2026, 8, 12)]
+        [TestCase("Charlie Hebdo - 11 Novembre 2026", "Charlie Hebdo", 2026, 11, 11)]
+        [TestCase("Charlie Hebdo - 13 Mai 2026", "Charlie Hebdo", 2026, 5, 13)]
+        [TestCase("Causeur - 11 Février 2026", "Causeur", 2026, 2, 11)]
+        [TestCase("The Economist - 12 March 2026", "The Economist", 2026, 3, 12)]
+
         // [TestCase("", "", 0, 0, 0)]
         public void should_parse_daily_episode(string postTitle, string title, int year, int month, int day)
         {
@@ -53,6 +62,23 @@ namespace NzbDrone.Core.Test.ParserTests
             result.AirDate.Should().Be(airDate.ToString(Episode.AIR_DATE_FORMAT));
             result.EpisodeNumbers.Should().BeEmpty();
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
+            result.FullSeason.Should().BeFalse();
+        }
+
+        // Newspaper-style, month/year precision (monthly publications)
+        [TestCase("Causeur - Avril 2026", "Causeur", "2026-04")]
+        [TestCase("Causeur - Décembre 2026", "Causeur", "2026-12")]
+        [TestCase("Causeur - février 2026.pdf", "Causeur", "2026-02")]
+        [TestCase("Causeur - 09.2026", "Causeur", "2026-09")]
+        [TestCase("The Economist - September 2026", "The Economist", "2026-09")]
+        public void should_parse_month_only_episode(string postTitle, string title, string airDate)
+        {
+            var result = Parser.Parser.ParseTitle(postTitle);
+            result.Should().NotBeNull();
+            result.SeriesTitle.Should().Be(title);
+            result.AirDate.Should().Be(airDate);
+            result.IsDaily.Should().BeTrue();
+            result.EpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();
         }
 
