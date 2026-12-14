@@ -180,6 +180,10 @@ test does not expect; they are in the stable base, not caused by this work.
       `ISeriesInfoProvider`/`INewSeriesSearchProvider` implementations
       (`SkyHookProxy`, `WikidataProxy`) by `Series.MetadataSource`.
 - [x] **1.5** `issn:` / `wd:` / `qid:` lookup prefixes route to Wikidata.
+- [x] **1.6** *(bugfix)* `OriginalLanguage` mapped from `P407` (language of work
+      or name) via the language item's ISO 639-1 (`P218`) / ISO 639-2 (`P219`)
+      code, using `IsoLanguages.Find`. Previously every publication defaulted to
+      **English** (Charlie Hebdo showed as English instead of French).
 
 **You test:** ✅ unit tests map a known periodical; in the app
 *Add Series → Lookup → `issn:0261-3077`* returns The Guardian; adding stores

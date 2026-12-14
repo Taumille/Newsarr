@@ -2,6 +2,7 @@ using System;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource.Wikidata;
 using NzbDrone.Core.MetadataSource.Wikidata.Resource;
 using NzbDrone.Core.Test.Framework;
@@ -64,6 +65,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
             series.Title.Should().Be("Charlie Hebdo");
             series.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
             series.PublicationDays.Should().BeEquivalentTo(new[] { (int)DayOfWeek.Wednesday });
+            series.OriginalLanguage.Should().Be(Language.French);
         }
 
         [Test]

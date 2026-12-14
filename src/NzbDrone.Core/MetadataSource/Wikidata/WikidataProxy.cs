@@ -6,6 +6,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource.Wikidata.Resource;
 using NzbDrone.Core.Tv;
@@ -33,7 +34,8 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             "  OPTIONAL { ?item wdt:P2894 ?dow . }\n" +
             "  OPTIONAL { ?item wdt:P154 ?logo . }\n" +
             "  OPTIONAL { ?item wdt:P495 ?country . }\n" +
-            "  OPTIONAL { ?item wdt:P123 ?publisher . }\n";
+            "  OPTIONAL { ?item wdt:P123 ?publisher . }\n" +
+            "  OPTIONAL { ?item wdt:P407 ?language . OPTIONAL { ?language wdt:P218 ?langCode . } OPTIONAL { ?language wdt:P219 ?langCode3 . } }\n";
 
         private readonly IHttpClient _httpClient;
         private readonly ISeriesService _seriesService;
@@ -152,7 +154,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
         private string BuildQuery(string pattern)
         {
             return
-                "SELECT DISTINCT ?item ?itemLabel ?issn ?issnL ?inception ?intervalAmount ?intervalUnit ?intervalStart ?intervalEnd ?intervalDow ?dow ?logo ?countryLabel ?publisherLabel WHERE {\n" +
+                "SELECT DISTINCT ?item ?itemLabel ?issn ?issnL ?inception ?intervalAmount ?intervalUnit ?intervalStart ?intervalEnd ?intervalDow ?dow ?logo ?countryLabel ?publisherLabel ?langCode ?langCode3 WHERE {\n" +
                 pattern + "\n" +
                 PropertyPattern +
                 $"  SERVICE wikibase:label {{ bd:serviceParam wikibase:language \"{LanguageCode},mul\" . }}\n" +
@@ -253,6 +255,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 Issn = printIssn ?? linkingIssn,
                 IssnL = linkingIssn ?? printIssn,
                 Network = FirstValue(rows, "publisherLabel"),
+                OriginalLanguage = MapLanguage(FirstValue(rows, "langCode") ?? FirstValue(rows, "langCode3")) ?? Language.English,
                 Status = SeriesStatusType.Continuing,
                 Monitored = true,
                 Ratings = new Ratings(),
@@ -403,6 +406,18 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 default:
                     return PublicationIntervalType.Irregular;
             }
+        }
+
+        private static Language MapLanguage(string isoCode)
+        {
+            // P407 (language of work or name) exposes the language's ISO 639-1
+            // (P218) or ISO 639-2 (P219) code; Sonarr knows both.
+            if (isoCode.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            return Parser.IsoLanguages.Find(isoCode)?.Language;
         }
 
         private static DayOfWeek? MapDayOfWeek(string uri)
