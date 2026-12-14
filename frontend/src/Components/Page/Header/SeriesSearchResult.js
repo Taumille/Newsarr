@@ -53,7 +53,7 @@ function SeriesSearchResult(props) {
         {
           match.key === 'tvdbId' && tvdbId ?
             <div className={styles.alternateTitle}>
-              TvdbId: {tvdbId}
+              Wikidata ID: {tvdbId}
             </div> :
             null
         }

@@ -64,7 +64,7 @@ namespace NzbDrone.Core.IndexerSearch
             {
                 if (string.IsNullOrWhiteSpace(episode.AirDate))
                 {
-                    _logger.Error("Daily episode is missing an air date. Try refreshing the series info.");
+                    _logger.Error("Daily issue is missing a publication date. Try refreshing the newspaper info.");
                     throw new SearchFailedException("Air date is missing");
                 }
 

@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Tv
         {
             if (!sourcePath.IsPathValid(PathValidationType.CurrentOs))
             {
-                _logger.Warn("Folder '{0}' for '{1}' is invalid, unable to move series. Try moving files manually", sourcePath, series.Title);
+                _logger.Warn("Folder '{0}' for '{1}' is invalid, unable to move newspaper. Try moving files manually", sourcePath, series.Title);
                 return;
             }
 

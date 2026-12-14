@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Notifications.Email
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            var body = $"All expected episode files in {message.Message} downloaded and sorted.";
+            var body = $"All expected issue files in {message.Message} downloaded and sorted.";
 
             SendEmail(Settings, IMPORT_COMPLETE_TITLE, body);
         }

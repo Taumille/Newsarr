@@ -84,14 +84,14 @@ namespace NzbDrone.Core.MediaFiles
             {
                 if (!_diskProvider.FolderExists(rootFolder))
                 {
-                    _logger.Warn("Series' root folder ({0}) doesn't exist.", rootFolder);
+                    _logger.Warn("Newspaper root folder ({0}) doesn't exist.", rootFolder);
                     _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.RootFolderDoesNotExist));
                     return;
                 }
 
                 if (_diskProvider.FolderEmpty(rootFolder))
                 {
-                    _logger.Warn("Series' root folder ({0}) is empty.", rootFolder);
+                    _logger.Warn("Newspaper root folder ({0}) is empty.", rootFolder);
                     _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.RootFolderIsEmpty));
                     return;
                 }

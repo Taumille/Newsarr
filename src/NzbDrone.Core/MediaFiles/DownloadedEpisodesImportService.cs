@@ -163,7 +163,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           UnknownSeriesResult("Unknown Series")
+                           UnknownSeriesResult("Unknown Newspaper")
                        };
             }
 
@@ -174,7 +174,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             if (_seriesService.SeriesPathExists(directoryInfo.FullName))
             {
-                _logger.Warn("Unable to process folder that is mapped to an existing series");
+                _logger.Warn("Unable to process folder that is mapped to an existing newspaper");
                 return new List<ImportResult>
                 {
                     RejectionResult(ImportRejectionReason.SeriesFolder, "Import path is mapped to a series folder")
@@ -326,7 +326,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var localEpisode = videoFile == null ? null : new LocalEpisode { Path = videoFile };
 
-            return new ImportResult(new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")), message);
+            return new ImportResult(new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Newspaper")), message);
         }
 
         private ImportResult RejectionResult(ImportRejectionReason reason, string message)

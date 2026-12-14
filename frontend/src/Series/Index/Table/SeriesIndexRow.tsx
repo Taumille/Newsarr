@@ -402,7 +402,10 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
         if (name === 'ratings') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              <HeartRating rating={ratings?.value ?? 0} votes={ratings?.votes ?? 0} />
+              <HeartRating
+                rating={ratings?.value ?? 0}
+                votes={ratings?.votes ?? 0}
+              />
             </VirtualTableRowCell>
           );
         }

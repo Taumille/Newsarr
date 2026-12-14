@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Organizer
             _standardSeries = new Series
             {
                 SeriesType = SeriesTypes.Standard,
-                Title = "The Series Title's!",
+                Title = "The Newspaper Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
                 TvdbId = 12345,
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Organizer
             _dailySeries = new Series
             {
                 SeriesType = SeriesTypes.Daily,
-                Title = "The Series Title's!",
+                Title = "The Newspaper Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
                 TvdbId = 12345,
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Organizer
             _animeSeries = new Series
             {
                 SeriesType = SeriesTypes.Anime,
-                Title = "The Series Title's!",
+                Title = "The Newspaper Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
                 TvdbId = 12345,
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Organizer
             {
                 SeasonNumber = 1,
                 EpisodeNumber = 1,
-                Title = "Episode Title (1)",
+                Title = "Issue Title (1)",
                 AirDate = "2013-10-30",
                 AbsoluteEpisodeNumber = 1,
             };
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Organizer
             {
                 SeasonNumber = 1,
                 EpisodeNumber = 2,
-                Title = "Episode Title (2)",
+                Title = "Issue Title (2)",
                 AbsoluteEpisodeNumber = 2
             };
 
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Organizer
             {
                 SeasonNumber = 1,
                 EpisodeNumber = 3,
-                Title = "Episode Title (3)",
+                Title = "Issue Title (3)",
                 AbsoluteEpisodeNumber = 3
             };
 
@@ -145,8 +145,8 @@ namespace NzbDrone.Core.Organizer
             _singleEpisodeFile = new EpisodeFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE",
+                RelativePath = "The.Newspaper.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE.mkv",
+                SceneName = "The.Newspaper.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo
             };
@@ -154,8 +154,8 @@ namespace NzbDrone.Core.Organizer
             _multiEpisodeFile = new EpisodeFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE",
+                RelativePath = "The.Newspaper.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE.mkv",
+                SceneName = "The.Newspaper.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
             };
@@ -163,8 +163,8 @@ namespace NzbDrone.Core.Organizer
             _dailyEpisodeFile = new EpisodeFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE",
+                RelativePath = "The.Newspaper.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE.mkv",
+                SceneName = "The.Newspaper.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo
             };
@@ -172,8 +172,8 @@ namespace NzbDrone.Core.Organizer
             _animeEpisodeFile = new EpisodeFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "[RlsGroup] The Series Title's! - 001 [1080P].mkv",
-                SceneName = "[RlsGroup] The Series Title's! - 001 [1080P]",
+                RelativePath = "[RlsGroup] The Newspaper Title's! - 001 [1080P].mkv",
+                SceneName = "[RlsGroup] The Newspaper Title's! - 001 [1080P]",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfoAnime
             };
@@ -181,8 +181,8 @@ namespace NzbDrone.Core.Organizer
             _animeMultiEpisodeFile = new EpisodeFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [1080p].mkv",
-                SceneName = "[RlsGroup] The Series Title's! - 001 - 103 [1080p]",
+                RelativePath = "[RlsGroup] The Newspaper Title's! - 001 - 103 [1080p].mkv",
+                SceneName = "[RlsGroup] The Newspaper Title's! - 001 - 103 [1080p]",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfoAnime
             };

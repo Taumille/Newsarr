@@ -133,7 +133,7 @@ class AddNewSeriesSearchResult extends Component {
 
                 <Link
                   className={styles.tvdbLink}
-                  to={`https://www.thetvdb.com/?tab=series&id=${tvdbId}`}
+                  to={`https://www.wikidata.org/wiki/Q${tvdbId}`}
                   onPress={this.onTVDBLinkPress}
                 >
                   <Icon

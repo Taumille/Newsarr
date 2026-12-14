@@ -40,8 +40,8 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
-                Description = "Episode Grabbed",
+                Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
+                Description = "Issue Grabbed",
                 Title = GetTitle(series, episodes),
                 Color = (int)DiscordColors.Standard,
                 Fields = new List<DiscordField>(),
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Description = isUpgrade ? "Episode Upgraded" : "Episode Imported",
                 Title = GetTitle(series, episodes),
                 Color = isUpgrade ? (int)DiscordColors.Upgrade : (int)DiscordColors.Success,
@@ -257,7 +257,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Description = "Import Complete",
                 Title = GetTitle(series, episodes),
                 Color = (int)DiscordColors.Success,
@@ -364,9 +364,9 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Title = GetTitle(series, episodes),
-                Description = "Episode Deleted",
+                Description = "Issue Deleted",
                 Color = (int)DiscordColors.Danger,
                 Fields = new List<DiscordField>
                 {
@@ -391,9 +391,9 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Title = series.Title,
-                Description = "Series Added",
+                Description = "Newspaper Added",
                 Color = (int)DiscordColors.Success,
                 Fields = new List<DiscordField> { new () { Name = "Links", Value = GetLinksString(series) } }
             };
@@ -430,7 +430,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={series.TvdbId}",
+                Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Title = series.Title,
                 Description = deleteMessage.DeletedFilesMessage,
                 Color = (int)DiscordColors.Danger,
@@ -542,7 +542,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = series?.TvdbId > 0 ? $"http://thetvdb.com/?tab=series&id={series.TvdbId}" : null,
+                Url = series?.TvdbId > 0 ? $"https://www.wikidata.org/wiki/Q{series.TvdbId}" : null,
                 Description = "Manual interaction needed",
                 Title = GetTitle(series, episodes),
                 Color = (int)DiscordColors.Standard,
@@ -693,7 +693,7 @@ namespace NzbDrone.Core.Notifications.Discord
 
             var links = new List<string>
             {
-                $"[The TVDB](https://thetvdb.com/?tab=series&id={series.TvdbId})",
+                $"[Wikidata](https://www.wikidata.org/wiki/Q{series.TvdbId})",
                 $"[Trakt](https://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show)"
             };
 

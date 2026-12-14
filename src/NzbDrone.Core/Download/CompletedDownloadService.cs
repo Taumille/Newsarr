@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Download
 
                 if (series == null)
                 {
-                    trackedDownload.Warn("Series title mismatch; automatic import is not possible. Check the download troubleshooting entry on the wiki for common causes.");
+                    trackedDownload.Warn("Newspaper title mismatch; automatic import is not possible. Check the download troubleshooting entry on the wiki for common causes.");
                     SetStateToImportBlocked(trackedDownload);
 
                     return;
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Download
                 // Show a warning if the release was matched by ID and the source is not interactive search
                 if (seriesMatchType == SeriesMatchType.Id && releaseSource != ReleaseSourceType.InteractiveSearch)
                 {
-                    trackedDownload.Warn("Found matching series via grab history, but release was matched to series by ID. Automatic import is not possible. See the FAQ for details.");
+                    trackedDownload.Warn("Found matching newspaper via grab history, but release was matched to a newspaper by ID. Automatic import is not possible. See the FAQ for details.");
                     SetStateToImportBlocked(trackedDownload);
 
                     return;

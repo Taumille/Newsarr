@@ -189,7 +189,7 @@ namespace NzbDrone.Core.Download.Pending
                 {
                     var noEpisodeItem = GetQueueItem(pendingRelease, nextRssSync, null);
 
-                    noEpisodeItem.ErrorMessage = "Unable to find matching episode(s)";
+                    noEpisodeItem.ErrorMessage = "Unable to find matching issue(s)";
 
                     queued.Add(noEpisodeItem);
 

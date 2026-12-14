@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Notifications.Telegram
 
                 if (linkType == MetadataLinkType.Tvdb && series.TvdbId > 0)
                 {
-                    links.Add(new TelegramLink("TVDb", $"http://www.thetvdb.com/?tab=series&id={series.TvdbId}"));
+                    links.Add(new TelegramLink("Wikidata", $"https://www.wikidata.org/wiki/Q{series.TvdbId}"));
                 }
 
                 if (linkType == MetadataLinkType.Trakt && series.TvdbId > 0)

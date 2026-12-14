@@ -35,7 +35,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             if (singleEpisodeSpec.SeasonNumber != remoteEpisode.ParsedEpisodeInfo.SeasonNumber)
             {
                 _logger.Debug("Season number does not match searched season number, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong season");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong year");
             }
 
             return DownloadSpecDecision.Accept();

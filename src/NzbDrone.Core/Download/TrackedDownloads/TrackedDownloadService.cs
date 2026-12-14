@@ -192,7 +192,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             {
                 _logger.Debug(e, "Found multiple series for " + downloadItem.Title);
 
-                trackedDownload.Warn("Unable to import automatically, found multiple series: {0}", string.Join(", ", e.Series));
+                trackedDownload.Warn("Unable to import automatically, found multiple newspapers: {0}", string.Join(", ", e.Series));
             }
             catch (Exception e)
             {

@@ -6,13 +6,13 @@ namespace NzbDrone.Core.Parser.Model
     {
         Unknown = 0,
 
-        [FieldOption(label: "Single Episode")]
+        [FieldOption(label: "Single Issue")]
         SingleEpisode = 1,
 
-        [FieldOption(label: "Multi-Episode")]
+        [FieldOption(label: "Multi-Issue")]
         MultiEpisode = 2,
 
-        [FieldOption(label: "Season Pack")]
+        [FieldOption(label: "Year Pack")]
         SeasonPack = 3
     }
 }

@@ -31,7 +31,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             if (!subject.Series.Monitored)
             {
                 _logger.Debug("{0} is present in the DB but not tracked. Rejecting", subject.Series);
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.SeriesNotMonitored, "Series is not monitored");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.SeriesNotMonitored, "Newspaper is not monitored");
             }
 
             var monitoredCount = subject.Episodes.Count(episode => episode.Monitored);
@@ -42,8 +42,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             if (subject.Episodes.Count == 1)
             {
-                _logger.Debug("Episode is not monitored. Rejecting", monitoredCount, subject.Episodes.Count);
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.EpisodeNotMonitored, "Episode is not monitored");
+                _logger.Debug("Issue is not monitored. Rejecting", monitoredCount, subject.Episodes.Count);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.EpisodeNotMonitored, "Issue is not monitored");
             }
 
             if (monitoredCount == 0)
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 _logger.Debug("Only {0}/{1} episodes in the release are monitored. Rejecting", monitoredCount, subject.Episodes.Count);
             }
 
-            return DownloadSpecDecision.Reject(DownloadRejectionReason.EpisodeNotMonitored, "One or more episodes is not monitored");
+            return DownloadSpecDecision.Reject(DownloadRejectionReason.EpisodeNotMonitored, "One or more issues are not monitored");
         }
     }
 }

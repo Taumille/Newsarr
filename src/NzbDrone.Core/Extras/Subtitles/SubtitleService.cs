@@ -181,7 +181,7 @@ namespace NzbDrone.Core.Extras.Subtitles
                 {
                     matchingFiles.AddRange(filteredFiles);
 
-                    _logger.Warn("Imported any available subtitle file for episode: {0}", localEpisode);
+                    _logger.Warn("Imported any available subtitle file for issue: {0}", localEpisode);
                 }
             }
 

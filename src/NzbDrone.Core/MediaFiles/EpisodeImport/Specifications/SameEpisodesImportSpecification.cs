@@ -26,8 +26,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            _logger.Debug("Episode file on disk contains more episodes than this file contains");
-            return ImportSpecDecision.Reject(ImportRejectionReason.ExistingFileHasMoreEpisodes, "Episode file on disk contains more episodes than this file contains");
+            _logger.Debug("Issue file on disk contains more issues than this file contains");
+            return ImportSpecDecision.Reject(ImportRejectionReason.ExistingFileHasMoreEpisodes, "Issue file on disk contains more issues than this file contains");
         }
     }
 }

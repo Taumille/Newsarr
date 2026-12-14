@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4768 | 2 | 26 |
-| **Total** | **5479** | **3** | **74** |
+| Sonarr.Core.Test | 4769 | 2 | 26 |
+| **Total** | **5480** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -378,15 +378,54 @@ Documents currently report `Quality.Unknown` (profile bypassed). A proper
 
 ---
 
-## Phase 8 — Presentation rename (API + UI) to Newspaper/Issue
+## Phase 8 — Presentation rename (labels only) to Newspaper / Issue / Year
 
-- [ ] **8.1** Rename V3 resources/endpoints (`/series` → `/newspaper`, keep
-      aliases).
-- [ ] **8.2** Frontend routes/components/labels/i18n.
-- [ ] **8.3** Regenerate OpenAPI via `docs.sh`.
+Scope decision: **labels only** — user-visible English wording. No route, API or
+component/file renames (those stay in Phase 10). A publication's "season" is its
+**year**, so the UI now says **Year** instead of Season.
 
-**Internal C# types still unchanged.** You click through every screen and
-confirm no "series/season/episode" wording remains.
+- [x] **8.1** `src/NzbDrone.Core/Localization/Core/en.json` values rewritten —
+      **339** values: Series→Newspaper(s), Episode(s)→Issue(s), Season(s)→Year(s),
+      TVDB→Wikidata, and `{"TV"}`→contextual (Sabnzbd / Plex / sorting). Keys are
+      unchanged, so no call-site/route/API change; the app-layer can still look up
+      the same keys. Naming-token literals (`{Episode Title}`, `{Season Title}`, …)
+      are preserved. Non-English locales are untouched (they fall back to these
+      English values only for missing keys; a full translation pass is not in scope).
+- [x] **8.2** Frontend hard-coded strings/links (not via `translate`):
+      - "The TVDB" details link and the TVDB/Trakt links → **Wikidata**
+        (`wikidata.org/wiki/Q<id>`); removed the always-on Trakt link.
+      - Add/Import search "tvdb.com" external links → Wikidata.
+      - Header search result "TvdbId:" → "Wikidata ID:".
+      - Metadata-attribution + Metadata-Source settings panel → Wikidata (dropped
+        the TVDB logo image).
+      - Parse + Add search placeholders → newspaper examples.
+      - Renaming: `MetadataLinkType` "TVDb" → "Wikidata".
+- [x] **8.3** Backend user-visible strings: download/import **rejection reasons**,
+      manual-import warnings, queue warnings, path/validation messages, notification
+      titles/links, exception text, release-type labels, `ParsedEpisodeInfo.ToString`,
+      and the naming-preview sample data (e.g. `ReleaseType`, `Unknown Series`→
+      `Unknown Newspaper`, `Wrong episode`→`Wrong issue`).
+- [x] **8.4** Guard test `LocalizationServiceFixture.english_locale_should_not_use_tv_terminology_outside_naming_tokens`
+      fails if any English value reintroduces series/episode/season/tv wording
+      (tokens + Plex domain whitelisted).
+
+**Deliberately left (Phase 10 / internal, not user wording):**
+- Naming **token names** themselves (`{Series Title}`, `{Episode Title}`,
+  `{seasonNumber}`, …) and the token-label strings `EpisodeTitle`/`SeriesTitle`;
+  renaming tokens is a naming-behaviour change.
+- Parser regexes, DB table/column names, C# type/namespace/member names, log
+  (`_logger.*`) message formats, XEM/scene mapping, and Kodi/NFO schema strings
+  (`tvshow.nfo`, `uniqueId type="tvdb"`) — these are internal identifiers/format
+  contracts.
+- Roksbox/WDTV metadata-consumer help text (`Season##`) still describes the
+  TV-oriented consumers' actual output layout.
+- External doc links (Sonarr wiki anchors) are left as-is.
+
+**You test:** the app shows **Newspapers / Issues / Years**; details/search/metadata
+say **Wikidata**; no TVDB links; the naming modal still inserts the existing tokens.
+
+**Gate:** English UI shows no series/episode/season/TVDB wording; build + lint + full
+suite green (same 3 pre-existing failures). ✅
 
 ---
 

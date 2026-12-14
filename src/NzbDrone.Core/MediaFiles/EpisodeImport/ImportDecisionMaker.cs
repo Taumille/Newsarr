@@ -135,7 +135,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                 {
                     if (IsPartialSeason(localEpisode))
                     {
-                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.PartialSeason, "Partial season packs are not supported"));
+                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.PartialSeason, "Partial year packs are not supported"));
                     }
                     else if (IsSeasonExtra(localEpisode))
                     {
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                     }
                     else
                     {
-                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.InvalidSeasonOrEpisode, "Invalid season or episode"));
+                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.InvalidSeasonOrEpisode, "Invalid year or issue"));
                     }
                 }
                 else

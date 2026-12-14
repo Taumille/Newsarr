@@ -79,16 +79,16 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
                 if (title.IsNullOrWhiteSpace())
                 {
-                    _logger.Debug("Episode does not have a title and recently aired");
+                    _logger.Debug("Issue does not have a title and recently aired");
 
-                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleMissing, "Episode does not have a title and recently aired");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleMissing, "Issue does not have a title and recently aired");
                 }
 
                 if (title.Equals("TBA"))
                 {
-                    _logger.Debug("Episode has a TBA title and recently aired");
+                    _logger.Debug("Issue has a TBA title and recently aired");
 
-                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleTba, "Episode has a TBA title and recently aired");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleTba, "Issue has a TBA title and recently aired");
                 }
             }
 

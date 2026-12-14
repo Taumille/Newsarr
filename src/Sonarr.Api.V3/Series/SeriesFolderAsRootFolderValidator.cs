@@ -15,7 +15,7 @@ namespace Sonarr.Api.V3.Series
             _fileNameBuilder = fileNameBuilder;
         }
 
-        protected override string GetDefaultMessageTemplate() => "Root folder path '{rootFolderPath}' contains series folder '{seriesFolder}'";
+        protected override string GetDefaultMessageTemplate() => "Root folder path '{rootFolderPath}' contains newspaper folder '{seriesFolder}'";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {

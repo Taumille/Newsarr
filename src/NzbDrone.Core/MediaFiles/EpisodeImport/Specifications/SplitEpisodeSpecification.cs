@@ -22,8 +22,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             if (localEpisode.FileEpisodeInfo.IsSplitEpisode)
             {
-                _logger.Debug("Single episode split into multiple files");
-                return ImportSpecDecision.Reject(ImportRejectionReason.SplitEpisode, "Single episode split into multiple files");
+                _logger.Debug("Single issue split into multiple files");
+                return ImportSpecDecision.Reject(ImportRejectionReason.SplitEpisode, "Single issue split into multiple files");
             }
 
             return ImportSpecDecision.Accept();

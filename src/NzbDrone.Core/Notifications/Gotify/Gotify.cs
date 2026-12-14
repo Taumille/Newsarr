@@ -174,8 +174,8 @@ namespace NzbDrone.Core.Notifications.Gotify
 
                         if (linkType == MetadataLinkType.Tvdb && series.TvdbId > 0)
                         {
-                            linkText = "TVDb";
-                            linkUrl = $"http://www.thetvdb.com/?tab=series&id={series.TvdbId}";
+                            linkText = "Wikidata";
+                            linkUrl = $"https://www.wikidata.org/wiki/Q{series.TvdbId}";
                         }
 
                         if (linkType == MetadataLinkType.Trakt && series.TvdbId > 0)

@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Tv
 
                 if (!message.Series.Monitored)
                 {
-                    _logger.Debug("Series is not monitored");
+                    _logger.Debug("Newspaper is not monitored");
                     return;
                 }
 

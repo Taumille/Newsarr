@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Tv
         }
 
         protected override string GetDefaultMessageTemplate() =>
-            "Title slug '{slug}' is in use by series '{seriesTitle}'. Check the FAQ for more information";
+            "Title slug '{slug}' is in use by newspaper '{seriesTitle}'. Check the FAQ for more information";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {

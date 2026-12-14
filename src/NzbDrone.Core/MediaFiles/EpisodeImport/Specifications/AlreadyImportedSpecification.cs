@@ -64,13 +64,13 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                     if (lastImported.Date.After(lastGrabbed.Date))
                     {
                         _logger.Debug("Episode file previously imported at {0}", lastImported.Date);
-                        return ImportSpecDecision.Reject(ImportRejectionReason.EpisodeAlreadyImported, "Episode file already imported at {0}", lastImported.Date.ToLocalTime());
+                        return ImportSpecDecision.Reject(ImportRejectionReason.EpisodeAlreadyImported, "Issue file already imported at {0}", lastImported.Date.ToLocalTime());
                     }
                 }
                 else
                 {
                     _logger.Debug("Episode file previously imported at {0}", lastImported.Date);
-                    return ImportSpecDecision.Reject(ImportRejectionReason.EpisodeAlreadyImported, "Episode file already imported at {0}", lastImported.Date.ToLocalTime());
+                    return ImportSpecDecision.Reject(ImportRejectionReason.EpisodeAlreadyImported, "Issue file already imported at {0}", lastImported.Date.ToLocalTime());
                 }
             }
 

@@ -46,9 +46,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
                 if (!absoluteEpisodeNumber.HasValue)
                 {
-                    _logger.Debug("Episode does not have an absolute episode number and recently aired");
+                    _logger.Debug("Issue does not have an absolute issue number and recently aired");
 
-                    return ImportSpecDecision.Reject(ImportRejectionReason.MissingAbsoluteEpisodeNumber, "Episode does not have an absolute episode number and recently aired");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.MissingAbsoluteEpisodeNumber, "Issue does not have an absolute issue number and recently aired");
                 }
             }
 

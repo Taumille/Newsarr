@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Tv
 
             if (series.TvdbId != seriesInfo.TvdbId)
             {
-                _logger.Warn("Series '{0}' (tvdbid {1}) was replaced with '{2}' (tvdbid {3}), because the original was a duplicate.", series.Title, series.TvdbId, seriesInfo.Title, seriesInfo.TvdbId);
+                _logger.Warn("Newspaper '{0}' (Wikidata ID {1}) was replaced with '{2}' (Wikidata ID {3}), because the original was a duplicate.", series.Title, series.TvdbId, seriesInfo.Title, seriesInfo.TvdbId);
                 series.TvdbId = seriesInfo.TvdbId;
             }
 

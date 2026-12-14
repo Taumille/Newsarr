@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Parser.Model
 
         public override string ToString()
         {
-            var episodeString = "[Unknown Episode]";
+            var episodeString = "[Unknown Issue]";
 
             if (IsDaily && EpisodeNumbers.Empty())
             {
@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Parser.Model
             }
             else if (FullSeason)
             {
-                episodeString = string.Format("Season {0:00}", SeasonNumber);
+                episodeString = string.Format("Year {0:00}", SeasonNumber);
             }
             else if (EpisodeNumbers != null && EpisodeNumbers.Any())
             {
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Parser.Model
             {
                 if (SeasonNumber != 0)
                 {
-                    episodeString = string.Format("[Unknown Season {0:00} Special]", SeasonNumber);
+                    episodeString = string.Format("[Unknown Year {0:00} Special]", SeasonNumber);
                 }
                 else
                 {

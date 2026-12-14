@@ -47,19 +47,19 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             if (singleEpisodeSpec.SeasonNumber != remoteEpisode.ParsedEpisodeInfo.SeasonNumber)
             {
                 _logger.Debug("Season number does not match searched season number, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong season");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong year");
             }
 
             if (!remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers.Any())
             {
                 _logger.Debug("Full season result during single episode search, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full year pack");
             }
 
             if (!remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers.Contains(singleEpisodeSpec.EpisodeNumber))
             {
-                _logger.Debug("Episode number does not match searched episode number, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, "Wrong episode");
+                _logger.Debug("Issue number does not match searched issue number, skipping.");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, "Wrong issue");
             }
 
             return DownloadSpecDecision.Accept();
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             if (remoteEpisode.ParsedEpisodeInfo.FullSeason && !animeEpisodeSpec.IsSeasonSearch)
             {
                 _logger.Debug("Full season result during single episode search, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full year pack");
             }
 
             return DownloadSpecDecision.Accept();

@@ -63,7 +63,7 @@ function Parse() {
             className={styles.input}
             name="title"
             value={title}
-            placeholder="eg. Series.Title.S01E05.720p.HDTV-RlsGroup"
+            placeholder="eg. The.Guardian.2026.12.14.pdf"
             autoFocus={true}
             onChange={onInputChange}
           />

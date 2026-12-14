@@ -23,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             if (localEpisode.FileEpisodeInfo.FullSeason)
             {
                 _logger.Debug("Single episode file detected as containing all episodes in the season due to no episode parsed from the file name.");
-                return ImportSpecDecision.Reject(ImportRejectionReason.FullSeason, "Single episode file contains all episodes in seasons. Review file name or manually import");
+                return ImportSpecDecision.Reject(ImportRejectionReason.FullSeason, "Single issue file contains all issues in years. Review file name or manually import");
             }
 
             return ImportSpecDecision.Accept();

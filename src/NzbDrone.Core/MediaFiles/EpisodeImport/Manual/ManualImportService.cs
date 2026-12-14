@@ -276,7 +276,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
                 if (files.Count > 100)
                 {
-                    _logger.Warn("Unable to determine series from folder name and found more than 100 files. Skipping parsing");
+                    _logger.Warn("Unable to determine newspaper from folder name and found more than 100 files. Skipping parsing");
                     return ProcessDownloadDirectory(rootFolder, files);
                 }
 
@@ -337,7 +337,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                     localEpisode.Size = _diskProvider.GetFileSize(file);
 
                     return MapItem(new ImportDecision(localEpisode,
-                        new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")),
+                        new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Newspaper")),
                         rootFolder,
                         downloadId,
                         null);
@@ -421,11 +421,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
                 if (seasons.Empty())
                 {
-                    _logger.Warn("Expected one season, but found none for: {0}", decision.LocalEpisode.Path);
+                    _logger.Warn("Expected one year, but found none for: {0}", decision.LocalEpisode.Path);
                 }
                 else if (seasons.Count > 1)
                 {
-                    _logger.Warn("Expected one season, but found {0} ({1}) for: {2}", seasons.Count, string.Join(", ", seasons), decision.LocalEpisode.Path);
+                    _logger.Warn("Expected one year, but found {0} ({1}) for: {2}", seasons.Count, string.Join(", ", seasons), decision.LocalEpisode.Path);
                 }
                 else
                 {
