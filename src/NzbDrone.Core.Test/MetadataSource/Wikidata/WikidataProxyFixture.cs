@@ -1,3 +1,4 @@
+using System;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Exceptions;
@@ -49,6 +50,20 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
             series.Title.Should().Be("The Economist");
             series.Issn.Should().Be("0013-0613");
             series.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
+        }
+
+        [Test]
+        public void should_map_weekly_publication_day_from_interval_qualifier()
+        {
+            // Charlie Hebdo stores its day of week as a P2894 *qualifier* on the
+            // P2896 (weekly) statement, not as a direct P2894 property.
+            Given("lookup_qid_charlie_hebdo.json");
+
+            var series = Subject.GetSeriesInfo(1043104).Item1;
+
+            series.Title.Should().Be("Charlie Hebdo");
+            series.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
+            series.PublicationDays.Should().BeEquivalentTo(new[] { (int)DayOfWeek.Wednesday });
         }
 
         [Test]

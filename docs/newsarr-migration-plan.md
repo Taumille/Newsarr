@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4766 | 2 | 26 |
-| **Total** | **5477** | **3** | **74** |
+| Sonarr.Core.Test | 4768 | 2 | 26 |
+| **Total** | **5479** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -214,6 +214,12 @@ one `MetadataSourceService` implements the public interfaces and routes by
 - [x] **2.4** Tests for every interval, stable identity, and refresh
       idempotency (live: 396 daily / 57 weekly issues, unchanged after two
       refreshes).
+- [x] **2.5** *(bugfix)* Read the weekly day of week from the **`P2894` qualifier
+      on the `P2896` statement** (e.g. Charlie Hebdo: weekly on Wednesday), with
+      a direct `wdt:P2894` fallback. Previously only the direct property was
+      queried, so publications storing the day as a qualifier fell back to the
+      `FirstAired` weekday — Charlie Hebdo (inception Thu 1970-01-01) produced
+      **Thursday** issues instead of Wednesday.
 
 **You test:** ✅ add a publication; the calendar/DB shows the right issue days;
 refresh twice → issue count stable.

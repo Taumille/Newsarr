@@ -58,6 +58,21 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_prefer_configured_day_over_first_aired_weekday()
+        {
+            // Regression: Charlie Hebdo first aired on a Thursday (1970-01-01)
+            // but is published on Wednesdays. The configured day must win over the
+            // FirstAired-weekday fallback.
+            var series = GivenSeries(PublicationIntervalType.Weekly, new List<int> { (int)DayOfWeek.Wednesday });
+            series.FirstAired = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            var issues = Subject.GetIssues(series, new DateTime(2026, 1, 1), new DateTime(2026, 1, 31));
+
+            issues.Should().NotBeEmpty();
+            issues.Should().OnlyContain(i => i.AirDateUtc.Value.DayOfWeek == DayOfWeek.Wednesday);
+        }
+
+        [Test]
         public void should_generate_biweekly_issues()
         {
             var issues = Issues(PublicationIntervalType.Biweekly, "2026-01-01", "2026-01-28", new List<int> { (int)DayOfWeek.Monday });

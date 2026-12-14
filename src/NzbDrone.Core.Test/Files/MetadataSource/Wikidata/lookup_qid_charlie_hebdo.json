@@ -1,0 +1,116 @@
+{
+  "head": {
+    "vars": [
+      "item",
+      "itemLabel",
+      "issn",
+      "issnL",
+      "inception",
+      "intervalAmount",
+      "intervalUnit",
+      "intervalStart",
+      "intervalEnd",
+      "intervalDow",
+      "dow",
+      "logo",
+      "countryLabel",
+      "publisherLabel"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1043104"
+        },
+        "intervalAmount": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+          "type": "literal",
+          "value": "1"
+        },
+        "intervalUnit": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q23387"
+        },
+        "intervalDow": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q128"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "2711-6786"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "1240-0068"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1970-01-01T00:00:00Z"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Charlie%20Hebdo%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Charlie Hebdo"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1043104"
+        },
+        "intervalAmount": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#decimal",
+          "type": "literal",
+          "value": "1"
+        },
+        "intervalUnit": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q23387"
+        },
+        "intervalDow": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q128"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "1240-0068"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "1240-0068"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1970-01-01T00:00:00Z"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Charlie%20Hebdo%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Charlie Hebdo"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        }
+      }
+    ]
+  }
+}

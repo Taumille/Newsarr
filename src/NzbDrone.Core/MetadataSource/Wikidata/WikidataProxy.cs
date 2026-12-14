@@ -29,7 +29,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             "  OPTIONAL { ?item wdt:P236 ?issn . }\n" +
             "  OPTIONAL { ?item wdt:P7363 ?issnL . }\n" +
             "  OPTIONAL { ?item wdt:P571 ?inception . }\n" +
-            "  OPTIONAL { ?item p:P2896 ?intervalStatement . ?intervalStatement psv:P2896 ?ivn . ?ivn wikibase:quantityAmount ?intervalAmount ; wikibase:quantityUnit ?intervalUnit . OPTIONAL { ?intervalStatement pq:P580 ?intervalStart . } OPTIONAL { ?intervalStatement pq:P582 ?intervalEnd . } }\n" +
+            "  OPTIONAL { ?item p:P2896 ?intervalStatement . ?intervalStatement psv:P2896 ?ivn . ?ivn wikibase:quantityAmount ?intervalAmount ; wikibase:quantityUnit ?intervalUnit . OPTIONAL { ?intervalStatement pq:P580 ?intervalStart . } OPTIONAL { ?intervalStatement pq:P582 ?intervalEnd . } OPTIONAL { ?intervalStatement pq:P2894 ?intervalDow . } }\n" +
             "  OPTIONAL { ?item wdt:P2894 ?dow . }\n" +
             "  OPTIONAL { ?item wdt:P154 ?logo . }\n" +
             "  OPTIONAL { ?item wdt:P495 ?country . }\n" +
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
         private string BuildQuery(string pattern)
         {
             return
-                "SELECT DISTINCT ?item ?itemLabel ?issn ?issnL ?inception ?intervalAmount ?intervalUnit ?intervalStart ?intervalEnd ?dow ?logo ?countryLabel ?publisherLabel WHERE {\n" +
+                "SELECT DISTINCT ?item ?itemLabel ?issn ?issnL ?inception ?intervalAmount ?intervalUnit ?intervalStart ?intervalEnd ?intervalDow ?dow ?logo ?countryLabel ?publisherLabel WHERE {\n" +
                 pattern + "\n" +
                 PropertyPattern +
                 $"  SERVICE wikibase:label {{ bd:serviceParam wikibase:language \"{LanguageCode},mul\" . }}\n" +
@@ -258,7 +258,11 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 Ratings = new Ratings(),
                 PublicationInterval = SelectCurrentInterval(intervals) ?? MapPublicationInterval(FirstValue(rows, "intervalAmount"), FirstValue(rows, "intervalUnit")),
                 PublicationIntervals = intervals,
-                PublicationDays = rows.Select(r => GetValue(r, "dow"))
+
+                // The day of week is normally a P2894 qualifier on the P2896
+                // publication-interval statement (e.g. Charlie Hebdo: weekly on
+                // Wednesday). Some items instead carry P2894 directly.
+                PublicationDays = rows.SelectMany(r => new[] { GetValue(r, "intervalDow"), GetValue(r, "dow") })
                                       .Where(v => v.IsNotNullOrWhiteSpace())
                                       .Select(MapDayOfWeek)
                                       .Where(d => d.HasValue)
