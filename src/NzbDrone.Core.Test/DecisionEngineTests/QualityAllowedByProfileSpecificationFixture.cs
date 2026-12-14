@@ -64,5 +64,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsSatisfiedBy(_remoteEpisode, null).Accepted.Should().BeFalse();
         }
+
+        [Test]
+        public void should_allow_publication_regardless_of_profile()
+        {
+            _remoteEpisode.Series.MetadataSource = SeriesMetadataSource.Wikidata;
+            _remoteEpisode.ParsedEpisodeInfo.Quality.Quality = Quality.Unknown;
+            _remoteEpisode.Series.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.DVD);
+
+            Subject.IsSatisfiedBy(_remoteEpisode, null).Accepted.Should().BeTrue();
+        }
     }
 }

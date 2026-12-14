@@ -63,6 +63,13 @@ namespace NzbDrone.Core.MediaFiles
 
             // Bluray
             { ".m2ts", Quality.Bluray720p },
+
+            // Newspapers / documents (quality is bypassed for publications)
+            { ".pdf", Quality.Unknown },
+            { ".epub", Quality.Unknown },
+            { ".mobi", Quality.Unknown },
+            { ".cbr", Quality.Unknown },
+            { ".cbz", Quality.Unknown },
         };
 
         public static HashSet<string> Extensions => new (FileExtensions.Keys, StringComparer.OrdinalIgnoreCase);

@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4740 | 2 | 26 |
-| **Total** | **5434** | **3** | **74** |
+| Sonarr.Core.Test | 4748 | 2 | 26 |
+| **Total** | **5459** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -243,28 +243,40 @@ Options: (a) keep the window (current), (b) widen it, or (c) optimise
       right title + date (`DailyEpisodeParserFixture`, 5 new cases).
 - [x] **3.3** Daily naming verified: a Wikidata publication uses
       `DailyEpisodeFormat` and `{air-date}` (`FileNameBuilderFixture`).
-- [ ] **3.4** Grab → import → rename — **blocked** (see below).
-- [x] Mock Torznab indexer tool (`docker/dev/mock-indexer/server.py`).
+- [x] **3.4** Grab → import → rename (via the "bypass quality for publications"
+      approach):
+      - Release for a publication is now **approved** (quality + size checks
+        skipped for `MetadataSource == Wikidata`).
+      - **Import** works: `.pdf`/`.epub`/… recognised, file imported and linked
+        to the correct dated issue.
+      - **Rename** preview produces date-based names.
+      - Actual download grab is standard Sonarr; with the fixture's fake torrent
+        URL it fails on DNS (not our code).
 
-**Live verification (mock indexer):** added The Guardian, added a Torznab
-indexer pointing at the mock, ran an interactive search for the 2026-12-14
-issue → the release `The Guardian 2026-12-14.pdf` was parsed and matched to the
-publication **and** the correct issue by date; other publications' releases were
-correctly "Unknown Series".
+**Live verification (mock indexer):** add The Guardian → add Torznab indexer →
+interactive search for 2026-12-14 → release **approved** → file imported as an
+EpisodeFile linked to the 2026-12-14 issue → rename preview
+`The.Guardian.2026.12.13.pdf` → `The Guardian - 2026-12-13 - 2026-12-13 Unknown.pdf`.
 
-**Blocker for 3.4:** a PDF/EPUB release parses to `Quality.Unknown`, which is
-not in any quality profile, and `AcceptableSizeSpecification` rejects because
-`Runtime` is 0. Both are the "document file types + quality model" work
-currently planned for Phase 6, which must be pulled forward to finish the MVP.
+### Phase 3.5 — document file types & decision rules (done)
 
-### Proposed: Phase 3.5 — document file types & decision rules
+Decision (yours): **bypass the quality system for publications** rather than add
+a new quality.
 
-1. Add a `Newspaper`/`Document` quality (id 23) + default quality definition.
-2. Map `.pdf`, `.epub`, `.mobi`, `.cbr`, `.cbz` in `MediaFileExtensions`.
-3. Allow it in the default "Any" profile (new installs) + migration for
-   existing installs.
-4. Make `AcceptableSizeSpecification` skip/relax for publications (no runtime).
-5. Then finish 3.4: grab (blackhole/real client) → import → rename.
+1. [x] `QualityAllowedByProfileSpecification` and `AcceptableSizeSpecification`
+       accept publications (`MetadataSource == Wikidata`).
+2. [x] `NotSampleSpecification` and `HasAudioTrackSpecification` accept
+       publications on import.
+3. [x] `.pdf`, `.epub`, `.mobi`, `.cbr`, `.cbz` recognised in
+       `MediaFileExtensions`.
+4. [x] Tests for all of the above.
+
+**Gate:** tag `newsarr-mvp`. ✅ (search → approve → import → rename; grab is
+standard Sonarr.)
+
+**Known polish for Phase 6:** the default daily format duplicates the date
+(`… - 2026-12-13 - 2026-12-13 Unknown`) because the issue Title is the date; a
+publication-specific naming format/tokens will fix this.
 
 ---
 

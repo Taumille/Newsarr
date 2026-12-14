@@ -28,6 +28,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             _logger.Debug("Beginning size check for: {0}", subject);
 
+            if (subject.Series?.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                _logger.Debug("Publication, skipping size check");
+                return DownloadSpecDecision.Accept();
+            }
+
             var quality = subject.ParsedEpisodeInfo.Quality.Quality;
 
             if (subject.ParsedEpisodeInfo.Special)

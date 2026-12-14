@@ -1,6 +1,7 @@
 using NLog;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
@@ -18,6 +19,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, SearchCriteriaBase searchCriteria)
         {
+            if (subject.Series?.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                _logger.Debug("Publication, skipping quality profile check");
+                return DownloadSpecDecision.Accept();
+            }
+
             _logger.Debug("Checking if report meets quality requirements. {0}", subject.ParsedEpisodeInfo.Quality);
 
             var profile = subject.Series.QualityProfile.Value;

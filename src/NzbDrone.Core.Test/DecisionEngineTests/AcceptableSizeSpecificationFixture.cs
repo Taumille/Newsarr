@@ -361,5 +361,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().Be(true);
         }
+
+        [Test]
+        public void should_accept_publication_with_zero_runtime()
+        {
+            _series.MetadataSource = SeriesMetadataSource.Wikidata;
+            _series.Runtime = 0;
+
+            _parseResultSingle.Series = _series;
+            _parseResultSingle.Release.Size = 10.Megabytes();
+            _parseResultSingle.Episodes.ForEach(e =>
+            {
+                e.SeasonNumber = 1;
+                e.Runtime = 0;
+            });
+
+            Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().Be(true);
+        }
     }
 }

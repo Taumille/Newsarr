@@ -2,6 +2,7 @@ using NLog;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 {
@@ -19,6 +20,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
         public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
         {
+            if (localEpisode.Series?.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                _logger.Debug("Publication, skipping sample check");
+                return ImportSpecDecision.Accept();
+            }
+
             if (localEpisode.ExistingFile)
             {
                 _logger.Debug("Existing file, skipping sample check");
