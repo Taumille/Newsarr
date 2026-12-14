@@ -410,7 +410,7 @@ class SeriesDetails extends Component {
                     }
 
                     {
-                      ratings.value ?
+                      ratings?.value ?
                         <HeartRating
                           rating={ratings.value}
                           votes={ratings.votes}

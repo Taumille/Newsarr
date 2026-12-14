@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Tv
             AniListIds = new HashSet<int>();
             PublicationDays = new List<int>();
             PublicationIntervals = new List<PublicationIntervalPeriod>();
+            Ratings = new Ratings();
         }
 
         public int TvdbId { get; set; }

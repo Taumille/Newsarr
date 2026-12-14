@@ -33,6 +33,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
             series.PublicationInterval.Should().Be(PublicationIntervalType.Daily);
             series.Year.Should().Be(1821);
             series.Network.Should().Be("Guardian News and Media Ltd.");
+            series.Ratings.Should().NotBeNull();
             series.Images.Should().ContainSingle();
             series.Images[0].RemoteUrl.Should().StartWith("https://");
             result.Item2.Should().BeEmpty();

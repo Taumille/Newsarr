@@ -147,8 +147,8 @@ class AddNewSeriesSearchResult extends Component {
             <div>
               <Label size={sizes.LARGE}>
                 <HeartRating
-                  rating={ratings.value}
-                  votes={ratings.votes}
+                  rating={ratings?.value ?? 0}
+                  votes={ratings?.votes ?? 0}
                   iconSize={13}
                 />
               </Label>

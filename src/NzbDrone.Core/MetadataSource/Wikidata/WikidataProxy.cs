@@ -229,6 +229,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 Network = FirstValue(rows, "publisherLabel"),
                 Status = SeriesStatusType.Continuing,
                 Monitored = true,
+                Ratings = new Ratings(),
                 PublicationInterval = SelectCurrentInterval(intervals) ?? MapPublicationInterval(FirstValue(rows, "intervalAmount"), FirstValue(rows, "intervalUnit")),
                 PublicationIntervals = intervals,
                 PublicationDays = rows.Select(r => GetValue(r, "dow"))

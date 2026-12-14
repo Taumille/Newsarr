@@ -128,14 +128,14 @@ export const filterPredicates = {
 
   ratings: function(item, filterValue, type) {
     const predicate = filterTypePredicates[type];
-    const { value = 0 } = item.ratings;
+    const { value = 0 } = item.ratings ?? {};
 
     return predicate(value * 10, filterValue);
   },
 
   ratingVotes: function(item, filterValue, type) {
     const predicate = filterTypePredicates[type];
-    const { votes = 0 } = item.ratings;
+    const { votes = 0 } = item.ratings ?? {};
 
     return predicate(votes, filterValue);
   },
