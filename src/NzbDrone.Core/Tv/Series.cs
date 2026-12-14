@@ -19,6 +19,7 @@ namespace NzbDrone.Core.Tv
             OriginalLanguage = Language.English;
             MalIds = new HashSet<int>();
             AniListIds = new HashSet<int>();
+            PublicationDays = new List<int>();
         }
 
         public int TvdbId { get; set; }
@@ -28,6 +29,11 @@ namespace NzbDrone.Core.Tv
         public int TmdbId { get; set; }
         public HashSet<int> MalIds { get; set; }
         public HashSet<int> AniListIds { get; set; }
+        public string Issn { get; set; }
+        public string IssnL { get; set; }
+        public PublicationIntervalType PublicationInterval { get; set; }
+        public List<int> PublicationDays { get; set; }
+        public SeriesMetadataSource MetadataSource { get; set; }
         public string Title { get; set; }
         public string CleanTitle { get; set; }
         public string SortTitle { get; set; }

@@ -6,6 +6,6 @@ namespace NzbDrone.Core.MetadataSource
 {
     public interface IProvideSeriesInfo
     {
-        Tuple<Series, List<Episode>> GetSeriesInfo(int tvdbSeriesId);
+        Tuple<Series, List<Episode>> GetSeriesInfo(int seriesId, SeriesMetadataSource source = SeriesMetadataSource.Tvdb);
     }
 }

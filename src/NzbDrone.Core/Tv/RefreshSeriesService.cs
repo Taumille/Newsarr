@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Tv
 
             try
             {
-                var tuple = _seriesInfo.GetSeriesInfo(series.TvdbId);
+                var tuple = _seriesInfo.GetSeriesInfo(series.TvdbId, series.MetadataSource);
                 seriesInfo = tuple.Item1;
                 episodes = tuple.Item2;
             }
@@ -96,6 +96,11 @@ namespace NzbDrone.Core.Tv
             series.ImdbId = seriesInfo.ImdbId;
             series.MalIds = seriesInfo.MalIds;
             series.AniListIds = seriesInfo.AniListIds;
+            series.Issn = seriesInfo.Issn;
+            series.IssnL = seriesInfo.IssnL;
+            series.PublicationInterval = seriesInfo.PublicationInterval;
+            series.PublicationDays = seriesInfo.PublicationDays;
+            series.MetadataSource = seriesInfo.MetadataSource;
             series.AirTime = seriesInfo.AirTime;
             series.Overview = seriesInfo.Overview;
             series.OriginalLanguage = seriesInfo.OriginalLanguage;

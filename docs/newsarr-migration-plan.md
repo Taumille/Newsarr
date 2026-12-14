@@ -146,8 +146,11 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4704 | 2 | 26 |
-| **Total** | **5415** | **3** | **74** |
+| Sonarr.Core.Test | 4719 | 2 | 26 |
+| **Total** | **5430** | **3** | **74** |
+
+The total grows as phases add tests; the invariant to watch is that the **3
+failures below stay the only failures**.
 
 **Known pre-existing failures** (present before any Newsarr change — do not
 "fix" them as part of feature work):
@@ -163,21 +166,37 @@ test does not expect; they are in the stable base, not caused by this work.
 
 ## Phase 1 — Wikidata as a metadata provider (Series model untouched)
 
-- [ ] **1.1** Add `Issn`, `IssnL`, `PublicationInterval` (enum),
-      `PublicationDays` (list) to `Series` + nullable migration; unit-test the
-      migration and round-trip.
-- [ ] **1.2** New `src/NzbDrone.Core/MetadataSource/Wikidata/`: SPARQL DTOs +
-      `WikidataProxy : IProvideSeriesInfo, ISearchForNewSeries`. Search via
-      MediaWiki EntitySearch constrained to periodicals; map label, `P571`,
-      `P123`, `P495`, `P154`, `P236/P7363`, `P2896`, `P2894`.
-- [ ] **1.3** Inject the HTTP layer so unit tests stub SPARQL (no network).
-- [ ] **1.4** Wire it so **TV and Wikidata coexist** (provider selector/config).
-- [ ] **1.5** Support `issn:2049-3630` and `wd:Q…` lookup prefixes.
+- [x] **1.1** Added `Issn`, `IssnL`, `PublicationInterval` (enum),
+      `PublicationDays` (list) and `MetadataSource` (enum) to `Series` +
+      migration `218`; round-trip test in `SeriesRepositoryFixture`.
+- [x] **1.2** `src/NzbDrone.Core/MetadataSource/Wikidata/`: SPARQL DTOs +
+      `WikidataProxy`. Search via MediaWiki EntitySearch constrained to
+      periodicals; maps label, `P571`, `P123`, `P495`, `P154`, `P236/P7363`,
+      `P2896`, `P2894`.
+- [x] **1.3** HTTP layer injected; unit tests use `Mocker.StubJson<SparqlResponse>`
+      with the recorded fixtures (no network).
+- [x] **1.4** Coexistence: a single `MetadataSourceService` implements
+      `IProvideSeriesInfo`/`ISearchForNewSeries` and routes to
+      `ISeriesInfoProvider`/`INewSeriesSearchProvider` implementations
+      (`SkyHookProxy`, `WikidataProxy`) by `Series.MetadataSource`.
+- [x] **1.5** `issn:` / `wd:` / `qid:` lookup prefixes route to Wikidata.
 
-**You test:** unit tests map a known periodical; in the app *Add Series → Lookup
-→ `issn:…`* returns it; adding stores the ISSN (DB check). TV add still works.
+**You test:** ✅ unit tests map a known periodical; in the app
+*Add Series → Lookup → `issn:0261-3077`* returns The Guardian; adding stores
+`Issn=0261-3077`, `PublicationInterval=Daily`, `MetadataSource=Wikidata` in the
+DB; refresh routes back to Wikidata. TV search + add still work (Family Guy,
+511 episodes).
 
-**Gate:** add-by-ISSN works end-to-end; TV unaffected.
+**Gate:** add-by-ISSN works end-to-end; TV unaffected. ✅
+
+### Design note (why the plan changed slightly)
+
+Sonarr's DI (`AutoAddServices`) auto-registers every implementation of every
+interface. If both `SkyHookProxy` and `WikidataProxy` implemented
+`IProvideSeriesInfo`, resolving a single instance would fail. So the providers
+implement new `ISeriesInfoProvider` / `INewSeriesSearchProvider` contracts, and
+one `MetadataSourceService` implements the public interfaces and routes by
+`Series.MetadataSource` (persisted, so it survives restarts).
 
 ---
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -32,6 +33,26 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
             Subject.Insert(series);
 
             StoredModel.QualityProfile.Should().NotBeNull();
+        }
+
+        [Test]
+        public void should_persist_newspaper_metadata()
+        {
+            var series = Builder<Series>.CreateNew().BuildNew();
+            series.Issn = "0261-3077";
+            series.IssnL = "0261-3077";
+            series.PublicationInterval = PublicationIntervalType.Weekly;
+            series.PublicationDays = new List<int> { 0, 6 };
+            series.MetadataSource = SeriesMetadataSource.Wikidata;
+
+            Subject.Insert(series);
+
+            var stored = StoredModel;
+            stored.Issn.Should().Be("0261-3077");
+            stored.IssnL.Should().Be("0261-3077");
+            stored.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
+            stored.PublicationDays.Should().BeEquivalentTo(new[] { 0, 6 });
+            stored.MetadataSource.Should().Be(SeriesMetadataSource.Wikidata);
         }
 
         private void GivenSeries()

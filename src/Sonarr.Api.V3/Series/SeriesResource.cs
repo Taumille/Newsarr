@@ -52,6 +52,10 @@ namespace Sonarr.Api.V3.Series
         public int TvRageId { get; set; }
         public int TvMazeId { get; set; }
         public int TmdbId { get; set; }
+        public string Issn { get; set; }
+        public string IssnL { get; set; }
+        public PublicationIntervalType PublicationInterval { get; set; }
+        public SeriesMetadataSource MetadataSource { get; set; }
         public DateTime? FirstAired { get; set; }
         public DateTime? LastAired { get; set; }
         public SeriesTypes SeriesType { get; set; }
@@ -125,6 +129,10 @@ namespace Sonarr.Api.V3.Series
                        TvRageId = model.TvRageId,
                        TvMazeId = model.TvMazeId,
                        TmdbId = model.TmdbId,
+                       Issn = model.Issn,
+                       IssnL = model.IssnL,
+                       PublicationInterval = model.PublicationInterval,
+                       MetadataSource = model.MetadataSource,
                        FirstAired = model.FirstAired,
                        LastAired = model.LastAired,
                        SeriesType = model.SeriesType,
@@ -190,6 +198,10 @@ namespace Sonarr.Api.V3.Series
                        TvRageId = resource.TvRageId,
                        TvMazeId = resource.TvMazeId,
                        TmdbId = resource.TmdbId,
+                       Issn = resource.Issn,
+                       IssnL = resource.IssnL,
+                       PublicationInterval = resource.PublicationInterval,
+                       MetadataSource = resource.MetadataSource,
                        FirstAired = resource.FirstAired,
                        SeriesType = resource.SeriesType,
                        CleanTitle = resource.CleanTitle,

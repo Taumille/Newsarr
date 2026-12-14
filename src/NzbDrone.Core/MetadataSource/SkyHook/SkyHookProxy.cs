@@ -17,7 +17,7 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MetadataSource.SkyHook
 {
-    public class SkyHookProxy : IProvideSeriesInfo, ISearchForNewSeries
+    public class SkyHookProxy : ISeriesInfoProvider, INewSeriesSearchProvider
     {
         private readonly IHttpClient _httpClient;
         private readonly Logger _logger;
@@ -38,6 +38,8 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             _dailySeriesService = dailySeriesService;
             _requestBuilder = requestBuilder.SkyHookTvdb;
         }
+
+        public SeriesMetadataSource Source => SeriesMetadataSource.Tvdb;
 
         public Tuple<Series, List<Episode>> GetSeriesInfo(int tvdbSeriesId)
         {

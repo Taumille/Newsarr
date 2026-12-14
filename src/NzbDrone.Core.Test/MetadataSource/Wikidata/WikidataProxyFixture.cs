@@ -1,0 +1,110 @@
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.MetadataSource.Wikidata;
+using NzbDrone.Core.MetadataSource.Wikidata.Resource;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Tv;
+using NzbDrone.Test.Common;
+
+namespace NzbDrone.Core.Test.MetadataSource.Wikidata
+{
+    [TestFixture]
+    public class WikidataProxyFixture : CoreTest<WikidataProxy>
+    {
+        private void Given(string fixture)
+        {
+            Mocker.StubJson<SparqlResponse>(ReadAllText($"Files/MetadataSource/Wikidata/{fixture}"));
+        }
+
+        [Test]
+        public void should_map_daily_publication_by_qid()
+        {
+            Given("lookup_qid_guardian.json");
+
+            var result = Subject.GetSeriesInfo(11148);
+
+            var series = result.Item1;
+            series.TvdbId.Should().Be(11148);
+            series.MetadataSource.Should().Be(SeriesMetadataSource.Wikidata);
+            series.Title.Should().Be("The Guardian");
+            series.Issn.Should().Be("0261-3077");
+            series.IssnL.Should().Be("0261-3077");
+            series.PublicationInterval.Should().Be(PublicationIntervalType.Daily);
+            series.Year.Should().Be(1821);
+            series.Network.Should().Be("Guardian News and Media Ltd.");
+            series.Images.Should().ContainSingle();
+            series.Images[0].RemoteUrl.Should().StartWith("https://");
+            result.Item2.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_map_weekly_publication_by_qid()
+        {
+            Given("lookup_qid_economist.json");
+
+            var series = Subject.GetSeriesInfo(180089).Item1;
+
+            series.Title.Should().Be("The Economist");
+            series.Issn.Should().Be("0013-0613");
+            series.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
+        }
+
+        [Test]
+        public void should_lookup_by_issn()
+        {
+            Given("lookup_issn_guardian.json");
+
+            var results = Subject.SearchForNewSeries("issn:0261-3077");
+
+            results.Should().Contain(s => s.TvdbId == 11148 && s.Title == "The Guardian");
+        }
+
+        [Test]
+        public void should_lookup_by_qid_prefix()
+        {
+            Given("lookup_qid_guardian.json");
+
+            var results = Subject.SearchForNewSeries("wd:Q11148");
+
+            results.Should().ContainSingle();
+            results[0].Title.Should().Be("The Guardian");
+        }
+
+        [Test]
+        public void should_search_by_title()
+        {
+            Given("search_guardian.json");
+
+            var results = Subject.SearchForNewSeries("The Guardian");
+
+            results.Should().NotBeEmpty();
+            results.Should().Contain(s => s.TvdbId == 11148);
+        }
+
+        [Test]
+        public void should_return_empty_when_search_has_no_results()
+        {
+            Given("empty.json");
+
+            Subject.SearchForNewSeries("issn:0000-0000").Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_throw_when_not_found()
+        {
+            Given("empty.json");
+
+            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(99999999));
+        }
+
+        [Test]
+        public void should_return_empty_for_other_id_lookups()
+        {
+            Subject.SearchForNewSeriesByImdbId("tt1234567").Should().BeEmpty();
+            Subject.SearchForNewSeriesByTmdbId(123).Should().BeEmpty();
+            Subject.SearchForNewSeriesByAniListId(123).Should().BeEmpty();
+            Subject.SearchForNewSeriesByMyAnimeListId(123).Should().BeEmpty();
+        }
+    }
+}
