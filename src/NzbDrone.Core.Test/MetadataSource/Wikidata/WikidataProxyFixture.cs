@@ -121,6 +121,19 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         }
 
         [Test]
+        public void should_return_existing_series_by_issn()
+        {
+            Given("lookup_issn_guardian.json");
+
+            var existing = new Series { Id = 42, Issn = "0261-3077", MetadataSource = SeriesMetadataSource.Wikidata };
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByIssn("0261-3077")).Returns(existing);
+
+            var results = Subject.SearchForNewSeries("issn:0261-3077");
+
+            results.Should().Contain(existing);
+        }
+
+        [Test]
         public void should_return_empty_for_other_id_lookups()
         {
             Subject.SearchForNewSeriesByImdbId("tt1234567").Should().BeEmpty();

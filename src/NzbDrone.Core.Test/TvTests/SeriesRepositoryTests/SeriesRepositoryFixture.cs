@@ -55,6 +55,18 @@ namespace NzbDrone.Core.Test.TvTests.SeriesRepositoryTests
             stored.MetadataSource.Should().Be(SeriesMetadataSource.Wikidata);
         }
 
+        [Test]
+        public void should_find_by_issn()
+        {
+            var series = Builder<Series>.CreateNew().BuildNew();
+            series.Issn = "0261-3077";
+
+            Subject.Insert(series);
+
+            Subject.FindByIssn("0261-3077").Should().NotBeNull();
+            Subject.FindByIssn("9999-9999").Should().BeNull();
+        }
+
         private void GivenSeries()
         {
             var series = Builder<Series>.CreateListOfSize(2)

@@ -18,6 +18,7 @@ namespace NzbDrone.Core.Tv
         Series FindByTvdbId(int tvdbId);
         Series FindByTvRageId(int tvRageId);
         Series FindByImdbId(string imdbId);
+        Series FindByIssn(string issn);
         Series FindByTitle(string title);
         Series FindByTitle(string title, int year);
         Series FindByTitleInexact(string title);
@@ -98,6 +99,11 @@ namespace NzbDrone.Core.Tv
         public Series FindByImdbId(string imdbId)
         {
             return _seriesRepository.FindByImdbId(imdbId);
+        }
+
+        public Series FindByIssn(string issn)
+        {
+            return _seriesRepository.FindByIssn(issn);
         }
 
         public Series FindByTitle(string title)

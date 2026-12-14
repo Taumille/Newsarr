@@ -185,6 +185,7 @@ class SeriesDetails extends Component {
       monitored,
       status,
       network,
+      issn,
       originalLanguage,
       overview,
       images,
@@ -442,6 +443,25 @@ class SeriesDetails extends Component {
                       </span>
                     </div>
                   </Label>
+
+                  {
+                    issn ?
+                      <Label
+                        className={styles.detailsLabel}
+                        size={sizes.LARGE}
+                      >
+                        <div>
+                          <Icon
+                            name={icons.EXTERNAL_LINK}
+                            size={17}
+                          />
+                          <span>
+                            {`ISSN ${issn}`}
+                          </span>
+                        </div>
+                      </Label> :
+                      null
+                  }
 
                   <Tooltip
                     anchor={

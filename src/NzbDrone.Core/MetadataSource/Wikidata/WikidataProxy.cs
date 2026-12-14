@@ -36,11 +36,13 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             "  OPTIONAL { ?item wdt:P123 ?publisher . }\n";
 
         private readonly IHttpClient _httpClient;
+        private readonly ISeriesService _seriesService;
         private readonly Logger _logger;
 
-        public WikidataProxy(IHttpClient httpClient, Logger logger)
+        public WikidataProxy(IHttpClient httpClient, ISeriesService seriesService, Logger logger)
         {
             _httpClient = httpClient;
+            _seriesService = seriesService;
             _logger = logger;
         }
 
@@ -191,11 +193,32 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
 
                 if (series != null && mapped.All(s => s.TvdbId != series.TvdbId))
                 {
-                    mapped.Add(series);
+                    mapped.Add(ResolveExisting(series));
                 }
             }
 
             return mapped;
+        }
+
+        private Series ResolveExisting(Series series)
+        {
+            // ISSN is the canonical identity; fall back to the exact entity (QID stored
+            // in TvdbId) only when it is another Wikidata publication.
+            var byIssn = _seriesService.FindByIssn(series.Issn);
+
+            if (byIssn != null)
+            {
+                return byIssn;
+            }
+
+            var byQid = _seriesService.FindByTvdbId(series.TvdbId);
+
+            if (byQid != null && byQid.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                return byQid;
+            }
+
+            return series;
         }
 
         private Series MapSeries(string itemUri, List<Dictionary<string, SparqlValue>> rows)
@@ -216,6 +239,9 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
 
             var intervals = MapIntervalPeriods(rows);
 
+            var printIssn = Issn.Normalize(FirstValue(rows, "issn"));
+            var linkingIssn = Issn.Normalize(FirstValue(rows, "issnL"));
+
             var series = new Series
             {
                 TvdbId = qid,
@@ -224,8 +250,8 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 CleanTitle = Parser.Parser.CleanSeriesTitle(title),
                 SortTitle = SeriesTitleNormalizer.Normalize(title, qid),
                 TitleSlug = title.ToUrlSlug(),
-                Issn = FirstValue(rows, "issn"),
-                IssnL = FirstValue(rows, "issnL"),
+                Issn = printIssn ?? linkingIssn,
+                IssnL = linkingIssn ?? printIssn,
                 Network = FirstValue(rows, "publisherLabel"),
                 Status = SeriesStatusType.Continuing,
                 Monitored = true,

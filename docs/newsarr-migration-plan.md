@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4750 | 2 | 26 |
-| **Total** | **5461** | **3** | **74** |
+| Sonarr.Core.Test | 4765 | 2 | 26 |
+| **Total** | **5476** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -282,17 +282,25 @@ publication-specific naming format/tokens will fix this.
 
 ## Phase 4 — Make ISSN the primary identity
 
-- [ ] **4.1** `Issn` (canonical, print preferred) + `IssnL`, unique-indexed;
-      `TvdbId` becomes legacy for Wikidata publications. *(Optional literal
-      replacement: rename `Series.TvdbId` `int` → `Issn` `string` across ~116
-      files, DB column, indexers, import lists, notifications, API, tests — one
-      isolated, fully-tested commit.)*
-- [ ] **4.2** Lookup by ISSN everywhere.
-- [ ] **4.3** Show ISSN in Add/details.
-- [ ] **4.4** Normalize ISSNs; handle print and electronic.
+- [x] **4.1** `Issn` (print `P236`, falling back to ISSN-L) and `IssnL` (`P7363`,
+      falling back to print), **normalised** to `NNNN-NNNX`; migration `220` adds
+      an index (kept non-unique — uniqueness is enforced in the app layer).
+- [x] **4.2** Lookup by ISSN: the `issn:` prefix (Phase 1) plus
+      `SeriesRepository/Service.FindByIssn`, and lookups now return the **existing**
+      library series so the UI marks already-added publications.
+- [x] **4.3** ISSN shown in the Add-Series result row and on the series details
+      page.
+- [x] **4.4** `Issn.Normalize` / `Issn.IsValid` (hyphenation, upper-case check
+      digit, mod-11 check) with print/ISSN-L fallback.
 
-**You test:** add by ISSN from an empty DB; duplicate ISSN rejected; print vs
-electronic both resolve.
+**You test:** ✅ `issn:0261-3077` returns the normalised ISSN; adding it, then
+looking it up again, shows it as already in the library.
+
+### Note on print vs electronic
+
+Both entities (`Q11148` The Guardian, `Q5614018` TheGuardian.com) can link to the
+same ISSN-L (`0261-3077`); we store the entity's own `P236` as `Issn` and the
+linking one as `IssnL`, so they stay distinct.
 
 ---
 

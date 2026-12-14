@@ -56,6 +56,7 @@ class AddNewSeriesSearchResult extends Component {
       titleSlug,
       year,
       network,
+      issn,
       originalLanguage,
       genres,
       status,
@@ -184,6 +185,16 @@ class AddNewSeriesSearchResult extends Component {
               }
 
               {
+                issn ?
+                  <Label size={sizes.LARGE}>
+                    <span className={styles.network}>
+                      {`ISSN ${issn}`}
+                    </span>
+                  </Label> :
+                  null
+              }
+
+              {
                 genres.length > 0 ?
                   <Label size={sizes.LARGE}>
                     <Icon
@@ -256,6 +267,7 @@ AddNewSeriesSearchResult.propTypes = {
   titleSlug: PropTypes.string.isRequired,
   year: PropTypes.number.isRequired,
   network: PropTypes.string,
+  issn: PropTypes.string,
   originalLanguage: PropTypes.object,
   genres: PropTypes.arrayOf(PropTypes.string),
   status: PropTypes.string.isRequired,
