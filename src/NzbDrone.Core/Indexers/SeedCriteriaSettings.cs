@@ -42,5 +42,11 @@ namespace NzbDrone.Core.Indexers
 
         [FieldDefinition(1, Type = FieldType.Number, Label = "IndexerSettingsSeedTime", Unit = "minutes", HelpText = "IndexerSettingsSeedTimeHelpText")]
         public int? SeedTime { get; set; }
+
+        // Kept for compatibility with Prowlarr/app sync, which sets
+        // "seedCriteria.seasonPackSeedTime" for torrent indexers. Newsarr has no
+        // season packs, so the value is stored but otherwise unused.
+        [FieldDefinition(2, Type = FieldType.Number, Label = "IndexerSettingsSeasonPackSeedTime", Unit = "minutes", HelpText = "IndexerSettingsSeasonPackSeedTimeHelpText")]
+        public int? SeasonPackSeedTime { get; set; }
     }
 }
