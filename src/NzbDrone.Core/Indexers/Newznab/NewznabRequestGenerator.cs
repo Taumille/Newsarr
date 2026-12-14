@@ -8,6 +8,7 @@ using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.ThingiProvider;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Indexers.Newznab
 {
@@ -308,6 +309,11 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
+            if (searchCriteria.Series.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                return GetPublicationSearchRequests(pageableRequests, searchCriteria, searchCriteria.AirDate);
+            }
+
             if (!SupportsEpisodeSearch)
             {
                 _logger.Debug("Indexer capabilities lacking season & ep query parameters, no Daily series search possible: {0}", Definition.Name);
@@ -354,6 +360,11 @@ namespace NzbDrone.Core.Indexers.Newznab
         public virtual IndexerPageableRequestChain GetSearchRequests(DailySeasonSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
+
+            if (searchCriteria.Series.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                return GetPublicationSearchRequests(pageableRequests, searchCriteria, null);
+            }
 
             if (!SupportsEpisodeSearch)
             {
@@ -566,6 +577,32 @@ namespace NzbDrone.Core.Indexers.Newznab
                         $"&tmdbid={searchCriteria.Series.TmdbId}{parameters}"));
                 }
             }
+        }
+
+        private IndexerPageableRequestChain GetPublicationSearchRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, DateTime? airDate)
+        {
+            if (!SupportsSearch)
+            {
+                _logger.Debug("Indexer capabilities lacking q parameter, no publication search possible: {0}", Definition.Name);
+
+                return chain;
+            }
+
+            var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
+
+            foreach (var queryTitle in queryTitles)
+            {
+                if (airDate.HasValue)
+                {
+                    // Title + ISO date, e.g. "Le Monde 2026-12-14"
+                    chain.Add(GetPagedRequests(MaxPages, Settings.Categories, "search", $"&q={NewsnabifyTitle(queryTitle)}+{airDate.Value:yyyy-MM-dd}"));
+                }
+
+                // Plain title; the parser matches the issue by its date
+                chain.Add(GetPagedRequests(MaxPages, Settings.Categories, "search", $"&q={NewsnabifyTitle(queryTitle)}"));
+            }
+
+            return chain;
         }
 
         private void AddTitlePageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)

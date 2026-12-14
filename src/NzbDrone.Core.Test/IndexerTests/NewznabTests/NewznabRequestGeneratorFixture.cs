@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -146,6 +147,27 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var pages = results.GetAllTiers().First().Take(500).ToList();
 
             pages.Count.Should().BeLessThan(500);
+        }
+
+        [Test]
+        public void should_search_publication_by_title_and_date_without_tvdbid()
+        {
+            var criteria = new DailyEpisodeSearchCriteria
+            {
+                Series = new Tv.Series { TvdbId = 11148, MetadataSource = Tv.SeriesMetadataSource.Wikidata },
+                SceneTitles = new List<string> { "The Guardian" },
+                AirDate = new DateTime(2026, 12, 14)
+            };
+
+            var results = Subject.GetSearchRequests(criteria);
+
+            var requests = results.GetAllTiers().SelectMany(t => t).ToList();
+
+            requests.Should().NotBeEmpty();
+            requests.Should().OnlyContain(r => r.Url.FullUri.Contains("t=search"));
+            requests.Should().OnlyContain(r => !r.Url.FullUri.Contains("tvdbid"));
+            requests.Should().Contain(r => r.Url.FullUri.Contains("2026-12-14"));
+            requests.Should().Contain(r => r.Url.FullUri.Contains("Guardian"));
         }
 
         [Test]

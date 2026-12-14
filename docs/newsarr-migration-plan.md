@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4733 | 2 | 26 |
-| **Total** | **5427** | **3** | **74** |
+| Sonarr.Core.Test | 4740 | 2 | 26 |
+| **Total** | **5434** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -234,19 +234,37 @@ Options: (a) keep the window (current), (b) widen it, or (c) optimise
 
 ## Phase 3 — End-to-end MVP: "newspaper as daily series" 🏁
 
-- [ ] **3.1** Ensure `DailyEpisodeSearchCriteria` is used; indexer query is
-      title+date (no tvdbid). Add a `NewznabRequestGenerator` path; fall back to
-      title search.
-- [ ] **3.2** Verify release parsing for names like `Le Monde 2026-12-14.pdf`;
-      add regexes if needed.
-- [ ] **3.3** Confirm `{AirDate}` / daily naming works.
-- [ ] **3.4** Verify manual import.
+- [x] **3.1** Indexer search for publications: `NewznabRequestGenerator` now emits a
+      plain `t=search&q=<title> <yyyy-MM-dd>` (+ title-only) for Wikidata
+      publications, without any `tvdbid`, and no longer requires `season`/`ep`
+      support. `DailySeasonSearchCriteria` handled too.
+- [x] **3.2** Release parsing verified: `Le Monde 2026-12-14.pdf`,
+      `The.Economist.2026.12.12.epub`, `…RETAIL.PDF-GROUP` all parse to the
+      right title + date (`DailyEpisodeParserFixture`, 5 new cases).
+- [x] **3.3** Daily naming verified: a Wikidata publication uses
+      `DailyEpisodeFormat` and `{air-date}` (`FileNameBuilderFixture`).
+- [ ] **3.4** Grab → import → rename — **blocked** (see below).
+- [x] Mock Torznab indexer tool (`docker/dev/mock-indexer/server.py`).
 
-**You test (the big one):** with the mock indexer, run the full flow —
-**add publication → search an issue → grab → import → rename** — and verify the
-file lands at the expected path/name.
+**Live verification (mock indexer):** added The Guardian, added a Torznab
+indexer pointing at the mock, ran an interactive search for the 2026-12-14
+issue → the release `The Guardian 2026-12-14.pdf` was parsed and matched to the
+publication **and** the correct issue by date; other publications' releases were
+correctly "Unknown Series".
 
-**Gate:** tag `newsarr-mvp`. First genuinely usable product.
+**Blocker for 3.4:** a PDF/EPUB release parses to `Quality.Unknown`, which is
+not in any quality profile, and `AcceptableSizeSpecification` rejects because
+`Runtime` is 0. Both are the "document file types + quality model" work
+currently planned for Phase 6, which must be pulled forward to finish the MVP.
+
+### Proposed: Phase 3.5 — document file types & decision rules
+
+1. Add a `Newspaper`/`Document` quality (id 23) + default quality definition.
+2. Map `.pdf`, `.epub`, `.mobi`, `.cbr`, `.cbz` in `MediaFileExtensions`.
+3. Allow it in the default "Any" profile (new installs) + migration for
+   existing installs.
+4. Make `AcceptableSizeSpecification` skip/relax for publications (no runtime).
+5. Then finish 3.4: grab (blackhole/real client) → import → rename.
 
 ---
 

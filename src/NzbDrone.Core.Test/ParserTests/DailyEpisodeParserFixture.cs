@@ -36,6 +36,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title - 30-04-2024 HDTV 1080p H264 AAC", "Series Title", 2024, 4, 30)]
         [TestCase("Series On TitleClub E76 2024 08 08 1080p WEB H264-RnB96 [TJET]", "Series On TitleClub", 2024, 8, 8)]
 
+        // Newspaper-style, date-based releases
+        [TestCase("Le Monde 2026-12-14.pdf", "Le Monde", 2026, 12, 14)]
+        [TestCase("The Guardian 2026-12-14.pdf", "The Guardian", 2026, 12, 14)]
+        [TestCase("The.Economist.2026.12.12.epub", "The Economist", 2026, 12, 12)]
+        [TestCase("Le Monde - 2026-12-13.pdf", "Le Monde", 2026, 12, 13)]
+        [TestCase("The.Guardian.2026.12.13.RETAIL.PDF-GROUP", "The Guardian", 2026, 12, 13)]
+
         // [TestCase("", "", 0, 0, 0)]
         public void should_parse_daily_episode(string postTitle, string title, int year, int month, int day)
         {

@@ -67,6 +67,19 @@ Add it in Newsarr as a **Torznab** indexer with that base URL + API key. Because
 Prowlarr → this PC is likely blocked, do **not** rely on Prowlarr's
 "Applications" sync; add the proxy manually.
 
+### Mock indexer (offline)
+
+For a fully offline end-to-end search test:
+
+```bash
+python3 docker/dev/mock-indexer/server.py 12345
+```
+
+Serves the caps + `torznab_newspaper.xml` feed. In Newsarr add a **Torznab**
+indexer with URL `http://host.docker.internal:12345/` (start the app container
+with `--add-host=host.docker.internal:host-gateway`), API path `/api`, any key,
+and enable RSS/auto/interactive search on the indexer.
+
 ## 3. Sample library
 
 ```bash
