@@ -1,0 +1,159 @@
+# Publish the Newsarr container image to the Gitea container registry
+# running on gitea.lan.
+#
+# NOTE: Gitea only reads the *first* workflow directory that exists in a repo
+# (WORKFLOW_DIRS defaults to ".gitea/workflows,.github/workflows"). Creating
+# this directory means Gitea will use .gitea/workflows and stop running the
+# workflows under .github/workflows (build_v5.yml, docker.yml, ...). Move or
+# copy anything you still want to run on Gitea into .gitea/workflows/.
+#
+# ---------------------------------------------------------------------------
+# Required repository secrets (Settings -> Actions -> Secrets)
+# ---------------------------------------------------------------------------
+# REGISTRY_TOKEN
+#   A Gitea Personal Access Token owned by the repo owner with the
+#   "write:package" scope. The automatic GITEA_TOKEN cannot push to the
+#   package registry, so a PAT is required.
+#
+# REGISTRY_CA_CERT
+#   The PEM for the internal CA that signed the gitea.lan certificate
+#   (the root "Thominou Local Authority"), base64-encoded without line
+#   wrapping. Note: secret names may not start with GITEA_ or GITHUB_
+#   (reserved by Gitea). Create it from the root CA, e.g.:
+#
+#     base64 -w0 /etc/ssl/certs/Thominou_Local_Authority.pem
+#
+#   and paste the output as the secret value. The server already serves the
+#   intermediate, so the root alone is enough to build the chain.
+#
+# The job container does not trust this CA by default, which is why
+# `actions/checkout` currently fails with "SSL certificate verification failed".
+# ---------------------------------------------------------------------------
+
+name: Docker (Gitea registry)
+
+on:
+  push:
+    branches:
+      - newsarr/migration
+      - develop
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: docker-${{ gitea.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: gitea.lan
+  DEFAULT_BRANCH: develop
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Runs before checkout so that git can verify the gitea.lan certificate.
+      - name: Trust internal CA
+        shell: bash
+        env:
+          CA_CERT_B64: ${{ secrets.REGISTRY_CA_CERT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CA_CERT_B64:-}" ]; then
+            echo "::error::secret REGISTRY_CA_CERT is not set (see header of this workflow)"
+            exit 1
+          fi
+          SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
+          $SUDO mkdir -p /usr/local/share/ca-certificates
+          printf '%s' "$CA_CERT_B64" | base64 -d \
+            | $SUDO tee /usr/local/share/ca-certificates/gitea-ca.crt >/dev/null
+          $SUDO update-ca-certificates
+          # Also expose the CA for tools that use a per-registry cert dir.
+          $SUDO mkdir -p "/etc/docker/certs.d/${REGISTRY}"
+          $SUDO cp /usr/local/share/ca-certificates/gitea-ca.crt \
+                   "/etc/docker/certs.d/${REGISTRY}/ca.crt"
+          git config --global http.sslCAInfo /etc/ssl/certs/ca-certificates.crt
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Compute lowercase image name
+        shell: bash
+        env:
+          REPO: ${{ gitea.repository }}
+        run: echo "IMAGE=${REGISTRY}/${REPO,,}" >> "$GITHUB_ENV"
+
+      - name: Compute tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref_type="${{ gitea.ref_type }}"
+          ref_name="${{ gitea.ref_name }}"
+          sha="${{ gitea.sha }}"
+
+          : > /tmp/image-tags.txt
+          echo "sha-${sha:0:7}" >> /tmp/image-tags.txt
+
+          if [ "$ref_type" = "branch" ]; then
+            echo "${ref_name//\//-}" >> /tmp/image-tags.txt
+            if [ "$ref_name" = "$DEFAULT_BRANCH" ]; then
+              echo "latest" >> /tmp/image-tags.txt
+            fi
+          elif [ "$ref_type" = "tag" ]; then
+            echo "$ref_name" >> /tmp/image-tags.txt
+            case "$ref_name" in
+              v[0-9]*) echo "${ref_name#v}" >> /tmp/image-tags.txt ;;
+            esac
+          fi
+
+          awk '!seen[$0]++' /tmp/image-tags.txt > /tmp/image-tags.dedup
+          mv /tmp/image-tags.dedup /tmp/image-tags.txt
+          echo "Will publish ${IMAGE} with tags:"
+          sed 's/^/  - /' /tmp/image-tags.txt
+
+      - name: Install skopeo
+        shell: bash
+        run: |
+          set -euo pipefail
+          SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"
+          export DEBIAN_FRONTEND=noninteractive
+          $SUDO apt-get update
+          $SUDO apt-get install -y --no-install-recommends skopeo
+
+      - name: Build image
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_args=()
+          while IFS= read -r t; do
+            [ -z "$t" ] && continue
+            tag_args+=("-t" "${IMAGE}:${t}")
+          done < /tmp/image-tags.txt
+          docker build --pull "${tag_args[@]}" .
+
+      # Pushed client-side with skopeo so the registry CA from the job
+      # container is used, instead of the Docker daemon's/BuildKit's own trust
+      # store (which lives outside this container and is not configurable here).
+      - name: Push image
+        shell: bash
+        env:
+          REGISTRY_USER: ${{ gitea.repository_owner }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${REGISTRY_TOKEN:-}" ]; then
+            echo "::error::secret REGISTRY_TOKEN is not set (see header of this workflow)"
+            exit 1
+          fi
+          while IFS= read -r t; do
+            [ -z "$t" ] && continue
+            echo "==> pushing ${IMAGE}:${t}"
+            skopeo copy --retry-times 3 \
+              --dest-cert-dir="/etc/docker/certs.d/${REGISTRY}" \
+              --dest-creds="${REGISTRY_USER}:${REGISTRY_TOKEN}" \
+              "docker-daemon:${IMAGE}:${t}" \
+              "docker://${IMAGE}:${t}"
+          done < /tmp/image-tags.txt
