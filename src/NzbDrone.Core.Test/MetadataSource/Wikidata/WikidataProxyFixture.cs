@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Exceptions;
@@ -51,6 +52,34 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
             series.Title.Should().Be("The Economist");
             series.Issn.Should().Be("0013-0613");
             series.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
+        }
+
+        [Test]
+        public void should_request_raster_rendition_for_svg_logos()
+        {
+            // Wikidata logos are usually SVG, which the raster-only media-cover
+            // pipeline cannot decode or display. The SVG is requested as a PNG
+            // rendition from Commons instead.
+            Given("lookup_qid_charlie_hebdo.json");
+
+            var series = Subject.GetSeriesInfo(1043104).Item1;
+
+            series.Images.Should().ContainSingle();
+            series.Images[0].RemoteUrl.Should()
+                .Be("https://commons.wikimedia.org/wiki/Special:FilePath/Charlie%20Hebdo%20logo.svg?width=1000");
+        }
+
+        [Test]
+        public void should_leave_raster_logos_untouched()
+        {
+            Given("search_guardian.json");
+
+            var results = Subject.SearchForNewSeries("The Guardian");
+            var raster = results.Single(s => s.TvdbId == 3446306);
+
+            raster.Images.Should().ContainSingle();
+            raster.Images[0].RemoteUrl.Should()
+                .Be("https://commons.wikimedia.org/wiki/Special:FilePath/The%20Guardian%20Weekly%20logo.jpg");
         }
 
         [Test]

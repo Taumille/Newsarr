@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4783 | 2 | 26 |
-| **Total** | **5494** | **3** | **74** |
+| Sonarr.Core.Test | 4785 | 2 | 26 |
+| **Total** | **5496** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -388,6 +388,28 @@ and could not be auto-imported.
 **Caveats:** month-only matching requires exactly one issue in that month
 (monthly/quarterly); a weekly publication needs a full date. Only English and
 French month names are recognised so far (the map is easy to extend).
+
+---
+
+### Phase 6.6 — rasterise SVG logos (bugfix)
+
+Only publications whose Wikidata logo (P154) happened to be a raster image got a
+poster; every SVG logo was silently dropped. Reproduced with Charlie Hebdo: the
+stored `poster.jpg` was the raw SVG bytes and the resize step failed, so no
+thumbnail existed and the browser refused to render an SVG served as `image/jpeg`.
+
+- [x] **6.6.1** `WikidataProxy.ResolveLogoUrl` now requests a **PNG rendition**
+      from Commons for SVG logos (`Special:FilePath/File.svg?width=1000`), which
+      the raster-only media pipeline can resize and browsers can display. Raster
+      logos are left untouched.
+- [x] **6.6.2** Tests: SVG logo gets the `width` rendition; raster logo unchanged.
+- [x] **6.6.3** Live: Charlie Hebdo + Causeur now both produce a decodable
+      `poster.jpg` **and** `poster-250/500.jpg`, with no resize errors.
+
+**Note:** existing libraries self-heal — the logo URL changes, so
+`CoverAlreadyExistsSpecification` (size comparison) triggers a re-download on the
+next refresh. `Courrier international` has no `P154` on Wikidata, so it stays
+without a logo until added upstream.
 
 ---
 

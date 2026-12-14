@@ -26,6 +26,13 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
 
         private const string LanguageCode = "en";
 
+        // Wikimedia Commons rasterises SVGs on demand when a thumbnail width is
+        // requested. Poster logos are displayed at most ~500px tall, so 1000px wide
+        // is ample and keeps the response small.
+        private const int LogoRenderWidth = 1000;
+
+        private const string CommonsFilePathPrefix = "https://commons.wikimedia.org/wiki/Special:FilePath/";
+
         private const string PropertyPattern =
             "  OPTIONAL { ?item wdt:P236 ?issn . }\n" +
             "  OPTIONAL { ?item wdt:P7363 ?issnL . }\n" +
@@ -355,17 +362,34 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
         {
             // P154 may come back as a bare file name or as a full commons URL.
             // Force https to avoid an http -> https redirect.
+            string url;
+
             if (logo.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
-                return logo;
+                url = logo;
             }
-
-            if (logo.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            else if (logo.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
             {
-                return string.Concat("https://", logo.AsSpan("http://".Length));
+                url = string.Concat("https://", logo.AsSpan("http://".Length));
+            }
+            else
+            {
+                url = CommonsFilePathPrefix + Uri.EscapeDataString(logo);
             }
 
-            return "https://commons.wikimedia.org/wiki/Special:FilePath/" + Uri.EscapeDataString(logo);
+            // Wikidata stores logos (P154) as SVG far more often than as a raster
+            // image. The media-cover pipeline is raster-only (ImageSharp cannot decode
+            // SVG) and serves every poster with a .jpg name/content type, so a raw SVG
+            // can neither be resized nor displayed by a browser. Ask Wikimedia Commons
+            // for a rasterised PNG rendition of the SVG instead.
+            if (Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+                uri.Host.Equals("commons.wikimedia.org", StringComparison.OrdinalIgnoreCase) &&
+                uri.AbsolutePath.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+            {
+                url += (url.Contains('?') ? "&" : "?") + "width=" + LogoRenderWidth;
+            }
+
+            return url;
         }
 
         private static PublicationIntervalType MapPublicationInterval(string amount, string unitUri)
