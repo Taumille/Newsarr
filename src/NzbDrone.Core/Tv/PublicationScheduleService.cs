@@ -25,7 +25,8 @@ namespace NzbDrone.Core.Tv
         {
             var issues = new List<Episode>();
 
-            if (series.PublicationInterval == PublicationIntervalType.Unknown)
+            if (series.PublicationInterval == PublicationIntervalType.Unknown &&
+                (series.PublicationIntervals == null || series.PublicationIntervals.Count == 0))
             {
                 return issues;
             }
@@ -63,7 +64,7 @@ namespace NzbDrone.Core.Tv
 
         private static bool IsPublicationDay(Series series, DateTime date)
         {
-            switch (series.PublicationInterval)
+            switch (GetIntervalForDate(series, date))
             {
                 case PublicationIntervalType.Daily:
                 case PublicationIntervalType.TwiceDaily:
@@ -90,6 +91,25 @@ namespace NzbDrone.Core.Tv
                 default:
                     return false;
             }
+        }
+
+        private static PublicationIntervalType GetIntervalForDate(Series series, DateTime date)
+        {
+            if (series.PublicationIntervals != null && series.PublicationIntervals.Count > 0)
+            {
+                var period = series.PublicationIntervals
+                    .Where(p => (!p.Start.HasValue || p.Start.Value.Date <= date.Date) &&
+                                (!p.End.HasValue || p.End.Value.Date >= date.Date))
+                    .OrderByDescending(p => p.Start ?? DateTime.MinValue)
+                    .FirstOrDefault();
+
+                if (period != null)
+                {
+                    return period.Interval;
+                }
+            }
+
+            return series.PublicationInterval;
         }
 
         private static bool IsScheduledDay(Series series, DateTime date)

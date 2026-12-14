@@ -20,6 +20,7 @@ namespace NzbDrone.Core.Tv
             MalIds = new HashSet<int>();
             AniListIds = new HashSet<int>();
             PublicationDays = new List<int>();
+            PublicationIntervals = new List<PublicationIntervalPeriod>();
         }
 
         public int TvdbId { get; set; }
@@ -33,6 +34,7 @@ namespace NzbDrone.Core.Tv
         public string IssnL { get; set; }
         public PublicationIntervalType PublicationInterval { get; set; }
         public List<int> PublicationDays { get; set; }
+        public List<PublicationIntervalPeriod> PublicationIntervals { get; set; }
         public SeriesMetadataSource MetadataSource { get; set; }
         public string Title { get; set; }
         public string CleanTitle { get; set; }

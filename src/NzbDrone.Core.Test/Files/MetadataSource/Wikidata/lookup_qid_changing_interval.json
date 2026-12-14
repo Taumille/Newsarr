@@ -1,0 +1,24 @@
+{
+  "head": { "vars": [ "item", "itemLabel", "issn", "intervalAmount", "intervalUnit", "intervalStart", "intervalEnd" ] },
+  "results": {
+    "bindings": [
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999001" },
+        "itemLabel": { "type": "literal", "value": "Changing Times", "xml:lang": "en" },
+        "issn": { "type": "literal", "value": "1234-5678" },
+        "intervalAmount": { "type": "literal", "value": "1" },
+        "intervalUnit": { "type": "uri", "value": "http://www.wikidata.org/entity/Q5151" },
+        "intervalStart": { "type": "literal", "value": "2000-01-01T00:00:00Z", "datatype": "http://www.w3.org/2001/XMLSchema#dateTime" },
+        "intervalEnd": { "type": "literal", "value": "2010-12-31T00:00:00Z", "datatype": "http://www.w3.org/2001/XMLSchema#dateTime" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999001" },
+        "itemLabel": { "type": "literal", "value": "Changing Times", "xml:lang": "en" },
+        "issn": { "type": "literal", "value": "1234-5678" },
+        "intervalAmount": { "type": "literal", "value": "1" },
+        "intervalUnit": { "type": "uri", "value": "http://www.wikidata.org/entity/Q23387" },
+        "intervalStart": { "type": "literal", "value": "2011-01-01T00:00:00Z", "datatype": "http://www.w3.org/2001/XMLSchema#dateTime" }
+      }
+    ]
+  }
+}

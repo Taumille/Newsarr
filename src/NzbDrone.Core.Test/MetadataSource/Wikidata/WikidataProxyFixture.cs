@@ -99,6 +99,27 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         }
 
         [Test]
+        public void should_map_changing_intervals_with_qualifiers()
+        {
+            Given("lookup_qid_changing_interval.json");
+
+            var series = Subject.GetSeriesInfo(999001).Item1;
+
+            series.PublicationIntervals.Should().HaveCount(2);
+            series.PublicationIntervals.Should().Contain(p =>
+                p.Interval == PublicationIntervalType.Monthly &&
+                p.Start.Value.Year == 2000 &&
+                p.End.Value.Year == 2010);
+            series.PublicationIntervals.Should().Contain(p =>
+                p.Interval == PublicationIntervalType.Weekly &&
+                p.Start.Value.Year == 2011 &&
+                p.End == null);
+
+            // The current interval is the one that applies today.
+            series.PublicationInterval.Should().Be(PublicationIntervalType.Weekly);
+        }
+
+        [Test]
         public void should_return_empty_for_other_id_lookups()
         {
             Subject.SearchForNewSeriesByImdbId("tt1234567").Should().BeEmpty();

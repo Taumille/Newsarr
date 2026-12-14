@@ -117,6 +117,28 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_use_the_interval_applicable_to_each_date()
+        {
+            var series = GivenSeries(PublicationIntervalType.Weekly, new List<int> { (int)DayOfWeek.Monday });
+            series.PublicationIntervals = new List<PublicationIntervalPeriod>
+            {
+                new PublicationIntervalPeriod { Interval = PublicationIntervalType.Monthly, Start = new DateTime(2026, 1, 1), End = new DateTime(2026, 6, 30) },
+                new PublicationIntervalPeriod { Interval = PublicationIntervalType.Weekly, Start = new DateTime(2026, 7, 1), End = null }
+            };
+
+            var issues = Subject.GetIssues(series, new DateTime(2026, 1, 1), new DateTime(2026, 12, 31));
+
+            var firstHalf = issues.Where(i => i.AirDateUtc.Value < new DateTime(2026, 7, 1)).ToList();
+            var secondHalf = issues.Where(i => i.AirDateUtc.Value >= new DateTime(2026, 7, 1)).ToList();
+
+            firstHalf.Should().HaveCount(6);
+            firstHalf.Should().OnlyContain(i => i.AirDateUtc.Value.Day == 1);
+            secondHalf.Should().HaveCount(26);
+            secondHalf.Should().OnlyContain(i => i.AirDateUtc.Value.DayOfWeek == DayOfWeek.Monday);
+            secondHalf.First().AirDate.Should().Be("2026-07-06");
+        }
+
+        [Test]
         public void should_derive_seasons_from_issue_years()
         {
             var issues = Issues(PublicationIntervalType.Annual, "2024-01-01", "2026-12-31");

@@ -29,7 +29,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             "  OPTIONAL { ?item wdt:P236 ?issn . }\n" +
             "  OPTIONAL { ?item wdt:P7363 ?issnL . }\n" +
             "  OPTIONAL { ?item wdt:P571 ?inception . }\n" +
-            "  OPTIONAL { ?item p:P2896/psv:P2896 ?ivn . ?ivn wikibase:quantityAmount ?intervalAmount ; wikibase:quantityUnit ?intervalUnit . }\n" +
+            "  OPTIONAL { ?item p:P2896 ?intervalStatement . ?intervalStatement psv:P2896 ?ivn . ?ivn wikibase:quantityAmount ?intervalAmount ; wikibase:quantityUnit ?intervalUnit . OPTIONAL { ?intervalStatement pq:P580 ?intervalStart . } OPTIONAL { ?intervalStatement pq:P582 ?intervalEnd . } }\n" +
             "  OPTIONAL { ?item wdt:P2894 ?dow . }\n" +
             "  OPTIONAL { ?item wdt:P154 ?logo . }\n" +
             "  OPTIONAL { ?item wdt:P495 ?country . }\n" +
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
         private string BuildQuery(string pattern)
         {
             return
-                "SELECT DISTINCT ?item ?itemLabel ?issn ?issnL ?inception ?intervalAmount ?intervalUnit ?dow ?logo ?countryLabel ?publisherLabel WHERE {\n" +
+                "SELECT DISTINCT ?item ?itemLabel ?issn ?issnL ?inception ?intervalAmount ?intervalUnit ?intervalStart ?intervalEnd ?dow ?logo ?countryLabel ?publisherLabel WHERE {\n" +
                 pattern + "\n" +
                 PropertyPattern +
                 $"  SERVICE wikibase:label {{ bd:serviceParam wikibase:language \"{LanguageCode},mul\" . }}\n" +
@@ -214,6 +214,8 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 return null;
             }
 
+            var intervals = MapIntervalPeriods(rows);
+
             var series = new Series
             {
                 TvdbId = qid,
@@ -227,7 +229,8 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 Network = FirstValue(rows, "publisherLabel"),
                 Status = SeriesStatusType.Continuing,
                 Monitored = true,
-                PublicationInterval = MapPublicationInterval(FirstValue(rows, "intervalAmount"), FirstValue(rows, "intervalUnit")),
+                PublicationInterval = SelectCurrentInterval(intervals) ?? MapPublicationInterval(FirstValue(rows, "intervalAmount"), FirstValue(rows, "intervalUnit")),
+                PublicationIntervals = intervals,
                 PublicationDays = rows.Select(r => GetValue(r, "dow"))
                                       .Where(v => v.IsNotNullOrWhiteSpace())
                                       .Select(MapDayOfWeek)
@@ -259,6 +262,59 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             }
 
             return series;
+        }
+
+        private static List<PublicationIntervalPeriod> MapIntervalPeriods(List<Dictionary<string, SparqlValue>> rows)
+        {
+            return rows.Select(r => new
+                    {
+                        Amount = GetValue(r, "intervalAmount"),
+                        Unit = GetValue(r, "intervalUnit"),
+                        Start = GetValue(r, "intervalStart"),
+                        End = GetValue(r, "intervalEnd")
+                    })
+                .Where(x => x.Unit.IsNotNullOrWhiteSpace())
+                .Select(x => new PublicationIntervalPeriod
+                {
+                    Interval = MapPublicationInterval(x.Amount, x.Unit),
+                    Start = ParseDate(x.Start),
+                    End = ParseDate(x.End)
+                })
+                .DistinctBy(p => new { p.Interval, p.Start, p.End })
+                .ToList();
+        }
+
+        private static PublicationIntervalType? SelectCurrentInterval(List<PublicationIntervalPeriod> periods)
+        {
+            if (periods == null || periods.Count == 0)
+            {
+                return null;
+            }
+
+            var today = DateTime.UtcNow.Date;
+
+            var current = periods.FirstOrDefault(p =>
+                (!p.Start.HasValue || p.Start.Value.Date <= today) &&
+                (!p.End.HasValue || p.End.Value.Date >= today));
+
+            if (current != null)
+            {
+                return current.Interval;
+            }
+
+            return periods.OrderByDescending(p => p.Start ?? DateTime.MinValue).First().Interval;
+        }
+
+        private static DateTime? ParseDate(string value)
+        {
+            if (value.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            return DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var parsed)
+                ? parsed
+                : null;
         }
 
         private static string ResolveLogoUrl(string logo)

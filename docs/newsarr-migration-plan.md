@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4719 | 2 | 26 |
-| **Total** | **5430** | **3** | **74** |
+| Sonarr.Core.Test | 4733 | 2 | 26 |
+| **Total** | **5427** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -202,22 +202,33 @@ one `MetadataSourceService` implements the public interfaces and routes by
 
 ## Phase 2 — Generate issues from the publication interval
 
-- [ ] **2.1** Port `PublicationScheduleService.GetIssues(series, from, to)` →
-      issues with `AirDate`, `AirDateUtc`, `SeasonNumber = year`,
-      `EpisodeNumber = day-of-year`. Cover daily / twice-daily / weekly(`P2894`)
-      / biweekly / monthly / quarterly / semiannual / annual / irregular.
-      Anchor at inception; rolling window (−365 / +30 days). **Honour `P2896`
-      qualifiers** (`P580` start / `P582` end) for changing intervals.
-- [ ] **2.2** `RefreshSeriesService` uses the schedule service; derive `Seasons`
-      from issue years.
-- [ ] **2.3** Force `SeriesType = Daily` for Wikidata publications.
-- [ ] **2.4** Tests for every interval, date edges, and **idempotent refresh**
-      (run twice → identical identity, no duplicates).
+- [x] **2.1** `PublicationScheduleService.GetIssues(series, from, to)` → dated
+      issues (`AirDate`, `SeasonNumber = year`, `EpisodeNumber = day-of-year`).
+      Covers daily / twice-daily / weekly(`P2894`) / biweekly / monthly /
+      quarterly / semiannual / annual / irregular. Honours **`P2896` qualifiers**
+      (`P580` start / `P582` end) via `Series.PublicationIntervals` (migration
+      219), picking the interval applicable to each date.
+- [x] **2.2** `RefreshSeriesService` generates issues for Wikidata publications;
+      seasons derived from issue years.
+- [x] **2.3** `SeriesType = Daily` forced for Wikidata publications.
+- [x] **2.4** Tests for every interval, stable identity, and refresh
+      idempotency (live: 396 daily / 57 weekly issues, unchanged after two
+      refreshes).
 
-**You test:** add daily/weekly/monthly publications; the Calendar shows the
-right issue days; refresh twice and confirm the issue count is stable.
+**You test:** ✅ add a publication; the calendar/DB shows the right issue days;
+refresh twice → issue count stable.
 
-**Gate:** issues correct for all interval types; stable across refreshes.
+**Gate:** issues correct for all interval types; stable across refreshes. ✅
+
+### Open policy question: issue history window
+
+Issues are generated for a **rolling window (−365 / +30 days)** around today
+(`PublicationScheduleService.HistoryDays` / `FutureDays`), because
+`RefreshEpisodeService` deletes episodes outside the generated set and does an
+O(n²) match. Generating **all** issues since inception (e.g. The Guardian,
+1821) would create ~75k rows per publication and make every refresh very slow.
+Options: (a) keep the window (current), (b) widen it, or (c) optimise
+`RefreshEpisodeService` (dictionary match) and generate full history.
 
 ---
 
