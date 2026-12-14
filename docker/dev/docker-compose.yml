@@ -1,0 +1,58 @@
+# Dev / build container for Newsarr.
+#
+# The repository is bind-mounted at /workspace so build artifacts land on the
+# host. The container runs as the host user (HOST_UID/HOST_GID) so generated
+# files are not owned by root.
+#
+# Build:  docker compose -f docker/dev/docker-compose.yml build
+# Shell:  docker/dev/run.sh bash
+# Test:   docker/dev/run.sh dotnet test src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj
+name: newsarr-dev
+
+services:
+  build:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: newsarr-dev:local
+    working_dir: /workspace
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      HOME: /tmp
+      DOTNET_CLI_HOME: /tmp
+      NUGET_PACKAGES: /workspace/.docker-cache/nuget
+      FRAMEWORK: net6.0
+    volumes:
+      - ../..:/workspace
+
+  # Runs the app from source on http://localhost:8989.
+  # Requires the frontend to have been built first (see docker/dev/README.md).
+  app:
+    image: newsarr-dev:local
+    working_dir: /workspace
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      HOME: /tmp
+      DOTNET_CLI_HOME: /tmp
+      NUGET_PACKAGES: /workspace/.docker-cache/nuget
+    volumes:
+      - ../..:/workspace
+      - newsarr-config:/config
+      - newsarr-data:/data
+    ports:
+      - "8989:8989"
+    command:
+      - dotnet
+      - run
+      - --project
+      - src/NzbDrone.Console/Sonarr.Console.csproj
+      - -c
+      - Debug
+      - --
+      - -nobrowser
+      - -data=/config
+      - /data=/data
+
+volumes:
+  newsarr-config:
+  newsarr-data:

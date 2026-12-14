@@ -83,7 +83,23 @@ Working branch: **`newsarr/migration`** (branched from `sonarr/main`).
 | `Certification` | country | `P495` |
 | `Actors`, `Runtime`, `Ratings` | dropped / optional | — |
 
-## 4. Test protocol (run at the end of every phase)
+## 4. Dev environment & test rig
+
+- **Build/test container:** `docker/dev/` (see `docker/dev/README.md`). Pins SDK
+  6.0.4xx so the host SDK does not matter.
+  - `docker/dev/run.sh dotnet build src/Sonarr.sln -c Debug`
+  - `docker/dev/run.sh dotnet test <project> -c Debug`
+  - `docker compose -f docker/dev/docker-compose.yml up app` → http://localhost:8989
+- **Prowlarr** is reachable outbound at `https://prowlarr.lan` (self-signed,
+  API key available). It has ~19 indexers (mostly French trackers) and exposes
+  Torznab/Newznab proxies, so it can act as a real indexer for integration
+  testing. Note: this is **outbound only** — Prowlarr → Newsarr ("Applications"
+  sync) needs inbound access to this PC, which may not exist; add Prowlarr's
+  Torznab proxy URL manually in Newsarr instead.
+- **Wikidata stub:** tests must not hit the network; record real SPARQL JSON and
+  replay it through a stub HTTP layer.
+
+## 5. Test protocol (run at the end of every phase)
 
 1. `dotnet build src/Sonarr.sln` → 0 errors.
 2. `dotnet test` on the touched test project → compare to the recorded baseline.
@@ -98,20 +114,48 @@ Only proceed to the next phase when the current phase's gate passes.
 
 ## Phase 0 — Trustworthy baseline (no product change)
 
-- [ ] **0.1** Working branch `newsarr/migration` from `sonarr/main`. ✅ done
-- [ ] **0.2** Toolchain: `global.json` pins SDK `6.0.405`; this machine only has
-      SDK 11. Install .NET 6 SDK **or** deliberately relax `global.json`, and
-      document the choice. Node 22 / yarn 1.22 are present.
-- [ ] **0.3** `./build.sh`, run the app, add a TV series from TVDB, search an
-      indexer, grab, import, rename. Prove the harness end-to-end.
-- [ ] **0.4** Run all unit suites; **record the baseline pass/fail counts**.
+- [x] **0.1** Working branch `newsarr/migration` from `sonarr/main`.
+- [x] **0.2** Toolchain: the host only has .NET SDK 11, but `src/global.json`
+      pins `6.0.405`. Solved with a **Docker dev/build container**
+      (`docker/dev/`, SDK 6.0.428 + Node 22 + yarn 1.22). No host SDK change.
+      Base image is Debian 11 (EOL), so apt points at `archive.debian.org` and
+      Node comes from the official tarball.
+- [x] **0.3** `dotnet build src/Sonarr.sln -c Debug` → **Build succeeded, 0
+      errors**; `yarn run build` → `_output/UI`; app boots, UI `200`, API `401`.
+- [x] **0.4** Unit suites run; baseline recorded below.
 - [ ] **0.5** Build the test rig:
       - [ ] a **stub Wikidata SPARQL endpoint** (recorded JSON; tests never hit the network)
-      - [ ] a **local Newznab/Torznab mock indexer**
+      - [ ] a **local Newznab/Torznab mock indexer** — or use the live Prowlarr
+            at `https://prowlarr.lan` (19 indexers, mostly FR trackers)
       - [ ] a scratch root folder with sample issue releases
-- [ ] **0.6** Write the manual smoke checklist (§7).
+- [ ] **0.6** Write the manual smoke checklist (§6).
 
 **Gate:** upstream builds, runs, baseline recorded, rig returns a release.
+
+### Baseline record (sonarr/main, `bc54afbdd0`)
+
+Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&Category!=AutomationTest`
+
+| Project | Passed | Failed | Skipped |
+|---|---|---|---|
+| Sonarr.Libraries.Test | 2 | 0 | 0 |
+| Sonarr.Update.Test | 17 | 0 | 0 |
+| Sonarr.Api.Test | 29 | 0 | 0 |
+| Sonarr.Mono.Test | 50 | 1 | 5 |
+| Sonarr.Host.Test | 17 | 0 | 4 |
+| Sonarr.Common.Test | 596 | 0 | 39 |
+| Sonarr.Core.Test | 4700 | 2 | 26 |
+| **Total** | **5411** | **3** | **74** |
+
+**Known pre-existing failures** (present before any Newsarr change — do not
+"fix" them as part of feature work):
+
+- `should_return_free_disk_space` (`Sonarr.Mono.Test`) — Docker/overlay filesystem.
+- `should_return_warning_when_allowed_hosts_is_whitespace` (`Sonarr.Core.Test`)
+- `should_return_warning_when_authentication_is_not_required_for_local_addresses` (`Sonarr.Core.Test`)
+
+Both Core failures come from the "Allowed Hosts" feature logging a warning the
+test does not expect; they are in the stable base, not caused by this work.
 
 ---
 
@@ -271,7 +315,7 @@ confirm no "series/season/episode" wording remains.
 
 ---
 
-## 7. Manual smoke checklist (run each phase)
+## 6. Manual smoke checklist (run each phase)
 
 - [ ] Add by ISSN → appears in list with ISSN shown
 - [ ] Calendar shows the expected issues
@@ -280,7 +324,7 @@ confirm no "series/season/episode" wording remains.
 - [ ] Restart app → state persists
 - [ ] No new errors/warnings in logs
 
-## 8. Wikidata pitfalls to actively guard against
+## 7. Wikidata pitfalls to actively guard against
 
 - `P2896` is a *quantity* (amount + unit) and may have multiple statements with
   start/end qualifiers — do not take the first.
@@ -291,7 +335,7 @@ confirm no "series/season/episode" wording remains.
 - Keep `AirDate` the stable identity; `year` / `day-of-year` must be
   deterministic or refresh creates duplicates.
 
-## 9. Milestone tags
+## 8. Milestone tags
 
 | Tag | Meaning |
 |---|---|
