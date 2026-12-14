@@ -1,0 +1,22 @@
+.git
+.github
+.vscode
+.idea
+
+# Build outputs / intermediates
+_output
+_temp
+_tests
+_artifacts
+**/bin
+**/obj
+
+# Node
+node_modules
+**/node_modules
+frontend/node_modules
+
+# Local / misc
+*.log
+*.tmp
+.DS_Store
