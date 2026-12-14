@@ -88,6 +88,22 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             Mocker.GetMock<IVideoFileInfoReader>().Verify(c => c.GetRunTime(It.IsAny<string>()), Times.Never());
         }
 
+        [TestCase(".pdf")]
+        [TestCase(".epub")]
+        [TestCase(".mobi")]
+        [TestCase(".cbr")]
+        [TestCase(".cbz")]
+        public void should_return_false_for_documents(string extension)
+        {
+            _localEpisode.Path = @"C:\Test\La Tribune - 17 novembre 2026" + extension;
+
+            Subject.IsSample(_localEpisode.Series,
+                _localEpisode.Path,
+                _localEpisode.IsSpecial).Should().Be(DetectSampleResult.NotSample);
+
+            Mocker.GetMock<IVideoFileInfoReader>().Verify(c => c.GetRunTime(It.IsAny<string>()), Times.Never());
+        }
+
         [Test]
         public void should_use_runtime()
         {

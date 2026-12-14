@@ -67,6 +67,19 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
             info.Title.Should().Be("Sample Title");
         }
 
+        [TestCase(".pdf")]
+        [TestCase(".epub")]
+        [TestCase(".mobi")]
+        [TestCase(".cbr")]
+        [TestCase(".cbz")]
+        public void should_not_probe_document_files(string extension)
+        {
+            var path = $"Something - 2026-12-15{extension}";
+
+            Subject.GetMediaInfo(path).Should().BeNull();
+            Subject.GetRunTime(path).Should().BeNull();
+        }
+
         [Test]
         public void get_info_unicode()
         {

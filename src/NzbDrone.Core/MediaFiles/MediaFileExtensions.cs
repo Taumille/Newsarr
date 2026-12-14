@@ -78,6 +78,8 @@ namespace NzbDrone.Core.MediaFiles
 
         public static HashSet<string> StreamingExtensions => new (new[] { ".m3u", ".strm" }, StringComparer.OrdinalIgnoreCase);
 
+        public static HashSet<string> DocumentExtensions => new (new[] { ".pdf", ".epub", ".mobi", ".cbr", ".cbz" }, StringComparer.OrdinalIgnoreCase);
+
         public static Quality GetQualityForExtension(string extension)
         {
             return FileExtensions.TryGetValue(extension, out var quality) ? quality : Quality.Unknown;

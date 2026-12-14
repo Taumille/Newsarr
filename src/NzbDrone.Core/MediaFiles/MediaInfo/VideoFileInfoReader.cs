@@ -57,6 +57,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 
             if (MediaFileExtensions.DiskExtensions
                 .Concat(MediaFileExtensions.StreamingExtensions)
+                .Concat(MediaFileExtensions.DocumentExtensions)
                 .Contains(Path.GetExtension(filename)))
             {
                 return null;

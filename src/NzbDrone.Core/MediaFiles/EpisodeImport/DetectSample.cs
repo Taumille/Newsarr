@@ -97,6 +97,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                 return DetectSampleResult.NotSample;
             }
 
+            if (MediaFileExtensions.DocumentExtensions.Contains(extension))
+            {
+                _logger.Debug("Skipping sample check for document file");
+                return DetectSampleResult.NotSample;
+            }
+
             return DetectSampleResult.Indeterminate;
         }
 
