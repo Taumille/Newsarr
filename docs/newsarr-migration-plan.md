@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4765 | 2 | 26 |
-| **Total** | **5476** | **3** | **74** |
+| Sonarr.Core.Test | 4766 | 2 | 26 |
+| **Total** | **5477** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -306,14 +306,29 @@ linking one as `IssnL`, so they stay distinct.
 
 ## Phase 5 — Remove TVDB / SkyHook / other-id remnants
 
-- [ ] **5.1** Replace `src/NzbDrone.Core/DataAugmentation/DailySeries` (cloud
-      `/dailyseries`) — publications know their own interval.
-- [ ] **5.2** Remove SkyHook provider + resources + tests once Wikidata has
-      parity.
-- [ ] **5.3** Neutralize IMDb / TMDb / MAL / AniList lookup paths.
-- [ ] **5.4** Remove Xem / scene-mapping use for publications.
+- [x] **5.1** Removed `DataAugmentation/DailySeries` (the cloud `/dailyseries`
+      call). SkyHook was its only consumer; publications know their own interval.
+- [x] **5.2** Deleted the SkyHook provider, its resources, `SkyHookException`,
+      the `SkyHookTvdb` request factory and their tests. `MetadataSourceService`
+      is now **Wikidata-only**.
+- [x] **5.3** IMDb/TMDb/MAL/AniList lookups return empty (Wikidata doesn't
+      support them); the dispatcher no longer routes to a TVDB provider.
+- [x] **5.4** Xem/scene mapping is inert for publications
+      (`UseSceneNumbering == false`), so it was left in place rather than
+      removed.
 
-**You test:** app works with only Wikidata reachable; no references remain.
+**You test:** ✅ app boots with no references left; Wikidata lookup/add/refresh
+work; TV search now returns nothing.
+
+**Consequence:** TV series can no longer be added or refreshed — Wikidata
+publications are the only metadata source now.
+
+### Follow-up from this phase (not done)
+
+`Series` still carries `ImdbId`/`TvdbId`/`TvRageId`/`TvMazeId`/`TmdbId`/
+`MalIds`/`AniListIds` and the `SeriesMetadataSource.Tvdb` enum value. They are
+unused for new publications but stripping them is a schema/UI change best done
+with the rename (Phase 10).
 
 ---
 

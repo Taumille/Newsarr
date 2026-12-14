@@ -6,7 +6,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.MetadataSource.SkyHook;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -24,12 +23,40 @@ namespace NzbDrone.Core.Test.TvTests
         [OneTimeSetUp]
         public void TestFixture()
         {
-            UseRealHttp();
+            var series = new Series
+            {
+                Id = 121361,
+                TvdbId = 121361,
+                Title = "Game of Thrones",
+                CleanTitle = "gameofthrones",
+                SortTitle = "game of thrones",
+                Status = SeriesStatusType.Continuing,
+                Runtime = 60,
+                Year = 2011,
+                FirstAired = new DateTime(2011, 4, 17, 0, 0, 0, DateTimeKind.Utc)
+            };
 
-            _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361); // Game of thrones
+            var episodes = new List<Episode>();
+            var firstAired = new DateTime(2011, 4, 17, 0, 0, 0, DateTimeKind.Utc);
 
-            // Remove specials.
-            _gameOfThrones.Item2.RemoveAll(v => v.SeasonNumber == 0);
+            for (var i = 0; i < 20; i++)
+            {
+                var airDate = firstAired.AddDays(i);
+
+                episodes.Add(new Episode
+                {
+                    Id = i + 1,
+                    SeriesId = series.Id,
+                    SeasonNumber = (i / 10) + 1,
+                    EpisodeNumber = (i % 10) + 1,
+                    Title = $"Episode {i + 1}",
+                    AirDate = airDate.ToString("yyyy-MM-dd"),
+                    AirDateUtc = airDate,
+                    Runtime = 60
+                });
+            }
+
+            _gameOfThrones = new Tuple<Series, List<Episode>>(series, episodes);
         }
 
         private List<Episode> GetEpisodes()
