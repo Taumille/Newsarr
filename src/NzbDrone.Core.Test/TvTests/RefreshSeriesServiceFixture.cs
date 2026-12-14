@@ -58,6 +58,35 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_generate_issues_from_publication_interval_for_wikidata_series()
+        {
+            var wikidataSeries = _series.JsonClone();
+            wikidataSeries.MetadataSource = SeriesMetadataSource.Wikidata;
+            wikidataSeries.PublicationInterval = PublicationIntervalType.Daily;
+            wikidataSeries.SeriesType = SeriesTypes.Standard;
+
+            GivenNewSeriesInfo(wikidataSeries);
+
+            var issue = new Episode { SeasonNumber = 2026, EpisodeNumber = 1 };
+
+            Mocker.GetMock<IPublicationScheduleService>()
+                  .Setup(s => s.GetIssues(It.IsAny<Series>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                  .Returns(new List<Episode> { issue });
+
+            Mocker.GetMock<IPublicationScheduleService>()
+                  .Setup(s => s.GetSeasons(It.IsAny<IEnumerable<Episode>>()))
+                  .Returns(new List<Season> { new Season { SeasonNumber = 2026, Monitored = true } });
+
+            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+
+            Mocker.GetMock<IRefreshEpisodeService>()
+                  .Verify(v => v.RefreshEpisodeInfo(It.IsAny<Series>(), It.Is<IEnumerable<Episode>>(e => e.Contains(issue))), Times.Once());
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.SeriesType == SeriesTypes.Daily), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+        }
+
+        [Test]
         public void should_monitor_new_seasons_automatically_if_monitor_new_items_is_all()
         {
             _series.MonitorNewItems = NewItemMonitorTypes.All;

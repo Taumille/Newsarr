@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Tv
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly ISeriesService _seriesService;
         private readonly IRefreshEpisodeService _refreshEpisodeService;
+        private readonly IPublicationScheduleService _publicationScheduleService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
         private readonly ICheckIfSeriesShouldBeRefreshed _checkIfSeriesShouldBeRefreshed;
@@ -33,6 +34,7 @@ namespace NzbDrone.Core.Tv
         public RefreshSeriesService(IProvideSeriesInfo seriesInfo,
                                     ISeriesService seriesService,
                                     IRefreshEpisodeService refreshEpisodeService,
+                                    IPublicationScheduleService publicationScheduleService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
                                     ICheckIfSeriesShouldBeRefreshed checkIfSeriesShouldBeRefreshed,
@@ -43,6 +45,7 @@ namespace NzbDrone.Core.Tv
             _seriesInfo = seriesInfo;
             _seriesService = seriesService;
             _refreshEpisodeService = refreshEpisodeService;
+            _publicationScheduleService = publicationScheduleService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
             _checkIfSeriesShouldBeRefreshed = checkIfSeriesShouldBeRefreshed;
@@ -79,6 +82,11 @@ namespace NzbDrone.Core.Tv
                 }
 
                 throw;
+            }
+
+            if (seriesInfo.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                episodes = GetPublicationIssues(seriesInfo);
             }
 
             if (series.TvdbId != seriesInfo.TvdbId)
@@ -128,7 +136,15 @@ namespace NzbDrone.Core.Tv
                 _logger.Warn(e, "Couldn't update series path for " + series.Path);
             }
 
-            series.Seasons = UpdateSeasons(series, seriesInfo);
+            if (seriesInfo.MetadataSource == SeriesMetadataSource.Wikidata)
+            {
+                series.SeriesType = SeriesTypes.Daily;
+                series.Seasons = UpdateSeasons(series, _publicationScheduleService.GetSeasons(episodes));
+            }
+            else
+            {
+                series.Seasons = UpdateSeasons(series, seriesInfo.Seasons);
+            }
 
             _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
             _refreshEpisodeService.RefreshEpisodeInfo(series, episodes);
@@ -139,9 +155,24 @@ namespace NzbDrone.Core.Tv
             return series;
         }
 
-        private List<Season> UpdateSeasons(Series series, Series seriesInfo)
+        private List<Episode> GetPublicationIssues(Series seriesInfo)
         {
-            var seasons = seriesInfo.Seasons.DistinctBy(s => s.SeasonNumber).ToList();
+            var today = DateTime.UtcNow.Date;
+            var from = today.AddDays(-PublicationScheduleService.HistoryDays);
+
+            if (seriesInfo.FirstAired.HasValue && seriesInfo.FirstAired.Value.Date > from)
+            {
+                from = seriesInfo.FirstAired.Value.Date;
+            }
+
+            var to = today.AddDays(PublicationScheduleService.FutureDays);
+
+            return _publicationScheduleService.GetIssues(seriesInfo, from, to);
+        }
+
+        private List<Season> UpdateSeasons(Series series, IEnumerable<Season> seasonList)
+        {
+            var seasons = seasonList.DistinctBy(s => s.SeasonNumber).ToList();
 
             foreach (var season in seasons)
             {
