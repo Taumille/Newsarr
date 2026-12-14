@@ -157,7 +157,7 @@ function AddNewNewspaperSearchResult({
           </div>
 
           <div className={styles.chips}>
-            {ratings.votes > 0 ? (
+            {ratings && ratings.votes > 0 ? (
               <span className={styles.chip}>
                 <HeartRating
                   rating={ratings.value}

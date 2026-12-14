@@ -414,7 +414,9 @@ function NewspaperIndexRow(props: NewspaperIndexRowProps) {
         if (name === 'ratings') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              <HeartRating rating={ratings.value} votes={ratings.votes} />
+              {ratings ? (
+                <HeartRating rating={ratings.value} votes={ratings.votes} />
+              ) : null}
             </VirtualTableRowCell>
           );
         }

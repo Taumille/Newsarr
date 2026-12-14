@@ -653,7 +653,7 @@ function NewspaperDetails({ newspaperId }: NewspaperDetailsProps) {
                     </span>
                   ) : null}
 
-                  {ratings.value ? (
+                  {ratings && ratings.value ? (
                     <HeartRating rating={ratings.value} votes={ratings.votes} />
                   ) : null}
 

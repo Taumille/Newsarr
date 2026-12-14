@@ -86,7 +86,7 @@ interface Newspaper extends ModelBase {
   previousAiring?: string;
   nextAiring?: string;
   qualityProfileId: number;
-  ratings: Ratings;
+  ratings?: Ratings;
   rootFolderPath: string;
   runtime: number;
   newspaperType: NewspaperType;

@@ -21,7 +21,7 @@ interface NewspaperIndexPosterInfoProps {
   added?: string;
   path: string;
   sizeOnDisk?: number;
-  ratings: Ratings;
+  ratings?: Ratings;
   tags: number[];
   sortKey: string;
   showRelativeDates: boolean;
@@ -154,7 +154,7 @@ function NewspaperIndexPosterInfo(props: NewspaperIndexPosterInfoProps) {
     );
   }
 
-  if (sortKey === 'ratings' && ratings.value) {
+  if (sortKey === 'ratings' && ratings && ratings.value) {
     return (
       <div className={styles.info} title={translate('Rating')}>
         <HeartRating rating={ratings.value} votes={ratings.votes} />

@@ -167,9 +167,7 @@ const SORT_PREDICATES = {
   },
 
   ratings: (item: Newspaper, _: SortDirection) => {
-    const { ratings } = item;
-
-    return ratings.value ?? 0;
+    return item.ratings?.value ?? 0;
   },
 
   monitorNewItems: (item: Newspaper, _: SortDirection) => {
@@ -222,13 +220,13 @@ const FILTER_PREDICATES = {
 
   ratings: (item: Newspaper, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const value = item.ratings.value ?? 0;
+    const value = item.ratings?.value ?? 0;
     return predicate(value * 10, filterValue);
   },
 
   ratingVotes: (item: Newspaper, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const votes = item.ratings.votes ?? 0;
+    const votes = item.ratings?.votes ?? 0;
     return predicate(votes, filterValue);
   },
 
