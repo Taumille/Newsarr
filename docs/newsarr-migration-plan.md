@@ -1,0 +1,302 @@
+# Newsarr migration plan
+
+Turn Sonarr (TV series manager) into Newsarr (newspaper / periodical manager)
+using **Wikidata** as the metadata source, **ISSN** as the user-facing
+identifier, and **issues generated from the Wikidata publication interval**
+(`P2896`).
+
+This plan is deliberately incremental. Every phase leaves the app building,
+running and testable. **Nothing is renamed or deleted until the feature that
+replaces it is proven working.**
+
+---
+
+## 0. Why the previous attempt failed (read this first)
+
+The previous attempt lived on `origin/develop` / `develop-bck-2026` and was
+structured as M1 → M8:
+
+| Milestone | What it did |
+|---|---|
+| M1 | Renamed the whole codebase identity (`Sonarr.*` → `Newsarr.*`) |
+| M2 | Added a Wikidata metadata source |
+| M3 | Generated issues from the publication interval |
+| M4 | Renamed the domain (`Series`→`Newspaper`, `Episode`→`Issue`) — **1,738 files** |
+| M5 | "Drop Season" — 24 commits removing seasons |
+| M8 | Regenerated OpenAPI — **first time it was tested** |
+
+Problems, in order of severity:
+
+1. **Renamed and deleted before behavior worked.** The rename (`M1`/`M4`) and
+   the season removal (`M5`) created thousands of lines of churn before a single
+   newspaper could be searched.
+2. **Tested only at the end.** By `M8` the DB migrations, API, frontend,
+   parser, indexer search and naming were all broken at once, so there was no
+   single step to validate.
+3. **`tvdbid` was never actually replaced by ISSN.** `TvdbId` stayed an `int`
+   (holding the Wikidata QID) and `Issn` was merely *added*.
+4. **`P2896` qualifiers were ignored**, so publications whose interval changed
+   over time produced wrong issues.
+
+## 1. Ground truth of this repository
+
+| Ref | Meaning |
+|---|---|
+| `sonarr/main` == local `develop` == `bc54afbdd0` | **Clean stable base** (4.0.x line, `Sonarr.Api.V3`, webpack frontend). |
+| `sonarr/develop` | Upstream development line (newer, V5 API, vite). |
+| `origin/develop`, `develop-bck-2026` | The broken previous attempt (reference only). |
+
+Working branch: **`newsarr/migration`** (branched from `sonarr/main`).
+
+## 2. Locked decisions
+
+- **D1 Base:** stable `sonarr/main`. Port only the good, self-contained pieces
+  of the old attempt (Wikidata proxy, publication-schedule service); do not
+  inherit the broken branch.
+- **D2 Identity:** the internal numeric key is the Wikidata **QID** (stored in
+  `TvdbId` for now). Add a canonical **`Issn`** (+ `IssnL`), make ISSN the
+  primary **lookup/display** identifier. A literal `int`→`string` column rename
+  is optional and isolated (Phase 4).
+- **D3 Issue model:** reuse Sonarr's existing **Daily series** machinery
+  (`SeriesTypes.Daily`, `ParsedEpisodeInfo.AirDate`, `GetDailyEpisode`,
+  `DailyEpisodeSearchCriteria`, `{AirDate}` naming). A newspaper is a periodic
+  "series"; an issue is a date-identified episode.
+- **D4 Seasons:** keep `SeasonNumber = year`, `EpisodeNumber = day-of-year` so
+  the existing machinery keeps working. Relabel "Season" → "Year" in the UI
+  later. Removing seasons is optional and late.
+- **D5 Scope:** all periodicals (`Q1002697`); "newspaper" is the default label.
+
+## 3. Target mapping
+
+| Sonarr | Newsarr | Wikidata |
+|---|---|---|
+| Series | Publication (newspaper / magazine / journal) | `P31/P279* wd:Q1002697` |
+| Episode | Issue | generated from `P2896` |
+| Season | Year | derived from issue date |
+| `TvdbId` (int) | QID internal key + **ISSN** lookup id | QID / `P236`, `P7363` |
+| `SeriesType.Daily` | publication interval | `P2896` (+ `P2894`) |
+| `AirDate` | issue date | computed |
+| `Network` | publisher | `P123` |
+| `FirstAired` | inception | `P571` |
+| `Genres` | subject | `P136` |
+| `Images` | logo | `P154` |
+| `Certification` | country | `P495` |
+| `Actors`, `Runtime`, `Ratings` | dropped / optional | — |
+
+## 4. Test protocol (run at the end of every phase)
+
+1. `dotnet build src/Sonarr.sln` → 0 errors.
+2. `dotnet test` on the touched test project → compare to the recorded baseline.
+3. Run the app and walk the smoke checklist (§7).
+4. Read the logs for new errors/warnings.
+5. Spot-check the SQLite DB for the new columns/rows.
+6. Commit **one behavior per commit**, describing exactly what changed.
+
+Only proceed to the next phase when the current phase's gate passes.
+
+---
+
+## Phase 0 — Trustworthy baseline (no product change)
+
+- [ ] **0.1** Working branch `newsarr/migration` from `sonarr/main`. ✅ done
+- [ ] **0.2** Toolchain: `global.json` pins SDK `6.0.405`; this machine only has
+      SDK 11. Install .NET 6 SDK **or** deliberately relax `global.json`, and
+      document the choice. Node 22 / yarn 1.22 are present.
+- [ ] **0.3** `./build.sh`, run the app, add a TV series from TVDB, search an
+      indexer, grab, import, rename. Prove the harness end-to-end.
+- [ ] **0.4** Run all unit suites; **record the baseline pass/fail counts**.
+- [ ] **0.5** Build the test rig:
+      - [ ] a **stub Wikidata SPARQL endpoint** (recorded JSON; tests never hit the network)
+      - [ ] a **local Newznab/Torznab mock indexer**
+      - [ ] a scratch root folder with sample issue releases
+- [ ] **0.6** Write the manual smoke checklist (§7).
+
+**Gate:** upstream builds, runs, baseline recorded, rig returns a release.
+
+---
+
+## Phase 1 — Wikidata as a metadata provider (Series model untouched)
+
+- [ ] **1.1** Add `Issn`, `IssnL`, `PublicationInterval` (enum),
+      `PublicationDays` (list) to `Series` + nullable migration; unit-test the
+      migration and round-trip.
+- [ ] **1.2** New `src/NzbDrone.Core/MetadataSource/Wikidata/`: SPARQL DTOs +
+      `WikidataProxy : IProvideSeriesInfo, ISearchForNewSeries`. Search via
+      MediaWiki EntitySearch constrained to periodicals; map label, `P571`,
+      `P123`, `P495`, `P154`, `P236/P7363`, `P2896`, `P2894`.
+- [ ] **1.3** Inject the HTTP layer so unit tests stub SPARQL (no network).
+- [ ] **1.4** Wire it so **TV and Wikidata coexist** (provider selector/config).
+- [ ] **1.5** Support `issn:2049-3630` and `wd:Q…` lookup prefixes.
+
+**You test:** unit tests map a known periodical; in the app *Add Series → Lookup
+→ `issn:…`* returns it; adding stores the ISSN (DB check). TV add still works.
+
+**Gate:** add-by-ISSN works end-to-end; TV unaffected.
+
+---
+
+## Phase 2 — Generate issues from the publication interval
+
+- [ ] **2.1** Port `PublicationScheduleService.GetIssues(series, from, to)` →
+      issues with `AirDate`, `AirDateUtc`, `SeasonNumber = year`,
+      `EpisodeNumber = day-of-year`. Cover daily / twice-daily / weekly(`P2894`)
+      / biweekly / monthly / quarterly / semiannual / annual / irregular.
+      Anchor at inception; rolling window (−365 / +30 days). **Honour `P2896`
+      qualifiers** (`P580` start / `P582` end) for changing intervals.
+- [ ] **2.2** `RefreshSeriesService` uses the schedule service; derive `Seasons`
+      from issue years.
+- [ ] **2.3** Force `SeriesType = Daily` for Wikidata publications.
+- [ ] **2.4** Tests for every interval, date edges, and **idempotent refresh**
+      (run twice → identical identity, no duplicates).
+
+**You test:** add daily/weekly/monthly publications; the Calendar shows the
+right issue days; refresh twice and confirm the issue count is stable.
+
+**Gate:** issues correct for all interval types; stable across refreshes.
+
+---
+
+## Phase 3 — End-to-end MVP: "newspaper as daily series" 🏁
+
+- [ ] **3.1** Ensure `DailyEpisodeSearchCriteria` is used; indexer query is
+      title+date (no tvdbid). Add a `NewznabRequestGenerator` path; fall back to
+      title search.
+- [ ] **3.2** Verify release parsing for names like `Le Monde 2026-12-14.pdf`;
+      add regexes if needed.
+- [ ] **3.3** Confirm `{AirDate}` / daily naming works.
+- [ ] **3.4** Verify manual import.
+
+**You test (the big one):** with the mock indexer, run the full flow —
+**add publication → search an issue → grab → import → rename** — and verify the
+file lands at the expected path/name.
+
+**Gate:** tag `newsarr-mvp`. First genuinely usable product.
+
+---
+
+## Phase 4 — Make ISSN the primary identity
+
+- [ ] **4.1** `Issn` (canonical, print preferred) + `IssnL`, unique-indexed;
+      `TvdbId` becomes legacy for Wikidata publications. *(Optional literal
+      replacement: rename `Series.TvdbId` `int` → `Issn` `string` across ~116
+      files, DB column, indexers, import lists, notifications, API, tests — one
+      isolated, fully-tested commit.)*
+- [ ] **4.2** Lookup by ISSN everywhere.
+- [ ] **4.3** Show ISSN in Add/details.
+- [ ] **4.4** Normalize ISSNs; handle print and electronic.
+
+**You test:** add by ISSN from an empty DB; duplicate ISSN rejected; print vs
+electronic both resolve.
+
+---
+
+## Phase 5 — Remove TVDB / SkyHook / other-id remnants
+
+- [ ] **5.1** Replace `src/NzbDrone.Core/DataAugmentation/DailySeries` (cloud
+      `/dailyseries`) — publications know their own interval.
+- [ ] **5.2** Remove SkyHook provider + resources + tests once Wikidata has
+      parity.
+- [ ] **5.3** Neutralize IMDb / TMDb / MAL / AniList lookup paths.
+- [ ] **5.4** Remove Xem / scene-mapping use for publications.
+
+**You test:** app works with only Wikidata reachable; no references remain.
+
+---
+
+## Phase 6 — Issue search, parsing, naming, file types
+
+- [ ] **6.1** Date-based per-issue and per-year search
+      (`DailySeasonSearchCriteria`).
+- [ ] **6.2** Naming tokens: `{Publication Title}`, `{ISSN}`, `{Issue Date}`,
+      `{Year}`, `{Publisher}`; ignore `{Season}` / `{Episode}` / anime tokens
+      for publications.
+- [ ] **6.3** Folder scheme `Newspaper/Year/Newspaper - yyyy-MM-dd.ext`.
+- [ ] **6.4** Extend `src/NzbDrone.Core/MediaFiles/MediaFileExtensions.cs` — it
+      currently only knows video. Add `.pdf`, `.epub`, `.mobi`, `.cbr`, `.cbz`
+      and a document-appropriate quality model.
+
+**You test:** rename preview shows correct names; a PDF imports and is
+recognized.
+
+---
+
+## Phase 7 — Calendar, Wanted/Missing, Monitoring
+
+- [ ] **7.1** Calendar by issue date.
+- [ ] **7.2** Wanted/Missing date-based.
+- [ ] **7.3** Monitor by interval/date + "monitor new issues".
+
+**You test:** each screen and a missing-search run.
+
+---
+
+## Phase 8 — Presentation rename (API + UI) to Newspaper/Issue
+
+- [ ] **8.1** Rename V3 resources/endpoints (`/series` → `/newspaper`, keep
+      aliases).
+- [ ] **8.2** Frontend routes/components/labels/i18n.
+- [ ] **8.3** Regenerate OpenAPI via `docs.sh`.
+
+**Internal C# types still unchanged.** You click through every screen and
+confirm no "series/season/episode" wording remains.
+
+---
+
+## Phase 9 — Discovery: Import lists from Wikidata
+
+- [ ] **9.1** Import lists by publisher `P123`, country `P495`, genre `P136`,
+      or "all periodicals with an ISSN".
+- [ ] **9.2** Exclusions by ISSN.
+
+**You test:** add a list, sync, verify imported publications.
+
+---
+
+## Phase 10 — Internal rename + packaging identity (last, optional)
+
+- [ ] **10.1** Rename C# types/namespaces/projects (`Series`→`Publication`,
+      `Episode`→`Issue`, `Tv`→`News`) — isolated commits, full suite each.
+- [ ] **10.2** Packaging/CI/logo/README identity.
+
+**You test:** full suite + multi-platform build + fresh install.
+
+---
+
+## Phase 11 — Hardening & release
+
+- [ ] **11.1** Missing-interval / missing-ISSN fallbacks and user overrides.
+- [ ] **11.2** Wikidata rate-limit etiquette, caching, User-Agent.
+- [ ] **11.3** Performance with many publications.
+- [ ] **11.4** Docs, migration notes, release.
+
+---
+
+## 7. Manual smoke checklist (run each phase)
+
+- [ ] Add by ISSN → appears in list with ISSN shown
+- [ ] Calendar shows the expected issues
+- [ ] Manual search returns the mock release
+- [ ] Grab → import → correct path/name
+- [ ] Restart app → state persists
+- [ ] No new errors/warnings in logs
+
+## 8. Wikidata pitfalls to actively guard against
+
+- `P2896` is a *quantity* (amount + unit) and may have multiple statements with
+  start/end qualifiers — do not take the first.
+- Many periodicals have **no** `P2896` and no `P236`; provide a default/override.
+- `P236` may have several values (print vs online); canonical = `ISSN-L`
+  (`P7363`) or print.
+- SPARQL has a ~60s timeout and rate limits; cache and set a User-Agent.
+- Keep `AirDate` the stable identity; `year` / `day-of-year` must be
+  deterministic or refresh creates duplicates.
+
+## 9. Milestone tags
+
+| Tag | Meaning |
+|---|---|
+| `newsarr-mvp` | Phase 3: add → search → grab → import → rename works |
+| `newsarr-identity` | Phase 4: ISSN-first identity |
+| `newsarr-clean` | Phase 5: TVDB/SkyHook removed |
+| `newsarr-ui` | Phase 8: user-facing Newspaper/Issue |
+| `newsarr-1.0` | Phase 11: release |
