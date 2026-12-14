@@ -11,6 +11,10 @@ _artifacts
 **/bin
 **/obj
 
+# Warm NuGet cache used by docker/dev (bind-mounted, not part of the image).
+# Ignored here so it is not shipped as build context.
+.docker-cache
+
 # Node
 node_modules
 **/node_modules

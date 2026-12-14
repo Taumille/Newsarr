@@ -24,7 +24,14 @@ ARG TARGETARCH
 WORKDIR /src
 COPY . .
 
-RUN set -eux; \
+# The caches keep downloaded packages (/root/.nuget/packages) and restore
+# intermediates (/src/_temp/obj) between builds. With them, NuGet's implicit
+# restore during publish is a no-op when the project files and NuGet.Config are
+# unchanged, so it never re-contacts the slow Servarr feeds. _temp is in
+# .dockerignore, so the obj cache is not shadowed by the COPY above.
+RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
+    --mount=type=cache,target=/src/_temp/obj,sharing=locked \
+    set -eux; \
     case "${TARGETARCH}" in \
       amd64) RID=linux-x64 ;; \
       arm64) RID=linux-arm64 ;; \
