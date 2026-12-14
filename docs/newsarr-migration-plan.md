@@ -123,14 +123,16 @@ Only proceed to the next phase when the current phase's gate passes.
 - [x] **0.3** `dotnet build src/Sonarr.sln -c Debug` → **Build succeeded, 0
       errors**; `yarn run build` → `_output/UI`; app boots, UI `200`, API `401`.
 - [x] **0.4** Unit suites run; baseline recorded below.
-- [ ] **0.5** Build the test rig:
-      - [ ] a **stub Wikidata SPARQL endpoint** (recorded JSON; tests never hit the network)
-      - [ ] a **local Newznab/Torznab mock indexer** — or use the live Prowlarr
-            at `https://prowlarr.lan` (19 indexers, mostly FR trackers)
-      - [ ] a scratch root folder with sample issue releases
-- [ ] **0.6** Write the manual smoke checklist (§6).
+- [x] **0.5** Build the test rig (see `docs/test-rig.md`):
+      - [x] a **stub Wikidata SPARQL endpoint** — recorded JSON fixtures +
+            `HttpClientStub` helper (`Mocker.StubJson<T>(...)`)
+      - [x] a **local Torznab mock indexer** (`torznab_newspaper.xml`) plus the
+            live Prowlarr at `https://prowlarr.lan`
+      - [x] a scratch root folder with sample issue releases
+            (`docker/dev/samples/make-samples.sh`)
+- [x] **0.6** Manual smoke checklist (§6).
 
-**Gate:** upstream builds, runs, baseline recorded, rig returns a release.
+**Gate:** upstream builds, runs, baseline recorded, rig returns a release. ✅
 
 ### Baseline record (sonarr/main, `bc54afbdd0`)
 
@@ -144,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4700 | 2 | 26 |
-| **Total** | **5411** | **3** | **74** |
+| Sonarr.Core.Test | 4704 | 2 | 26 |
+| **Total** | **5415** | **3** | **74** |
 
 **Known pre-existing failures** (present before any Newsarr change — do not
 "fix" them as part of feature work):

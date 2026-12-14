@@ -39,3 +39,13 @@ NuGet cache lives in `.docker-cache/nuget` (git-ignored).
   long-running server.
 - The `app` service stores its config/data in named Docker volumes
   (`newsarr-config`, `newsarr-data`), separate from any host install.
+- **Always build the solution, then test with `--no-build`.** Building a single
+  `.csproj` directly fails StyleCop (SA1200) because `$(SolutionDir)/stylecop.json`
+  is only resolved for a solution build:
+
+  ```bash
+  docker/dev/run.sh dotnet build src/Sonarr.sln -c Debug
+  docker/dev/run.sh dotnet test src/Sonarr.sln -c Debug --no-build --filter "FullyQualifiedName~SomeFixture"
+  ```
+- The test rig (Wikidata fixtures, indexer fixtures, Prowlarr, samples) is
+  documented in `docs/test-rig.md`.

@@ -168,3 +168,6 @@ src/.idea/
 
 # Dev container caches (NuGet)
 .docker-cache/
+
+# Generated sample issue files
+docker/dev/samples/downloads/

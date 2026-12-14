@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Synthetic Torznab feed with newspaper-style, date-based releases.
+  Used to exercise parsing/search for periodicals without hitting a real
+  indexer. See docs/test-rig.md.
+-->
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:newznab="http://www.newznab.com/DTD/2010/feeds/attributes/" xmlns:torznab="http://torznab.com/schemas/2015/feed">
+  <channel>
+    <atom:link href="https://localhost/feed/rssx" rel="self" type="application/rss+xml" />
+    <title>Newsarr Test Tracker</title>
+    <link>https://localhost/</link>
+    <description>Newspaper releases</description>
+    <language>en-gb</language>
+    <ttl>30</ttl>
+    <lastBuildDate>Mon, 14 Dec 2026 06:00:00 +0000</lastBuildDate>
+    <newznab:response offset="0"/>
+    <item>
+      <title>Le Monde 2026-12-14.pdf</title>
+      <pubDate>Mon, 14 Dec 2026 05:00:00 +0000</pubDate>
+      <guid isPermaLink="true">https://localhost/view/le-monde-2026-12-14.100001</guid>
+      <category>Books</category>
+      <description><![CDATA[<strong>Format</strong>: PDF<br />]]></description>
+      <link>https://localhost/view/le-monde-2026-12-14.100001</link>
+      <comments>https://localhost/view/le-monde-2026-12-14.100001</comments>
+      <enclosure url="http://storage.localhost/torrents/100001.torrent" type="application/x-bittorrent" length="0" />
+      <source url="https://localhost/details.php?id=100001">Newsarr Test</source>
+      <newznab:attr name="category" value="7000" />
+      <newznab:attr name="size" value="12345678" />
+      <torznab:attr name="category" value="7000" />
+      <torznab:attr name="size" value="12345678" />
+      <torznab:attr name="seeders" value="12" />
+      <torznab:attr name="infohash" value="1000000000000000000000000000000000000001" />
+      <torznab:attr name="magneturl" value="magnet:?xt=urn:btih:1000000000000000000000000000000000000001" />
+    </item>
+    <item>
+      <title>The Guardian 2026-12-14.pdf</title>
+      <pubDate>Mon, 14 Dec 2026 05:10:00 +0000</pubDate>
+      <guid isPermaLink="true">https://localhost/view/the-guardian-2026-12-14.100002</guid>
+      <category>Books</category>
+      <description><![CDATA[<strong>Format</strong>: PDF<br />]]></description>
+      <link>https://localhost/view/the-guardian-2026-12-14.100002</link>
+      <comments>https://localhost/view/the-guardian-2026-12-14.100002</comments>
+      <enclosure url="http://storage.localhost/torrents/100002.torrent" type="application/x-bittorrent" length="0" />
+      <source url="https://localhost/details.php?id=100002">Newsarr Test</source>
+      <newznab:attr name="category" value="7000" />
+      <newznab:attr name="size" value="23456789" />
+      <torznab:attr name="category" value="7000" />
+      <torznab:attr name="size" value="23456789" />
+      <torznab:attr name="seeders" value="8" />
+      <torznab:attr name="infohash" value="1000000000000000000000000000000000000002" />
+      <torznab:attr name="magneturl" value="magnet:?xt=urn:btih:1000000000000000000000000000000000000002" />
+    </item>
+    <item>
+      <title>The Economist 2026-12-12.epub</title>
+      <pubDate>Sat, 12 Dec 2026 18:00:00 +0000</pubDate>
+      <guid isPermaLink="true">https://localhost/view/the-economist-2026-12-12.100003</guid>
+      <category>Books</category>
+      <description><![CDATA[<strong>Format</strong>: EPUB<br />]]></description>
+      <link>https://localhost/view/the-economist-2026-12-12.100003</link>
+      <comments>https://localhost/view/the-economist-2026-12-12.100003</comments>
+      <enclosure url="http://storage.localhost/torrents/100003.torrent" type="application/x-bittorrent" length="0" />
+      <source url="https://localhost/details.php?id=100003">Newsarr Test</source>
+      <newznab:attr name="category" value="7000" />
+      <newznab:attr name="size" value="3456789" />
+      <torznab:attr name="category" value="7000" />
+      <torznab:attr name="size" value="3456789" />
+      <torznab:attr name="seeders" value="5" />
+      <torznab:attr name="infohash" value="1000000000000000000000000000000000000003" />
+      <torznab:attr name="magneturl" value="magnet:?xt=urn:btih:1000000000000000000000000000000000000003" />
+    </item>
+    <item>
+      <title>Le Monde 2026-12-13.pdf</title>
+      <pubDate>Sun, 13 Dec 2026 05:00:00 +0000</pubDate>
+      <guid isPermaLink="true">https://localhost/view/le-monde-2026-12-13.100004</guid>
+      <category>Books</category>
+      <description><![CDATA[<strong>Format</strong>: PDF<br />]]></description>
+      <link>https://localhost/view/le-monde-2026-12-13.100004</link>
+      <comments>https://localhost/view/le-monde-2026-12-13.100004</comments>
+      <enclosure url="http://storage.localhost/torrents/100004.torrent" type="application/x-bittorrent" length="0" />
+      <source url="https://localhost/details.php?id=100004">Newsarr Test</source>
+      <newznab:attr name="category" value="7000" />
+      <newznab:attr name="size" value="12000000" />
+      <torznab:attr name="category" value="7000" />
+      <torznab:attr name="size" value="12000000" />
+      <torznab:attr name="seeders" value="15" />
+      <torznab:attr name="infohash" value="1000000000000000000000000000000000000004" />
+      <torznab:attr name="magneturl" value="magnet:?xt=urn:btih:1000000000000000000000000000000000000004" />
+    </item>
+  </channel>
+</rss>

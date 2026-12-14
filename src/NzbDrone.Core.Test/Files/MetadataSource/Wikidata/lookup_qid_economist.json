@@ -1,0 +1,100 @@
+{
+  "head" : {
+    "vars" : [ "item", "itemLabel", "issn", "issnL", "inception", "intervalAmount", "intervalUnit", "dow", "logo", "countryLabel", "publisherLabel" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q180089"
+      },
+      "intervalAmount" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "1"
+      },
+      "intervalUnit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q23387"
+      },
+      "issn" : {
+        "type" : "literal",
+        "value" : "0013-0613"
+      },
+      "issnL" : {
+        "type" : "literal",
+        "value" : "0013-0613"
+      },
+      "inception" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1843-01-01T00:00:00Z"
+      },
+      "logo" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/The%20Economist%20Logo.svg"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "The Economist"
+      },
+      "countryLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "United Kingdom"
+      },
+      "publisherLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "The Economist Group"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q180089"
+      },
+      "intervalAmount" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "1"
+      },
+      "intervalUnit" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q23387"
+      },
+      "issn" : {
+        "type" : "literal",
+        "value" : "1476-8860"
+      },
+      "issnL" : {
+        "type" : "literal",
+        "value" : "0013-0613"
+      },
+      "inception" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1843-01-01T00:00:00Z"
+      },
+      "logo" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/The%20Economist%20Logo.svg"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "The Economist"
+      },
+      "countryLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "United Kingdom"
+      },
+      "publisherLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "The Economist Group"
+      }
+    } ]
+  }
+}
