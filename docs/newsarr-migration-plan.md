@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4785 | 2 | 26 |
-| **Total** | **5496** | **3** | **74** |
+| Sonarr.Core.Test | 4811 | 2 | 26 |
+| **Total** | **5522** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -410,6 +410,27 @@ thumbnail existed and the browser refused to render an SVG served as `image/jpeg
 `CoverAlreadyExistsSpecification` (size comparison) triggers a re-download on the
 next refresh. `Courrier international` has no `P154` on Wikidata, so it stays
 without a logo until added upstream.
+
+---
+
+### Phase 6.7 — decomposed accents & French ordinal days (bugfix)
+
+Two native issue labels still failed to parse, so their downloads never matched
+an issue (e.g. `Charlie Hebdo - 1er Juillet 2026` and
+`Charlie Hebdo - 9 Décembre 2026`):
+
+- [x] **6.7.1** **Decomposed Unicode (NFD).** Linux/macOS filesystems and some
+      torrent sources store accented names as base letter + combining mark
+      (`De` + U+0301 + `cembre`), which the month regex (`d[eé]cembre`) did not
+      match. `ParseTitle` now normalises the release title to precomposed **NFC**
+      before matching, so `décembre`, `février`, `août` match regardless of form.
+- [x] **6.7.2** **French (and English) ordinal day suffixes.** `1er Juillet 2026`
+      made `1er` part of the title (→ month-only, ambiguous). The day group now
+      accepts an optional ordinal suffix (`1er`, `1re`, `2nd`, `3e`, `1st`, …).
+- [x] **6.7.3** Tests: NFC/NFD month names, `1er`, and NFD `août`/`février`.
+- [x] **6.7.4** Live: with NFD filenames on disk, `1er Juillet 2026`,
+      `9/2 Décembre 2026` (NFD) and `12 Août 2026` (NFD) all match the correct
+      issue with no rejections.
 
 ---
 

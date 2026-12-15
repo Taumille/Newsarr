@@ -52,6 +52,16 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Causeur - 11 Février 2026", "Causeur", 2026, 2, 11)]
         [TestCase("The Economist - 12 March 2026", "The Economist", 2026, 3, 12)]
 
+        // French ordinal day suffix (1er)
+        [TestCase("Charlie Hebdo - 1er Juillet 2026", "Charlie Hebdo", 2026, 7, 1)]
+        [TestCase("Charlie Hebdo - 1er Avril 2026", "Charlie Hebdo", 2026, 4, 1)]
+        [TestCase("Causeur - 1er Décembre 2026", "Causeur", 2026, 12, 1)]
+
+        // Decomposed (NFD) accents, as produced by Linux/macOS filesystems and some torrents
+        [TestCase("Charlie Hebdo - 9 De\u0301cembre 2026", "Charlie Hebdo", 2026, 12, 9)]
+        [TestCase("Charlie Hebdo - 12 Aou\u0302t 2026", "Charlie Hebdo", 2026, 8, 12)]
+        [TestCase("Causeur - 11 Fe\u0301vrier 2026", "Causeur", 2026, 2, 11)]
+
         // [TestCase("", "", 0, 0, 0)]
         public void should_parse_daily_episode(string postTitle, string title, int year, int month, int day)
         {

@@ -426,8 +426,9 @@ namespace NzbDrone.Core.Parser
                 new Regex(@"^(?<title>.+?)?\W*(?<!\d+)(?<airyear>\d{4})(?<airmonth>[0-1][0-9])(?<airday>[0-3][0-9])(?!\d+)",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-                // Newspaper-style, native issue date with month name (Charlie Hebdo - 11 Mars 2026)
-                new Regex(@"^(?<title>.+?)[-_. ]+(?<airday>\d{1,2})[-_. ]+(?<monthname>" + MonthNamePattern + @")[-_. ]+(?<airyear>\d{4})(?!\d)",
+                // Newspaper-style, native issue date with month name (Charlie Hebdo - 11 Mars 2026).
+                // Allow an ordinal suffix on the day (Charlie Hebdo - 1er Juillet 2026, 1st March 2026).
+                new Regex(@"^(?<title>.+?)[-_. ]+(?<airday>\d{1,2})(?:st|nd|rd|th|er|re|ère|ere|ème|eme|e)?[-_. ]+(?<monthname>" + MonthNamePattern + @")[-_. ]+(?<airyear>\d{4})(?!\d)",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
                 // Newspaper-style, month name + year only (Causeur - Avril 2026)
@@ -762,6 +763,11 @@ namespace NzbDrone.Core.Parser
                 }
 
                 var releaseTitle = RemoveFileExtension(title);
+
+                // Filesystems (Linux/macOS) and some torrent sources store names in
+                // decomposed Unicode (NFD), e.g. "De\u0301cembre". Normalise to
+                // precomposed (NFC) so accented month names match Parser month classes.
+                releaseTitle = releaseTitle.Normalize(NormalizationForm.FormC);
 
                 releaseTitle = releaseTitle.Replace("【", "[").Replace("】", "]");
 
