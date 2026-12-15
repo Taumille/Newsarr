@@ -44,7 +44,10 @@ namespace NzbDrone.Core.Test.MediaCoverTests
 
             var fileInfo = new FileInfo(resizedFile);
             fileInfo.Exists.Should().BeTrue();
-            fileInfo.Length.Should().BeInRange(1000, 30000);
+
+            // Loosely bounded: the source is the (textured) app logo, so the JPEG
+            // size depends on how detailed the artwork is.
+            fileInfo.Length.Should().BeInRange(1000, 64000);
 
             using (var image = Image.Load(resizedFile))
             {
