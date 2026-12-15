@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4811 | 2 | 26 |
-| **Total** | **5522** | **3** | **74** |
+| Sonarr.Core.Test | 4816 | 2 | 26 |
+| **Total** | **5527** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -431,6 +431,30 @@ an issue (e.g. `Charlie Hebdo - 1er Juillet 2026` and
 - [x] **6.7.4** Live: with NFD filenames on disk, `1er Juillet 2026`,
       `9/2 Décembre 2026` (NFD) and `12 Août 2026` (NFD) all match the correct
       issue with no rejections.
+
+---
+
+### Phase 6.8 — article/issue-number noise in date titles (bugfix)
+
+More native labels failed to match because of text between the publication name
+and the issue date rather than the date itself:
+
+- [x] **6.8.1** A trailing French/English article before the date is stripped
+      (`Charlie Hebdo du 7 Octobre 2026` → `Charlie Hebdo`,
+      `Le Monde du 3 Décembre 2026` → `Le Monde`).
+- [x] **6.8.2** A glued-on issue number is stripped
+      (`Charlie Hebdo 1739 20251119` → `Charlie Hebdo`, date `2025-11-19`).
+      Only applied to date-based (daily) releases, and only to a single trailing
+      3–4 digit token, so genuine numeric titles are left alone.
+- [x] **6.8.3** Tests: article forms (fr) and the issue-number form.
+- [x] **6.8.4** Live: `Charlie Hebdo du 7 Octobre 2026`,
+      `Charlie Hebdo 1789 20261209` and `Le Monde du 3 Décembre 2026` all match.
+
+**Not fixed (by design / data):** `Causeur_2025_06_fr` and
+`Charlie Hebdo 1739 20251119` fall outside the −365 day history window
+(issues start 2025-12-15), so no issue exists to match. `La Tribune - 5 Décembre
+2026` still matches no issue because La Tribune has no `P2896` interval upstream
+(0 issues generated).
 
 ---
 

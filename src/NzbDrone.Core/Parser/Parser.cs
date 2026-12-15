@@ -606,6 +606,13 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex CleanQualityBracketsRegex = new Regex(@"\[[a-z0-9 ._-]+\]$",
                                                                    RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+        // Trailing noise on date-based publication titles: a French/English article
+        // joining the date ("Charlie Hebdo du 7 Octobre 2026") or an issue number
+        // glued to the name ("Charlie Hebdo 1739 20251119").
+        private static readonly Regex DailySeriesSuffixRegex = new Regex(
+            @"(?:[-_. ]+(?:du|de|des|le|la|les|l'|d'|au|aux|à|of|the)|\s+\d{3,4})[-_. ]*$",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
         private static readonly Regex ReleaseGroupRegex = new Regex(@"-(?<releasegroup>[a-z0-9]+(?<part2>-[a-z0-9]+)?(?!.+?(?:480p|576p|720p|1080p|2160p)))(?<!(?:WEB-DL|Blu-Ray|480p|576p|720p|1080p|2160p|DTS-HD|DTS-X|DTS-MA|DTS-ES|-ES|-EN|-CAT|[ ._]\d{4}-\d{2}|-\d{2})(?:\k<part2>)?)(?:\b|[-._ ]|$)|[-._ ]\[(?<releasegroup>[a-z0-9]+)\]$",
                                                                 RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -1352,12 +1359,27 @@ namespace NzbDrone.Core.Parser
                 result.ReleaseTokens = releaseTitle;
             }
 
+            if (result.IsDaily)
+            {
+                // Drop a trailing article before the date or a glued-on issue number
+                // so the title matches the publication ("Charlie Hebdo du 7 Octobre
+                // 2026" and "Charlie Hebdo 1739 20251119" both -> "Charlie Hebdo").
+                seriesName = CleanDailySeriesName(seriesName);
+            }
+
             result.SeriesTitle = seriesName;
             result.SeriesTitleInfo = GetSeriesTitleInfo(result.SeriesTitle, matchCollection);
 
             Logger.Debug("Episode Parsed. {0}", result);
 
             return result;
+        }
+
+        private static string CleanDailySeriesName(string seriesName)
+        {
+            var cleaned = DailySeriesSuffixRegex.Replace(seriesName, string.Empty).Trim();
+
+            return cleaned.IsNullOrWhiteSpace() ? seriesName : cleaned;
         }
 
         private static int? ParseMonthName(string monthName)

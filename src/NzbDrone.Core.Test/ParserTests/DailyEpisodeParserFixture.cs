@@ -62,6 +62,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Charlie Hebdo - 12 Aou\u0302t 2026", "Charlie Hebdo", 2026, 8, 12)]
         [TestCase("Causeur - 11 Fe\u0301vrier 2026", "Causeur", 2026, 2, 11)]
 
+        // French/English article before the date, and a glued-on issue number
+        [TestCase("Charlie Hebdo du 7 Octobre 2026", "Charlie Hebdo", 2026, 10, 7)]
+        [TestCase("Le Monde du 3 Décembre 2026", "Le Monde", 2026, 12, 3)]
+        [TestCase("Libération du 5 Novembre 2026", "Libération", 2026, 11, 5)]
+        [TestCase("Charlie Hebdo 1739 20251119", "Charlie Hebdo", 2025, 11, 19)]
+        [TestCase("The Economist of 12 March 2026", "The Economist", 2026, 3, 12)]
+
         // [TestCase("", "", 0, 0, 0)]
         public void should_parse_daily_episode(string postTitle, string title, int year, int month, int day)
         {
