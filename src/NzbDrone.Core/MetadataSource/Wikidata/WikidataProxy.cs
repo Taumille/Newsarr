@@ -94,7 +94,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                     if (int.TryParse(id, out var qid) && qid > 0)
                     {
                         var series = LookupByQid(qid);
-                        return series == null ? new List<Series>() : new List<Series> { series };
+                        return series == null ? new List<Series>() : new List<Series> { ResolveExisting(series) };
                     }
 
                     return new List<Series>();
@@ -141,7 +141,9 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 "  }\n" +
                 $"  ?item wdt:P31/wdt:P279* wd:{PeriodicalQid} .";
 
-            return MapResults(Execute(BuildQuery(pattern) + "\nLIMIT 50"));
+            // Search results are de-duplicated against the library so an already
+            // added publication is returned as the existing series object.
+            return MapResults(Execute(BuildQuery(pattern) + "\nLIMIT 50")).Select(ResolveExisting).ToList();
         }
 
         private Series LookupByQid(int qid)
@@ -155,7 +157,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
         {
             var pattern = $"  ?item wdt:P236 \"{EscapeString(issn)}\" .";
 
-            return MapResults(Execute(BuildQuery(pattern)));
+            return MapResults(Execute(BuildQuery(pattern))).Select(ResolveExisting).ToList();
         }
 
         private string BuildQuery(string pattern)
@@ -202,7 +204,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
 
                 if (series != null && mapped.All(s => s.TvdbId != series.TvdbId))
                 {
-                    mapped.Add(ResolveExisting(series));
+                    mapped.Add(series);
                 }
             }
 

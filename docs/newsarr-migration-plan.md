@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4825 | 2 | 26 |
-| **Total** | **5536** | **3** | **74** |
+| Sonarr.Core.Test | 4826 | 2 | 26 |
+| **Total** | **5537** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -476,6 +476,29 @@ parser (a publication may legitimately be named `Le Journal du Dimanche`), so th
 (issues start 2025-12-15), so no issue exists to match. `La Tribune - 5 Décembre
 2026` still matches no issue because La Tribune has no `P2896` interval upstream
 (0 issues generated).
+
+---
+
+### Phase 6.10 — refresh now applies updated Wikidata metadata (bugfix)
+
+Refreshing an existing publication did **not** pick up upstream changes to its
+interval or publish day (e.g. adding `P2894 = Sunday` to Le Journal du Dimanche
+left it generating issues on the old weekday). The only workaround was to delete
+and re-add the series.
+
+- **Cause:** `WikidataProxy.MapResults` ran `ResolveExisting` for every result,
+  which returns the *stored* series when one already exists. `GetSeriesInfo`
+  (used by refresh) therefore handed back the stale stored series, so
+  `RefreshSeriesService` copied the old values onto themselves and regenerated
+  the old schedule.
+- [x] **6.10.1** `ResolveExisting` is applied only in the **search/lookup** paths
+      (title search, ISSN lookup, `wd:` lookup), where de-duplicating against the
+      library is intended. `GetSeriesInfo` now returns the freshly mapped data.
+- [x] **6.10.2** Test: `GetSeriesInfo` returns fresh metadata (not the stored
+      series) when the publication already exists.
+- [x] **6.10.3** Live: with a stored series forced to `PublicationDays=[]` /
+      interval `Unknown`, a `RefreshSeries` re-read the data (`[0]`, Weekly) and
+      regenerated Sunday issues including `2026-11-08`.
 
 ---
 

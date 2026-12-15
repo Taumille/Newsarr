@@ -180,6 +180,33 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         }
 
         [Test]
+        public void should_return_fresh_metadata_on_refresh_even_when_series_exists()
+        {
+            // A refresh must return the freshly mapped Wikidata data, not the
+            // stored series, otherwise interval/day changes upstream never apply.
+            Given("lookup_qid_guardian.json");
+
+            var existing = new Series
+            {
+                Id = 42,
+                TvdbId = 11148,
+                Issn = "0261-3077",
+                Title = "Stale",
+                MetadataSource = SeriesMetadataSource.Wikidata,
+                PublicationInterval = PublicationIntervalType.Unknown
+            };
+
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByIssn("0261-3077")).Returns(existing);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTvdbId(11148)).Returns(existing);
+
+            var series = Subject.GetSeriesInfo(11148).Item1;
+
+            series.Should().NotBeSameAs(existing);
+            series.Title.Should().Be("The Guardian");
+            series.PublicationInterval.Should().Be(PublicationIntervalType.Daily);
+        }
+
+        [Test]
         public void should_return_empty_for_other_id_lookups()
         {
             Subject.SearchForNewSeriesByImdbId("tt1234567").Should().BeEmpty();
