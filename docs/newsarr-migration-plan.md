@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4826 | 2 | 26 |
-| **Total** | **5537** | **3** | **74** |
+| Sonarr.Core.Test | 4828 | 2 | 26 |
+| **Total** | **5539** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -522,6 +522,28 @@ dark `#b01818`).
       upstream Sonarr's.
 - Internal identifiers that still say blue/Sonarr (e.g. the app name/title
   strings, `window.Sonarr`) are handled in the later rename phase.
+
+---
+
+### Phase 6.11 — "daily newspaper" interval fallback
+
+Many publications carry no `P2896` interval, so no issues were generated and
+their downloads could never match. Wikidata does record that they are a
+**daily newspaper**, which is enough.
+
+- [x] **6.11.1** The SPARQL pattern also reads `P31` (`?instanceOf`). When the
+      interval is `Unknown` and the publication is instance of **daily
+      newspaper** (`Q1110794`), the interval becomes **Daily**.
+- [x] **6.11.2** Uses direct `P31` (not `P31/P279*`), which would drag in the
+      whole class tree (~177 rows per item).
+- [x] **6.11.3** Tests (real Wikidata fixtures): Le Parisien (daily newspaper,
+      no interval) → Daily; Paris Match (newspaper/magazine, no interval) →
+      Unknown.
+- [x] **6.11.4** Live: Le Parisien, La Tribune, Libération → Daily, 396 issues
+      each; Paris Match stays Unknown.
+
+**Note:** weekly/monthly classes (`Q2305295`, …) are not mapped yet — only the
+requested "daily newspaper".
 
 ---
 

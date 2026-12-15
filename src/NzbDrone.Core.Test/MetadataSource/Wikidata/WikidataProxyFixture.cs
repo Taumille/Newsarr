@@ -98,6 +98,30 @@ namespace NzbDrone.Core.Test.MetadataSource.Wikidata
         }
 
         [Test]
+        public void should_treat_daily_newspaper_without_interval_as_daily()
+        {
+            // Le Parisien carries no P2896 but is instance of "daily newspaper".
+            Given("lookup_qid_daily_newspaper.json");
+
+            var series = Subject.GetSeriesInfo(142348).Item1;
+
+            series.Title.Should().Be("Le Parisien");
+            series.PublicationInterval.Should().Be(PublicationIntervalType.Daily);
+        }
+
+        [Test]
+        public void should_not_treat_other_newspapers_without_interval_as_daily()
+        {
+            // Paris Match is a newspaper/magazine but not a daily newspaper.
+            Given("lookup_qid_newspaper_no_interval.json");
+
+            var series = Subject.GetSeriesInfo(678095).Item1;
+
+            series.Title.Should().Be("Paris Match");
+            series.PublicationInterval.Should().Be(PublicationIntervalType.Unknown);
+        }
+
+        [Test]
         public void should_lookup_by_issn()
         {
             Given("lookup_issn_guardian.json");

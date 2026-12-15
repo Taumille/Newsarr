@@ -24,6 +24,10 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
         // "periodical" (Q1002697) is a parent class of newspapers, magazines and journals.
         private const string PeriodicalQid = "Q1002697";
 
+        // "daily newspaper" (Q1110794); used as a fallback when a publication has
+        // no P2896 publication interval.
+        private const string DailyNewspaperQid = "Q1110794";
+
         private const string LanguageCode = "en";
 
         // Wikimedia Commons rasterises SVGs on demand when a thumbnail width is
@@ -39,6 +43,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             "  OPTIONAL { ?item wdt:P571 ?inception . }\n" +
             "  OPTIONAL { ?item p:P2896 ?intervalStatement . ?intervalStatement psv:P2896 ?ivn . ?ivn wikibase:quantityAmount ?intervalAmount ; wikibase:quantityUnit ?intervalUnit . OPTIONAL { ?intervalStatement pq:P580 ?intervalStart . } OPTIONAL { ?intervalStatement pq:P582 ?intervalEnd . } OPTIONAL { ?intervalStatement pq:P2894 ?intervalDow . } }\n" +
             "  OPTIONAL { ?item wdt:P2894 ?dow . }\n" +
+            "  OPTIONAL { ?item wdt:P31 ?instanceOf . }\n" +
             "  OPTIONAL { ?item wdt:P154 ?logo . }\n" +
             "  OPTIONAL { ?item wdt:P495 ?country . }\n" +
             "  OPTIONAL { ?item wdt:P123 ?publisher . }\n" +
@@ -163,7 +168,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
         private string BuildQuery(string pattern)
         {
             return
-                "SELECT DISTINCT ?item ?itemLabel ?issn ?issnL ?inception ?intervalAmount ?intervalUnit ?intervalStart ?intervalEnd ?intervalDow ?dow ?logo ?countryLabel ?publisherLabel ?langCode ?langCode3 WHERE {\n" +
+                "SELECT DISTINCT ?item ?itemLabel ?issn ?issnL ?inception ?intervalAmount ?intervalUnit ?intervalStart ?intervalEnd ?intervalDow ?dow ?instanceOf ?logo ?countryLabel ?publisherLabel ?langCode ?langCode3 WHERE {\n" +
                 pattern + "\n" +
                 PropertyPattern +
                 $"  SERVICE wikibase:label {{ bd:serviceParam wikibase:language \"{LanguageCode},mul\" . }}\n" +
@@ -250,6 +255,16 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
 
             var intervals = MapIntervalPeriods(rows);
 
+            var publicationInterval = SelectCurrentInterval(intervals)
+                ?? MapPublicationInterval(FirstValue(rows, "intervalAmount"), FirstValue(rows, "intervalUnit"));
+
+            // Many newspapers carry no P2896 interval but are typed "daily
+            // newspaper" (P31 = Q1110794, directly or via a subclass).
+            if (publicationInterval == PublicationIntervalType.Unknown && IsDailyNewspaper(rows))
+            {
+                publicationInterval = PublicationIntervalType.Daily;
+            }
+
             var printIssn = Issn.Normalize(FirstValue(rows, "issn"));
             var linkingIssn = Issn.Normalize(FirstValue(rows, "issnL"));
 
@@ -268,7 +283,7 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
                 Status = SeriesStatusType.Continuing,
                 Monitored = true,
                 Ratings = new Ratings(),
-                PublicationInterval = SelectCurrentInterval(intervals) ?? MapPublicationInterval(FirstValue(rows, "intervalAmount"), FirstValue(rows, "intervalUnit")),
+                PublicationInterval = publicationInterval,
                 PublicationIntervals = intervals,
 
                 // The day of week is normally a P2894 qualifier on the P2896
@@ -444,6 +459,13 @@ namespace NzbDrone.Core.MetadataSource.Wikidata
             }
 
             return Parser.IsoLanguages.Find(isoCode)?.Language;
+        }
+
+        private static bool IsDailyNewspaper(IEnumerable<Dictionary<string, SparqlValue>> rows)
+        {
+            return rows.Select(r => GetValue(r, "instanceOf"))
+                       .Where(v => v.IsNotNullOrWhiteSpace())
+                       .Any(v => EntityId(v) == DailyNewspaperQid);
         }
 
         private static DayOfWeek? MapDayOfWeek(string uri)

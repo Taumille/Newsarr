@@ -1,0 +1,1227 @@
+{
+  "head": {
+    "vars": [
+      "item",
+      "itemLabel",
+      "issn",
+      "issnL",
+      "inception",
+      "intervalAmount",
+      "intervalUnit",
+      "intervalStart",
+      "intervalEnd",
+      "intervalDow",
+      "dow",
+      "instanceOf",
+      "logo",
+      "countryLabel",
+      "publisherLabel",
+      "langCode",
+      "langCode3"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1416251"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1449648"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1449648"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1416251"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1416251"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q11032"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q11032"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1449648"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1449648"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q11032"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q11032"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1416251"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1416251"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1449648"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1449648"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1416251"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1416251"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q11032"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q11032"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1449648"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1449648"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q11032"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1416251"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette Filipacchi M\u00e9dias"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q678095"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "0031-2029"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "0397-1635"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1949-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q11032"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Paris%20Match%201981%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Paris Match"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Hachette"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "head": {
+    "vars": [
+      "item",
+      "itemLabel",
+      "issn",
+      "issnL",
+      "inception",
+      "intervalAmount",
+      "intervalUnit",
+      "intervalStart",
+      "intervalEnd",
+      "intervalDow",
+      "dow",
+      "instanceOf",
+      "logo",
+      "countryLabel",
+      "publisherLabel",
+      "langCode",
+      "langCode3"
+    ]
+  },
+  "results": {
+    "bindings": [
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q142348"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "en"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "eng"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "1161-5435"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "1161-5435"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1944-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1110794"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Le%20Parisien%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Le Parisien"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "LVMH"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q142348"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fre"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "1161-5435"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "1161-5435"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1944-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1110794"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Le%20Parisien%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Le Parisien"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "LVMH"
+        }
+      },
+      {
+        "item": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q142348"
+        },
+        "langCode": {
+          "type": "literal",
+          "value": "fr"
+        },
+        "langCode3": {
+          "type": "literal",
+          "value": "fra"
+        },
+        "issn": {
+          "type": "literal",
+          "value": "1161-5435"
+        },
+        "issnL": {
+          "type": "literal",
+          "value": "1161-5435"
+        },
+        "inception": {
+          "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+          "type": "literal",
+          "value": "1944-01-01T00:00:00Z"
+        },
+        "instanceOf": {
+          "type": "uri",
+          "value": "http://www.wikidata.org/entity/Q1110794"
+        },
+        "logo": {
+          "type": "uri",
+          "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Le%20Parisien%20logo.svg"
+        },
+        "itemLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "Le Parisien"
+        },
+        "countryLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "France"
+        },
+        "publisherLabel": {
+          "xml:lang": "en",
+          "type": "literal",
+          "value": "LVMH"
+        }
+      }
+    ]
+  }
+}
