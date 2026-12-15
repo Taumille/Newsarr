@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4828 | 2 | 26 |
-| **Total** | **5539** | **3** | **74** |
+| Sonarr.Core.Test | 4831 | 2 | 26 |
+| **Total** | **5542** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -544,6 +544,24 @@ their downloads could never match. Wikidata does record that they are a
 
 **Note:** weekly/monthly classes (`Q2305295`, …) are not mapped yet — only the
 requested "daily newspaper".
+
+---
+
+### Phase 6.12 — weekly off-day tolerance (bugfix)
+
+Weekly periodicals are sometimes released/dated a day or two either side of the
+issue's official weekday (e.g. *Valeurs Actuelles* is a Thursday issue but some
+torrents are dated the Wednesday), so the download matched no issue and was
+rejected as "Invalid year or issue".
+
+- [x] **6.12.1** `ParsingService.GetDailyEpisode` falls back to the single issue
+      within **±3 days** when a full date has no exact match and the publication
+      interval is **weekly**. Non-weekly series and ambiguous windows are left
+      unmatched.
+- [x] **6.12.2** Tests: nearby issue matches; nothing within the week → no match;
+      non-weekly series not affected.
+- [x] **6.12.3** Live: `Valeurs Actuelles - 14 Octobre 2026` (Wed) → 2026-10-15,
+      `Valeurs_Actuelles_2026_09_30` (Wed) → 2026-10-01.
 
 ---
 

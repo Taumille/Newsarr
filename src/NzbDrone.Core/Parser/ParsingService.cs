@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -565,7 +566,34 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
+            // Weekly periodicals are sometimes released a day or two either side of
+            // the issue's official weekday (e.g. a Thursday issue distributed on
+            // Wednesday). Fall back to the single issue within half a week.
+            if (episodeInfo == null &&
+                airDate.Length == 10 &&
+                series.PublicationInterval == PublicationIntervalType.Weekly &&
+                DateTime.TryParseExact(airDate, Episode.AIR_DATE_FORMAT, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
+            {
+                var nearby = (searchCriteria?.Episodes ?? _episodeService.GetEpisodeBySeries(series.Id))
+                    .Where(e => e.AirDate.IsNotNullOrWhiteSpace())
+                    .Select(e => new { Episode = e, AirDate = ParseAirDate(e.AirDate) })
+                    .Where(e => e.AirDate.HasValue && Math.Abs((e.AirDate.Value.Date - parsedDate.Date).TotalDays) <= 3)
+                    .ToList();
+
+                if (nearby.Count == 1)
+                {
+                    episodeInfo = nearby[0].Episode;
+                }
+            }
+
             return episodeInfo;
+        }
+
+        private static DateTime? ParseAirDate(string airDate)
+        {
+            return DateTime.TryParseExact(airDate, Episode.AIR_DATE_FORMAT, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+                ? parsed
+                : null;
         }
 
         private List<Episode> GetAnimeEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)

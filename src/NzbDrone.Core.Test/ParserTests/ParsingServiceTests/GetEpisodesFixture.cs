@@ -184,6 +184,76 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
+        public void should_match_weekly_air_date_to_the_nearby_issue()
+        {
+            // Weekly issue dated Thursday, released on Wednesday.
+            GivenDailySeries();
+            _series.PublicationInterval = PublicationIntervalType.Weekly;
+            _parsedEpisodeInfo.AirDate = "2026-10-14";
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null))
+                .Returns((Episode)null);
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                .Returns(new List<Episode>
+                {
+                    Builder<Episode>.CreateNew().With(e => e.Id = 99).With(e => e.AirDate = "2026-10-15").Build()
+                });
+
+            var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+
+            result.Episodes.Should().ContainSingle().Which.Id.Should().Be(99);
+        }
+
+        [Test]
+        public void should_not_match_weekly_air_date_when_no_issue_within_the_week()
+        {
+            GivenDailySeries();
+            _series.PublicationInterval = PublicationIntervalType.Weekly;
+            _parsedEpisodeInfo.AirDate = "2026-10-25";
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null))
+                .Returns((Episode)null);
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                .Returns(new List<Episode>
+                {
+                    Builder<Episode>.CreateNew().With(e => e.Id = 99).With(e => e.AirDate = "2026-10-15").Build()
+                });
+
+            var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+
+            result.Episodes.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_use_nearby_issue_for_non_weekly_series()
+        {
+            GivenDailySeries();
+            _series.PublicationInterval = PublicationIntervalType.Daily;
+            _parsedEpisodeInfo.AirDate = "2026-10-14";
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null))
+                .Returns((Episode)null);
+
+            Mocker.GetMock<IEpisodeService>()
+                .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                .Returns(new List<Episode>
+                {
+                    Builder<Episode>.CreateNew().With(e => e.Id = 99).With(e => e.AirDate = "2026-10-15").Build()
+                });
+
+            var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId);
+
+            result.Episodes.Should().BeEmpty();
+        }
+
+        [Test]
         public void should_use_search_criteria_episode_when_it_matches_absolute()
         {
             GivenAbsoluteNumberingSeries();
