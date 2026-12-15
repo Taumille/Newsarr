@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4819 | 2 | 26 |
-| **Total** | **5530** | **3** | **74** |
+| Sonarr.Core.Test | 4825 | 2 | 26 |
+| **Total** | **5536** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -452,6 +452,24 @@ and the issue date rather than the date itself:
 - [x] **6.8.5** Month-only `YYYY_MM` / `YYYY-MM` / `YYYY.MM` dates are recognised
       (`Causeur_2026_06_fr` → `2026-06`), resolving to the single issue in that
       month. Guarded so it never shadows a full `YYYY-MM-DD` date.
+
+---
+
+### Phase 6.9 — inexact fallback for noisy issue titles (bugfix)
+
+Some labels carry a weekday or "N <issue number>" between the name and the date,
+e.g. `Charlie Hebdo du Mercredi 04 Mars 2026` and
+`Charlie.Hebdo.N.1746.7.Janvier.2026`. These can't be safely stripped in the
+parser (a publication may legitimately be named `Le Journal du Dimanche`), so the
+*matching* layer resolves them instead.
+
+- [x] **6.9.1** `ParsingService.GetSeries` and `FindSeries` fall back to
+      `FindByTitleInexact` for **date-based** releases only, when the exact title
+      (and title-without-year) lookup fails. Exact matches are still tried first,
+      so `Le Journal du Dimanche - 29 Novembre 2026` resolves to the full name.
+- [x] **6.9.2** Tests: noisy daily titles use the fallback; standard titles do not.
+- [x] **6.9.3** Live: `Charlie Hebdo du Mercredi 04 Mars 2026` (2026-03-04) and
+      `Charlie.Hebdo.N.1746.7.Janvier.2026` (2026-01-07) both match.
 
 **Not fixed (by design / data):** `Causeur_2025_06_fr` and
 `Charlie Hebdo 1739 20251119` fall outside the −365 day history window

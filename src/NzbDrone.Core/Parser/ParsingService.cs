@@ -69,6 +69,17 @@ namespace NzbDrone.Core.Parser
                                                     parsedEpisodeInfo.SeriesTitleInfo.Year);
             }
 
+            // Date-based publication titles often carry trailing noise that isn't
+            // part of the name - a weekday ("Charlie Hebdo du Mercredi 04 Mars
+            // 2026") or an issue number ("Charlie.Hebdo.N.1746.7.Janvier.2026").
+            // Fall back to a substring match only for date-based releases, so names
+            // that legitimately end in such words (e.g. "Le Journal du Dimanche")
+            // still match exactly.
+            if (series == null && parsedEpisodeInfo.IsDaily)
+            {
+                series = _seriesService.FindByTitleInexact(parsedEpisodeInfo.SeriesTitle);
+            }
+
             return series;
         }
 
@@ -449,6 +460,19 @@ namespace NzbDrone.Core.Parser
             {
                 series = _seriesService.FindByTitle(parsedEpisodeInfo.SeriesTitleInfo.TitleWithoutYear, parsedEpisodeInfo.SeriesTitleInfo.Year);
                 matchType = SeriesMatchType.Title;
+            }
+
+            // Date-based publication titles often carry trailing noise that isn't
+            // part of the name (a weekday or issue number). Fall back to a substring
+            // match only for date-based releases.
+            if (series == null && parsedEpisodeInfo.IsDaily)
+            {
+                series = _seriesService.FindByTitleInexact(parsedEpisodeInfo.SeriesTitle);
+
+                if (series != null)
+                {
+                    matchType = SeriesMatchType.Title;
+                }
             }
 
             if (series == null && tvdbId > 0)

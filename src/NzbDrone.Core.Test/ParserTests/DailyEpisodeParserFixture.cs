@@ -69,6 +69,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Charlie Hebdo 1739 20251119", "Charlie Hebdo", 2025, 11, 19)]
         [TestCase("The Economist of 12 March 2026", "The Economist", 2026, 3, 12)]
 
+        // A weekday between the name and the date, or "N <issue number>", is not
+        // stripped by the parser (it can't know the publication name) - it's resolved
+        // by an inexact match at the matching layer.
+        [TestCase("Charlie Hebdo du Mercredi 04 Mars 2026", "Charlie Hebdo du Mercredi", 2026, 3, 4)]
+        [TestCase("Charlie.Hebdo.N.1746.7.Janvier.2026", "Charlie Hebdo N", 2026, 1, 7)]
+
         // [TestCase("", "", 0, 0, 0)]
         public void should_parse_daily_episode(string postTitle, string title, int year, int month, int day)
         {

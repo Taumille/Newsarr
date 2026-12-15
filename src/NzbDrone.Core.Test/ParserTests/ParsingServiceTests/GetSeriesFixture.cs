@@ -58,5 +58,30 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             result.Should().NotBeNull();
             result.TvdbId.Should().Be(100);
         }
+
+        [Test]
+        public void should_fallback_to_inexact_match_for_daily_titles_with_trailing_noise()
+        {
+            var series = new Series { TvdbId = 1043104, Title = "Charlie Hebdo" };
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle(It.IsAny<string>())).Returns((Series)null);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitleInexact(It.IsAny<string>())).Returns(series);
+
+            var result = Subject.GetSeries("Charlie Hebdo du Mercredi 04 Mars 2026");
+
+            result.Should().BeSameAs(series);
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(s => s.FindByTitleInexact("Charlie Hebdo du Mercredi"), Times.Once());
+        }
+
+        [Test]
+        public void should_not_fallback_to_inexact_match_for_standard_titles()
+        {
+            Mocker.GetMock<ISeriesService>().Setup(s => s.FindByTitle(It.IsAny<string>())).Returns((Series)null);
+
+            Subject.GetSeries("Some.Show.S01E01.720p.hdtv");
+
+            Mocker.GetMock<ISeriesService>()
+                  .Verify(s => s.FindByTitleInexact(It.IsAny<string>()), Times.Never());
+        }
     }
 }
