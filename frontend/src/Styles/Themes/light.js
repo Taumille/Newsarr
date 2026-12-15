@@ -1,5 +1,5 @@
-const sonarrBlue = '#35c5f4';
-const sonarrAlternateBlue = '#2193b5';
+const newsarrRed = '#e02020';
+const newsarrRedDark = '#b01818';
 const darkGray = '#888';
 const mediumGray = '#999';
 const gray = '#adadad';
@@ -19,15 +19,15 @@ module.exports = {
   black,
   white,
   offWhite,
-  primaryColor: '#5d9cec',
+  primaryColor: '#e02020',
   selectedColor: '#f9be03',
   successColor: '#27c24c',
   dangerColor: '#f05050',
   warningColor: '#ffa500',
-  infoColor: sonarrBlue,
+  infoColor: newsarrRed,
   purple,
   pink,
-  sonarrBlue,
+  newsarrRed,
   helpTextColor: '#909293',
   darkGray,
   gray,
@@ -36,8 +36,8 @@ module.exports = {
 
   // Theme Colors
 
-  themeBlue: sonarrBlue,
-  themeAlternateBlue: sonarrAlternateBlue,
+  themeAccent: newsarrRed,
+  themeAccentDark: newsarrRedDark,
   themeRed: '#c4273c',
   themeDarkColor: '#3a3f51',
   themeLightColor: '#4f566f',
@@ -55,11 +55,11 @@ module.exports = {
 
   // Links
   defaultLinkHoverColor: '#fff',
-  linkColor: '#5d9cec',
-  linkHoverColor: '#1b72e2',
+  linkColor: '#e02020',
+  linkHoverColor: '#b01717',
 
   // Header
-  pageHeaderBackgroundColor: sonarrAlternateBlue,
+  pageHeaderBackgroundColor: newsarrRedDark,
 
   // Sidebar
 
@@ -78,7 +78,7 @@ module.exports = {
   borderColor: '#e5e5e5',
   inputBorderColor: '#dde6e9',
   inputBoxShadowColor: 'rgba(0, 0, 0, 0.075)',
-  inputFocusBorderColor: '#66afe9',
+  inputFocusBorderColor: '#e06666',
   inputFocusBoxShadowColor: 'rgba(102, 175, 233, 0.6)',
   inputErrorBorderColor: '#f05050',
   inputErrorBoxShadowColor: 'rgba(240, 80, 80, 0.6)',
@@ -88,7 +88,7 @@ module.exports = {
   colorImpairedGradientDark: '#f4f5f6',
   colorImpairedDangerGradient: '#d84848',
   colorImpairedWarningGradient: '#e59400',
-  colorImpairedPrimaryGradient: '#538cd4',
+  colorImpairedPrimaryGradient: '#c34b4b',
   colorImpairedGrayGradient: '#9b9b9b  ',
 
   //
@@ -100,10 +100,10 @@ module.exports = {
   defaultHoverBackgroundColor: '#f5f5f5',
   defaultHoverBorderColor: '#d6d6d6',
 
-  primaryBackgroundColor: '#5d9cec',
-  primaryBorderColor: '#5899eb',
-  primaryHoverBackgroundColor: '#4b91ea',
-  primaryHoverBorderColor: '#3483e7',
+  primaryBackgroundColor: '#e02020',
+  primaryBorderColor: '#d81e1e',
+  primaryHoverBackgroundColor: '#c81a1a',
+  primaryHoverBorderColor: '#b01717',
 
   successBackgroundColor: '#27c24c',
   successBorderColor: '#26be4a',
@@ -140,8 +140,8 @@ module.exports = {
   //
   // Toolbar
 
-  toobarButtonHoverColor: '#35c5f4',
-  toobarButtonSelectedColor: '#35c5f4',
+  toobarButtonHoverColor: newsarrRed,
+  toobarButtonSelectedColor: newsarrRed,
 
   //
   // Scroller
@@ -179,7 +179,7 @@ module.exports = {
   //
   // Slider
 
-  sliderAccentColor: '#5d9cec',
+  sliderAccentColor: '#e02020',
 
   //
   // Form

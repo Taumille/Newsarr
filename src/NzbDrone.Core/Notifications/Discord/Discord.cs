@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Description = "Issue Grabbed",
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Description = isUpgrade ? "Episode Upgraded" : "Episode Imported",
@@ -255,7 +255,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Description = "Import Complete",
@@ -362,7 +362,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Title = GetTitle(series, episodes),
@@ -389,7 +389,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Title = series.Title,
@@ -428,7 +428,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Url = $"https://www.wikidata.org/wiki/Q{series.TvdbId}",
                 Title = series.Title,
@@ -465,7 +465,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Title = healthCheck.Source.Name,
                 Description = healthCheck.Message,
@@ -485,7 +485,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Title = "Health Issue Resolved: " + previousCheck.Source.Name,
                 Description = $"The following issue is now resolved: {previousCheck.Message}",
@@ -505,7 +505,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Title = APPLICATION_UPDATE_TITLE,
                 Timestamp = DateTime.UtcNow.ToString("O"),
@@ -540,7 +540,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 Author = new DiscordAuthor
                 {
                     Name = Settings.Author.IsNullOrWhiteSpace() ? Environment.MachineName : Settings.Author,
-                    IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
+                    IconUrl = "https://raw.githubusercontent.com/Taumille/Newsarr/develop/Logo/256.png"
                 },
                 Url = series?.TvdbId > 0 ? $"https://www.wikidata.org/wiki/Q{series.TvdbId}" : null,
                 Description = "Manual interaction needed",

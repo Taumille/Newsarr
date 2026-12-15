@@ -5,7 +5,7 @@
 }
 
 .isActiveItem {
-  border-left: 3px solid var(--themeAlternateBlue);
+  border-left: 3px solid var(--themeAccentDark);
 }
 
 .link {
@@ -15,7 +15,7 @@
 
   &:hover,
   &:focus {
-    color: var(--themeBlue);
+    color: var(--themeAccent);
     text-decoration: none;
   }
 }
@@ -27,7 +27,7 @@
 }
 
 .isActiveLink {
-  color: var(--themeAlternateBlue);
+  color: var(--themeAccentDark);
 }
 
 .isActiveParentLink {

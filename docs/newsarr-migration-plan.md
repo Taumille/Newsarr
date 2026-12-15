@@ -502,6 +502,29 @@ and re-add the series.
 
 ---
 
+### Branding — Newsarr icon + red accent
+
+The official Newsarr logo (red newspaper mark) replaces every Sonarr icon, and
+the UI's dominant colour changes from Sonarr blue to Newsarr red (`#e02020`,
+dark `#b01818`).
+
+- [x] **Icons** regenerated from the master logo (1024²): browser favicons and
+      `favicon.ico`, apple-touch, Android chrome 192/512, Windows mstiles
+      (incl. 310×150), `safari-pinned-tab.svg` (traced silhouette), the app
+      `Sonarr.ico`, the macOS `sonarr.icns`, the `Logo/` distribution PNGs, and
+      the in-app header (`Content/Images/logo.svg`).
+- [x] **Accent colour** blue → red in `Styles/Themes/{dark,light}.js`
+      (primary/link/button/slider/menu/toolbar/sidebar/hover), the
+      `CircularProgressBar` default, the `index.ejs`/`login.html` `mask-icon`
+      colour and `browserconfig.xml` tile colour.
+- [x] **Notifications** now reference the fork's logo
+      (`raw.githubusercontent.com/Taumille/Newsarr/.../Logo/*.png`) instead of
+      upstream Sonarr's.
+- Internal identifiers that still say blue/Sonarr (e.g. the app name/title
+  strings, `window.Sonarr`) are handled in the later rename phase.
+
+---
+
 ## Phase 7 — Calendar, Wanted/Missing, Monitoring
 
 - [ ] **7.1** Calendar by issue date.
