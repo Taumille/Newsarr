@@ -1,0 +1,130 @@
+# Publish the Newsarr container image to the GitHub Container Registry (ghcr.io).
+#
+# This is the GitHub counterpart of .gitea/workflows/docker.yml. Gitea reads
+# the *first* workflow directory that exists in a repo
+# (WORKFLOW_DIRS defaults to ".gitea/workflows,.github/workflows"), so while
+# .gitea/workflows exists Gitea will not run this file; GitHub, on the other
+# hand, only looks at .github/workflows. Keep the two in sync when changing the
+# build, the triggers or the tag scheme.
+#
+# Unlike the Gitea workflow there is no internal CA to trust and no PAT to
+# manage: ghcr.io has a publicly trusted certificate and this workflow
+# authenticates with the automatic GITHUB_TOKEN.
+#
+# ---------------------------------------------------------------------------
+# Required repository settings
+# ---------------------------------------------------------------------------
+# The job needs the built-in token to be allowed to write packages:
+#
+#   Settings -> Actions -> General -> Workflow permissions
+#     -> "Read and write permissions"
+#
+# or, if the organisation enforces a read-only default, grant the workflow the
+# `packages: write` permission (already set below) and make sure the repository
+# has write access to the package under:
+#
+#   Package settings -> Manage Actions access
+#
+# No additional secrets are required.
+# ---------------------------------------------------------------------------
+
+name: Docker (GitHub registry)
+
+on:
+  push:
+    branches:
+      - newsarr/migration
+      - develop
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  DEFAULT_BRANCH: develop
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute lowercase image name
+        shell: bash
+        env:
+          REPO: ${{ github.repository }}
+        run: echo "IMAGE=${REGISTRY}/${REPO,,}" >> "$GITHUB_ENV"
+
+      - name: Compute tags
+        id: tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref_type="${{ github.ref_type }}"
+          ref_name="${{ github.ref_name }}"
+          sha="${{ github.sha }}"
+
+          : > /tmp/image-tags.txt
+          echo "sha-${sha:0:7}" >> /tmp/image-tags.txt
+
+          if [ "$ref_type" = "branch" ]; then
+            echo "${ref_name//\//-}" >> /tmp/image-tags.txt
+            if [ "$ref_name" = "$DEFAULT_BRANCH" ]; then
+              echo "latest" >> /tmp/image-tags.txt
+            fi
+          elif [ "$ref_type" = "tag" ]; then
+            echo "$ref_name" >> /tmp/image-tags.txt
+            case "$ref_name" in
+              v[0-9]*) echo "${ref_name#v}" >> /tmp/image-tags.txt ;;
+            esac
+          fi
+
+          # Deduplicate while preserving order.
+          awk '!seen[$0]++' /tmp/image-tags.txt > /tmp/image-tags.dedup
+          mv /tmp/image-tags.dedup /tmp/image-tags.txt
+
+          # Build the fully qualified "registry/name:tag" references.
+          : > /tmp/image-refs.txt
+          while IFS= read -r t; do
+            [ -z "$t" ] && continue
+            echo "${IMAGE}:${t}" >> /tmp/image-refs.txt
+          done < /tmp/image-tags.txt
+
+          echo "Will publish ${IMAGE} with tags:"
+          sed 's/^/  - /' /tmp/image-refs.txt
+
+          # Expose the list to docker/build-push-action (newline separated).
+          {
+            echo "tags<<EOF"
+            cat /tmp/image-refs.txt
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to the GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          pull: true
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
