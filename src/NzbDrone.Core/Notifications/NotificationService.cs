@@ -47,6 +47,13 @@ namespace NzbDrone.Core.Notifications
 
         private string GetMessage(Series series, List<Episode> episodes, QualityModel quality)
         {
+            if (episodes.Empty())
+            {
+                // Releases that couldn't be mapped to a specific issue have no episodes,
+                // fall back to the release title in Handle().
+                return null;
+            }
+
             var qualityString = GetQualityString(series, quality);
 
             if (series.SeriesType == SeriesTypes.Daily)
