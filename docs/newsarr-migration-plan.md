@@ -146,8 +146,8 @@ Filter used: `Category!=ManualTest&Category!=WINDOWS&Category!=IntegrationTest&C
 | Sonarr.Mono.Test | 50 | 1 | 5 |
 | Sonarr.Host.Test | 17 | 0 | 4 |
 | Sonarr.Common.Test | 596 | 0 | 39 |
-| Sonarr.Core.Test | 4816 | 2 | 26 |
-| **Total** | **5527** | **3** | **74** |
+| Sonarr.Core.Test | 4819 | 2 | 26 |
+| **Total** | **5530** | **3** | **74** |
 
 The total grows as phases add tests; the invariant to watch is that the **3
 failures below stay the only failures**.
@@ -449,6 +449,9 @@ and the issue date rather than the date itself:
 - [x] **6.8.3** Tests: article forms (fr) and the issue-number form.
 - [x] **6.8.4** Live: `Charlie Hebdo du 7 Octobre 2026`,
       `Charlie Hebdo 1789 20261209` and `Le Monde du 3 Décembre 2026` all match.
+- [x] **6.8.5** Month-only `YYYY_MM` / `YYYY-MM` / `YYYY.MM` dates are recognised
+      (`Causeur_2026_06_fr` → `2026-06`), resolving to the single issue in that
+      month. Guarded so it never shadows a full `YYYY-MM-DD` date.
 
 **Not fixed (by design / data):** `Causeur_2025_06_fr` and
 `Charlie Hebdo 1739 20251119` fall outside the −365 day history window

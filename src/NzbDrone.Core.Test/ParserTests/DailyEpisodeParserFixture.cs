@@ -88,6 +88,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Causeur - février 2026.pdf", "Causeur", "2026-02")]
         [TestCase("Causeur - 09.2026", "Causeur", "2026-09")]
         [TestCase("The Economist - September 2026", "The Economist", "2026-09")]
+        [TestCase("Causeur_2026_06_fr", "Causeur", "2026-06")]
+        [TestCase("Causeur_2026-06_fr", "Causeur", "2026-06")]
+        [TestCase("Causeur 2026.06", "Causeur", "2026-06")]
         public void should_parse_month_only_episode(string postTitle, string title, string airDate)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

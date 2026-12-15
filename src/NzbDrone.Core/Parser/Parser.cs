@@ -439,6 +439,10 @@ namespace NzbDrone.Core.Parser
                 new Regex(@"^(?<title>.+?)[-_. ]+(?<airmonth>0?[1-9]|1[0-2])[.\-/](?<airyear>\d{4})(?!\d)",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
+                // Newspaper-style, year + numeric month only (Causeur_2025_06_fr)
+                new Regex(@"^(?<title>.+?)[-_. ]+(?<airyear>\d{4})[-_.](?<airmonth>0[1-9]|1[0-2])(?![-_. ]?\d)",
+                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
+
                 // Anime - Title Absolute Episode Number (E195 or E1206)
                 new Regex(@"^(?:\[(?<subgroup>.+?)\][-_. ]?)?(?<title>.+?)(?:(?:_|-|\s|\.)+(?:e|ep)(?<absoluteepisode>(\d{3}|\d{4})(\.\d{1,2})?))+[-_. ].*?(?<hash>[(\[]\w{8}[)\]])?$",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
